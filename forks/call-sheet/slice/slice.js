@@ -2023,7 +2023,7 @@ let wxLoop=null;
 function setWeather(kind){
   let cv=$('#wx');if(!cv){cv=document.createElement('canvas');cv.id='wx';$('#stage').prepend(cv)}
   cancelAnimationFrame(wxLoop);const ctx=cv.getContext('2d');
-  const fit=()=>{const dpr=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(cv.clientHeight*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)};fit();
+  const fit=()=>{const dpr=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round((cv.clientWidth||800)*dpr);cv.height=Math.round((cv.clientHeight||400)*dpr);ctx.setTransform?.(dpr,0,0,dpr,0,0)};fit();
   ctx.clearRect(0,0,cv.clientWidth,cv.clientHeight);
   if(kind==='clear'||FX.reduce){cv.style.display='none';return}
   cv.style.display='block';

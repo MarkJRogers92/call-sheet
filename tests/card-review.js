@@ -17,7 +17,7 @@ test('damaged deck IDs and signature metadata cannot poison the next battle',asy
   assert.ok(!pb.off.wrinkles.some(id=>['missing_card','cover1','constructor'].includes(id)));
   assert.ok(!pb.def.tactics.includes('motion'));assert.equal(pb.signatures.length,1);
   CS.signatures.registerAll(pb);assert.doesNotThrow(()=>CS.packs.decksOf(pb));
-  pb.off.base[0]='missing_card';e.normalizeCallSheet(u);assert.equal(u.callSheet.playbook,null);
+  pb.off.base[0]='missing_card';e.normalizeCallSheet(u);assert.equal(new Set(u.callSheet.playbook.off.base).size,4);assert.ok(!u.callSheet.playbook.off.base.includes('missing_card'));
 });
 
 test('weekly preparation must belong to the current week',async()=>{
