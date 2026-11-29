@@ -1,5 +1,9 @@
 # Latest session work
 
+## v0.39.3
+
+Added base-call playbook repair in `normalizeCardPlaybook`, corrupt-resume recovery in `resumeBattle`, mid-game "Save & return to Dynasty" pause flow, 4th-down recommendation reasons + validation, defensive `deckAdvice` + memoized 3rd-down hands + unsaved-changes indicator in `playbook-ui.js`, modal `aria-modal`/inert containment in `card-gameday.js`, touch tooltip & weather DPR fixes, non-color matchup glow patterns + aria notes, and 390px single-row `#look` + 44px tap targets.
+
 ## v0.39.2
 
 Added Quick Call Sheet comparative tradeoff tags and tactic tips, turning-point film install payoff feedback, reversible pregame matchup swaps, AI coordinator repeat decay and scheme identity bonuses, stadium walkout event framing, `/preview/<name>/` storage + service worker isolation, `/` vs `/battle/` route separation, and standing `card-browser` CI coverage.

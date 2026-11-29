@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.39.3 — Playbook repair, battle pause, 4th-down reasons, and 390px polish
+
+- **Playbook repair & safe resume:** Invalid or legacy base calls in saved playbooks repair from default base calls instead of wiping collection, reserve, mastery, or Ring of Honor; failed battle resumes clear corrupt active-battle state and report the recovery instead of leaving the title or Dynasty screen stuck.
+- **Mid-game pause & 4th-down clarity:** Added "Save & return to Dynasty" in Game Settings during live Dynasty card battles, added plain-language 4th-down recommendation reasons (`fourthRequest.reason`), and validated `fourth` choices before clearing pending state.
+- **Deck editor & battle accessibility:** `deckAdvice` now computes defensive identity on the Defense tab, caches 3rd-and-7 hand simulations across edits, and shows unsaved-changes state; battle overlay marks `#app` inert with `aria-modal="true"` and returns focus on close; Escape on `#driveEnd` no longer silently commits "Back to Key Moments".
+- **Touch & 390px mobile polish:** Fixed touch-device player tooltips, added dash patterns and screen-reader matchup notes to field glows, switched `#look` on ≤600px full sheets to single-row horizontal scroll, raised skip/redraw/auto tap targets to 44px, scaled weather canvas for Retina DPR, and added `font-display: swap`.
+
 ## v0.39.2 — Quick sheet tradeoffs, matchup swaps, isolated previews, and AI diversity
 
 - **Quick Call Sheet tradeoffs & tactic tips:** Comparative tradeoff badges (`Best odds`, `Best stop odds`, `Higher ceiling`, `Limits gain`, `Saves Command`, `Safer call`), `~` prefix on unconfirmed looks, 1-line tactic tips, and Full Sheet goal-to-go gain display.

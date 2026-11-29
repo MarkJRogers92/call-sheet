@@ -33,6 +33,17 @@ function normalizeCardPlaybook(pb,maxSignatures=3){
   const opener=pb.off?.openingScript;
   pb.off=deck(pb.off,'off');pb.def=deck(pb.def,'def');
   if(D?.canScriptOpener(pb.off,opener))pb.off.openingScript=opener;
+  for(const side of ['off','def']){
+    const d=pb[side],table=side==='off'?D?.PLAYS:D?.CALLS,defaults=D?.DEFAULT_DECKS?.[side]?.base||[];
+    const unique=[];
+    for(const id of d.base)if(!unique.includes(id))unique.push(id);
+    for(const id of defaults)if(unique.length<4&&legal(id,side,false)&&!unique.includes(id))unique.push(id);
+    if(table&&unique.length===4&&!unique.some(id=>table[id]?.cost===0&&!table[id]?.needs)){
+      const freeDef=defaults.find(id=>legal(id,side,false)&&table[id]?.cost===0&&!table[id]?.needs&&!unique.includes(id));
+      if(freeDef)unique[3]=freeDef;
+    }
+    d.base=unique;
+  }
   if([pb.off,pb.def].some(d=>new Set(d.base).size!==4))return null; // invalid base sheets reset rather than crash on the next draw
   pb.reserve=Object.fromEntries(['off','def'].map(side=>[side,{wrinkles:ids(pb.reserve?.[side]?.wrinkles,CALL_SHEET_RESERVE_LIMIT).filter(id=>legal(id,side,false)),tactics:ids(pb.reserve?.[side]?.tactics,CALL_SHEET_RESERVE_LIMIT).filter(id=>legal(id,side,true))}]));
   pb.achievements=[...new Set(ids(pb.achievements,30))].filter(id=>CS.packs.ACHIEVEMENTS.some(a=>a.id===id));
@@ -2698,7 +2709,7 @@ function normalizeCallSheet(u){
     const button=event.target.closest?.('[data-classic-drive]');
     if(button)openClassicDrive(button.dataset.classicDrive,button);
   });
-  let host=null;
+  let host=null,battleInvoker=null;
   globalThis.__callSheetDynasty={
     launch:buildLaunch,
     committedPlaybook:()=>JSON.parse(JSON.stringify(userPlaybook())),
@@ -2723,8 +2734,14 @@ function normalizeCallSheet(u){
       try{autosaveAfter('game')}catch(err){console.error(err)}
     },
     close(message,{reviewFilm=false}={}){
+      const appEl=document.getElementById('app');if(appEl)appEl.inert=false;
       host?.remove();host=null;document.body.classList.remove('cs-open');
-      try{render();if(typeof message==='string')setStatus(message);if(reviewFilm)openTurningFilm()}catch(err){console.error(err)}
+      try{
+        render();if(typeof message==='string')setStatus(message);
+        if(reviewFilm)openTurningFilm();
+        else{(battleInvoker?.isConnected?battleInvoker:document.querySelector('[data-coach-cards]'))?.focus?.()}
+      }catch(err){console.error(err)}
+      battleInvoker=null;
     }
   };
   function openCardGameDay(){
@@ -2732,10 +2749,12 @@ function normalizeCallSheet(u){
     if(existing){existing.querySelector('iframe')?.focus?.();return}
     const why=cardGameBlocker();if(why){setStatus(why);return}
     if(!globalThis.CallSheetBundle){setStatus('The card battle is unavailable in this build.');return}
-    host=document.createElement('div');host.id='cardGameDay';host.setAttribute('role','dialog');host.setAttribute('aria-label','Call Sheet card battle');
+    battleInvoker=document.activeElement;
+    host=document.createElement('div');host.id='cardGameDay';host.setAttribute('role','dialog');host.setAttribute('aria-modal','true');host.setAttribute('aria-label','Call Sheet card battle');
     host.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#07090f';
     const frame=document.createElement('iframe');frame.title='Call Sheet card battle';frame.style.cssText='width:100%;height:100%;border:0;display:block';
     frame.srcdoc=globalThis.CallSheetBundle;host.appendChild(frame);
+    const appEl=document.getElementById('app');if(appEl)appEl.inert=true;
     document.body.appendChild(host);document.body.classList.add('cs-open');frame.focus();
   }
   globalThis.DynastyRecruitCard={dossierHTML:id=>{try{return recruitDossierCardHTML(id)}catch(err){console.error(err);return''}}};

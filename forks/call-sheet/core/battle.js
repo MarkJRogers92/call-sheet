@@ -1328,10 +1328,18 @@ function fourthChoice(b){
   if(isUser(b,off)&&b.mode!=='sim'&&(b.mode!=='key'||b.headset.fourth||coachingDrive(b)))return'ask';
   return fourthRecommendation(b);
 }
+function fourthReason(b,rec){
+  const g=b.game,off=offSide(b),deficit=g.score[other(off)]-g.score[off];
+  if(rec==='field_goal')return chasing(b,off)&&deficit>3?'Closes the gap to a one-score game':'In reliable field-goal range';
+  if(rec==='punt')return 'Pinned deep or out of range — flip field position';
+  if(chasing(b,off)&&(g.distance<=5||(g.period===4&&g.clock<=120)))return 'Trailing late — keep the offense on the field';
+  if(followsTwoDownPlan(b)&&g.distance<=2)return 'Two-down plan set up a short 4th down';
+  return 'Short yardage in opponent territory';
+}
 function fourthRequest(b){
   const g=b.game,opts=['go','punt'];if(Engine.fieldGoalInRange(g,Engine.FG_OFFER_CHANCE))opts.push('field_goal');
-  const ke=kickerEdge(b,offSide(b)),twoDown=followsTwoDownPlan(b);
-  return{kind:'fourth',twoDown,side:offSide(b),situation:situation(b),options:opts,recommended:fourthRecommendation(b),fgChance:Math.max(.02,Math.min(.99,Engine.fieldGoalChance(g,Engine.fieldGoalDistance(g))+ke.adjust)),kicker:ke};
+  const ke=kickerEdge(b,offSide(b)),twoDown=followsTwoDownPlan(b),recommended=fourthRecommendation(b);
+  return{kind:'fourth',twoDown,side:offSide(b),situation:situation(b),options:opts,recommended,reason:fourthReason(b,recommended),fgChance:Math.max(.02,Math.min(.99,Engine.fieldGoalChance(g,Engine.fieldGoalDistance(g))+ke.adjust)),kicker:ke};
 }
 function kick(b,choice){
   const g=b.game,off=offSide(b),before=g.fieldPosition;
@@ -1365,10 +1373,10 @@ function submit(b,action){
     return applyHalftimeChoice(b,req,action.adjustment??action.tactic??null);
   }
   if(req.kind==='fourth'){
+    if(!req.options.includes(action.choice))throw new Error('Choose go, punt or field_goal.');
     b.pending=null;
     if(action.choice==='go'){b.fourthGo=true;return advance(b)}
-    if(action.choice==='punt'||action.choice==='field_goal'){kick(b,action.choice);return advance(b)}
-    throw new Error('Choose go, punt or field_goal.');
+    kick(b,action.choice);return advance(b);
   }
   if(req.kind==='plan'){
     const calls=(action.calls||[]).slice(0,2).map(c=>c&&c.play?{play:c.play,tactics:(c.tactics||[]).filter(id=>!D.TACTICS[id]?.info)}:null);

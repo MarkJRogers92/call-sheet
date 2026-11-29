@@ -185,8 +185,8 @@ function ensureDots(f,e){
       mk('image',{class:'pface',x:-CW/2+1.5,y:-CH/2+1.5,width:CW-3,height:CH-12,preserveAspectRatio:'xMidYMin slice'},c);
       mk('rect',{class:'nband',x:-CW/2,y:CH/2-11,width:CW,height:11,rx:2},c);
       mk('text',{class:'num',x:0,y:CH/2-5.2,'text-anchor':'middle','dominant-baseline':'central'},c);
-      el.addEventListener('pointerenter',ev=>showTip(el,ev));el.addEventListener('pointermove',ev=>moveTip(ev));
-      el.addEventListener('pointerleave',hideTip);el.addEventListener('pointerdown',ev=>{if(ev.pointerType!=='mouse'){ev.stopPropagation();tipFor===el?hideTip():showTip(el,ev)}});
+      el.addEventListener('pointerenter',ev=>{if(ev.pointerType==='mouse')showTip(el,ev)});el.addEventListener('pointermove',ev=>{if(ev.pointerType==='mouse')moveTip(ev)});
+      el.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse')hideTip()});el.addEventListener('pointerdown',ev=>{if(ev.pointerType!=='mouse'){ev.stopPropagation();tipFor===el?hideTip():showTip(el,ev)}});
       const showFocused=()=>{const rect=el.getBoundingClientRect();showTip(el,{clientX:rect.right,clientY:rect.top+rect.height/2})};
       el.addEventListener('focus',showFocused);el.addEventListener('blur',hideTip);
       el.addEventListener('keydown',ev=>{
@@ -207,7 +207,8 @@ function ensureDots(f,e){
     c.querySelector('.num').textContent=p?p.number:'';
     el.classList.toggle('hot',!!(p&&b.fire[p.id]));el.classList.toggle('sig',!!(p&&sigs.has(String(p.id))));
     el.classList.toggle('opp',d.side!==b.user);
-    el.setAttribute('aria-label',p?`${p.name}, #${p.number} ${p.role}`:d.role);
+    const baseLabel=p?`${p.name}, #${p.number} ${p.role}`:d.role;
+    el.dataset.baseAria=baseLabel;el.setAttribute('aria-label',baseLabel);
   }
 }
 // Matchup glow for the coming snap. duels come from the read (preview), margin > 0 favors the offense.
@@ -219,7 +220,10 @@ function clearGlow(){
     if(cameraSpot)formationCamera(cameraSpot);
   }
   glowNotes={};
-  for(const el of Object.values(layer.dots||{}))el.classList.remove('edge','risk','threat','won','decisive','dim');
+  for(const el of Object.values(layer.dots||{})){
+    el.classList.remove('edge','risk','threat','won','decisive','dim');
+    if(el.dataset.baseAria)el.setAttribute('aria-label',el.dataset.baseAria);
+  }
 }
 function fieldGlow(duels,userOff){
   clearGlow();if(!duels||fogSpread())return;
@@ -228,6 +232,10 @@ function fieldGlow(duels,userOff){
     const mine=(userOff?d.offRoles:d.defRoles).map(r=>(userOff?'o:':'d:')+r),theirs=(userOff?d.defRoles:d.offRoles).map(r=>(userOff?'d:':'o:')+r);
     for(const k of mine){layer.dots[k]?.classList.add(adv>0?'edge':'risk');(glowNotes[k]??=[]).push(`${d.label}: ${D.chip(Math.max(-3,Math.min(3,adv)))}`)}
     if(adv<0)for(const k of theirs){layer.dots[k]?.classList.add('threat');(glowNotes[k]??=[]).push(`${d.label}: a threat to you`)}
+  }
+  for(const [k,notes] of Object.entries(glowNotes)){
+    const el=layer.dots[k];
+    if(el&&notes.length)el.setAttribute('aria-label',`${el.dataset.baseAria||''} · ${notes.join(', ')}`);
   }
 }
 // After the play: duel winners flash gold, the playmaker pops.
@@ -1357,6 +1365,7 @@ $('#battleSettings').onclick=()=>{
   preferences.querySelector('#soundMode').checked=save.settings.sound!==false;
   preferences.querySelector('#fieldHighlights').checked=save.settings.fieldHighlights!==false;
   preferences.querySelector('#readPolicy').value=readMode;
+  const sal=$('#saveAndLeave');if(sal)sal.hidden=!(DYN&&!DYN.classicDrive&&b&&!b._closed);
   $('#headsetControls').innerHTML=headsetInputs();
   preferences.showModal();
 };
@@ -1364,6 +1373,7 @@ preferences.onchange=e=>{
   if(e.target.matches('[data-headset]')){updateHeadset(e.target);return}
   const settings=save.settings;
   settings.motion=$('#motionMode').value;FX.setMotion(settings.motion);
+  if(b)setWeather(b.weather);
   settings.replays=$('#replayMode').value;settings.fast=$('#fastMode').checked;FX.speed=settings.fast?.45:1;
   settings.sound=$('#soundMode').checked;S.on=settings.sound;
   settings.fieldHighlights=$('#fieldHighlights').checked;
@@ -1374,6 +1384,7 @@ preferences.onchange=e=>{
   settings.readMode=readMode=$('#readPolicy').value;writeSave();refresh();
 };
 $('#settingsHelp').onclick=()=>{preferences.close();howToPlay()};
+if($('#saveAndLeave'))$('#saveAndLeave').onclick=()=>{writeSave();preferences.close();HOST.close('Game paused. Resume from This Week or Deck Room.')};
 preferences.addEventListener('close',()=>{if(!$('#modal').classList.contains('on'))$('#battleSettings').focus({preventScroll:true})});
 
 // The same overlay hosts several game screens. Inert the field only while that overlay is showing.
@@ -1394,7 +1405,7 @@ new MutationObserver(()=>{
 }).observe(modal,{attributes:true,attributeFilter:['class'],childList:true});
 modal.addEventListener('keydown',ev=>{
   if(ev.key==='Escape'){
-    const back=modal.querySelector('#gotIt,#back,#toTitle,#challengeBack,#challengeMenu,#backToKey');
+    const back=modal.querySelector('#gotIt,#back,#toTitle,#challengeBack,#challengeMenu');
     if(back&&!(back.id==='gotIt'&&modal.querySelector('#guideStart'))){ev.preventDefault();back.click()}
     return;
   }
@@ -1759,7 +1770,7 @@ function fourthModal(){
   // Keep the coach's own call in view: this modal opens right after it and would otherwise cover the matchup story.
   const story=$('#matchupStory');if(story&&last)story.hidden=true; // the recap now carries it; avoid a ghost behind the scrim
   const recap=last?`<p class="fourth-last" id="lastCall"><span class="eyebrow">Your ${nth}-down call</span><b>${esc(last.name)} · ${esc(last.result)}</b>${last.verdict||last.summary?`<span class="${last.offWon?'won':'lost'}">${esc(last.verdict||last.summary)}</span>`:''}</p>${last.defense?`<details><summary>Defensive call</summary>${esc(last.defense)}</details>`:''}`:'';
-  m.innerHTML=`<div class="mwrap"><p class="big gold">4TH DOWN</p>${recap}<p class="statline">${r.twoDown?'Two-down territory · ':''}${r.situation.distance} to go · staff says <b>${esc(lab[r.recommended]||r.recommended)}</b></p>
+  m.innerHTML=`<div class="mwrap"><p class="big gold">4TH DOWN</p>${recap}<p class="statline">${r.twoDown?'Two-down territory · ':''}${r.situation.distance} to go · staff says <b>${esc(lab[r.recommended]||r.recommended)}</b></p>${r.reason?`<p class="mini">${esc(r.reason)}</p>`:''}
     <div>${r.options.map(o=>`<button class="btn ${o===r.recommended?'go':''}" data-o="${o}">${esc(lab[o])}</button>`).join('')}</div></div>`;
   m.classList.add('on');
   m.querySelectorAll('[data-o]').forEach(el=>el.onclick=()=>{m.classList.remove('on');S.whoosh();go({choice:el.dataset.o})});
@@ -2012,19 +2023,24 @@ let wxLoop=null;
 function setWeather(kind){
   let cv=$('#wx');if(!cv){cv=document.createElement('canvas');cv.id='wx';$('#stage').prepend(cv)}
   cancelAnimationFrame(wxLoop);const ctx=cv.getContext('2d');
-  const fit=()=>{cv.width=cv.clientWidth;cv.height=cv.clientHeight};fit();
-  ctx.clearRect(0,0,cv.width,cv.height);
-  if(kind==='clear'||FX.reduce){cv.style.display=kind==='clear'?'none':'block';return}
+  const fit=()=>{const dpr=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(cv.clientHeight*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)};fit();
+  ctx.clearRect(0,0,cv.clientWidth,cv.clientHeight);
+  if(kind==='clear'||FX.reduce){cv.style.display='none';return}
   cv.style.display='block';
-  const N=kind==='rain'?260:kind==='snow'?220:60,parts=Array.from({length:N},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,v:Math.random()}));
+  const w=()=>cv.clientWidth||800,h=()=>cv.clientHeight||400;
+  const N=kind==='rain'?260:kind==='snow'?220:60,parts=Array.from({length:N},()=>({x:Math.random()*w(),y:Math.random()*h(),v:Math.random()}));
   const tick=()=>{
-    if(cv.width!==cv.clientWidth)fit();
-    ctx.clearRect(0,0,cv.width,cv.height);
+    if(FX.reduce){cv.style.display='none';return}
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    if(cv.width!==Math.round(cv.clientWidth*dpr)||cv.height!==Math.round(cv.clientHeight*dpr))fit();
+    if($('#modal')?.classList.contains('on')){wxLoop=requestAnimationFrame(tick);return}
+    const W=w(),H=h();
+    ctx.clearRect(0,0,W,H);
     for(const p of parts){
       if(kind==='rain'){p.x+=-2-p.v;p.y+=14+p.v*8;ctx.strokeStyle='rgba(190,215,255,.55)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+4,p.y-20);ctx.stroke()}
       else if(kind==='snow'){p.x+=Math.sin((p.y+p.v*99)/40)*.8;p.y+=1+p.v*1.5;ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(p.x,p.y,1.8+p.v*2.6,0,7);ctx.fill()}
       else{p.x+=9+p.v*7;p.y+=Math.sin(p.x/60)*.6;ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-40-p.v*40,p.y);ctx.stroke()}
-      if(p.y>cv.height+20){p.y=-20;p.x=Math.random()*cv.width}if(p.x<-60)p.x=cv.width+20;if(p.x>cv.width+80)p.x=-20;
+      if(p.y>H+20){p.y=-20;p.x=Math.random()*W}if(p.x<-60)p.x=W+20;if(p.x>W+80)p.x=-20;
     }
     wxLoop=requestAnimationFrame(tick);
   };tick();
@@ -2337,6 +2353,7 @@ function title(){
     <div class="opts">${opt('control','offense','Coach offense')}${opt('control','both','Coach both sides')}</div>
     ${st.mode==='key'?`<details class="headset-options"><summary>Key Moments headset</summary>${headsetInputs()}</details>`:''}
     <div>${save.team?`<button class="btn go" id="play">${save.activeBattle?'RESUME GAME':save.world?.offseason?'SEASON FINALE →':`PLAY · vs ${esc(specOf(oppId()).name)}`}</button><button class="btn" id="rost">ROSTER</button><button class="btn" id="pbv" ${save.activeBattle?'disabled title="Finish the current game before editing"':''}>BUILD DECK</button><button class="btn" id="reset">NEW DYNASTY</button>`:''}</div>
+    ${err?`<p class="mini" role="status" style="color:var(--lose);margin-top:10px">${esc(err)}</p>`:''}
     <p class="mini" style="margin-top:14px">Progress stays in this browser only.</p></div>`;
   m.classList.add('on');
   $('#driveChallenges').onclick=challengeMenu;
@@ -2445,7 +2462,7 @@ function dynastyStart(){
     $('#modal').classList.remove('on');$('#ticker').innerHTML='';go(null);return;
   }
   if(DYN.oppPlaybook)SG.registerAll(DYN.oppPlaybook);
-  if(save.activeBattle?.seed===DYN.seed){resumeBattle();return}
+  if(save.activeBattle?.seed===DYN.seed&&resumeBattle())return;
   registerSignatures();sanitizePlaybook(save.playbook);
   const AD=window.CallSheet.adapter;
   const opp=DYN.oppPlaybook?sanitizePlaybook(DYN.oppPlaybook):null;if(opp)SG.registerAll(opp);
@@ -2496,7 +2513,8 @@ function leagueScreen(){
 
 // ================================================================ start
 function resumeBattle(){
-  try{b=B.load(save.activeBattle.battle);b.headset=B.headsetSettings(save.settings.headset);b.coachingWindows=true}catch(e){err='Could not resume this battle: '+e.message;return}
+  try{b=B.load(save.activeBattle.battle);b.headset=B.headsetSettings(save.settings.headset);b.coachingWindows=true}
+  catch(e){save.activeBattle=null;writeSave();err='Saved game could not be resumed and was cleared.';if(!DYN)title();return false}
   for(const side of ['home','away']){
     const roster=DYN?DYN[side]?.roster:Ro.lineupPlayers(side==='home'?save.world?.userLineup:save.world?.programs[oppId()]?.lineup);
     if(roster)Ro.syncBattleUniforms(b,side,roster,DYN?'jerseyNumber':'number');
@@ -2504,6 +2522,7 @@ function resumeBattle(){
   req=b.pending;seen=b.log.length;staffFrom=b.log.length;staffRecaps=[];busy=false;sel={play:null,tac:[]};lastLook={};
   b._lastScore={...b.game.score};setWeather(b.weather);drawField();renderBug();setMarkers(null);
   $('#modal').classList.remove('on');$('#ticker').innerHTML='';if(!req&&b.game.status!=='final')go(null);else decide();
+  return true;
 }
 async function startGame(){
   const oid=oppId(),me=W.teamFor(save.team,save.playbook,save.world.userLineup),opp=W.teamFor(oid,save.world.programs[oid].playbook,save.world.programs[oid].lineup);

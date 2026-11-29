@@ -167,8 +167,14 @@ function loadPreset(pb,index){
   return [...new Set(changes)];
 
 }
-function deckAdvice(pb,lineup=null){
-  const {data:D,resolver:R}=root.CallSheet,off=lineup?.off||lineup;
+function deckAdvice(pb,lineup=null,side='off'){
+  const {data:D,resolver:R}=root.CallSheet;
+  if(side==='def'){
+    const calls=[...new Set([...pb.def.base,...pb.def.wrinkles])].map(id=>D.CALLS[id]).filter(Boolean);
+    const runBox=calls.filter(c=>c.box>=8).length,cov=calls.filter(c=>c.coverage==='zone'&&c.shell>=2).length,total=calls.length;
+    return{identity:total&&runBox/total>=.5?'Run-stuffing':total&&cov/total>=.5?'Coverage-first':'Balanced',warnings:[],suggestions:[]};
+  }
+  const off=lineup?.off||lineup;
   const plays=[...new Set([...pb.off.base,...pb.off.wrinkles])].map(id=>D.PLAYS[id]).filter(Boolean);
   const usable=plays.filter(p=>!off||!R.playBlocked(p,off)),warnings=[],suggestions=[];
   const cheap=p=>p.pass&&p.cost<=1&&!p.fourthOnly&&!p.thirdOnly;
@@ -478,6 +484,9 @@ function open(pb,{onSave=()=>{},onClose=()=>{},team=null,lineup=team?.lineup||nu
     <div class="de-save-actions"><button type="button" data-cancel>Cancel</button><button type="button" data-save>Save deck</button></div></div>`;
   document.body.appendChild(dialog);
   const $=s=>dialog.querySelector(s),body=$('.de-body'),close=()=>{dialog.close();dialog.remove();onClose()};
+  const snapKey=d=>JSON.stringify({off:d.off,def:d.def,reserve:d.reserve,signatures:d.signatures,reserveSignatures:d.reserveSignatures,deckPresets:d.deckPresets});
+  const initialSnap=snapKey(draft),isDirty=()=>snapKey(draft)!==initialSnap;
+  let handCacheKey='',handCache=[];
   const status=(msg,error=false)=>{const el=$('[data-deck-status]');el.textContent=msg;el.dataset.error=String(error)};
   const cardName=(id)=>P.cardDef(id)?.name||id;
   const titleOf={wrinkles:'Plays',tactics:'Tactics',base:'Base calls',signatures:'Signatures'};
@@ -542,9 +551,13 @@ function open(pb,{onSave=()=>{},onClose=()=>{},team=null,lineup=team?.lineup||nu
       const rows=ownedRows(deck[category],reserve[category]);
       list=rows.length?`<div class="de-grid">${rows.map(r=>tile(r.id,r.inDeck,r.owned)).join('')}</div>`:`<p class="de-banner">You don’t own any ${adjective} ${titleOf[category].toLowerCase()} yet.</p>`;
     }
-    const plan=previewPlan(draft,side,planKey,maxStored),spec=GAME_PLANS[side][planKey],advice=deckAdvice(draft,lineup);
+    const plan=previewPlan(draft,side,planKey,maxStored),spec=GAME_PLANS[side][planKey],advice=deckAdvice(draft,lineup,side);
     const ready=root.CallSheet.evolution?.ready(draft,{lineup})||[];
-    body.innerHTML=help+(presetChanges.length?`<aside class="de-banner" data-preset-repair><b>Preset repairs</b><ul>${presetChanges.map(note=>`<li>${esc(note)}</li>`).join('')}</ul>Save deck to keep these selections and update the repaired preset.</aside>`:'')+list+(lineup?.off&&lineup?.def?`<section><button type="button" data-hand-test aria-expanded="${showHands}" aria-controls="de-hand-report">Test ten third-and-seven ${side==='def'?'defensive ':''}hands</button><div id="de-hand-report" ${showHands?'':'hidden'}>${showHands?thirdDownHTML(thirdDownHands(pb,draft,lineup,team,side,practiceFilm,useFilm),side):''}</div></section>`:'')+`<details data-more-options ${moreOpen?'open':''}><summary>More deck options${ready.length?' · '+ready.length+' ready to evolve':''}</summary>
+    if(showHands){
+      const hk=JSON.stringify([draft.off,draft.def,side,useFilm]);
+      if(hk!==handCacheKey){handCache=thirdDownHands(pb,draft,lineup,team,side,practiceFilm,useFilm);handCacheKey=hk}
+    }
+    body.innerHTML=help+(presetChanges.length?`<aside class="de-banner" data-preset-repair><b>Preset repairs</b><ul>${presetChanges.map(note=>`<li>${esc(note)}</li>`).join('')}</ul>Save deck to keep these selections and update the repaired preset.</aside>`:'')+list+(lineup?.off&&lineup?.def?`<section><button type="button" data-hand-test aria-expanded="${showHands}" aria-controls="de-hand-report">Test ten third-and-seven ${side==='def'?'defensive ':''}hands</button><div id="de-hand-report" ${showHands?'':'hidden'}>${showHands?thirdDownHTML(handCache,side):''}</div></section>`:'')+`<details data-more-options ${moreOpen?'open':''}><summary>More deck options${ready.length?' · '+ready.length+' ready to evolve':''}</summary>
     <p>Each series, draw up to ${D.RULES.wrinkleRow} extra plays and ${D.RULES.tacticHand} tactics. Base calls are always available. Special-teams tactics trigger in their own situations instead of being drawn.</p>
     ${side==='off'?openingScriptHTML(deck,lineup):''}
     ${comboPlanHTML(deck,side)}
@@ -554,7 +567,7 @@ function open(pb,{onSave=()=>{},onClose=()=>{},team=null,lineup=team?.lineup||nu
 ${spec?(plan?`<div data-plan-preview><p><b>${spec.name}</b> · ${spec.edge}</p><p><b>Tradeoff:</b> ${spec.cost}</p><p><b>Base:</b> ${cardNames(plan.deck.base)}<br><b>Play draws:</b> ${cardNames(plan.deck.wrinkles)}<br><b>Tactic draws:</b> ${cardNames(plan.deck.tactics)}${side==='off'?`<br><b>Opener:</b> ${plan.deck.openingScript?cardNames([plan.deck.openingScript]):'Normal draw'}`:''}</p>
 <p class="de-muted">${plan.reserve.wrinkles.length} play copies and ${plan.reserve.tactics.length} tactic copies will stay out of the deck. All signatures stay as they are.</p>
 ${plan.storageBlock?`<small>This build would leave out more than ${maxStored} ${plan.storageBlock==='wrinkles'?'plays':'tactics'}. Keep more copies in the deck by choosing cards yourself.</small>`:'<button type="button" data-plan-apply>Use this build</button><small>You can adjust it before you save.</small>'}</div>`:'<p>This build needs cards that are missing from your collection or do not fit the current limits. Your deck is unchanged.</p>'):''}</details>
-<details data-deck-advice ${advancedOpen?'open':''}><summary>Deck advice &amp; presets</summary><h3>${esc(advice.identity)} · your offensive identity</h3><p class="de-muted">${lineup?'Advice uses your current lineup.':'Personnel advice appears when a lineup is available.'} These are suggestions, not automatic changes.</p>${advice.warnings.map(x=>`<p>${esc(x)}</p>`).join('')}${advice.suggestions.map(x=>`<p class="de-muted">${esc(x)}</p>`).join('')}
+<details data-deck-advice ${advancedOpen?'open':''}><summary>Deck advice &amp; presets</summary><h3>${esc(advice.identity)} · your ${adjective} identity</h3><p class="de-muted">${lineup?'Advice uses your current lineup.':'Personnel advice appears when a lineup is available.'} These are suggestions, not automatic changes.</p>${advice.warnings.map(x=>`<p>${esc(x)}</p>`).join('')}${advice.suggestions.map(x=>`<p class="de-muted">${esc(x)}</p>`).join('')}
 <label>Preset name<input id="deckPresetName" maxlength="40" placeholder="Power run, Balanced, Two-minute…"></label><button type="button" data-preset-save>Save current selections as preset</button>
 <p class="de-muted">Presets include offense and defense. Changes are kept only when you choose Save deck. Reusing a name replaces that preset.</p>
 ${(draft.deckPresets||[]).map((p,i)=>`<div><b>${esc(p.name)}</b> <button type="button" data-preset-load="${i}">Load ${esc(p.name)}</button> <button type="button" data-preset-delete="${i}" aria-label="Delete preset ${esc(p.name)}">Delete</button></div>`).join('')}</details>
@@ -565,6 +578,7 @@ ${ready.map(r=>`<section><h3>Ready to evolve · ${esc(P.cardDef(r.rootId).name)}
 
     </details>`;
     $('#deckPresetName').value=presetName;body.scrollTop=prevScroll;
+    $('[data-save]').textContent=isDirty()?'Save changes':'Save deck';
     if(focus){const el=$(focus);el?.focus({preventScroll:true})}
   }
   const at=(sel,id)=>sel+'="'+String(id).replace(/["\\]/g,'\\$&')+'"]';

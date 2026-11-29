@@ -213,3 +213,24 @@ test('installWeek records lastInstallPayoff and pregame swap is reversible and l
   assert.equal(cg.applyPregameSwap().ok,false);
   cs.activeBattle=null;
 });
+
+test('normalizeCallSheet repairs bad base calls without wiping collection and fourthRequest explains recommendations',async()=>{
+  const env=await engine(410),cg=globalThis.DynastyCardGameDay;
+  cg.enable();
+  const cs=env.universe.callSheet;
+  cs.playbook.mastery.inside_zone=12;
+  cs.playbook.off.base[0]='removed_card_from_old_version';
+  env.normalizeUniverse();
+  assert.equal(new Set(cs.playbook.off.base).size,4,'base calls repaired to 4 distinct valid cards');
+  assert.equal(cs.playbook.mastery.inside_zone,12,'existing mastery is preserved when repairing base calls');
+
+  const b=B.create({home:Ro.preset('aerial'),away:Ro.preset('ground'),user:'home',mode:'snap',control:'offense',seed:'v39-4th'});
+  B.advance(b);
+  b.pending=null;b.snap=null;
+  Object.assign(b.game,{possession:'home',period:2,clock:500,down:4,distance:2,fieldPosition:30,score:{home:7,away:7}});
+  const req=B.advance(b);
+  assert.equal(req.kind,'fourth');
+  assert.ok(typeof req.reason==='string'&&req.reason.length>5,'fourthRequest includes a plain-language reason');
+  assert.throws(()=>B.submit(b,{choice:'field_goal'}),/Choose go, punt or field_goal/);
+  assert.equal(b.pending?.kind,'fourth','invalid fourth choice keeps b.pending intact');
+});
