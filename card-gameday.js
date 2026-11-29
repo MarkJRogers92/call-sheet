@@ -30,19 +30,21 @@ function normalizeCardPlaybook(pb,maxSignatures=3){
   const legal=(id,side,tactic)=>{const table=tactic?D?.TACTICS:side==='off'?D?.PLAYS:D?.CALLS;return table&&Object.hasOwn(table,id)&&table[id].side===side&&!table[id].signature};
   const deck=(d,side)=>({base:ids(d?.base,4).filter(id=>legal(id,side,false)),wrinkles:ids(d?.wrinkles,40).filter(id=>legal(id,side,false)),tactics:ids(d?.tactics,40).filter(id=>legal(id,side,true)),
     ...(typeof d?.comboPlan?.id==='string'&&typeof d.comboPlan.play==='string'?{comboPlan:{id:d.comboPlan.id,play:d.comboPlan.play}}:{})});
-  const opener=pb.off?.openingScript;
+  const opener=pb.off?.openingScript,rawBase={off:pb.off?.base,def:pb.def?.base};
   pb.off=deck(pb.off,'off');pb.def=deck(pb.def,'def');
   if(D?.canScriptOpener(pb.off,opener))pb.off.openingScript=opener;
   for(const side of ['off','def']){
     const d=pb[side],table=side==='off'?D?.PLAYS:D?.CALLS,defaults=D?.DEFAULT_DECKS?.[side]?.base||[];
     const unique=[];
     for(const id of d.base)if(!unique.includes(id))unique.push(id);
-    for(const id of defaults)if(unique.length<4&&legal(id,side,false)&&!unique.includes(id))unique.push(id);
-    if(table&&unique.length===4&&!unique.some(id=>table[id]?.cost===0&&!table[id]?.needs)){
-      const freeDef=defaults.find(id=>legal(id,side,false)&&table[id]?.cost===0&&!table[id]?.needs&&!unique.includes(id));
-      if(freeDef)unique[3]=freeDef;
+    if(Array.isArray(rawBase[side])&&rawBase[side].length===4&&unique.length>=1){
+      for(const id of defaults)if(unique.length<4&&legal(id,side,false)&&!unique.includes(id))unique.push(id);
+      if(table&&unique.length===4&&!unique.some(id=>table[id]?.cost===0&&!table[id]?.needs)){
+        const freeDef=defaults.find(id=>legal(id,side,false)&&table[id]?.cost===0&&!table[id]?.needs&&!unique.includes(id));
+        if(freeDef)unique[3]=freeDef;
+      }
+      d.base=unique;
     }
-    d.base=unique;
   }
   if([pb.off,pb.def].some(d=>new Set(d.base).size!==4))return null; // invalid base sheets reset rather than crash on the next draw
   pb.reserve=Object.fromEntries(['off','def'].map(side=>[side,{wrinkles:ids(pb.reserve?.[side]?.wrinkles,CALL_SHEET_RESERVE_LIMIT).filter(id=>legal(id,side,false)),tactics:ids(pb.reserve?.[side]?.tactics,CALL_SHEET_RESERVE_LIMIT).filter(id=>legal(id,side,true))}]));
