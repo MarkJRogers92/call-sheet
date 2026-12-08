@@ -27,6 +27,7 @@
 .rc-tb-btn.is-on{border-color:#5fd39a;color:#c9ffe2;background:#122a21}
 .rc-modal-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:16px;align-items:start}
 .rc-modal-col{display:grid;gap:12px;min-width:0}
+.rc-modal-col .cs-pcard-face{align-self:start}
 #recruitDialogBody:has(.recruit-race-card) .rc-fallback-race{display:none}
 
 /* Fog-honest Scouting Domain Range Bars */

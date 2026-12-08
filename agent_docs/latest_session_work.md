@@ -1,5 +1,9 @@
 # Latest session work
 
+## v0.43.0
+
+Expanded `#recruitDialog` into a `1240px` × `92dvh` 2-column NCAA-style Scouting Center popup with a sticky hero header, 1-click `.rc-modal-toolbar` (`Add to Board`, `Quick Film`, `Full Evaluation`), fog-honest `0–100` scouting range tracks (`.sd-track`), a 5-step Recruiting Stage Stepper (`Open → Top 5 → Top 3 → Finalist → Committed`), Top 5 team-colored bar charts with school logos, inline SVG interest sparklines (`.rc-sparkline`), and diverging pitch grade bars (`A+`–`D`). Added `Popup Board` mode (`[data-rw-popup-toggle]`) for a 2-column board that opens the Scouting Center on click, plus 1-click `Scout ↗` buttons and visual interest bars on prospect cards.
+
 ## v0.42.0
 
 Consolidated `#scorebar` secondary modals into `#matchHubBtn` + tabbed Match Hub dialog (`Combos`, `Game Card`, `Visitors`); compressed Quick Call Sheet pre-snap clutter into `.quick-read-strip` + `.quick-brief-fold` and streamlined Quick Call cards with `.quick-pips` and card-deal stagger; upgraded `SliceFX` stadium Web Audio (`DynamicsCompressorNode`, `S.brass`, `S.cardDeal`, `S.bigHit`) and `.stage-impact` micro-zoom on sacks/turnovers/20+ yd plays; unified Front Office rail/setup/Deck Room visual tokens (`Barlow Condensed` + Midnight & Brass); replaced upscaled setup logos with crisp Meshy helmet + native 32px crest medallions (`.setup-program-medallion`); and added the 15-second `Quick Huddle` (`.cpn-quick-week`) on `This Week`.

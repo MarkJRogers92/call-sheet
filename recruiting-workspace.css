@@ -76,9 +76,9 @@
 @media(max-width:700px){.recruit-mode-buttons button{min-width:0}.recruit-class-views button{font-size:11px}.rw-budget{font-size:10px}}
 
 /* v0.43.0 Popup-First Board Mode & NCAA Card Cues */
-.recruit-workspace.is-popup-mode{grid-template-columns:minmax(210px,250px) minmax(0,1fr)}
+html.bi-brand #recruiting .recruit-workspace.is-popup-mode,.recruit-workspace.is-popup-mode{grid-template-columns:minmax(200px,240px) minmax(0,1fr)!important}
 .recruit-workspace.is-popup-mode .recruit-workspace-dossier{display:none!important}
-.recruit-workspace.is-popup-mode .rw-card-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:8px;padding:10px;align-content:start}
+.recruit-workspace.is-popup-mode .rw-card-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;align-content:start}
 .recruit-workspace.is-popup-mode .rw-card-wrap{border:1px solid #223041;border-radius:10px;background:rgba(255,255,255,.02)}
 .rw-card-wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
 .rw-open-popup{margin:0 8px 0 2px;padding:5px 9px;border-radius:7px;border:1px solid #354a63;background:#131d29;color:#f7d47c;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}

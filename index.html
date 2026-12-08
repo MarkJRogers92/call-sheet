@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta name="call-sheet-build" content="41d9d3e6ec06"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="assets/call-sheet-icon-192.png"><link rel="apple-touch-icon" href="assets/call-sheet-icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a1212"><title>Call Sheet v0.42.0</title><style>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a1212"><title>Call Sheet v0.43.0</title><style>
 :root{
   --bg:#0e1116;--panel:#151a22;--panel2:#1b2230;--line:#2a3444;--text:#edf1f7;--muted:#96a3b7;
   --accent:#d6e2ff;--accent2:#8fb1ff;--good:#77d6a3;--warn:#f3ca78;--bad:#ef8f92;
@@ -736,6 +736,7 @@ tbody tr:hover{background:rgba(115,168,255,.04)}
 .rc-tb-btn.is-on{border-color:#5fd39a;color:#c9ffe2;background:#122a21}
 .rc-modal-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:16px;align-items:start}
 .rc-modal-col{display:grid;gap:12px;min-width:0}
+.rc-modal-col .cs-pcard-face{align-self:start}
 #recruitDialogBody:has(.recruit-race-card) .rc-fallback-race{display:none}
 
 /* Fog-honest Scouting Domain Range Bars */
@@ -867,9 +868,9 @@ tbody tr:hover{background:rgba(115,168,255,.04)}
 @media(max-width:700px){.recruit-mode-buttons button{min-width:0}.recruit-class-views button{font-size:11px}.rw-budget{font-size:10px}}
 
 /* v0.43.0 Popup-First Board Mode & NCAA Card Cues */
-.recruit-workspace.is-popup-mode{grid-template-columns:minmax(210px,250px) minmax(0,1fr)}
+html.bi-brand #recruiting .recruit-workspace.is-popup-mode,.recruit-workspace.is-popup-mode{grid-template-columns:minmax(200px,240px) minmax(0,1fr)!important}
 .recruit-workspace.is-popup-mode .recruit-workspace-dossier{display:none!important}
-.recruit-workspace.is-popup-mode .rw-card-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:8px;padding:10px;align-content:start}
+.recruit-workspace.is-popup-mode .rw-card-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;align-content:start}
 .recruit-workspace.is-popup-mode .rw-card-wrap{border:1px solid #223041;border-radius:10px;background:rgba(255,255,255,.02)}
 .rw-card-wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
 .rw-open-popup{margin:0 8px 0 2px;padding:5px 9px;border-radius:7px;border:1px solid #354a63;background:#131d29;color:#f7d47c;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}
@@ -4186,7 +4187,7 @@ select{min-width:44px}
       </section>
     </div>
 
-    <footer class="title-footer"><span id="titleStatus" role="status">Checking save slots…</span><b data-title-version>v0.42.0</b></footer>
+    <footer class="title-footer"><span id="titleStatus" role="status">Checking save slots…</span><b data-title-version>v0.43.0</b></footer>
   </div>
 </section>
 
@@ -4213,7 +4214,7 @@ select{min-width:44px}
   <header class="topbar">
     <div>
       <div class="eyebrow">COLLEGE FOOTBALL UNIVERSE</div>
-      <h1>Dynasty Lab <span data-app-version>v0.42.0</span></h1>
+      <h1>Dynasty Lab <span data-app-version>v0.43.0</span></h1>
     </div>
     <div class="header-actions">
       <select id="userTeam" aria-label="Controlled program"></select>
@@ -14890,7 +14891,7 @@ var esc=(typeof globalThis!=='undefined'&&globalThis.DynastyEscape)||function(x)
 'use strict';
 const EMBEDDED_SCHOOLS=globalThis.DynastySchools;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APP_VERSION='0.42.0';
+const APP_VERSION='0.43.0';
 const POS=['QB','RB','WR','TE','OT','OG','C','EDGE','DT','LB','CB','S','K','P'];
 const POS_COUNTS={QB:4,RB:5,WR:10,TE:5,OT:7,OG:6,C:3,EDGE:7,DT:7,LB:8,CB:8,S:7,K:2,P:2};
 const FIRST=['Marcus','Darius','Eli','Jordan','Devin','Trevor','Mason','Jamal','Evan','Aaron','Tyler','Carter','Malik','Isaiah','Noah','Caleb','Andre','Micah','Dante','Logan','Xavier','Bryce','Miles','Cole','Jaylen','Cam','Roman','Nico','Zion','Trey','Dominic','Rashad','Gavin','Khalil','Luke','Jalen','Emmett','Malachi','Aiden','Alex','Amari','Andrew','Anthony','Antonio','Armani','Ashton','Austin','Avery','Bennett','Blake','Brady','Brandon','Brayden','Brennan','Brock','Bryson','Cade','Caden','Calvin','Cameron','Carson','Cedric','Chase','Christian','Cody','Colby','Collin','Connor','Corey','Damian','Damon','Daniel','Davion','Dawson','Deandre','Demarcus','Derek','Desmond','Dillon','Drew','Dylan','Elijah','Ethan','Ezra','Garrett','Grady','Graham','Grant','Hayden','Hunter','Ian','Isaac','Jabari','Jace','Jackson','Jacob','Jaden','Jake','Jamar','Jameson','Jared','Jarrett','Javon','Jaxon','Jay','Jermaine','Jesse','Joel','Jonah','Josiah','Julian','Justin','Kaden','Kai','Kamari','Keegan','Keenan','Kendall','Kendrick','Kevin','Kobe','Kyle','Kyler','Lamar','Landon','Lane','Lawrence','Leon','Levi','Lincoln','Lucas','Marco','Mario','Mateo','Matthew','Maurice','Max','Myles','Nate','Nathan','Nolan','Omar','Owen','Parker','Patrick','Preston','Quentin','Quincy','Reggie','Riley','Ryan','Sam','Sean','Seth','Shane','Silas','Solomon','Spencer','Sterling','Terrell','Theo','Tobias','Travis','Tristan','Troy','Tucker','Tyrese','Victor','Wade','Walker','Wes','Wyatt','Zach','Zane','Andres','Diego','Rafael','Tevita','Sione','Manu','Keoni','Kenji','Darnell'];

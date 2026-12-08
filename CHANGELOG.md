@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.43.0 — NCAA-style Recruiting visual overhaul & expanded Scouting Center popup
+
+- **Expanded 2-column Scouting Center modal (`#recruitDialog`):** Expanded the recruit popup to `min(1240px, calc(100vw - 28px))` and `92dvh` with a sticky team-colored hero header, a 1-click `.rc-modal-toolbar` (`Add to Board` / `On Board`, `Quick Film`, `Full Evaluation`), and a 2-column dashboard layout (`.rc-modal-grid`) pairing Scouting/Identity on the left with Recruiting Battle/Pitch/War Room on the right.
+- **NCAA-style charts & visual bars:** Added fog-honest `0–100` uncertainty range tracks (`.sd-track`) on Scouting Domains, a 5-step Recruiting Stage Stepper (`Open` → `Top 5` → `Top 3` → `Finalist` → `Committed`), a Top 5 team-colored horizontal bar chart with school crests and `YOU` badge, an inline SVG weekly interest sparkline (`.rc-sparkline`), and diverging pitch grade bars (`A+`–`D` pills) in `Your Pitch`.
+- **Popup-first Board mode & prospect card cues:** Added a `Popup Board` toggle (`[data-rw-popup-toggle]`) in Recruiting Mode that expands the prospect list into a 2-column card grid and opens the expanded Scouting Center popup on click; added 1-click `Scout ↗` buttons (`.rw-open-popup`) on desktop cards, visual interest bars (`.rw-interest-bar`), position pills, and a bold `Open Scouting Center ↗` dossier CTA.
+
 ## v0.42.0 — HUD compression, stadium audio & impact, unified branding, logo medallions, and Quick Saturday Huddle
 
 - **Battle HUD & Quick Call Sheet compression:** Consolidated `#visitorsBtn`, `#comboBookBtn`, and `#goalsBtn` into a single `#matchHubBtn` opening a tabbed **Match Hub** dialog (`Combos`, `Game Card`, `Visitors`); merged pre-snap Quick Call Sheet text clutter into a single `.quick-read-strip` (`#quickClue` + confirmed look chips) plus a collapsible `Coach's notes` drawer (`.quick-brief-fold`); streamlined Quick Call cards into a 4-tier layout (title/CMD, chalkboard SVG, unified `.quick-pips` row, actor/1-line aim/forecast + compact mastery bar) with card-deal stagger animations.
