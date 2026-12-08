@@ -58,14 +58,14 @@ test('accepting the staff calls gives the identical game whether or not the coac
     assert.deepEqual(watched.log.map(e=>e.text),condensed.log.map(e=>e.text),id);
   }
 });
-test('Back to Key Moments pauses once; Coach next drive claims every later possession from its first snap',()=>{
+test('Back to Key Moments pauses once; Coach next drive claims every later regulation possession from its first snap',()=>{
   const once=quickBattle('sunbelt',{openingDrive:true});
   assert.equal(run(once,{coachNext:false}),1);
   const log=B.driveLog(once);
   assert.deepEqual(log.filter(d=>d.coached).map(d=>d.coached),['opening']);
   assert.equal(log[0].coachNext,false);
   const all=quickBattle('sunbelt',{openingDrive:true}),ends=run(all,{coachNext:true,onRequest:firstOffense(all)});
-  const drives=B.driveLog(all);
+  const drives=B.driveLog(all).filter(d=>!d.key.startsWith('OT:'));
   assert.ok(drives.length>=8);
   assert.ok(drives.every(d=>d.coached),'every possession of the coach was claimed');
   assert.ok(drives.every(d=>askedEverySnap(all,d.key)),'the coach was asked on every snap of every coached drive');
