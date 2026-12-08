@@ -35,7 +35,7 @@ function sheet(role,tactics,command=5){
   b.pending.options=(role==='off'?B.offOptions:B.defOptions)(b,'home');
   const el={classList:{add:noop,remove:noop}};
   const ctx=vm.createContext({B,D,R,b,req:b.pending,sel:{play:null,tac:[]},busy:false,err:'',
-    readMode:'auto',S:{init:noop,chime:noop,tick:noop,error:noop},FX:{shake:noop},
+    readMode:'auto',S:{init:noop,chime:noop,tick:noop,cardSelect:noop,error:noop},FX:{shake:noop},
     document:{activeElement:null},$:()=>el,teamOf:side=>b.teams[side],refresh:noop,renderHand:noop,
     writeSave:noop,clearGlow:noop,wideCamera:noop,scoutLabels:{coverage:'coverage',pressure:'rush',shell:'safety shell',family:'play family',protection:'extra blockers'},present:async()=>{},decide:noop});
   const names=['choosePlay','selectedTactics','tacticBlock','retainCallTactics','snapChoice','selCost','tacticClick','beginPlayback','go'];

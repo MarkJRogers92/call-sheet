@@ -2682,7 +2682,7 @@ function normalizeCallSheet(u){
     const deckIds=[...(pb.off?.base||[]),...(pb.off?.wrinkles||[]),...(pb.def?.base||[]),...(pb.def?.wrinkles||[])];
     const byName=new Map(deckIds.map(id=>[CS.packs.cardDef(id)?.name,id]).filter(([n])=>n));
     const chips=fit.plays.slice(0,3).map(name=>{
-      const id=byName.get(name),def=id&&CS.packs.cardDef(id),svg=def?CS.playbookUI.diagramSVG(id,def):'';
+      const id=byName.get(name),def=id&&CS.packs.cardDef(id),svg=def?(CS.playbookUI?.diagramSVG(id,def)||''):'';
       return `<span class="cs-fit-chip">${svg}<b>${escH(name)}</b></span>`;
     }).join('');
     const grade=fit.bonus>=2?'A+ Scheme Fit':fit.bonus>=1?'Strong Fit':'Playbook Fit';

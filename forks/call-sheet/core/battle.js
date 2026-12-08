@@ -1442,7 +1442,9 @@ function restoreCommitted(b,side,committed,role='def'){
   }
   // Older mid-snap saves lack a receipt. Recover the exact card identity
   // from its actual destination; never remove an unrelated discard.
-  const h=b.hands[side],piles=b.piles[side][role],call=(role==='off'?D.PLAYS:D.CALLS)[committed.play];
+  const h=b.hands[side];
+  if(!h)return; // Pack tryouts run a scrimmage without spending cards or Command.
+  const piles=b.piles[side][role],call=(role==='off'?D.PLAYS:D.CALLS)[committed.play];
   const restore=(id,pile,hand)=>{const i=pile.lastIndexOf(id);if(i>=0){pile.splice(i,1);hand.push(id);b.box[side].cardsPlayed--}};
   if(call&&!b.decks[side][role].base.includes(call.id))restore(call.id,call.trick?b.exhausted[side]:piles.wrinkle.discard,h.wrinkles);
   const prior=b.seriesSnap?b.log.filter(e=>e.type==='snap').slice(-b.seriesSnap):[];

@@ -225,7 +225,7 @@ test('on the same third-and-two read a mobile QB has a better keeper and neither
 test('a repeatable Quick Out can set up the drawn double move on the actual call sheet',()=>{
   const P=require('../forks/call-sheet/core/packs'),book=P.newPlaybook();
   P.setOpeningScript(book,'out_and_up');
-  const b=B.create({home:{...Ro.preset('aerial'),decks:P.decksOf(book)},away:Ro.preset('tempo'),user:'home',control:'both',mode:'snap',seed:'route-57'});
+  const b=B.create({home:{...Ro.preset('aerial'),decks:P.decksOf(book)},away:Ro.preset('tempo'),user:'home',control:'both',mode:'snap',seed:'route-643'});
   B.advance(b);B.setGrouping(b,'home','11');
   const play=(battle,id)=>{
     const start=battle.log.length;
@@ -296,7 +296,7 @@ test('earlier books receive one stored Out-and-Up without changing a customized 
 test('Quick Calls retain a prepared double move in two-down territory and show each grouping’s own count',()=>{
   const P=require('../forks/call-sheet/core/packs'),book=P.newPlaybook();
   P.setOpeningScript(book,'out_and_up');
-  const b=B.create({home:{...Ro.preset('aerial'),decks:P.decksOf(book)},away:Ro.preset('tempo'),user:'home',control:'both',mode:'snap',seed:'route-57'});
+  const b=B.create({home:{...Ro.preset('aerial'),decks:P.decksOf(book)},away:Ro.preset('tempo'),user:'home',control:'both',mode:'snap',seed:'route-643'});
   B.advance(b);B.setGrouping(b,'home','11');
   for(let i=0;i<2;i++)B.submit(b,{type:'call',play:'quick_out',read:'primary',tactics:[]});
   const catches=b.log.filter(e=>e.play==='quick_out'&&e.completed);
