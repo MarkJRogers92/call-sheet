@@ -348,7 +348,7 @@ test('startup view capture before recruits render stays browseable and explicit 
   classList:{toggle(){},contains:key=>key==='target'&&r.targeted},
   querySelector:selector=>selector==='[data-recruit]'?{dataset:{recruit:r.id},textContent:r.name}:selector.startsWith('[data-label=')?{innerText:'',children:[],querySelector:()=>null}:null
  }));
- const shell={innerHTML:'',dataset:{},querySelector:()=>null,querySelectorAll:()=>[]};
+ const shell={innerHTML:'',classList:classes,dataset:{},querySelector:()=>null,querySelectorAll:()=>[]};
  const elements={'#rwSwitch':{},'#rwFilters':{firstElementChild:{}},'#recruitWorkspace':shell,'.rw-card-list':{scrollTop:0},'[data-rw-budget]':{},'#rwSearch':{},
   '#recruiting':{classList:classes,querySelector:selector=>selector===':scope > .section-head'?{}:selector===':scope > .table-wrap'?{classList:classes}:null}};
  const context={document:{querySelector:selector=>elements[selector]||null,querySelectorAll:selector=>selector==='#recruitBody tr'&&rowsReady?rows:[],activeElement:{dataset:{}},addEventListener(){}},
