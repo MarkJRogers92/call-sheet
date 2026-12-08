@@ -463,6 +463,25 @@ function renderBug(st=sitNow(),score=b.game.score){
       goalsBtn.classList.toggle('armed',done>=2);
     }
   }
+  const visBtn=$('#visitorsBtn');
+  if(visBtn&&b){
+    const vis=b.visitors||[],imp=vis.filter(v=>(v.hits||0)>0).length;
+    visBtn.hidden=!vis.length||!req||req.kind!=='snap';
+    if(vis.length){
+      visBtn.textContent=imp?`★ ${imp}/${vis.length} Impressed`:`★ ${vis.length} Visitor${vis.length===1?'':'s'}`;
+      visBtn.classList.toggle('impressed',imp>0);
+    }
+  }
+  const mbar=$('#momentumBar');
+  if(mbar){
+    mbar.hidden=!b;
+    if(b){
+      mbar.style.setProperty('--home-c',teamOf('home').colors?.[0]||'#e5b53a');
+      mbar.style.setProperty('--away-c',teamOf('away').colors?.[0]||'#2a3b4f');
+      const fill=mbar.querySelector('.mb-home');
+      if(fill)fill.style.width=`${B.momentumShare(b)}%`;
+    }
+  }
 }
 const sitNow=()=>({down:b.game.down,distance:b.game.distance,field:b.game.fieldPosition,period:b.game.period,clock:b.game.clock,possession:b.game.possession});
 function hotHTML(){
@@ -1131,19 +1150,25 @@ function quickFeatureHTML(actor){
 function quickSheetHTML(view,detailsOpen){
   const opt=req.options,selected=opt.plays.find(p=>p.id===sel.play),cost=selCost();
   const diag=window.CallSheet?.playbookUI?.diagramSVG;
+  const masteryBar=window.CallSheet?.playbookUI?.masteryBarHTML;
   const cards=view.choices.map(c=>{
     const p=opt.plays.find(p=>p.id===c.id);
     const cardDef=p?.card;
     const fam=cardDef?.family||(cardDef?.pressure>0?'pressure':cardDef?.coverage||'tactic');
     const comboHit=!p?.blocked&&cardDef&&B.comboRead(b,req,cardDef);
+    const edges=cardDef?B.cardProgramEdges(b,req,cardDef):[];
+    const watchers=B.visitorMatchesCard(b,c.id);
     const prefix=c.aim?c.aim+'. ':'';
     const detail=prefix&&c.detail.startsWith(prefix)?c.detail.slice(prefix.length):c.detail;
     const badge=c.badge?`<em class="quick-badge ${/COMBO|CMD IF/.test(c.badge)?'sequence-ready':''}">${esc(c.badge)}</em>`:'';
     const comboPip=comboHit?`<span class="quick-combo-pip">⚡ ${esc(comboHit.name)}</span>`:'';
+    const visPip=watchers.length?`<span class="quick-visitor-pip">★ ${watchers[0].stars}★ ${esc(watchers[0].pos)} WATCHING</span>`:'';
+    const edgeRow=edges.length?`<div class="quick-edge-row">${edges.map(e=>`<span class="quick-edge-chip" title="${esc(e.src)}">${esc(e.short)}</span>`).join('')}</div>`:'';
     const actor=c.actor?`<span class="quick-actor">${c.actor.kind==='runner'?'Ball carrier':'Target'} · ${esc(c.actor.name)}</span>`:'';
     const tradeoff=c.tradeoff?`<span class="quick-tradeoff">${esc(c.tradeoff)}</span>`:'';
     const svgArt=diag&&cardDef?diag(c.id,cardDef):'';
-    return `<button type="button" class="quick-choice" data-quick-call="${esc(c.id)}" data-fam="${esc(fam)}" aria-pressed="${c.id===sel.play}"><span class="quick-choice-title"><b>${esc(c.label)}</b><small>${p.cost} CMD</small></span>${svgArt}${comboPip}${actor}${c.aim?`<span class="quick-aim">${esc(c.aim)}</span>`:''}${tradeoff}${quickEstimateHTML(c.forecast)}${badge}${c.forecast?'':`<span class="trade">${esc(detail)}</span>`}</button>`;
+    const mBar=req.side===b.user&&masteryBar?masteryBar(save.playbook,c.id):'';
+    return `<button type="button" class="quick-choice" data-quick-call="${esc(c.id)}" data-fam="${esc(fam)}" aria-pressed="${c.id===sel.play}"><span class="quick-choice-title"><b>${esc(c.label)}</b><small>${p.cost} CMD</small></span>${svgArt}${comboPip}${visPip}${edgeRow}${actor}${c.aim?`<span class="quick-aim">${esc(c.aim)}</span>`:''}${tradeoff}${quickEstimateHTML(c.forecast)}${badge}${c.forecast?'':`<span class="trade">${esc(detail)}</span>`}${mBar}</button>`;
   }).join('');
   const opener=opt.plays.find(p=>p.id===opt.openingScript);
   const tactics=selectedTactics().map(id=>D.TACTICS[id]?.name).filter(Boolean);
@@ -1302,6 +1327,8 @@ function renderHand(){
       el.insertAdjacentHTML('beforeend',`<span class="setup-ready sequence-ready">${combo.condition?'SETUP POSSIBLE':'SETUP READY'} · ${esc(comboEffect(combo))}</span>`);
       el.title=`${combo.name} · ${combo.reward}${combo.condition?' '+combo.condition:''}`;
     }
+    const watchers=B.visitorMatchesCard(b,p.id);
+    if(watchers.length)el.insertAdjacentHTML('beforeend',`<span class="quick-visitor-pip" style="margin-top:2px">★ ${watchers[0].stars}★ ${esc(watchers[0].pos)}</span>`);
     wirePlayCard(el,p);fanP.appendChild(el);
   });
   const cmd=document.createElement('div');cmd.className='cmd';
@@ -1445,6 +1472,29 @@ function openGoalsModal(){
 }
 if($('#comboBookBtn'))$('#comboBookBtn').onclick=()=>{if(!busy)openComboBook()};
 if($('#goalsBtn'))$('#goalsBtn').onclick=()=>{if(!busy)openGoalsModal()};
+function openVisitorsModal(){
+  if(!b?.visitors?.length)return;
+  const tc=teamOf(b.user).colors||['#234875','#d6b45e'];
+  const dialog=document.createElement('dialog');dialog.className='cs-hud-dialog';
+  dialog.innerHTML=`<h2>Visiting Recruits (${b.visitors.length})</h2>
+    <p class="mini">Execute their showcase plays (or big plays at their position) to impress them and earn postgame recruiting interest.</p>
+    <div class="cs-hud-list">${b.visitors.map((v,i)=>`<div class="visitor-row ${(v.hits||0)>0?'is-impressed':''}">
+      <canvas width="46" height="46" data-vis-idx="${i}"></canvas>
+      <div><strong>${esc(v.name)} · ${'★'.repeat(v.stars||3)} ${esc(v.pos)}</strong>
+      <small>Showcase plays: ${esc((v.playNames||[]).join(', ')||'Playbook fit')}</small>
+      <small>${v.hits>=2?'★ Max Impression (+3.0 interest)!':v.hits===1?'★ Impressed (+1.5 interest) · 1 more for max':'Waiting for a showcase play (0/2)'}</small></div></div>`).join('')}</div>
+    <button type="button" class="btn" id="closeVisitors">Close</button>`;
+  document.body.appendChild(dialog);
+  for(const cv of dialog.querySelectorAll('canvas[data-vis-idx]')){
+    const v=b.visitors[Number(cv.dataset.visIdx)];
+    if(v)paintPortrait(cv,{id:v.id,name:v.name,pos:v.pos,portraitSeed:v.portraitSeed,number:v.stars||5},tc,46);
+  }
+  dialog.showModal();
+  dialog.querySelector('#closeVisitors').onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>dialog.remove());
+}
+if($('#visitorsBtn'))$('#visitorsBtn').onclick=()=>{if(!busy)openVisitorsModal()};
+window.CallSheet?.playbookUI?.wireCardTilt?.(document.body);
 
 function headsetInputs(){
   return B.HEADSET_RULES.map(({id,label})=>`<label><input type="checkbox" data-headset="${id}" ${save.settings.headset[id]?'checked':''}> ${esc(label)}</label>`).join('');
@@ -1774,6 +1824,9 @@ async function eventCallout(ev){
     await callout(ev.name,mine?'sequence-award small':'bad small',750,commandReward(ev));
   }else if(ev.type==='cooled'){
     await callout('COOLED OFF',mine?'cool small':'small',900,ev.name);
+  }else if(ev.type==='visitor'){
+    S.objectiveDone();PT.sparks(innerWidth/2,innerHeight*.44,'#ffd84d');
+    await callout('★ RECRUIT IMPRESSED!','sequence-award small',950,`${ev.name} (${ev.stars}★ ${ev.pos}) loved ${ev.playName}`);
   }
 }
 async function callout(text,cls='',ms=1000,sub=''){
@@ -1978,7 +2031,8 @@ function finalScreen(){
   $('#sheetToggle').hidden=true;$('#hand').classList.add('away');$('#hand').inert=true;$('#look').innerHTML='';renderBug();
   const won=b.game.score[b.user]>b.game.score[b.user==='home'?'away':'home'];
   if(DYN&&!b._recorded){
-    try{b._saved=HOST.record(JSON.parse(JSON.stringify(b.game)),B.duelTally(b),B.decidingMoments(b),B.callFilm(b),B.archivedDrive(b,[DYN.playbook,DYN.oppPlaybook]))}catch(e){b._saved={ok:false,error:e.message||String(e)}}
+    const visitorBuzz=(b.visitors||[]).filter(v=>(v.hits||0)>0).map(v=>({id:v.id,name:v.name,pos:v.pos,stars:v.stars,hits:v.hits,moments:v.moments||[]}));
+    try{b._saved=HOST.record(JSON.parse(JSON.stringify(b.game)),B.duelTally(b),B.decidingMoments(b),B.callFilm(b),B.archivedDrive(b,[DYN.playbook,DYN.oppPlaybook]),{visitorBuzz})}catch(e){b._saved={ok:false,error:e.message||String(e)}}
     if(!b._saved?.ok){
       const m=$('#modal');m.innerHTML=`<div class="mwrap"><p class="big red">RESULT NOT SAVED</p><p class="statline">${esc(b._saved?.error||'The result could not be recorded.')}</p><p>Your season and card rewards are unchanged. Retry to record this finished game.</p><button class="btn go" id="retryRecord">RETRY SAVE</button><button class="btn" id="leaveUnsaved">RETURN TO DYNASTY</button></div>`;
       m.classList.add('on');$('#retryRecord').onclick=()=>finalScreen();$('#leaveUnsaved').onclick=()=>HOST.close();return;
@@ -2005,16 +2059,27 @@ function finalScreen(){
   if(DYN&&!b._gamePack){b._gamePack=freezeReward(won);writeSave()} // older final, not yet opened
   const top=Object.values(b.players).filter(p=>p.side===b.user).sort((a,c)=>(c.passYds+c.rushYds*1.6+c.recYds*1.6+c.sacks*30+c.intDef*35)-(a.passYds+a.rushYds*1.6+a.recYds*1.6+a.sacks*30+a.intDef*35)).slice(0,3);
   const line=p=>[p.passAtt?`${p.comp}/${p.passAtt} · ${p.passYds} yds · ${p.passTD} TD`:'',p.rushAtt?`${p.rushAtt} car · ${p.rushYds} yds`:'',p.rec?`${p.rec} rec · ${p.recYds} yds`:'',p.sacks?`${p.sacks} sacks`:'',p.intDef?`${p.intDef} INT`:''].filter(Boolean).join(' · ');
+  const mvp=top[0],tally=B.duelTally(b),mvpTally=mvp?tally[mvp.id]:null,mvpLu=mvp?Object.values(b.teams[b.user].lineup.off).concat(Object.values(b.teams[b.user].lineup.def)).find(x=>x.id===mvp.id):null;
+  const goals=B.evaluateGameObjectives(b),goalsDone=goals.filter(g=>g.done).length;
+  const visImp=(b.visitors||[]).filter(v=>(v.hits||0)>0),readyEvo=EV.ready(save.playbook);
+  const honorsHTML=(mvp||goals.length||(b.visitors||[]).length||readyEvo.length)?`<div class="honors-grid">
+    ${mvp?`<div class="honor-card is-mvp"><span class="eyebrow">Game Ball MVP${b._breakout?.playerId===mvp.id?' · ⭐ Breakout':''}</span><div class="mvp-head"><canvas width="52" height="52" id="mvpPortrait"></canvas><div><strong>${esc(mvp.name)}</strong><small>${esc(mvp.role)}${mvpTally?` · ${mvpTally.w}–${mvpTally.l} duels`:''}</small></div></div><p>${esc(line(mvp)||'Key contributor')}</p></div>`:''}
+    ${goals.length?`<div class="honor-card"><span class="eyebrow">Coach's Game Card</span><strong>${goalsDone}/${goals.length} Objectives</strong><p>${goalsDone>=2?'Unlocked +1 Bonus Pack Choice!':'Complete 2+ next game for a bonus pack pick.'}</p></div>`:''}
+    ${(b.visitors||[]).length?`<div class="honor-card"><span class="eyebrow">Recruiting Buzz</span><strong>${visImp.length}/${b.visitors.length} Impressed</strong><p>${visImp.length?visImp.map(v=>`${esc(v.name)} (+${Math.min(3,v.hits*1.5)} int)`).join(', '):'Visitors left without a signature showcase.'}</p></div>`:''}
+    ${readyEvo.length?`<div class="honor-card"><span class="eyebrow">Playbook Evolution</span><strong>${readyEvo.length} Card${readyEvo.length===1?'':'s'} Ready</strong><p>Choose an evolution branch after opening your pack.</p></div>`:''}
+  </div>`:'';
   const m=$('#modal');
   m.innerHTML=`<div class="mwrap"><p class="big ${won?'gold':'red'}">${won?'VICTORY':'DEFEAT'}</p>
     <p class="statline">${esc(teamOf('home').short)} <b>${b.game.score.home}</b> — <b>${b.game.score.away}</b> ${esc(teamOf('away').short)}${DYN?'':` · record <b>${save.playbook.record.w}-${save.playbook.record.l}</b>`}</p>
     ${DYN?(b._saved?.ok?'<p class="statline" style="color:var(--win)">✓ SAVED TO YOUR SEASON</p>':`<p class="statline" style="color:var(--lose)">NOT SAVED: ${esc(b._saved?.error||'unknown error')}. Your season is unchanged.</p>`):''}
-    <div style="margin:14px 0">${top.map(p=>`<div class="statline" style="font-size:16px"><b>${esc(p.name)}</b> ${p.role} · ${esc(line(p))}</div>`).join('')}</div>
+    ${honorsHTML}
+    <div style="margin:10px 0">${top.slice(1).map(p=>`<div class="statline" style="font-size:15px"><b>${esc(p.name)}</b> ${p.role} · ${esc(line(p))}</div>`).join('')}</div>
     ${deciderHTML()}${coachedSnapReviewHTML()}${takeawayHTML()}${DYN?[b._saved?.protectionReview,b._saved?.runDefenseReview].filter(Boolean).map(review=>`<p class="statline">${esc(review)}</p>`).join(''):''}${driveLogHTML()}
     ${b.rivalry?(DYN?`<p class="statline">RIVALRY ${won?'WON':'LOST'}</p>`:`<div class="trophyWrap ${won?'won':''}">${trophyImg()}<p class="statline">${won?`<b>${esc(trophyName())}</b> ${save.world.trophy.holder==='user'?'stays':'comes'} home`:`${esc(specOf(oppId()).short)} keeps <b>${esc(trophyName())}</b>`}</p></div>`):''}
     ${milestoneHTML()}
     <button class="btn go" id="openPack">${b._breakout&&!b._breakoutResolved?'⭐ SEE THE BREAKOUT':won?(P.STAGE_PACKS?.[DYN?.stage]?`OPEN ${P.STAGE_PACKS[DYN.stage].title.toUpperCase()}`:b.rivalry?'OPEN RIVALRY PACK':'OPEN VICTORY PACK'):'OPEN FILM STUDY PACK'}</button>${bankButton()}</div>`;
   m.classList.add('on');
+  if(mvp&&mvpLu&&$('#mvpPortrait'))paintPortrait($('#mvpPortrait'),mvpLu,teamOf(b.user).colors,52);
   if(won){PT.confetti(220);S.fanfare()}else S.groan();
   const copy=m.querySelector('#copyDriveLog');if(copy)copy.onclick=()=>{
     const text=JSON.stringify(save.playtest||[],null,1);
@@ -2051,7 +2116,8 @@ async function revealCards(pack){
   const tc=b?.teams?.[b.user]?.colors||[],target=DYN?HOST.rewardContext().pursuit:null;
   const fit=P.packFit(save.playbook,pack.cards,{target,reserveLimit:DYN?500:Infinity});
   const slots=pack.cards.map(c=>{const s=document.createElement('div');s.className='slot';s.inert=true;s.innerHTML=`<div class="back" aria-hidden="true" style="${tc[0]?`--tb1:${esc(tc[0])};--tb2:${esc(tc[1]||tc[0])}`:''}">${DYN?esc(teamOf(b.user).short):'CALL<br>SHEET'}</div><div class="front"></div><div class="why"></div>`;
-    s.querySelector('.front').appendChild(card(c.id,{finish:null,teamColors:tc}));s.querySelector('.why').textContent=[c.why,target?.missing.includes(c.id)?'For your '+target.name+' album':''].filter(Boolean).join(' · ');rv.appendChild(s);return s});
+    const cDef=P.cardDef(c.id),targetHit=DYN?.targetPlays?.includes(cDef?.name);
+    s.querySelector('.front').appendChild(card(c.id,{finish:null,teamColors:tc}));s.querySelector('.why').textContent=[c.why,target?.missing.includes(c.id)?'For your '+target.name+' album':'',targetHit?'★ Fits a targeted recruit':''].filter(Boolean).join(' · ');rv.appendChild(s);return s});
   if(FX.reduce||FX.skipping)slots.forEach(s=>s.classList.add('flipped'));
   else await Promise.all(slots.map(async(s,i)=>{
     if(i)await FX.wait(i*55);
@@ -2655,7 +2721,7 @@ function dynastyStart(){
   const opp=DYN.oppPlaybook?sanitizePlaybook(DYN.oppPlaybook):null;if(opp)SG.registerAll(opp);
   const deckFor=side=>DYN.userSide===side?P.decksOf(save.playbook):(opp?P.decksOf(opp):null);
   b=B.create({coachingWindows:true,defensivePlan:'auto',openingDrive:B.headsetSettings(save.settings.headset).openingDrive,home:AD.battleTeam(DYN.home,deckFor('home'),DYN.program?.home),away:AD.battleTeam(DYN.away,deckFor('away'),DYN.program?.away),
-    classicSide:DYN.userSide,user:DYN.userSide,mode:save.settings.mode,control:save.settings.control,headset:save.settings.headset,seed:DYN.seed,weather:DYN.weather||'clear',rivalry:!!DYN.rivalry,rivalryPlan:DYN.rivalryPlan,conditions:DYN.conditions||null});
+    classicSide:DYN.userSide,user:DYN.userSide,mode:save.settings.mode,control:save.settings.control,headset:save.settings.headset,seed:DYN.seed,weather:DYN.weather||'clear',rivalry:!!DYN.rivalry,rivalryPlan:DYN.rivalryPlan,conditions:DYN.conditions||null,visitors:DYN.visitors||[]});
   b._trainingRates=DYN.trainingRates||{};
   setWeather(b.weather);seen=0;sel={play:null,tac:[]};err='';lastLook={};b._lastScore={home:0,away:0};
   drawField();renderBug();setMarkers(null);$('#ticker').innerHTML='';

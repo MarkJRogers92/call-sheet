@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.41.0 — Recruiting showcase visits, holographic cards, prep badges, and Game Ball honors
+
+- **Recruiting ↔ Gameplay showcase bridge:** Uncommitted recruits visiting for a home game now appear on your sideline (`★ Visitors` HUD pill + portrait modal), highlight matching plays on your Call Sheet (`★ WATCHING`), trigger live `★ RECRUIT IMPRESSED!` arcade callouts when executed, and earn real postgame recruiting interest (`+1.5` to `+3.0`) on return to Dynasty.
+- **Prospect chalkboard fit & sticky Recruiting Board:** Prospect dossiers and cards now display miniature chalkboard route/coverage thumbnails for the plays a recruit supercharges in your active playbook, a Playbook Fit Grade pill, and `★ Visiting Wk X` tags; the Recruiting Board dossier now stays pinned and scrollable beside the prospect list at `1440×900`.
+- **3D holographic card craft & mastery bars:** Added interactive pointer-driven 3D tilt and specular foil glare (`wireCardTilt`) on Rare, Legendary, Evolved, Signature, Legacy, Foil, and Gold cards (honoring `prefers-reduced-motion` and hover capability), plus compact evolution mastery progress bars (`masteryBarHTML`) on Quick Call cards and Deck Room/Collection cards.
+- **Broadcast momentum bar, prep edge badges & Game Ball honors:** Added a live team-colored momentum tug-of-war bar below the scorebar (`momentumShare`), surfaced labeled Weekly Prep/Scheme/Era badges (`PREP +1`, `SCHEME +1`, `ERA +0.5`) directly on Quick Call cards (`cardProgramEdges`), upgraded pack reveals with `★ Fits a targeted recruit` callouts, and overhauled the postgame screen into a **Game Ball & Honors** ceremony with MVP portrait, duel record, Game Card objective progress, and Recruiting Buzz.
+
 ## v0.40.0 — Chalkboard cards, Combo Radar, Game Card objectives, and Saturday Gauntlet
 
 - **Chalkboard card art & battle juice:** Shared mini chalkboard route, coverage, and tactic SVG diagrams across Quick Call cards, Deck Room, Collection, and reward packs; live Drive Heat pill and hot-stage border; post-play field chalk trail; ascending combo chain audio/spark payoffs (`COMBO ×N`); and immediate `#ticker` feedback on snap.

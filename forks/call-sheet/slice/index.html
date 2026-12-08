@@ -771,6 +771,38 @@ html.motion-reduced #hand .fan .card.dealt{animation:none!important}
 .cs-hud-item strong{display:block;font-size:14px;color:#fff3d1}
 .cs-hud-item small{display:block;font-size:12px;color:#b8c4d4;margin-top:2px}
 .gauntlet-stars{color:#ffd84d;font-size:18px;letter-spacing:2px}
+/* v0.41.0 Momentum bar, visitors, prep badges, mastery bars & Game Ball honors */
+.momentum-bar{position:relative;display:flex;height:5px;width:100%;background:var(--away-c,#2a3b4f);overflow:hidden;flex:none}
+.momentum-bar[hidden]{display:none!important}
+.momentum-bar .mb-home{height:100%;background:var(--home-c,#e5b53a);transition:width .35s ease}
+.momentum-bar .mb-mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,255,255,.45);transform:translateX(-50%)}
+#visitorsBtn[hidden]{display:none!important}
+#visitorsBtn.impressed{border-color:#ffd84d;color:#ffe89a;background:linear-gradient(180deg,#3a2d0d,#211908)}
+.quick-edge-row{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0}
+.quick-edge-chip{display:inline-flex;align-items:center;padding:1px 6px;border-radius:4px;background:#132a33;border:1px solid #3c8dad;color:#9de3ff;font:800 10px/1.2 system-ui;letter-spacing:.04em}
+.quick-visitor-pip{display:inline-flex;align-items:center;gap:3px;align-self:flex-start;padding:2px 6px;border-radius:4px;background:linear-gradient(90deg,#241c3c,#19142b);border:1px solid #9f8eff;color:#e5dcff;font:800 10px/1.1 system-ui;letter-spacing:.04em}
+.cs-mastery-bar{position:relative;height:13px;width:100%;border-radius:999px;background:#0d141d;border:1px solid #2b3a4b;overflow:hidden;margin-top:4px}
+.cs-mastery-bar i{display:block;height:100%;background:linear-gradient(90deg,#2a7e72,#4ce0a0);transition:width .25s ease}
+.cs-mastery-bar.is-close i{background:linear-gradient(90deg,#b07d1a,#ffd84d)}
+.cs-mastery-bar.is-ready i{background:linear-gradient(90deg,#4ce0a0,#ffe066)}
+.cs-mastery-bar span{position:absolute;inset:0;display:grid;place-items:center;font:800 8.5px/1 system-ui;letter-spacing:.06em;text-transform:uppercase;color:#f4f7fb;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.fan .card::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .15s ease;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.16),transparent 58%)}
+.fan .card:is(.r-rare,.r-legendary,.r-evolved,.r-signature,.f-foil,.f-gold):hover::after{opacity:1}
+.visitor-row{display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;border:1px solid #303d4d;background:#182230;text-align:left}
+.visitor-row.is-impressed{border-color:#ffd84d;background:linear-gradient(135deg,#2a210d,#171d27)}
+.visitor-row canvas{width:46px;height:46px;border-radius:8px;flex:none}
+.visitor-row strong{display:block;font-size:14px;color:#fff3d1}
+.visitor-row small{display:block;font-size:12px;color:#b8c4d4}
+.honors-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:14px 0;text-align:left}
+.honor-card{padding:12px;border-radius:10px;border:1px solid #38495e;background:linear-gradient(155deg,#172232,#0e151f)}
+.honor-card.is-mvp{border-color:#e5b53a;background:linear-gradient(155deg,#29210e,#121822)}
+.honor-card .eyebrow{display:block;font:800 10px/1 system-ui;letter-spacing:.12em;text-transform:uppercase;color:#aebfff;margin-bottom:6px}
+.honor-card.is-mvp .eyebrow{color:#ffd84d}
+.mvp-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.mvp-head canvas{width:52px;height:52px;border-radius:8px;flex:none;border:1px solid #8b7445}
+.mvp-head strong{display:block;font-size:15px;color:#fff}
+.mvp-head small{display:block;font-size:12px;color:#c5d0df}
+.honor-card p{margin:4px 0 0;font-size:12.5px;color:#d6e0ec;line-height:1.4}
 @media(max-width:480px){
   #root.quick-snap:not(.playback) #ticker .tick{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.25}
   .quick-board{gap:4px;padding-bottom:6px}
@@ -789,7 +821,8 @@ html.motion-reduced #hand .fan .card.dealt{animation:none!important}
 </head>
 <body>
 <div id="root">
-  <header id="scorebar"><div id="bug"></div><span id="driveHeat" class="heat-pill" hidden></span><button type="button" class="tbtn" id="coachDriveBtn" hidden>Coach this drive</button><button type="button" class="tbtn" id="comboBookBtn" aria-haspopup="dialog" hidden>Combos</button><button type="button" class="tbtn" id="goalsBtn" aria-haspopup="dialog" hidden>Goals</button><button type="button" class="tbtn" id="sidelineBtn" aria-haspopup="dialog" hidden>Sideline</button><button id="sheetToggle" type="button" aria-expanded="false" aria-controls="side hand" hidden>Full call sheet</button><button type="button" id="battleSettings" class="tbtn" aria-haspopup="dialog" hidden>Game settings</button></header>
+  <header id="scorebar"><div id="bug"></div><span id="driveHeat" class="heat-pill" hidden></span><button type="button" class="tbtn" id="coachDriveBtn" hidden>Coach this drive</button><button type="button" class="tbtn" id="visitorsBtn" aria-haspopup="dialog" hidden>Visitors</button><button type="button" class="tbtn" id="comboBookBtn" aria-haspopup="dialog" hidden>Combos</button><button type="button" class="tbtn" id="goalsBtn" aria-haspopup="dialog" hidden>Goals</button><button type="button" class="tbtn" id="sidelineBtn" aria-haspopup="dialog" hidden>Sideline</button><button id="sheetToggle" type="button" aria-expanded="false" aria-controls="side hand" hidden>Full call sheet</button><button type="button" id="battleSettings" class="tbtn" aria-haspopup="dialog" hidden>Game settings</button></header>
+  <div id="momentumBar" class="momentum-bar" aria-hidden="true" hidden><i class="mb-home"></i><span class="mb-mid"></span><i class="mb-away"></i></div>
   <aside id="side"></aside>
   <main id="stage">
     <div class="rays" id="rays"></div>

@@ -1,5 +1,9 @@
 # Latest session work
 
+## v0.41.0
+
+Added the Recruiting ↔ Card Battle showcase loop (`visitingRecruitsForGame`, `evaluateVisitorShowcase`, `visitorMatchesCard`, `applyVisitorBuzz`, `★ Visitors` HUD modal, `★ WATCHING` card pips, and live `★ RECRUIT IMPRESSED!` callouts); added miniature chalkboard play-fit diagrams (`prospectChalkFitHTML`) and sticky dossier scrolling (`recruiting-workspace.css`); added pointer-driven 3D holographic tilt/glare (`wireCardTilt`) and mastery progress bars (`masteryBarHTML`); added the live broadcast `#momentumBar` (`momentumShare`), labeled Quick Call prep/scheme/era chips (`cardProgramEdges`), `★ Fits a targeted recruit` pack callouts, and the postgame **Game Ball & Honors** ceremony (`finalScreen`).
+
 ## v0.40.0
 
 Added mini chalkboard route/coverage/tactic SVG diagrams across Quick Call cards, Deck Room, Collection, and reward packs; expanded combos to 16 (`Goal-Line Boot`, `Two-Minute Dagger`, `Double-Move Trap`, `Coverage Sack`) with live `comboRadar`, interactive Combo Book, and Deck Room `Deck Combos` strip; added 3 seeded Coach's Game Card objectives (`Goals`) unlocking `+1 Bonus Pack Choice`; added replayable 5-drive `Saturday Gauntlet` with 4 archetypes and borrowed tactic drafts; added Quick Tactics chips, `Drive Heat` + hot-stage border, post-play field chalk trail, `COMBO ×N` callout/audio/spark escalation, live `Control` switching in Game Settings, and 1-click `Coach this drive`; fixed dead-ball pre-snap penalty Command/tendency restoration, split 4th-down punt reasons, clarified scheme install attribution, fixed Setup Stepper and topbar Sound/Date overlaps, fixed Full Call Sheet sticky tray clearance, and fixed away Week 1 `Season Opener` walkout label.

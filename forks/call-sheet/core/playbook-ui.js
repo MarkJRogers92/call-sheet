@@ -94,16 +94,57 @@ function diagramSVG(id,card){
   }
   return s+`</svg>`;
 }
-function faceHTML(id,{footer='',printFinishes=finishes,teamColors}={}){
+function masteryBarHTML(pb,id){
+  const EV=root.CallSheet?.evolution;if(!pb||!EV?.progress)return '';
+  const p=EV.progress(pb,id);if(!p||p.evolved||!p.need)return '';
+  const pct=Math.max(0,Math.min(100,Math.round((p.reps/p.need)*100)));
+  const ready=p.reps>=p.need,close=!ready&&(p.need-p.reps)<=2;
+  return `<div class="cs-mastery-bar${ready?' is-ready':close?' is-close':''}" title="${ready?'Ready to evolve!':`${p.reps}/${p.need} reps to evolve`}"><i style="width:${pct}%"></i><span>${ready?'EVOLVE READY':`${p.reps}/${p.need} reps`}</span></div>`;
+}
+function faceHTML(id,{footer='',printFinishes=finishes,teamColors,playbook=null}={}){
   const {packs:P,data:D}=root.CallSheet,c=P.cardDef(id)||{},r=D.rarityOf(id);
   const type=c.family?`${c.family}${c.trick?' · once per game':''}`:c.box?`${c.coverage} · ${c.box} box`:'tactic';
   const fam=c.family||(c.pressure>0?'pressure':c.coverage||'tactic');
   const sig=signatureIllustrationHTML(c.signature,teamColors);
   const art=sig||diagramSVG(id,c);
-  return`<article class="${faceClass(id,printFinishes)}" data-face="${escF(id)}" data-fam="${escF(fam)}"><span class="cs-face-cost">${c.cost??0}</span>${originHTML(id)}<b class="cs-face-name">${escF(c.name||id)}</b>${art}<small class="cs-face-type">${escF(type)}</small><p class="cs-face-text">${escF(cleanText(c.text))}</p>${r!=='common'?`<span class="cs-face-rar">${escF(r)}</span>`:''}${footer}</article>`;
+  const bar=playbook?masteryBarHTML(playbook,id):'';
+  return`<article class="${faceClass(id,printFinishes)}" data-face="${escF(id)}" data-fam="${escF(fam)}"><span class="cs-face-cost">${c.cost??0}</span>${originHTML(id)}<b class="cs-face-name">${escF(c.name||id)}</b>${art}<small class="cs-face-type">${escF(type)}</small><p class="cs-face-text">${escF(cleanText(c.text))}</p>${bar}${r!=='common'?`<span class="cs-face-rar">${escF(r)}</span>`:''}${footer}</article>`;
+}
+function wireCardTilt(container){
+  if(!container||container.__csTiltWired||typeof root.matchMedia!=='function')return;
+  const reduced=root.matchMedia('(prefers-reduced-motion: reduce)')?.matches||root.document?.documentElement?.classList.contains('motion-reduced');
+  const hover=root.matchMedia('(hover: hover)')?.matches;
+  if(reduced||!hover)return;
+  container.__csTiltWired=true;
+  const sel='.cs-face.r-rare,.cs-face.r-legendary,.cs-face.r-evolved,.cs-face.r-signature,.cs-face.r-legacy,.cs-face.f-foil,.cs-face.f-gold,.fan .card.r-rare,.fan .card.r-legendary,.fan .card.r-evolved,.fan .card.r-signature,.fan .card.f-foil,.fan .card.f-gold,.cs-mini.sig,.cs-pcard-face';
+  let active=null;
+  container.addEventListener('pointermove',e=>{
+    const el=e.target.closest?.(sel);
+    if(!el){if(active){active.style.removeProperty('--rx');active.style.removeProperty('--ry');active.style.removeProperty('--gx');active.style.removeProperty('--gy');active=null}return}
+    if(active&&active!==el){active.style.removeProperty('--rx');active.style.removeProperty('--ry');active.style.removeProperty('--gx');active.style.removeProperty('--gy')}
+    active=el;
+    const r=el.getBoundingClientRect();if(!r.width||!r.height)return;
+    const nx=(e.clientX-r.left)/r.width,ny=(e.clientY-r.top)/r.height;
+    el.style.setProperty('--rx',`${((0.5-ny)*9).toFixed(2)}deg`);
+    el.style.setProperty('--ry',`${((nx-0.5)*11).toFixed(2)}deg`);
+    el.style.setProperty('--gx',`${Math.round(nx*100)}%`);
+    el.style.setProperty('--gy',`${Math.round(ny*100)}%`);
+  });
+  container.addEventListener('pointerleave',()=>{
+    if(!active)return;
+    active.style.removeProperty('--rx');active.style.removeProperty('--ry');active.style.removeProperty('--gx');active.style.removeProperty('--gy');
+    active=null;
+  });
 }
 const FACE_CSS=`.cs-face{position:relative;display:flex;flex-direction:column;gap:4px;padding:12px 12px 22px;border:1px solid #384555;border-top:3px solid var(--fam-accent,#4a5c72);border-radius:12px;background:linear-gradient(170deg,#1c2533,#121821 70%);color:#f2efe5;text-align:left;transition:transform .14s ease,box-shadow .14s ease}
-.cs-face:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.cs-face:hover{transform:translateY(-2px) perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));box-shadow:0 10px 22px rgba(0,0,0,.42)}
+.cs-face::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .16s ease;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.18),transparent 58%)}
+.cs-face:is(.r-rare,.r-legendary,.r-evolved,.r-signature,.r-legacy,.f-foil,.f-gold):hover::before{opacity:1}
+.cs-mastery-bar{position:relative;height:13px;border-radius:999px;background:#0d141d;border:1px solid #2b3a4b;overflow:hidden;margin-top:4px}
+.cs-mastery-bar i{display:block;height:100%;background:linear-gradient(90deg,#2a7e72,#4ce0a0);transition:width .25s ease}
+.cs-mastery-bar.is-close i{background:linear-gradient(90deg,#b07d1a,#ffd84d)}
+.cs-mastery-bar.is-ready i{background:linear-gradient(90deg,#4ce0a0,#ffe066)}
+.cs-mastery-bar span{position:absolute;inset:0;display:grid;place-items:center;font:800 8.5px/1 system-ui;letter-spacing:.06em;text-transform:uppercase;color:#f4f7fb;text-shadow:0 1px 2px rgba(0,0,0,.8)}
 .cs-face[data-fam="run"]{--fam-accent:#f5b841}.cs-face[data-fam="quick"],.cs-face[data-fam="zone"]{--fam-accent:#38d9f5}.cs-face[data-fam="deep"],.cs-face[data-fam="man"]{--fam-accent:#ff6b6b}.cs-face[data-fam="constraint"],.cs-face[data-fam="pressure"]{--fam-accent:#4ce0a0}
 .cs-face-diagram{width:100%;height:46px;display:block;border-radius:6px;border:1px solid rgba(255,255,255,.1);margin:2px 0;background:#102921}
 .cs-face.r-rare{border-color:#ffd84d;background:linear-gradient(170deg,#3a2f12,#161a22 70%)}
@@ -681,9 +722,9 @@ ${ready.map(r=>`<section><h3>Ready to evolve · ${esc(P.cardDef(r.rootId).name)}
       act(()=>P.setComboPlan(draft,side,id?{id,play}:null),'Installed combo updated.',()=>$('#installedCombo')?.focus({preventScroll:true}));
     }
   });
-  render();const initialIssue=invalidDraft();status(initialIssue?.msg||'Ready to play.',!!initialIssue);dialog.showModal();
+  render();wireCardTilt(dialog);const initialIssue=invalidDraft();status(initialIssue?.msg||'Ready to play.',!!initialIssue);dialog.showModal();
   if(target)$(focusBase>=0?at('[data-base',focusBase):at('[data-owned-card',focusId))?.focus();
   return dialog;
 }
-root.CallSheet.playbookUI={thirdDownHands,firstHandChance,openingScriptHTML,presetList,savePreset,loadPreset,deckAdvice,deckCounts,ownedRows,previewPlan,open,faceHTML,faceClass,diagramSVG,injectFaceCSS,injectPackCSS,packWrapperHTML,peelPack,signatureIllustrationHTML};
+root.CallSheet.playbookUI={thirdDownHands,firstHandChance,openingScriptHTML,presetList,savePreset,loadPreset,deckAdvice,deckCounts,ownedRows,previewPlan,open,faceHTML,faceClass,diagramSVG,masteryBarHTML,wireCardTilt,injectFaceCSS,injectPackCSS,packWrapperHTML,peelPack,signatureIllustrationHTML};
 })(typeof window==='object'?window:globalThis);

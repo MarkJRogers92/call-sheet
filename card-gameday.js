@@ -601,6 +601,42 @@ function normalizeCallSheet(u){
     };
   }
   function gameLineup(team){return CS.adapter.lineupFromTeam(team,availabilityFor(team))}
+  function visitingRecruitsForGame(me,g){
+    if(!me||!g||g.postseason||g.neutral||g.home!==me.name)return[];
+    const ownerOf=globalThis.DynastyRecruitingActions?.visitWeekendOwner,pb=userPlaybook();
+    const deckIds=[...(pb?.off?.base||[]),...(pb?.off?.wrinkles||[]),...(pb?.def?.base||[]),...(pb?.def?.wrinkles||[])];
+    const byName=new Map(deckIds.map(id=>[CS.packs.cardDef(id)?.name,id]).filter(([n])=>n));
+    return (universe?.recruits||[]).filter(r=>{
+      if(!r?.visit||r.committed)return false;
+      const vw=Number(r.visitWeek);if(vw!==g.week&&vw!==universe.week+1)return false;
+      if(typeof ownerOf==='function'){const owner=ownerOf(r);if(owner!=null&&String(owner)!==String(me.id))return false}
+      return true;
+    }).sort((a,b)=>(b.stars||0)-(a.stars||0)).slice(0,3).map(r=>{
+      const fit=recruitingFit(me,r),role=CS.adapter.POS_FALLBACK?.[r.pos]?.[0]||null;
+      const side=role&&Object.hasOwn(CS.data.OFF_ROLES||{},role)?'off':'def';
+      const playIds=(fit.plays||[]).map(n=>byName.get(n)).filter(Boolean);
+      return{id:String(r.id),name:r.name,pos:r.pos,stars:r.stars||3,portraitSeed:r.portraitSeed||`rec-${r.id}`,role,side,playNames:fit.plays||[],playIds};
+    });
+  }
+  function targetPlaysFor(me){
+    const targets=(universe?.recruits||[]).filter(r=>r?.targeted&&!r.committed).slice(0,6);
+    const out=new Set();for(const r of targets)for(const n of recruitingFit(me,r).plays||[])out.add(n);
+    return [...out];
+  }
+  function applyVisitorBuzz(me,visitorBuzz,week,seed){
+    if(!me||!Array.isArray(visitorBuzz)||!visitorBuzz.length)return;
+    const meta=cardMeta();meta.visitorBuzzKeys??=[];
+    const key=seed?`vis:${seed}`:`vis:${universe.year}:${week}`;
+    if(meta.visitorBuzzKeys.includes(key))return;
+    meta.visitorBuzzKeys.push(key);
+    for(const v of visitorBuzz){
+      if(!v?.hits)continue;
+      const r=(universe?.recruits||[]).find(x=>String(x.id)===String(v.id)&&!x.committed);if(!r)continue;
+      const gain=Math.round(Math.min(3,v.hits*1.5)*10)/10;
+      r.interest??={};r.interest[me.id]=Math.max(0,Math.min(100,Math.round(((Number(r.interest[me.id])||0)+gain)*10)/10));
+      rewardMoment(`${v.name} (${v.stars}★ ${v.pos}) left his Week ${week} visit impressed (+${gain} interest).`);
+    }
+  }
   // Everything a battle needs for this week's game, from the dynasty, after every integration has had its say.
   function buildLaunch(){
     const g=currentCardGame(),home=T(g.home),away=T(g.away),me=selected(),meta=cardMeta(),seed=battleSeed(g);
@@ -612,6 +648,7 @@ function normalizeCallSheet(u){
     const seasonOpener=!homeOpener&&g.week===1&&!g.postseason;
     const stakes=CS.packs.packStakes({rivalry:(me.protectedRivalIds||[]).includes(opp.id),stage:g.stage||null});
     const cfg={home,away,userSide,week:g.week,season:universe.year,neutral:!!g.neutral,stage:g.stage||null,homeOpener,seasonOpener,
+      visitors:visitingRecruitsForGame(me,g),targetPlays:targetPlaysFor(me),
       walkoutStakes:stakes.elevated?stakes.text:'',
       label:g.postseason?g.label:`Week ${g.week} · ${g.conf?'Conference':'Non-conference'}`,record:{w:me.w||0,l:me.l||0},
       weather:battleWeather(conditions),conditions,rivalry:(me.protectedRivalIds||[]).includes(opp.id),
@@ -1422,14 +1459,17 @@ function normalizeCallSheet(u){
   }
   function prospectMiniHTML(r,u){
     const pe=prospectEstimate(r,u);if(!pe)return'';
+    const fit=recruitingFit(u,r);
+    const visiting=!!r.visit&&!r.committed&&Number(r.visitWeek)>=universe.week;
     return`<button type="button" class="cs-mini prospect" data-card-recruit="${escH(r.id)}" style="--tc:#24324f;--tc2:#8ea2d6" title="Range from your scouting (${Math.round(pe.conf)}% confidence)">
-      <span class="cs-mini-ovr">${pe.lo===pe.hi?pe.lo:`${pe.lo}–${pe.hi}`}</span>${portraitTag(r,56,'card','recruit')}<b>${escH(r.name)}</b><small>${escH(ROLE_NAMES[pe.role]||pe.role)} · ${'★'.repeat(r.stars||0)}</small><small>${escH(pe.bp.archetype||r.pos)}</small><em>PROSPECT</em></button>`;
+      <span class="cs-mini-ovr">${pe.lo===pe.hi?pe.lo:`${pe.lo}–${pe.hi}`}</span>${portraitTag(r,56,'card','recruit')}<b>${escH(r.name)}</b><small>${escH(ROLE_NAMES[pe.role]||pe.role)} · ${'★'.repeat(r.stars||0)}</small><small>${escH(pe.bp.archetype||r.pos)}</small><em>${visiting?`VISIT WK ${r.visitWeek}`:fit.bonus>=1?`FIT +${fit.bonus}`:'PROSPECT'}</em></button>`;
   }
   function wireCards(host){
     if(!host)return;
     host.querySelectorAll('[data-card-player]').forEach(b=>b.onclick=()=>showPlayerProfile(b.dataset.cardPlayer));
     host.querySelectorAll('[data-card-recruit]').forEach(b=>b.onclick=()=>showRecruitProfile(b.dataset.cardRecruit));
     try{paintPortraits(host)}catch(err){}
+    try{CS.playbookUI?.wireCardTilt?.(host)}catch(err){}
     injectMiniCardStyles();
   }
   function injectMiniCardStyles(){
@@ -2138,6 +2178,7 @@ function normalizeCallSheet(u){
     userPlaybook();injectCardProgramStyles();CS.playbookUI.injectFaceCSS();
     const folds=new Map([...host.querySelectorAll('[data-card-fold]')].map(el=>[el.dataset.cardFold,el.open]));
     host.innerHTML=activeTab==='deckroom'?cardProgramHTML():collectionHTML();
+    try{CS.playbookUI?.wireCardTilt?.(host)}catch(err){}
     for(const btn of host.querySelectorAll('[data-card-alumnus]'))btn.onclick=()=>showPlayerProfile(btn.dataset.cardAlumnus);
     for(const button of host.querySelectorAll('[data-film-prep]'))button.onclick=()=>{
       const kind=button.dataset.filmPrep;
@@ -2609,12 +2650,25 @@ function normalizeCallSheet(u){
     const confidence=scoutingConfidenceLabel(read.confidence).toLowerCase();
     return `<p class="cs-pcard-note" data-prospect-plan="${plan.id}"><b>Camp role · ${escH(plan.role)}</b> ${escH(plan.action)}<br><small>Scouted ${escH(read.label)} ${read.low}–${read.high} · ${escH(confidence)} confidence</small></p>`;
   }
+  function prospectChalkFitHTML(r,u){
+    const pb=universe?.callSheet?.playbook,fit=recruitingFit(u,r);
+    if(!pb||!fit?.plays?.length)return '';
+    const deckIds=[...(pb.off?.base||[]),...(pb.off?.wrinkles||[]),...(pb.def?.base||[]),...(pb.def?.wrinkles||[])];
+    const byName=new Map(deckIds.map(id=>[CS.packs.cardDef(id)?.name,id]).filter(([n])=>n));
+    const chips=fit.plays.slice(0,3).map(name=>{
+      const id=byName.get(name),def=id&&CS.packs.cardDef(id),svg=def?CS.playbookUI.diagramSVG(id,def):'';
+      return `<span class="cs-fit-chip">${svg}<b>${escH(name)}</b></span>`;
+    }).join('');
+    const grade=fit.bonus>=2?'A+ Scheme Fit':fit.bonus>=1?'Strong Fit':'Playbook Fit';
+    const visiting=r.visit&&!r.committed&&Number(r.visitWeek)>=universe.week?`<span class="cs-visit-tag">★ Visiting Wk ${r.visitWeek}</span>`:'';
+    return `<div class="cs-fit-plays"><div class="cs-fit-head"><span class="cs-fit-grade">${escH(grade)}${fit.bonus?` · +${fit.bonus}`:''}</span>${visiting}</div><div class="cs-fit-row">${chips}</div></div>`;
+  }
   // The recruiting board's dossier: point at the card that lives in the full profile.
   function recruitDossierCardHTML(id){
     const r=universe?.recruits?.find(x=>String(x.id)===String(id)),u=selected();if(!r||!u||!pagesOn())return'';
     const pe=prospectEstimate(r,u);if(!pe)return'';
     const spec=CS.signatures.specFor(pe.bp),name=CS.signatures.describe(spec)?.def?.name,f=prospectDeckFit(pe.bp);
-    return`<div class="rw-card-hint" id="rwCardHint"><span class="eyebrow">CARD PREVIEW · PROSPECT</span><p>${name?`Possible signature <b>${escH(name)}</b> after a breakout. `:''}${f?escH(f.text):''}</p>${prospectPlanHTML(r,pe)}${prospectJobsHTML(r,pe)}<small>Open Full Profile for the card. Nothing is granted until a breakout earns it.</small></div>`;
+    return`<div class="rw-card-hint" id="rwCardHint"><span class="eyebrow">CARD PREVIEW · PROSPECT</span><p>${name?`Possible signature <b>${escH(name)}</b> after a breakout. `:''}${f?escH(f.text):''}</p>${prospectChalkFitHTML(r,u)}${prospectPlanHTML(r,pe)}${prospectJobsHTML(r,pe)}<small>Open Full Profile for the card. Nothing is granted until a breakout earns it.</small></div>`;
   }
   function recruitCardHTML(r,u){
     const AD=CS.adapter,D=CS.data;if(!AD||!D||!r||!u)return'';
@@ -2635,6 +2689,7 @@ function normalizeCallSheet(u){
       <div class="cs-pcard-body">
         <span class="eyebrow">PROSPECT CARD · SCOUTING ${Math.round(conf)}%</span>
         <h3>Projects as: ${escH(ROLE_NAMES[role]||role)}</h3>
+        ${prospectChalkFitHTML(r,u)}
         ${prospectPlanHTML(r,pe)}
         ${signatureStory({projection:bp})}
         ${prospectJobsHTML(r,pe)}
@@ -2748,7 +2803,7 @@ function normalizeCallSheet(u){
     launch:buildLaunch,
     committedPlaybook:()=>JSON.parse(JSON.stringify(userPlaybook())),
     rewardContext:()=>({worldTaken:takenLegendaries(),pursuit:pursuit()}),
-    record(state,tally,moments,film,classic){
+    record(state,tally,moments,film,classic,extras){
       const key=cardMeta().activeBattle?.seed;
       if(key&&cardMeta().recordedBattleSeed===key)return{ok:true};
       const pg=currentCardGame();
@@ -2756,6 +2811,7 @@ function normalizeCallSheet(u){
       try{const g=findUserGame(),week=g?.week,me=selected(),userSide=g&&g.home===me.name?'home':'away',opp=g?T(userSide==='home'?g.away:g.home):null,ranks=rankSnapshot(opp);
         const out=recordGameBase({externalState:state});if(!out?.ok)return out;
         try{addCardCareer(tally,week)}catch(err){console.error(err)}try{recordOppFilm(opp?.id,film,week,tally,out.record)}catch(err){console.error(err)}if(key)cardMeta().recordedBattleSeed=key;
+        try{if(extras?.visitorBuzz?.length)applyVisitorBuzz(me,extras.visitorBuzz,week,key)}catch(err){console.error(err)}
         let reviews={};try{reviews=recordCardFilm(out.record,film)}catch(err){console.error(err)}
         try{markArchive(out?.result?.gameId,{coached:true,moments,classic})}catch(err){console.error(err)}
         try{noteUsage(state,userSide)}catch(err){console.error(err)}
@@ -2792,7 +2848,7 @@ function normalizeCallSheet(u){
     document.body.appendChild(host);document.body.classList.add('cs-open');frame.focus();
   }
   globalThis.DynastyRecruitCard={dossierHTML:id=>{try{return recruitDossierCardHTML(id)}catch(err){console.error(err);return''}}};
-  if(typeof document!=='undefined'&&document.head&&typeof document.createElement==='function'&&!document.getElementById('rwCardHintStyles')){const st=document.createElement('style');st.id='rwCardHintStyles';st.textContent='.rw-card-hint{margin:12px 0;padding:10px 12px;border:1px dashed #8ea2d6aa;border-radius:10px;background:#141c30}.rw-card-hint p{margin:4px 0;color:#e6ecf7;font-size:14px;line-height:1.4}.rw-card-hint small{color:#9fb0c8}';document.head.appendChild(st)}
+  if(typeof document!=='undefined'&&document.head&&typeof document.createElement==='function'&&!document.getElementById('rwCardHintStyles')){const st=document.createElement('style');st.id='rwCardHintStyles';st.textContent='.rw-card-hint{margin:12px 0;padding:10px 12px;border:1px dashed #8ea2d6aa;border-radius:10px;background:#141c30}.rw-card-hint p{margin:4px 0;color:#e6ecf7;font-size:14px;line-height:1.4}.rw-card-hint small{color:#9fb0c8}.cs-fit-plays{margin:8px 0;display:grid;gap:6px}.cs-fit-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cs-fit-grade{padding:2px 8px;border-radius:999px;background:#ffd34d22;border:1px solid #ffd34d88;color:#ffe694;font:800 11px/1.2 system-ui}.cs-visit-tag{padding:2px 8px;border-radius:999px;background:#9f8eff26;border:1px solid #9f8eff99;color:#e5dcff;font:800 11px/1.2 system-ui}.cs-fit-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px}.cs-fit-chip{display:grid;gap:3px;padding:5px;border-radius:7px;border:1px solid #304157;background:#0e1722;text-align:center}.cs-fit-chip .cs-face-diagram{height:30px;margin:0}.cs-fit-chip b{font-size:11px;color:#e6ecf7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';document.head.appendChild(st)}
   globalThis.DynastyCardGameDay={signingGoals:(season=universe.year)=>{const me=selected();const cls=(me.roster||[]).filter(p=>String(recruitmentOf(p)?.schoolId)===String(me.id)&&Number(recruitmentOf(p)?.season)===season);return signingGoals(cls,me,season)},seasonRecap:()=>CS.battle.seasonRecap(universe.callSheet?.seasonCalls?.[String(universe.year)]),hireFilmEffect,setRivalryPrep,rivalryHistory:()=>{const g=currentCardGame(),me=selected(),opp=g&&me?T(g.home===me.name?g.away:g.home):null;return opp?rivalryHistory(me,opp):null},opponentIdentity:()=>{const g=currentCardGame(),me=selected(),opp=g&&me?T(g.home===me.name?g.away:g.home):null;return opp?opponentIdentityFor(me,opp):null},packStakes:()=>{const g=currentCardGame(),me=selected(),opp=g&&me?T(g.home===me.name?g.away:g.home):null;return opp?CS.packs.packStakes({rivalry:(me.protectedRivalIds||[]).includes(opp.id),stage:g.stage||null}):null},filmNote:()=>{const g=currentCardGame(),me=selected();return g&&me?filmNote(me,T(g.home===me.name?g.away:g.home),g):null},installTip,cardProgramHTML:()=>cardProgramHTML(),recruitDeckFit:id=>{const r=universe?.recruits?.find(x=>String(x.id)===String(id)),pe=r&&selected()?prospectEstimate(r,selected()):null;return pe?{fit:prospectDeckFit(pe.bp),ovr:[pe.lo,pe.hi],archetype:pe.bp.archetype}:null},open:openCardGameDay,blocker:cardGameBlocker,weather:battleWeather,
     applyFilmPrep,applyProtectionPrep:()=>applyFilmPrep('protection'),setRecruitingBracket,pregameSwapSuggestion,applyPregameSwap,revertPregameSwap,
     recruitingMatchup:()=>{
