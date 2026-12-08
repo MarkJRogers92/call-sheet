@@ -607,9 +607,11 @@ function normalizeCallSheet(u){
     if(meta.activeBattle&&meta.activeBattle.seed!==seed)meta.activeBattle=null;
     if(g.postseason&&meta.postseasonBattle?.seed!==seed)meta.postseasonBattle={seed,year:universe.year,stage:g.stage,label:g.label,week:g.week,homeId:g.homeId,awayId:g.awayId};
     const opp=home.name===me.name?away:home,conditions=globalThis.DynastyGameConditions?.forGame({home,year:universe.year,week:g.week,...(g.neutral?{neutral:true}:{})})||null;
-    const homeOpener=!g.postseason&&!g.neutral&&!(universe.schedule||[]).slice(0,g.week-1).some(games=>games?.some(game=>game.home===g.home&&!game.neutral));
+    const userSide=home.name===me.name?'home':'away';
+    const homeOpener=userSide==='home'&&!g.postseason&&!g.neutral&&!(universe.schedule||[]).slice(0,g.week-1).some(games=>games?.some(game=>game.home===g.home&&!game.neutral));
+    const seasonOpener=!homeOpener&&g.week===1&&!g.postseason;
     const stakes=CS.packs.packStakes({rivalry:(me.protectedRivalIds||[]).includes(opp.id),stage:g.stage||null});
-    const cfg={home,away,userSide:home.name===me.name?'home':'away',week:g.week,season:universe.year,neutral:!!g.neutral,stage:g.stage||null,homeOpener,
+    const cfg={home,away,userSide,week:g.week,season:universe.year,neutral:!!g.neutral,stage:g.stage||null,homeOpener,seasonOpener,
       walkoutStakes:stakes.elevated?stakes.text:'',
       label:g.postseason?g.label:`Week ${g.week} · ${g.conf?'Conference':'Non-conference'}`,record:{w:me.w||0,l:me.l||0},
       weather:battleWeather(conditions),conditions,rivalry:(me.protectedRivalIds||[]).includes(opp.id),
@@ -712,7 +714,8 @@ function normalizeCallSheet(u){
       const won=sim.b.game.score[sim.cfg.userSide]>sim.b.game.score[sim.cfg.userSide==='home'?'away':'home'];pb.record[won?'w':'l']++;
       CS.packs.awardAchievements(pb,sim.b,sim.cfg.userSide);
       // Sim delegates the pick to the same scheme-aware coordinator used by AI programs.
-      const pack=CS.packs.openPack(pb,{won,rivalry:sim.cfg.rivalry,stage:sim.cfg.stage||null,favor:won?sim.cfg.packFavor:null,favorWhy:sim.cfg.packFavorWhy,seed:sim.cfg.seed,oppTendency:CS.battle.tendencyCounts(sim.b,oppSide),worldTaken:takenLegendaries()});
+      const bonusChoice=CS.battle.evaluateGameObjectives(sim.b).filter(o=>o.done).length>=2;
+      const pack=CS.packs.openPack(pb,{won,bonusChoice,rivalry:sim.cfg.rivalry,stage:sim.cfg.stage||null,favor:won?sim.cfg.packFavor:null,favorWhy:sim.cfg.packFavorWhy,seed:sim.cfg.seed,oppTendency:CS.battle.tendencyCounts(sim.b,oppSide),worldTaken:takenLegendaries()});
       let picked=null;if(pack.cards.length){const spec=aiSpec(me),pick=CS.world.aiPick(spec,pack,pb,DynastyRng.create(`${sim.cfg.seed}:pick`));picked=pick;CS.packs.applyPick(pb,pick);
         for(let over=CS.packs.overCapacity(pb);over;over=CS.packs.overCapacity(pb))CS.world.aiCut(spec,pb,over)}
       if(breakout){const sg=CS.signatures.breakoutCard(sim.b,sim.cfg.userSide,breakout,{season:universe.year,colors:sim.b.teams[sim.cfg.userSide].colors});if(CS.signatures.add(pb,sg).full){(pb.reserveSignatures??=[]).push(sg);pb.lastSignatureGame=pb.gamesPlayed;CS.signatures.register(sg)}}
@@ -2044,6 +2047,33 @@ function normalizeCallSheet(u){
     }
     return `<section class="cpn-film-prep" aria-labelledby="${kind}FilmTitle"><h3 id="${kind}FilmTitle">${info.title}</h3><p>${escH(review)}</p>${action}</section>`;
   }
+  function deckCombosHTML(pb){
+    if(!pb)return '';
+    const offDeck=new Set([...(pb.off?.base||[]),...(pb.off?.wrinkles||[])]);
+    const defDeck=new Set([...(pb.def?.base||[]),...(pb.def?.wrinkles||[])]);
+    const offCol=new Set(pb.collection?.off?.wrinkles||[]);
+    const defCol=new Set(pb.collection?.def?.wrinkles||[]);
+    const roots=s=>new Set([...s].map(id=>CS.data.PLAYS[id]?.evolvedFrom||CS.data.CALLS[id]?.evolvedFrom||id));
+    const oR=roots(offDeck),dR=roots(defDeck),oC=roots(offCol),dC=roots(defCol);
+    const reqs={
+      sell_the_sneak:['qb_sneak','te_pop_pass'],establish:['inside_zone','pa_boot'],shot_after_run:['inside_zone','deep_cross'],
+      sell_the_slant:['quick_slant','deep_cross'],screen_the_heat:['screen'],counter_the_flow:['outside_zone','counter_trey'],
+      rhythm_and_bruise:['quick_slant','inside_zone'],change_of_pace:['inside_zone','read_option'],
+      red_zone_pa:['inside_zone','pa_boot'],two_minute_dagger:['quick_slant','deep_cross'],double_move_trap:['quick_slant','deep_cross'],
+      show_and_bail:['zone_pressure','cover2'],wall_up:['run_fit'],bait_the_throw:['cover3','man_free'],heat_check:['zone_pressure'],zero_trap:['zone_pressure']
+    };
+    const armed=[],near=[];
+    for(const c of CS.data.COMBOS){
+      const need=reqs[c.id];if(!need)continue;
+      const deck=c.side==='def'?dR:oR,col=c.side==='def'?dC:oC;
+      const missing=need.filter(id=>!deck.has(id));
+      if(!missing.length)armed.push(c);
+      else if(missing.length===1&&col.has(missing[0]))near.push({c,card:cardName(missing[0])});
+    }
+    const armedBadges=armed.slice(0,6).map(c=>`<span class="cpn-combo-pill">⚡ ${escH(c.name)}</span>`).join('');
+    const nearNote=near.slice(0,2).map(n=>`Equip <b>${escH(n.card)}</b> to unlock <b>${escH(n.c.name)}</b>`).join(' · ');
+    return `<section class="cpn-combos" aria-label="Deck combos"><h3>Deck Combos (${armed.length}/${CS.data.COMBOS.length} supported)</h3>${armedBadges?`<div class="cpn-combo-row">${armedBadges}</div>`:'<p class="cpn-foot">Add complementary plays to unlock combo chains.</p>'}${nearNote?`<p class="cpn-foot">1 card away in Collection: ${nearNote}</p>`:''}</section>`;
+  }
   function cardProgramHTML(){
     const cs=universe.callSheet,pb=cs.playbook,on=INTEGRATIONS.filter(integrationOn).length;
     const stat=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
@@ -2062,7 +2092,7 @@ function normalizeCallSheet(u){
       ${Object.keys(FILM_PREP).map(filmPrepHTML).join('')}
       ${turningPointFilmHTML(latestTurningFilm()?.points,true)}
       ${retoolHTML()}
-      <h3>In your deck</h3><div class="cpn-bridge-grid">${active}</div><p class="cpn-foot"><b>Player signatures:</b> ${(pb?.signatures||[]).length}/${CS.signatures.slotsFor(limits)} across both sides</p>
+      <h3>In your deck</h3><div class="cpn-bridge-grid">${active}</div>${deckCombosHTML(pb)}<p class="cpn-foot"><b>Player signatures:</b> ${(pb?.signatures||[]).length}/${CS.signatures.slotsFor(limits)} across both sides</p>
       <p class="cpn-foot">Facilities increase pile capacity. A normal series draws up to three plays and four tactics. Filling extra slots spreads those draws across more cards.</p>
       <p class="cpn-foot"><b>Opening script:</b> ${pb?.off.openingScript?escH(cardName(pb.off.openingScript)):'Normal draw'}</p>
       ${seasonRecapHTML()}
@@ -2233,6 +2263,8 @@ function normalizeCallSheet(u){
 .cpn-news span{font-weight:700}.cpn-wk{color:#8c98c9;font-size:11px;margin-right:4px}.cpn-news em{font-style:normal;font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-left:4px}
 .cpn-news.rare{border-color:#4da3ff}.cpn-news.rare em{color:#7cc0ff}
 .cpn-news.legendary{border-color:#ffb81c;background:linear-gradient(90deg,rgba(255,184,28,.22),rgba(255,255,255,.04))}.cpn-news.legendary em{color:#ffd34d}
+.cpn-combos{margin:14px 0 6px;padding:12px 14px;border:1px solid #394365;border-radius:10px;background:rgba(255,255,255,.04)}.cpn-combos h3{margin:0 0 8px;font-size:16px}
+.cpn-combo-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.cpn-combo-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;border:1px solid #8a7432;background:#ffd34d1a;color:#ffe694;font:700 12px/1.2 sans-serif}
 .cpn-news.evolve{border-color:#b26bff}
 .cpn .muted{color:#aab6e8}.cpn-foot{margin:10px 0 0;font-size:12px}
 @media(max-width:720px){.cpn .eyebrow,.cpn .cpn-stats span,.cpn .cpn-foot,.cs-mini small,.cs-mini em,.cs-coach small{font-size:12px!important}}

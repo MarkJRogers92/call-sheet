@@ -425,7 +425,7 @@ body.motion-reduced .v2-gameday-decision{animation:none!important}
 @media(prefers-reduced-motion:reduce){.ceremony,.ceremony *{animation:none!important}.cer-confetti{display:none}}
 body.motion-reduced .ceremony,body.motion-reduced .ceremony *{animation:none!important}body.motion-reduced .cer-confetti{display:none}
 /* Sound toggle in the top bar. */
-.sound-toggle{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid var(--bi-line-2,#2a3b4f);background:transparent;color:#c9d4e2}
+.sound-toggle{display:inline-grid;place-items:center;flex:0 0 auto;position:relative;z-index:2;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid var(--bi-line-2,#2a3b4f);background:transparent;color:#c9d4e2}
 .sound-toggle:hover{color:var(--bi-gold-hi);border-color:rgba(var(--bi-gold-rgb),.6)}
 .sound-toggle .sx{display:none}.sound-toggle.is-muted .sx{display:inline}.sound-toggle.is-muted .sw{display:none}.sound-toggle.is-muted{color:#6c7d93}
 #titleVolume{width:100%;accent-color:var(--bi-gold,#e3b04b)}

@@ -61,6 +61,8 @@ function create(opts){
     const t=b.teams[side];
     for(const p of [...Object.values(t.lineup.off),...Object.values(t.lineup.def),...(t.backfield||[]),...(t.packageDepth||[])])b.personnel[p.id]=p;
   }
+  b.combosHit=[];
+  if(b.user&&b.mode!=='sim'&&!String(seed).startsWith('challenge:'))b.objectives=buildGameObjectives(b);
   return b;
 }
 function blankTend(){return{run:0,quick:0,deep:0,constraint:0,pressure:0,man:0,zone:0}}
@@ -826,14 +828,13 @@ function commit(b,side,choice){
   if(!freeCard(b,side,role,choice.play)&&!hand.wrinkles.includes(choice.play))throw new Error('That play is not in hand.');
   if(tactics.some(id=>!hand.tactics.includes(id)))throw new Error('That tactic is not in hand.');
   const outs=tactics.filter(id=>TIMEOUT_CARDS.includes(id));if(outs.length>timeoutsLeft(b,side))throw new Error('No timeouts left.');
-  // Only the defensive commitment can be cancelled by an offensive false start.
-  // All affected piles are append-only until the snap, so their previous lengths
-  // plus the small hand snapshot restore identity, order, actual costs and discounts.
-  const restore=role==='def'&&!b.snap.off?{
-    hand:clone(hand),discardPlays:b.piles[side].def.wrinkle.discard.length,
-    discardTactics:b.piles[side].def.tactic.discard.length,exhausted:b.exhausted[side].length,
+  // Capture a restore snapshot so a false start or dead-ball penalty can return spent cards and Command.
+  const restore={
+    role,
+    hand:clone(hand),discardPlays:b.piles[side][role].wrinkle.discard.length,
+    discardTactics:b.piles[side][role].tactic.discard.length,exhausted:b.exhausted[side].length,
     cardsPlayed:b.box[side].cardsPlayed,timeouts:b.game.timeouts?.[side]
-  }:null;
+  };
   payAndRemove(b,side,'play',choice.play);for(const id of tactics)payAndRemove(b,side,'tactic',id);
   if(outs.length&&b.game.timeouts)b.game.timeouts[side]=Math.max(0,b.game.timeouts[side]-outs.length);
   return{play:choice.play,tactics,...(choice.edgeAssignment?{edgeAssignment:choice.edgeAssignment}:{}),...(restore?{restore}:{}),...(choice.target?{target:choice.target}:{}),...(choice.bracketRole?{bracketRole:choice.bracketRole}:{}),...(role==='off'&&choice.read==='primary'?{read:'primary'}:{})};
@@ -1331,7 +1332,7 @@ function fourthChoice(b){
 function fourthReason(b,rec){
   const g=b.game,off=offSide(b),deficit=g.score[other(off)]-g.score[off];
   if(rec==='field_goal')return chasing(b,off)&&deficit>3?'Closes the gap to a one-score game':'In reliable field-goal range';
-  if(rec==='punt')return 'Pinned deep or out of range — flip field position';
+  if(rec==='punt')return g.fieldPosition<40?'Pinned deep — flip field position':'Out of field-goal range — flip field position';
   if(chasing(b,off)&&(g.distance<=5||(g.period===4&&g.clock<=120)))return 'Trailing late — keep the offense on the field';
   if(followsTwoDownPlan(b)&&g.distance<=2)return 'Two-down plan set up a short 4th down';
   return 'Short yardage in opponent territory';
@@ -1427,35 +1428,39 @@ function submit(b,action){
   }
   throw new Error(`Unknown action for ${req.kind}.`);
 }
-function falseStart(b,side){
+function restoreCommitted(b,side,committed,role='def'){
+  if(!committed)return;
   const g=b.game;
-  // The defense's committed cards return to its hand: no snap happened.
-  const def=defSide(b),committed=b.snap.def;
-  if(committed?.restore){
-    const r=committed.restore,piles=b.piles[def].def;
-    b.hands[def]=r.hand;piles.wrinkle.discard.length=r.discardPlays;
-    piles.tactic.discard.length=r.discardTactics;b.exhausted[def].length=r.exhausted;
-    b.box[def].cardsPlayed=r.cardsPlayed;
-    if(r.timeouts!=null&&b.game.timeouts)b.game.timeouts[def]=r.timeouts;
-  }else if(committed){
-    // Older mid-snap saves lack a receipt. Recover the exact card identity
-    // from its actual destination; never remove an unrelated discard.
-    const h=b.hands[def],piles=b.piles[def].def,call=D.CALLS[committed.play];
-    const restore=(id,pile,hand)=>{const i=pile.lastIndexOf(id);if(i>=0){pile.splice(i,1);hand.push(id);b.box[def].cardsPlayed--}};
-    if(!b.decks[def].def.base.includes(call.id))restore(call.id,call.trick?b.exhausted[def]:piles.wrinkle.discard,h.wrinkles);
-    const prior=b.seriesSnap?b.log.filter(e=>e.type==='snap').slice(-b.seriesSnap):[];
-    const paid=card=>{
-      const used=h.onceUsed.indexOf(card.id);
-      if(used>=0&&!prior.some(e=>e.call===card.id||e.defTactics?.includes(card.id)||e.defInfo?.includes(card.id))&&!b.snap.defInfo?.includes(card.id))h.onceUsed.splice(used,1);
-      return costOf(b,def,card);
-    };
-    h.command+=paid(call);
-    for(const id of committed.tactics){
-      restore(id,piles.tactic.discard,h.tactics);
-      h.command+=paid(D.TACTICS[id]);
-      if(TIMEOUT_CARDS.includes(id)&&g.timeouts)g.timeouts[def]=Math.min(3,g.timeouts[def]+1);
-    }
+  if(committed.restore){
+    const r=committed.restore,rRole=r.role||role,piles=b.piles[side][rRole];
+    b.hands[side]=r.hand;piles.wrinkle.discard.length=r.discardPlays;
+    piles.tactic.discard.length=r.discardTactics;b.exhausted[side].length=r.exhausted;
+    b.box[side].cardsPlayed=r.cardsPlayed;
+    if(r.timeouts!=null&&g.timeouts)g.timeouts[side]=r.timeouts;
+    return;
   }
+  // Older mid-snap saves lack a receipt. Recover the exact card identity
+  // from its actual destination; never remove an unrelated discard.
+  const h=b.hands[side],piles=b.piles[side][role],call=(role==='off'?D.PLAYS:D.CALLS)[committed.play];
+  const restore=(id,pile,hand)=>{const i=pile.lastIndexOf(id);if(i>=0){pile.splice(i,1);hand.push(id);b.box[side].cardsPlayed--}};
+  if(call&&!b.decks[side][role].base.includes(call.id))restore(call.id,call.trick?b.exhausted[side]:piles.wrinkle.discard,h.wrinkles);
+  const prior=b.seriesSnap?b.log.filter(e=>e.type==='snap').slice(-b.seriesSnap):[];
+  const paid=card=>{
+    if(!card)return 0;
+    const used=h.onceUsed.indexOf(card.id);
+    if(used>=0&&!prior.some(e=>(role==='off'?e.play:e.call)===card.id||e[role+'Tactics']?.includes(card.id)||e[role+'Info']?.includes(card.id))&&!b.snap[role+'Info']?.includes(card.id))h.onceUsed.splice(used,1);
+    return costOf(b,side,card);
+  };
+  h.command+=paid(call);
+  for(const id of committed.tactics){
+    restore(id,piles.tactic.discard,h.tactics);
+    h.command+=paid(D.TACTICS[id]);
+    if(TIMEOUT_CARDS.includes(id)&&g.timeouts)g.timeouts[side]=Math.min(3,g.timeouts[side]+1);
+  }
+}
+function falseStart(b,side){
+  // The defense's committed cards return to its hand: no snap happened.
+  restoreCommitted(b,defSide(b),b.snap.def,'def');
   const foul=enforcePenalty(b,'false_start');
   b.log.push({type:'penalty',side,yards:foul.yards,text:`False start on the hard count, ${b.teams[side].short}. ${foul.yards} ${foul.yards===1?'yard':'yards'}.`});
   b.snap=null;b.fourthGo=false;
@@ -1466,8 +1471,8 @@ function falseStart(b,side){
 const comboById=new Map(D.COMBOS.map(recipe=>[recipe.id,recipe]));
 function comboFor(b,play,call=null,role=null){
   if(!play)return null;
-  const mine=b.drive?.key===driveKey(b.game,offSide(b)),dr=mine?b.drive:{};
-  const c={play,call,root:play.evolvedFrom||play.upgradeOf||play.id,fams:dr.fams||[],plays:dr.plays||[],calls:dr.calls||[],results:dr.results||[]};
+  const mine=b.drive?.key===driveKey(b.game,offSide(b)),dr=mine?b.drive:{},sit=situation(b);
+  const c={play,call,root:play.evolvedFrom||play.upgradeOf||play.id,fams:dr.fams||[],plays:dr.plays||[],calls:dr.calls||[],results:dr.results||[],sit,drill:drillOn(b)};
   // Each team completes each combo at most once per half (overtime is its own half).
   const half=b.game.period<=2?1:b.game.period<=4?2:3,usedBy=side=>b.comboLog?.[side]?.[half]||[];
   const eligible=x=>(!role||x.side===role)&&!usedBy(x.side==='def'?defSide(b):offSide(b)).includes(x.id)&&x.test(c);
@@ -1668,19 +1673,22 @@ function resolveSnap(b){
   const context=committedContext(b,sit,s.off,s.def,cornerRoll),snap=R.buildSnap(context),{play,call}=snap;
   const fams=b.drive.fams,combos=combosFor(b,play,call);
   const hurried=s.off.tactics.includes('hurry_up')&&s.def.tactics.length>0;
-  b.telemetry.snaps++;b.seriesSnap++;
-  const lineKey=`${play.id}${s.off.tactics.length?'+'+[...s.off.tactics].sort().join('+'):''}`;b.telemetry.lineCounts[lineKey]=(b.telemetry.lineCounts[lineKey]||0)+1;
-  // Tendencies move whether or not a flag flies, and decay when calling another core family.
-  if(['run','quick','deep'].includes(play.family)){
-    for(const f of OFF_FAMILIES)b.tend[off][f]=f===play.family?(b.tend[off][f]||0)+1:Math.max(0,(b.tend[off][f]||0)-0.5);
-  }else if(play.family==='constraint')b.tend[off].constraint=(b.tend[off].constraint||0)+1;
-  const defBucket=call.family==='pressure'?'pressure':call.coverage;
-  b.tend[def][defBucket]=(b.tend[def][defBucket]||0)+1;
-  if(defBucket==='man'||defBucket==='zone'){
-    const other=defBucket==='man'?'zone':'man';
-    b.tend[def][other]=Math.max(0,(b.tend[def][other]||0)-0.5);
-  }
   const pen=g.period>4?null:rollPenalty(b,play);
+  const deadBall=!!pen?.spec?.dead;
+  if(!deadBall){
+    b.telemetry.snaps++;b.seriesSnap++;
+    const lineKey=`${play.id}${s.off.tactics.length?'+'+[...s.off.tactics].sort().join('+'):''}`;b.telemetry.lineCounts[lineKey]=(b.telemetry.lineCounts[lineKey]||0)+1;
+    // Tendencies move on live snaps, and decay when calling another core family.
+    if(['run','quick','deep'].includes(play.family)){
+      for(const f of OFF_FAMILIES)b.tend[off][f]=f===play.family?(b.tend[off][f]||0)+1:Math.max(0,(b.tend[off][f]||0)-0.5);
+    }else if(play.family==='constraint')b.tend[off].constraint=(b.tend[off].constraint||0)+1;
+    const defBucket=call.family==='pressure'?'pressure':call.coverage;
+    b.tend[def][defBucket]=(b.tend[def][defBucket]||0)+1;
+    if(defBucket==='man'||defBucket==='zone'){
+      const other=defBucket==='man'?'zone':'man';
+      b.tend[def][other]=Math.max(0,(b.tend[def][other]||0)-0.5);
+    }
+  }
   const lineups={off:Object.fromEntries(Object.entries(b.teams[off].lineup.off).map(([r,p])=>[r,p.id])),def:Object.fromEntries(Object.entries(b.teams[def].lineup.def).map(([r,p])=>[r,p.id]))};
   const result={drive:dkey,lineups,...(s.twoDown?{twoDown:true}:{}),...(snap.edgeAssignment?{edgeAssignment:snap.edgeAssignment,meshChoice:play.carrier==='QB'?'keep':'give'}:{}),primaryTarget:play.target||null,bracketRole:snap.bracketRole,grouping:s.grouping||groupingFor(b,off),userCalled:!!s.userCalled,sit,offSide:off,defSide:def,play:play.id,call:call.id,offTactics:[...s.off.tactics],defTactics:[...s.def.tactics],offInfo:[...s.offInfo],defInfo:[...s.defInfo],lean,heat,duels:snap.duels,look:s.look};
   if(s.coachingReview){
@@ -1694,8 +1702,13 @@ function resolveSnap(b){
     b.coachedSnap={index:b.log.length,role,estimate,practice};
   }
   if(pen){
-    const {against,yards}=enforcePenalty(b,pen.kind,pen.spec.dead?4:8);
-    result.penalty={kind:pen.kind,label:pen.spec.label,against,yards};result.text=`Flag: ${pen.spec.label} on ${b.teams[against].short}, ${yards} ${yards===1?'yard':'yards'}.`;
+    if(deadBall){
+      // Dead-ball pre-snap penalties cancel the snap: return committed cards and Command to both sides.
+      restoreCommitted(b,off,s.off,'off');
+      restoreCommitted(b,def,s.def,'def');
+    }
+    const {against,yards}=enforcePenalty(b,pen.kind,deadBall?4:8);
+    result.penalty={kind:pen.kind,label:pen.spec.label,against,yards,dead:deadBall};result.text=`Flag: ${pen.spec.label} on ${b.teams[against].short}, ${yards} ${yards===1?'yard':'yards'}.`;
   }else if(play.quickKick){
     // Quick kick: punt from a running formation on 3rd down; with nobody back, it rolls (+8 yards, plus the punter).
     const pe=punterEdge(b,off),from=g.fieldPosition;Engine.punt(g,{netAdjust:8+pe.netAdjust});b.box[off].punts++;
@@ -1747,7 +1760,8 @@ function resolveSnap(b){
     result.events=[];
     if(hurried)result.events.push({type:'hurry',side:off,name:'Hurry-up',reward:'their adjustments never got in'});
     fams.push(play.family);b.drive.plays.push(play.evolvedFrom||play.upgradeOf||play.id);
-    b.drive.calls.push({pressure:call.pressure,shell:call.shell,coverage:call.coverage,shown:!!call.look?.pressureShown});b.drive.results.push({family:play.family,yards:out.yards});
+    b.drive.calls.push({pressure:call.pressure,shell:call.shell,coverage:call.coverage,shown:!!call.look?.pressureShown});
+    b.drive.results.push({family:play.family,yards:out.yards,field:before.field,pass:!!play.pass,completed:!!out.completed});
     for(const k of ['plays','calls','results'])if(b.drive[k].length>6)b.drive[k].splice(0,b.drive[k].length-6);
     const sameSeries=g.status==='live'&&g.possession===off&&!out.turnover&&seriesKeyOf(g)===b.seriesKey
       &&halfOf(g)===halfOf(sit)&&g.score[off]===before.score[off]&&g.score[def]===before.score[def];
@@ -1756,6 +1770,7 @@ function resolveSnap(b){
       const earner=combo.side==='def'?def:off,half=halfOf(sit),hand=b.hands[earner];
       const used=((b.comboLog??={})[earner]??={});
       (used[half]??=[]).push(combo.id);
+      (b.combosHit??=[]).push({id:combo.id,name:combo.name,side:earner,snap:b.telemetry.snaps});
       const commandRefund=sameSeries&&hand&&hand.command<D.RULES.seriesCommand?1:0;
       if(commandRefund)hand.command+=commandRefund;
       result.events.push({type:'combo',...combo,side:earner,commandRefund});
@@ -3043,5 +3058,162 @@ function duelTally(b){
   }
   return out;
 }
-return{driveSummary,delegatedRecap,driveLog,tendencyCounts,covTendFor,setupProgress,canRedraw,redrawCost,setupCue,equippedComboSetup,lookUncertain,lookCertainty,snapVerdict,coachedSnapReview,practiceCoachedSnap,practiceRoleReps,turningPointSnaps,DRIVE_CHALLENGES,THREE_DRIVE_CHALLENGE,createChallenge,challengeResult,setupLook,dressPackage,packageLineup,archivedDrive,replayDrive,tryRewardCard,sameLookPair,seasonRecap,callFilm,duelSum,filmFog,scoutedForecast,quickForecast,quickTactics,lastCallRecap,lastUserCall,VERSION,HEADSET_RULES,headsetSettings,sidelineOptions,setSideline,revealedThreat,GROUPINGS,setGrouping,groupingFor,groupingOptions,bracketOptions:R.bracketOptions,kickerEdge,punterEdge,decidingMoments,comboFor,comboRead,create,advance,submit,preview,save,load,simulate,offOptions,defOptions,leanFor,presumedCall,lookFor,duelTally,BACKFIELD_MODES,setBackfield,snapLineup,leanRead,counterBadge,callReason,tacticRead,coachingRead,explainSnap,matchupStory,postgameTakeaway,adaptationRead,snapDecisions};
+
+// Live Combo Radar: surfaces combos armed right now in hand, 1-step-away setups on the current drive, and fired combos.
+function comboRadar(b,req=b?.pending){
+  const fired=(b?.combosHit||[]).filter(h=>!b?.user||h.side===b.user);
+  if(!b?.game||req?.kind!=='snap')return{ready:[],oneAway:[],firedThisGame:fired,total:D.COMBOS.length};
+  const role=req.role,side=req.side,ready=[],seenReady=new Set();
+  for(const opt of req.options?.plays||[]){
+    const card=(role==='off'?D.PLAYS:D.CALLS)[opt.id];if(!card||opt.blocked)continue;
+    const hit=comboRead(b,req,card);
+    if(hit&&!seenReady.has(`${hit.id}:${opt.id}`)){
+      seenReady.add(`${hit.id}:${opt.id}`);
+      ready.push({combo:hit,cardId:opt.id,cardName:card.name});
+    }
+  }
+  const oneAway=[];
+  const mine=b.drive?.key===driveKey(b.game,offSide(b)),dr=mine?b.drive:{};
+  const fams=dr.fams||[],results=dr.results||[],calls=dr.calls||[];
+  const half=b.game.period<=2?1:b.game.period<=4?2:3;
+  const used=(b.comboLog?.[side]?.[half])||[];
+  const deckIds=new Set([...(b.decks?.[side]?.[role]?.base||[]),...(b.decks?.[side]?.[role]?.wrinkles||[])]);
+  const hasAny=ids=>ids.some(id=>deckIds.has(id)||[...deckIds].some(d=>(D.PLAYS[d]?.evolvedFrom||D.CALLS[d]?.evolvedFrom)===id));
+  if(role==='off'){
+    if(!used.includes('establish')&&fams.at(-1)==='run'&&fams.at(-2)!=='run'&&hasAny(['pa_boot']))
+      oneAway.push({id:'establish',name:'Establish the Run',hint:'1 more run arms PA Boot (Key +1, +1 CMD)'});
+    if(!used.includes('shot_after_run')&&fams.at(-1)==='run'&&fams.at(-2)!=='run'&&hasAny(['deep_cross','vertical_shot','dagger','corner']))
+      oneAway.push({id:'shot_after_run',name:'Shot After the Run',hint:'1 more run arms a deep shot (Finish +1, +1 CMD)'});
+    if(!used.includes('sell_the_slant')&&fams.at(-1)==='quick'&&fams.at(-2)!=='quick'&&hasAny(['deep_cross','vertical_shot','dagger']))
+      oneAway.push({id:'sell_the_slant',name:'Sell the Slant',hint:'1 more quick pass arms a deep shot (Key +1, +1 CMD)'});
+    if(!used.includes('rhythm_and_bruise')&&results.at(-1)?.family==='quick'&&results.at(-1)?.yards>=5&&!(results.at(-2)?.family==='quick'&&results.at(-2)?.yards>=5)&&hasAny(['inside_zone','power','draw']))
+      oneAway.push({id:'rhythm_and_bruise',name:'Tempo Body Blow',hint:'1 more 5+ yd quick pass arms an inside/power run'});
+  }else if(role==='def'){
+    if(!used.includes('wall_up')&&results.at(-1)?.family==='run'&&results.at(-1)?.yards<=2&&!(results.at(-2)?.family==='run'&&results.at(-2)?.yards<=2))
+      oneAway.push({id:'wall_up',name:'Wall Up',hint:'Stuff 1 more run (<=2 yd) to arm Wall Up'});
+    if(!used.includes('bait_the_throw')&&calls.at(-1)?.coverage==='zone'&&calls.at(-1)?.pressure===0&&(results.at(-1)?.yards??0)>=3&&hasAny(['man_free','cover1','press_man']))
+      oneAway.push({id:'bait_the_throw',name:'Bait the Throw',hint:'1 more passive zone call (3+ yd) arms Man coverage'});
+  }
+  return{ready,oneAway:oneAway.slice(0,3),firedThisGame:fired,total:D.COMBOS.length};
+}
+
+// Per-game "Coach's Game Card" objectives: 3 seeded, public-data-only goals that reward +1 Bonus Pack Choice on completion of 2+.
+const OBJECTIVE_POOL=[
+  {id:'combo',title:'Playbook Synergy',detail:'Trigger at least 1 Combo in this game',target:1,
+    check:(b,u)=>(b.combosHit||[]).filter(h=>h.side===u).length},
+  {id:'third_downs',title:'Move the Chains',detail:'Convert 3 third- or fourth-down snaps',target:3,
+    check:(b,u)=>(b.log||[]).filter(e=>e.type==='snap'&&e.offSide===u&&e.sit?.down>=3&&!e.penalty&&!e.turnover&&e.yards>=e.sit.distance).length},
+  {id:'explosive',title:'Explosive Strike',detail:'Gain 20+ yards on a single offensive play',target:1,
+    check:(b,u)=>(b.log||[]).filter(e=>e.type==='snap'&&e.offSide===u&&!e.penalty&&!e.turnover&&e.yards>=20).length},
+  {id:'on_fire',title:'Catch Fire',detail:'Get any player On Fire (3 straight duel wins)',target:1,
+    check:(b,u)=>(b.log||[]).filter(e=>e.type==='snap'&&(e.events||[]).some(ev=>ev.type==='fire'&&ev.side===u)).length},
+  {id:'red_zone',title:'Red-Zone Execution',detail:'Score or convert 2 snaps inside the opponent 20',target:2,
+    check:(b,u)=>(b.log||[]).filter(e=>e.type==='snap'&&e.offSide===u&&e.sit?.field>=80&&!e.penalty&&!e.turnover&&(e.yards>=e.sit.distance||e.sit.field+e.yards>=100)).length},
+  {id:'clean_ball',title:'Protect the Ball',detail:'Finish with 0 offensive giveaways (or +1 turnover margin)',target:1,
+    check:(b,u)=>{
+      const mine=(b.log||[]).filter(e=>e.type==='snap'&&e.offSide===u&&e.turnover).length;
+      const theirs=(b.log||[]).filter(e=>e.type==='snap'&&e.defSide===u&&e.turnover).length;
+      return (mine===0&&b.telemetry?.snaps>=6)||theirs>mine?1:0;
+    }}
+];
+function buildGameObjectives(b){
+  const rng=DynastyRng.create(`${b.seed}:objectives`);
+  const pool=[...OBJECTIVE_POOL];
+  for(let i=pool.length-1;i>0;i--){const j=rng.int(0,i);[pool[i],pool[j]]=[pool[j],pool[i]]}
+  return pool.slice(0,3).map(o=>({id:o.id,title:o.title,detail:o.detail,target:o.target}));
+}
+function evaluateGameObjectives(b){
+  if(!b?.user||String(b.seed||'').startsWith('challenge:'))return[];
+  const list=b.objectives||(b.objectives=buildGameObjectives(b));
+  return list.map(o=>{
+    const def=OBJECTIVE_POOL.find(x=>x.id===o.id);
+    const current=def?Math.min(o.target,def.check(b,b.user)):0;
+    return{...o,current,done:current>=o.target};
+  });
+}
+
+// Saturday Gauntlet: 5-drive seeded championship run with 4 playbook archetypes & borrowed upgrade drafts.
+const SATURDAY_GAUNTLET={
+  id:'saturday_gauntlet',
+  name:'Saturday Gauntlet',
+  playbooks:[
+    {id:'smashmouth',name:'Smashmouth Power',description:'Heavy run game, PA Boot, and goal-line physicality.',
+      base:['inside_zone','power','quick_slant','pa_boot'],wrinkles:['counter_trey','outside_zone','stick','deep_cross','screen','goal_line']},
+    {id:'air_raid',name:'Air Raid Tempo',description:'Spread timing routes, RPOs, and deep vertical shots.',
+      base:['inside_zone','quick_slant','stick','mesh'],wrinkles:['rpo_bubble','deep_cross','vertical_shot','dagger','screen','pa_boot']},
+    {id:'option_chaos',name:'Option & Misdirection',description:'Read option, jet sweeps, and explosive trick counters.',
+      base:['inside_zone','read_option','quick_slant','pa_boot'],wrinkles:['triple_option','jet_sweep','counter_trey','te_pop_pass','screen','flea_flicker']},
+    {id:'lockdown_blitz',name:'Lockdown & Blitz',description:'Balanced offense paired with aggressive Cover 1 & Fire Zone.',
+      base:['inside_zone','outside_zone','quick_slant','stick'],wrinkles:['pa_boot','deep_cross','screen','rpo_bubble'],
+      defBase:['cover3','cover2','man_blitz','fire_zone'],defWrinkles:['cover4_match','double_eagle','wide_nine','man_free']}
+  ],
+  stages:[
+    {id:'opening_script',name:'1 · Opening Script',role:'off',brief:'1st & 10 from your 25, Q1. Set the tone and score.',
+      home:'control',away:'tempo',field:25,down:1,distance:10,clock:620,period:1,score:[0,0],timeouts:[3,3],
+      goal:'touchdown',draft:['max_protect','seal_block','motion']},
+    {id:'red_zone_punch',name:'2 · Red-Zone Punch',role:'off',brief:'1st & 10 at the opponent 19, Q2. Punch it into the end zone.',
+      home:'ground',away:'control',field:81,down:1,distance:10,clock:240,period:2,score:[7,7],timeouts:[3,3],
+      goal:'touchdown',draft:['quick_snap','route_adjust','hard_count']},
+    {id:'goal_line_stand',name:'3 · Goal-Line Stand',role:'def',brief:'Up 4, 1st & Goal from your 4, Q3. Keep them out.',
+      home:'control',away:'ground',field:96,down:1,distance:4,clock:195,period:3,score:[14,10],timeouts:[3,2],
+      goal:'stop',draft:['stunt','lock','disguise']},
+    {id:'two_minute_drill',name:'4 · Two-Minute Drill',role:'off',brief:'Down 4, 1st & 10 at your 28 with 1:42 left. Need 6.',
+      home:'aerial',away:'tempo',field:28,down:1,distance:10,clock:102,period:4,score:[17,21],timeouts:[2,2],
+      goal:'touchdown',draft:['hurry_up','check_with_me','giant_killer']},
+    {id:'overtime_title',name:'5 · Championship Stop',role:'def',brief:'Overtime! 1st & 10 from the 25. Hold them out of the end zone to win the Gauntlet.',
+      home:'control',away:'aerial',field:75,down:1,distance:10,clock:0,period:5,score:[24,24],timeouts:[1,1],
+      goal:'stop',draft:['bracket','spy','jump_route']}
+  ]
+};
+function createGauntlet(opts={}){
+  const stageIdx=Math.max(0,Math.min(SATURDAY_GAUNTLET.stages.length-1,Number(opts.stage)||0));
+  const stage=SATURDAY_GAUNTLET.stages[stageIdx];
+  const playbook=SATURDAY_GAUNTLET.playbooks.find(p=>p.id===opts.playbook)||SATURDAY_GAUNTLET.playbooks[0];
+  const seed=String(opts.seed||'daily');
+  const loans=Array.isArray(opts.loans)?opts.loans.filter(id=>D.TACTICS[id]):[];
+  const homeTeam=Ro.preset(stage.home);
+  homeTeam.decks=clone(D.DEFAULT_DECKS);
+  homeTeam.decks.off.base=[...playbook.base];
+  homeTeam.decks.off.wrinkles=[...playbook.wrinkles];
+  if(playbook.defBase)homeTeam.decks.def.base=[...playbook.defBase];
+  if(playbook.defWrinkles)homeTeam.decks.def.wrinkles=[...playbook.defWrinkles];
+  for(const role of ['off','def']){
+    const borrowed=loans.filter(id=>D.TACTICS[id].side===role),deck=homeTeam.decks[role],cap=deck.tactics.length;
+    for(const id of borrowed){const i=deck.tactics.indexOf(id);if(i>=0)deck.tactics.splice(i,1)}
+    deck.tactics=[...borrowed,...deck.tactics.slice(0,Math.max(0,cap-borrowed.length))];
+  }
+  const b=create({seed:`gauntlet:${seed}:${stage.id}`,home:homeTeam,away:Ro.preset(stage.away),user:'home',mode:'snap',coachingWindows:true});
+  for(const id of loans){
+    const draw=b.piles.home[D.TACTICS[id].side].tactic.draw,i=draw.indexOf(id);
+    if(i>=0)draw.push(...draw.splice(i,1));
+  }
+  const g=b.game;Engine.startGame(g);
+  const [hTo,aTo]=stage.timeouts;
+  const state={...g.events.at(-1).state,period:stage.period,clock:stage.clock,
+    possession:stage.role==='off'?'home':'away',fieldPosition:stage.field,down:stage.down,distance:stage.distance,
+    timeouts:{home:hTo,away:aTo},score:{home:0,away:0}};
+  Object.assign(g,state);g.events=[];
+  for(const [idx,side] of ['home','away'].entries()){
+    g.score[side]=stage.score[idx];
+    g.events.push({seq:idx+1,type:'challenge_opening_score',team:side,points:stage.score[idx],state:{...state,score:{...g.score},timeouts:{...state.timeouts}}});
+  }
+  b.period=stage.period;b.gauntlet={seed,stage:stageIdx,id:stage.id,goal:stage.goal,startScore:[...stage.score]};
+  b.replayDrive=possessionKey(g);
+  advance(b);return b;
+}
+function gauntletDriveResult(b){
+  if(!b?.gauntlet)return null;
+  const g=b.game,goal=b.gauntlet.goal,start=b.gauntlet.startScore;
+  if(goal==='touchdown'){
+    if(g.score.home>start[0]+3)return{won:true,reason:'Touchdown! Drive finished.'};
+    if(g.possession!=='home'||g.status==='final')return{won:false,reason:'Drive ended without a touchdown.'};
+    return null;
+  }
+  if(g.score.away>start[1]+3)return{won:false,reason:'They punched it into the end zone.'};
+  if(g.possession!=='away'||g.status==='final')return{won:true,reason:'Defense held! Drive stopped.'};
+  return null;
+}
+function gauntletStars(clears){return clears>=5?3:clears===4?2:clears>=3?1:0}
+
+return{driveSummary,delegatedRecap,driveLog,tendencyCounts,covTendFor,setupProgress,canRedraw,redrawCost,setupCue,equippedComboSetup,lookUncertain,lookCertainty,snapVerdict,coachedSnapReview,practiceCoachedSnap,practiceRoleReps,turningPointSnaps,DRIVE_CHALLENGES,THREE_DRIVE_CHALLENGE,SATURDAY_GAUNTLET,createGauntlet,gauntletDriveResult,gauntletStars,createChallenge,challengeResult,setupLook,dressPackage,packageLineup,archivedDrive,replayDrive,tryRewardCard,sameLookPair,seasonRecap,callFilm,duelSum,filmFog,scoutedForecast,quickForecast,quickTactics,lastCallRecap,lastUserCall,VERSION,HEADSET_RULES,headsetSettings,sidelineOptions,setSideline,revealedThreat,GROUPINGS,setGrouping,groupingFor,groupingOptions,bracketOptions:R.bracketOptions,kickerEdge,punterEdge,decidingMoments,comboFor,comboRead,comboRadar,buildGameObjectives,evaluateGameObjectives,create,advance,submit,preview,save,load,simulate,offOptions,defOptions,leanFor,presumedCall,lookFor,duelTally,BACKFIELD_MODES,setBackfield,snapLineup,leanRead,counterBadge,callReason,tacticRead,coachingRead,explainSnap,matchupStory,postgameTakeaway,adaptationRead,snapDecisions};
 });

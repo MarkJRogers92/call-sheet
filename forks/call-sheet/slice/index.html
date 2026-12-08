@@ -524,7 +524,7 @@ html.motion-reduced .fan .card{--rx:0deg!important;--ry:0deg!important;--lift:0p
   #root.full-snap #side{grid-row:2;grid-column:1}
   #root.full-snap #stage{grid-row:2;grid-column:2}
   #root.full-snap #hand{grid-column:1/-1;grid-row:3;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;min-height:0;padding:0 12px 6px;overflow:visible;background:#0d131e}
-  .sheet-cards{display:grid;grid-template-columns:minmax(140px,var(--plays)) minmax(140px,var(--tactics));align-items:start;gap:12px;max-height:36dvh;overflow:auto;overscroll-behavior:contain}
+  .sheet-cards{display:grid;grid-template-columns:minmax(140px,var(--plays)) minmax(140px,var(--tactics));align-items:start;gap:12px;flex:1 1 auto;min-height:0;max-height:36dvh;padding-bottom:14px;overflow:auto;overscroll-behavior:contain}
   #hand .fan{min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));align-items:stretch;gap:7px;padding:25px 4px 8px}
   #hand .fanlab{left:5px;top:3px;letter-spacing:.12em}
   #hand .fan .card{width:100%;height:auto;min-height:155px;margin:0;transform:none;padding-bottom:17px}
@@ -622,7 +622,8 @@ html.motion-reduced .fan .card{--rx:0deg!important;--ry:0deg!important;--lift:0p
   #hand .fan .card.k-tactic:has(.ticon-equipment) .ctext{overflow:visible}
   #hand .fan .card .setup-ready{display:block}
   #hand .cmd{background:#192532;border-color:#445461}
-  #root.full-snap #hand .cmd{position:sticky;bottom:0;z-index:10;box-shadow:0 -4px 16px #060a12cc}
+  #root.full-snap #hand .cmd{position:sticky;bottom:0;z-index:10;box-shadow:0 -4px 16px #060a12cc;margin-top:8px}
+  #root.full-snap .sheet-cards{padding-bottom:16px}
 }
 @media(min-width:861px) and (max-height:820px){
   .quick-snap #hand{max-height:54dvh;padding:0 14px 8px}
@@ -747,6 +748,35 @@ html.motion-reduced #hand .fan .card.dealt{animation:none!important}
 #stadiumWalkout[data-event="rivalry"] .walkout-matchup{background:linear-gradient(0deg,rgba(18,10,12,.98),rgba(18,10,12,.72) 54%,transparent)}
 #stadiumWalkout[data-event="home-opener"] .walkout-matchup p{color:#9fd8ff}
 .walkout-stakes{display:block;margin-top:8px;color:#dbe4f2;font:600 14px/1.3 var(--sans)}
+/* v0.40.0 chalkboard quick cards, quick tactics strip, HUD pills & 390px polish */
+.quick-choice{position:relative;border-top:3px solid var(--fam-accent,#4a5c72)!important;transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease}
+.quick-choice[data-fam="run"]{--fam-accent:#f5b841}.quick-choice[data-fam="quick"],.quick-choice[data-fam="zone"]{--fam-accent:#38d9f5}.quick-choice[data-fam="deep"],.quick-choice[data-fam="man"]{--fam-accent:#ff6b6b}.quick-choice[data-fam="constraint"],.quick-choice[data-fam="pressure"]{--fam-accent:#4ce0a0}
+.quick-choice .cs-face-diagram{height:38px;margin:3px 0}
+.quick-choice .quick-combo-pip{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;padding:2px 6px;border-radius:4px;background:linear-gradient(90deg,#4a380d,#2e2308);border:1px solid #f2c94c;color:#ffe694;font:800 10.5px/1.1 system-ui;letter-spacing:.05em;text-transform:uppercase}
+.quick-tactics-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 4px}
+.quick-tactic-chip{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:4px 9px;border-radius:6px;border:1px solid #495a6c;background:#16202b;color:#dce5ef;font:600 12px/1.15 system-ui;cursor:pointer;transition:border-color .12s,background .12s}
+.quick-tactic-chip:hover:not(:disabled){border-color:#9fc3ff;background:#1c2938}
+.quick-tactic-chip[aria-pressed="true"]{border-color:#ffd84d;background:#2e2611;color:#fff2bd;box-shadow:inset 0 0 0 1px #ffd84d}
+.quick-tactic-chip small{color:#a8b8c9;font-size:11px}
+.heat-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;border:1px solid #ff9a3c;background:linear-gradient(90deg,#3b1d0d,#24140c);color:#ffd29a;font:800 11.5px/1 system-ui;letter-spacing:.04em;white-space:nowrap}
+.heat-pill[hidden]{display:none!important}
+#comboBookBtn.armed{border-color:#ffd84d;color:#ffe89a;background:linear-gradient(180deg,#382c0e,#211a08)}
+#stage.stage-hot{box-shadow:inset 0 0 0 2px rgba(255,176,60,.45),inset 0 0 26px rgba(255,140,40,.14)}
+.cs-hud-dialog{color:var(--ink);background:#121923;border:1px solid var(--brass);border-radius:12px;width:min(94vw,540px);max-height:86dvh;padding:18px 20px;overflow:auto}
+.cs-hud-dialog::backdrop{background:#03070cbb}
+.cs-hud-dialog h2{font:800 26px var(--cond);margin:0 0 6px;color:#f6dc91}
+.cs-hud-list{display:grid;gap:8px;margin:10px 0 14px}
+.cs-hud-item{padding:10px 12px;border-radius:8px;border:1px solid #303d4d;background:#182230;text-align:left}
+.cs-hud-item.is-armed,.cs-hud-item.is-done{border-color:#e5b53a;background:linear-gradient(135deg,#27200e,#171d27)}
+.cs-hud-item strong{display:block;font-size:14px;color:#fff3d1}
+.cs-hud-item small{display:block;font-size:12px;color:#b8c4d4;margin-top:2px}
+.gauntlet-stars{color:#ffd84d;font-size:18px;letter-spacing:2px}
+@media(max-width:480px){
+  #root.quick-snap:not(.playback) #ticker .tick{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.25}
+  .quick-board{gap:4px;padding-bottom:6px}
+  .quick-choice .cs-face-diagram{height:30px}
+  .quick-tactic-chip{min-height:38px;padding:4px 8px;font-size:11.5px}
+}
 #skipWalkout{position:absolute;z-index:1;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));min-height:44px;padding:0 14px;border:1px solid #b2a584;border-radius:4px;color:#fff7e0;background:#11181e;font:800 16px/1 var(--cond)}
 #skipWalkout:focus-visible{outline:2px solid #ffe4a4;outline-offset:4px}
 @media(max-aspect-ratio:1/1){
@@ -759,7 +789,7 @@ html.motion-reduced #hand .fan .card.dealt{animation:none!important}
 </head>
 <body>
 <div id="root">
-  <header id="scorebar"><div id="bug"></div><button type="button" class="tbtn" id="sidelineBtn" aria-haspopup="dialog" hidden>Sideline</button><button id="sheetToggle" type="button" aria-expanded="false" aria-controls="side hand" hidden>Full call sheet</button><button type="button" id="battleSettings" class="tbtn" aria-haspopup="dialog" hidden>Game settings</button></header>
+  <header id="scorebar"><div id="bug"></div><span id="driveHeat" class="heat-pill" hidden></span><button type="button" class="tbtn" id="coachDriveBtn" hidden>Coach this drive</button><button type="button" class="tbtn" id="comboBookBtn" aria-haspopup="dialog" hidden>Combos</button><button type="button" class="tbtn" id="goalsBtn" aria-haspopup="dialog" hidden>Goals</button><button type="button" class="tbtn" id="sidelineBtn" aria-haspopup="dialog" hidden>Sideline</button><button id="sheetToggle" type="button" aria-expanded="false" aria-controls="side hand" hidden>Full call sheet</button><button type="button" id="battleSettings" class="tbtn" aria-haspopup="dialog" hidden>Game settings</button></header>
   <aside id="side"></aside>
   <main id="stage">
     <div class="rays" id="rays"></div>
@@ -780,6 +810,7 @@ html.motion-reduced #hand .fan .card.dealt{animation:none!important}
 <dialog id="battlePreferences" aria-labelledby="settingsTitle">
   <form method="dialog">
     <h2 id="settingsTitle">Game settings</h2>
+    <label>Control <select id="controlMode"><option value="offense">Offense only</option><option value="both">Both sides (Off + Def)</option><option value="defense">Defense only</option></select></label>
     <label>Motion <select id="motionMode"><option value="system">Use system preference</option><option value="reduced">Reduced motion</option><option value="instant">Instant results</option></select></label>
     <label>Replay <select id="replayMode"><option value="moments">Key moments</option><option value="all">All coached snaps</option></select></label>
     <label>Quarterback reads <select id="readPolicy"><option value="auto">Allow checkdowns</option><option value="primary">Primary only</option></select></label>

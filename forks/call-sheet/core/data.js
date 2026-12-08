@@ -662,7 +662,15 @@ const COMBOS=[
   {id:'bait_the_throw',name:'Bait the Throw',side:'def',duel:'K',v:-1,how:'Defense: two passive zone calls with a 3+ yd gain, then man coverage',reward:'Their Key −1 and +1 Command',
     test:c=>!!c.call&&c.call.coverage==='man'&&c.call.pressure===0&&(c.results.at(-1)?.yards??0)>=3&&!!lastN(c.calls,2)?.every(x=>x.coverage==='zone'&&x.pressure===0)},
   {id:'heat_check',name:'Bring the House',side:'def',duel:'G',v:-1,how:'Defense: force a loss of 3+ yards or sack, then blitz on the next snap',reward:'Their Gate −1 and +1 Command',
-    test:c=>!!c.call&&c.call.pressure>0&&(c.results.at(-1)?.yards??0)<=-3}
+    test:c=>!!c.call&&c.call.pressure>0&&(c.results.at(-1)?.yards??0)<=-3},
+  {id:'red_zone_pa',name:'Goal-Line Boot',side:'off',duel:'K',v:1,how:'Gain 2+ yards on a run inside the opponent 20, then hit play-action or a TE/RB pass',reward:'Key +1 and +1 Command',
+    test:c=>(c.sit?.field??0)>=80&&(c.play.family==='constraint'||(c.play.pass&&['TE','RB'].includes(c.play.target)))&&c.results.at(-1)?.family==='run'&&(c.results.at(-1)?.yards??0)>=2&&(c.results.at(-1)?.field??0)>=80},
+  {id:'two_minute_dagger',name:'Two-Minute Dagger',side:'off',duel:'F',v:1,how:'Gain 8+ yards on a quick pass in the 2-minute drill, then attack deep',reward:'Finish +1 and +1 Command',
+    test:c=>!!c.drill&&c.play.family==='deep'&&!c.play.trick&&c.results.at(-1)?.family==='quick'&&c.results.at(-1)?.yards>=8},
+  {id:'double_move_trap',name:'Double-Move Trap',side:'off',duel:'F',v:1,how:'Complete a quick pass, then hit Stick-Nod, Out & Up, or a deep shot',reward:'Finish +1 and +1 Command',
+    test:c=>(c.root==='stick_nod'||c.root==='out_and_up'||(c.play.family==='deep'&&!c.play.trick&&(c.results.at(-1)?.yards??0)>=6))&&c.results.at(-1)?.family==='quick'&&!!c.results.at(-1)?.completed},
+  {id:'zero_trap',name:'Coverage Sack',side:'def',duel:'G',v:-1,how:'Defense: hold a pass to 2 or fewer yards, then bring pressure on the next snap',reward:'Their Gate −1 and +1 Command',
+    test:c=>!!c.call&&c.call.pressure>0&&!!c.results.at(-1)?.pass&&(c.results.at(-1)?.yards??99)<=2}
 ];
 
 // Which program card each coordinator background teaches (Dynasty Lab scheme names).

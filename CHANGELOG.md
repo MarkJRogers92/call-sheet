@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.40.0 — Chalkboard cards, Combo Radar, Game Card objectives, and Saturday Gauntlet
+
+- **Chalkboard card art & battle juice:** Shared mini chalkboard route, coverage, and tactic SVG diagrams across Quick Call cards, Deck Room, Collection, and reward packs; live Drive Heat pill and hot-stage border; post-play field chalk trail; ascending combo chain audio/spark payoffs (`COMBO ×N`); and immediate `#ticker` feedback on snap.
+- **Combo Radar, Combo Book & 4 new combos:** Expanded combos to 16 (`Goal-Line Boot`, `Two-Minute Dagger`, `Double-Move Trap`, `Coverage Sack`), added live `comboRadar` (`ready` + `oneAway`) with an interactive Combo Book modal in battle and a Deck Combos & Synergies strip in Deck Room.
+- **Coach's Game Card & Saturday Gauntlet:** Added 3 seeded per-game objectives (`Goals` HUD modal) that unlock a `+1 Bonus Pack Choice` on completion of 2+, plus the replayable 5-drive seeded **Saturday Gauntlet** championship mode with 4 playbook archetypes, between-drive borrowed tactic drafts, and Mastery Stars.
+- **Quick Tactics, two-way control & bug fixes:** Surfaced playable Quick Tactics chips directly under Quick Call cards, added live `Control` switching (`Offense only` / `Both sides` / `Defense only`) in Game Settings, tightened uncoached staff drive pacing with a 1-click `Coach this drive` button, fixed dead-ball pre-snap penalty Command/tendency leaks, split 4th-down punt reasons (`< 40` vs `>= 40`), clarified scheme install attribution, fixed Setup Stepper and topbar Sound/Date overlaps, fixed Full Call Sheet sticky tray clearance, and labeled away Week 1 walkouts as `Season Opener`.
+
 ## v0.39.3 — Playbook repair, battle pause, 4th-down reasons, and 390px polish
 
 - **Playbook repair & safe resume:** Invalid or legacy base calls in saved playbooks repair from default base calls instead of wiping collection, reserve, mastery, or Ring of Honor; failed battle resumes clear corrupt active-battle state and report the recovery instead of leaving the title or Dynasty screen stuck.

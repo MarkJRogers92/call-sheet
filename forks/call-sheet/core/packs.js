@@ -169,7 +169,7 @@ function opponentIdentity(opp,{passEstimate=null,mine=null,name='They',film=null
 }
 function openPack(pb,opts){
   const rng=DynastyRng.create(`pack:${opts.seed}:${pb.packsOpened}`);
-  const rivalWin=opts.rivalry&&opts.won,post=opts.won&&STAGE_PACKS[opts.stage]||null,n=rivalWin||post?5:opts.won?4:3,cards=[],used=new Set();
+  const rivalWin=opts.rivalry&&opts.won,post=opts.won&&STAGE_PACKS[opts.stage]||null,bonus=opts.bonusChoice?1:0,n=(rivalWin||post?5:opts.won?4:3)+bonus,cards=[],used=new Set();
   const lastLegendary=post?Math.max(post.legendary,rivalWin?.35:0):rivalWin?.35:0;
   let focus=null;
   if(!opts.won&&opts.oppTendency){focus=Object.entries(opts.oppTendency).filter(([k])=>COUNTERS[k]).sort((a,b)=>b[1]-a[1])[0]?.[0]||null}
@@ -201,9 +201,10 @@ function openPack(pb,opts){
   // Show the best card last: reveal order escalates.
   const order={common:0,rare:1,legendary:2};cards.sort((a,b)=>order[a.rarity]-order[b.rarity]);
   for(const [i,c] of cards.entries())cards[i]=awardView(pb,c);
-  if(post)return{type:post.type,title:post.title,subtitle:post.subtitle,cards};
-  if(rivalWin)return{type:'rivalry',title:'Rivalry Pack',subtitle:'Pick 1 of 5 · the trophy stays home',cards};
-  return{type:opts.won?'victory':'film',title:opts.won?'Victory Pack':'Film Study Pack',subtitle:opts.won?'Pick 1 of 4':`Pick 1 of 3 · built around stopping their ${focus||'offense'}`,cards};
+  const bonusNote=bonus?' · +1 Game Card bonus':'';
+  if(post)return{type:post.type,title:post.title,subtitle:post.subtitle+bonusNote,...(bonus?{bonusReason:'Game Card Bonus (+1 choice)'}:{}),cards};
+  if(rivalWin)return{type:'rivalry',title:'Rivalry Pack',subtitle:`Pick 1 of ${cards.length} · the trophy stays home${bonusNote}`,...(bonus?{bonusReason:'Game Card Bonus (+1 choice)'}:{}),cards};
+  return{type:opts.won?'victory':'film',title:opts.won?'Victory Pack':'Film Study Pack',subtitle:opts.won?`Pick 1 of ${cards.length}${bonusNote}`:`Pick 1 of ${cards.length} · built around stopping their ${focus||'offense'}${bonusNote}`,...(bonus?{bonusReason:'Game Card Bonus (+1 choice)'}:{}),cards};
 }
 // Apply a pick. Returns {over:null} or {over:{side,pile}} when a cut is required.
 // Print finish of a pulled card: purely cosmetic. 3% gold, 12% foil; a collection keeps each card's best finish.
@@ -240,7 +241,7 @@ const gameCardById=new Map(POOL.map(c=>[c.id,c]));
 function cleanGamePack(x){
   if(!x||typeof x.key!=='string'||!x.key.startsWith('card:')||x.key.length>240||!Array.isArray(x.cards))return null;
   const used=new Set(),cards=[];
-  for(const raw of x.cards.slice(0,5)){
+  for(const raw of x.cards.slice(0,6)){
     const c=gameCardById.get(raw?.id);if(!c||used.has(c.id))continue;used.add(c.id);
     cards.push({...c,uid:String(raw.uid||'pick').slice(0,32),...(typeof raw.why==='string'?{why:raw.why.slice(0,120)}:{}),...(gameCardById.has(raw.exchange)?{exchange:raw.exchange}:{})});
   }

@@ -6,6 +6,7 @@
     { id: 'goal_line_stand', name: 'Brick Wall', symbol: 'W' },
     { id: 'four_minute_offense', name: 'Clock Killer', symbol: '00' },
     { id: 'three_drive', name: 'Complete Game', symbol: 'III' },
+    { id: 'saturday_gauntlet', name: 'Gauntlet Champion', symbol: 'V' },
   ].map(Object.freeze));
   const prefix = 'callsheet.challenge.sticker.v1.';
   const recordPrefix = 'callsheet.challenge.record.v1.';
@@ -38,6 +39,8 @@
       const battle = globalThis.CallSheet?.battle;
       const supported = id === 'three_drive'
         ? battle?.THREE_DRIVE_CHALLENGE?.playbooks?.some(playbook => playbook.id === look)
+        : id === 'saturday_gauntlet'
+        ? battle?.SATURDAY_GAUNTLET?.playbooks?.some(playbook => playbook.id === look)
         : battle?.DRIVE_CHALLENGES?.find(item => item.id === id)?.alternate?.id === look;
       if (!supported) return null;
     }

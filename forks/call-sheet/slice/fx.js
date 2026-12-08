@@ -73,6 +73,9 @@ S.burn=()=>S.noise(.7,1800,.18,.8,.3,'bandpass');
 S.rattle=i=>S.noise(.09,1500+i*400,.15+i*.05,3,1.2,'bandpass');
 S.error=()=>S.tone(160,.15,'square',.08,.8);
 S.fire=()=>{S.noise(.8,700,.3,.6,2.2,'bandpass');S.tone(330,.5,'sawtooth',.06,2)};
+S.comboChain=(n=1)=>{const base=440*Math.pow(1.12,Math.min(5,Math.max(0,n-1)));[1,1.25,1.5].forEach((m,i)=>S.tone(base*m,.24,'triangle',.16,1,i*.055))};
+S.cardSelect=()=>S.tone(520,.045,'triangle',.09,1.15);
+S.objectiveDone=()=>{[587,740,880,1175].forEach((f,i)=>S.tone(f,.28,'triangle',.14,1,i*.06))};
 FX.sfx=S;
 
 // ---------------------------------------------------------------- particles
@@ -89,6 +92,7 @@ P.burst=(x,y,o={})=>{
 };
 P.confetti=(n=160)=>{for(let i=0;i<5;i++)P.burst(innerWidth*(.1+.2*i),innerHeight*.15,{n:n/5,shape:'rect',gravity:.12,speed:9,spread:Math.PI*1.2,angle:Math.PI/2,size:7,life:170,colors:['#f2d34c','#e05a4f','#4fa3c7','#7fc46a','#fff6d5','#b07ad6'],drag:.99})};
 P.embers=(x,y,w=120)=>P.burst(x,y,{n:40,shape:'ember',gravity:-.05,speed:2.2,spread:Math.PI,angle:-Math.PI/2,size:3,life:90,colors:['#ff9a3c','#ffd36b','#ff5a2a']});
+P.sparks=(x,y,color='#ffe066')=>P.burst(x,y,{n:28,speed:6.5,gravity:.12,size:3.5,life:48,colors:[color,'#fff6d5','#ff9a3c']});
 P.loop=()=>{
   const c=P.ctx,dpr=devicePixelRatio;c.clearRect(0,0,P.canvas.width,P.canvas.height);
   P.parts=P.parts.filter(p=>p.age<p.life);

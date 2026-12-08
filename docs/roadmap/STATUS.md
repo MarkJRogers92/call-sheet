@@ -1,6 +1,6 @@
 # Roadmap execution status
 
-Last reconciled: 2026-11-29, source `b200104` (`v0.39.3`).
+Last reconciled: 2026-12-07, source `128a30e` (`v0.40.0`).
 
 ## Current source and publication
 

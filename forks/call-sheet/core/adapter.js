@@ -88,7 +88,7 @@ function programEdges(team,info={}){
   const off=[],def=[],famOf=side=>Number(typeof info.familiarity==='object'?info.familiarity?.[side]??100:info.familiarity??100),fam=famOf('off'),famD=famOf('def');
   const of=OFF_FIT[team.offScheme];
   if(of&&fam>=60)off.push({...of,v:1,src:`Scheme fit: ${team.offScheme}`});
-  if(fam<40)off.push({duel:'K',v:-1,src:'Still installing the scheme'});
+  if(fam<40)off.push({duel:'K',v:-1,src:`Still installing (${team.short||team.name||'offense'} scheme)`});
   const df=defFit(String(team.defScheme||''));
   if(df&&famD>=60)def.push({...df,v:1,src:`Scheme fit: ${team.defScheme}`});
   for(const f of info.prep||[]){const p=PREP[f];if(!p)continue;const {side,...e}=p;(side==='off'?off:def).push({...e,v:1,src:`Weekly prep: ${PREP_LABEL[f]}`})}

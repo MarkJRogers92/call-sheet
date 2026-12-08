@@ -39,12 +39,73 @@ function signatureIllustrationHTML(spec,teamColors){
     <span class="cs-signature-label">${number}<small>${escF(position)}</small></span>
   </span>`;
 }
+const DIAG_FAM={run:'#f5b841',quick:'#38d9f5',deep:'#ff6b6b',constraint:'#4ce0a0',zone:'#38d9f5',man:'#ff6b6b',pressure:'#ff9a3c'};
+const DIAG_ROUTES={
+  inside_zone:'M50 40 Q52 34 54 29 L53 16',outside_zone:'M50 42 L62 40 L76 34 L82 20',
+  power:'M42 36 L58 36 M50 42 L54 16',counter_trey:'M48 42 L60 40 L44 26 L42 15',counter:'M48 42 L60 40 L44 26 L42 15',
+  qb_sneak:'M50 41 L50 36 L48 28',te_pop_pass:'M50 42 L50 37 M68 36 L67 29 Q65 25 55 16',
+  quick_slant:'M78 34 L78 29 L58 16',stick:'M66 34 L66 21 L58 21',
+  pa_boot:'M50 40 L38 42 L26 37 M84 36 L84 24 L34 12',rpo_bubble:'M68 36 L74 39 L84 38 L94 31',
+  deep_cross:'M82 34 L82 23 L18 7',vertical_shot:'M16 34 L16 3',
+  quick_out:'M16 36 L16 22 L5 22',out_and_up:'M16 36 L16 22 L9 22 L9 4',
+  screen:'M50 40 L26 40 M44 34 L26 27',draw:'M50 42 L50 39 L50 15',
+  read_option:'M50 38 Q34 36 24 17 M50 38 L57 20',triple_option:'M50 39 L38 35 L28 17 M50 39 L64 33 L74 17',
+  four_verts:'M16 34 L16 3 M34 34 L34 5 M66 34 L66 5 M84 34 L84 3',
+  statue_left:'M50 42 L44 44 L22 30 L14 8',flea_flicker:'M50 42 L50 47 L22 32 L18 6',
+  jet_sweep:'M16 36 L48 39 L78 34 L86 18',jet_reverse:'M84 36 L52 39 L22 32 L14 16',
+  mesh:'M16 34 L34 22 L72 22 M84 34 L66 22 L28 22',dagger:'M22 34 L22 10 M78 34 L78 20 L38 18',
+  smash:'M16 34 L16 26 L8 26 M32 34 L32 18 L18 9',choice_route:'M78 34 L78 20 L62 12 M78 20 L92 14',
+  buck_sweep:'M50 42 L68 38 L80 20',midline_option:'M50 41 L50 22 M50 41 L38 24',
+  goal_line:'M44 36 L56 36 M50 42 L52 18'
+};
+const DIAG_DEF={two_high:[[30,7],[70,7]],cover1:[[50,5]],cover3:[[20,9],[50,7],[80,9]],run_fit:[[50,18],[36,22],[64,22]],zone_pressure:[[50,7]],cover0:[],sim_pressure:[[50,7]],two_man:[[28,7],[72,7]],robber:[[50,16],[50,5]],bear:[[50,7]],corner_blitz:[[50,7]],cover2_trap:[[28,7],[72,7]],midnight_mirage:[[28,7],[72,7]],cover4_match:[[18,8],[39,8],[61,8],[82,8]],double_eagle:[[50,16],[34,20],[66,20]],fire_zone:[[24,9],[50,7],[76,9]],wide_nine:[[28,7],[72,7]],man_free:[[50,6]],bluff_zero:[[30,7],[70,7]]};
+const DIAG_RUSH={zone_pressure:[[36,24,44,35],[64,24,56,35]],cover0:[[30,22,42,35],[50,20,50,35],[70,22,58,35],[18,26,36,35]],sim_pressure:[[40,22,46,35]],bear:[[44,24,46,35],[56,24,54,35]],corner_blitz:[[10,30,36,35]],midnight_mirage:[[36,24,44,35],[64,24,56,35]],fire_zone:[[24,22,38,35],[66,22,56,35]],wide_nine:[[24,25,38,35],[76,25,62,35]],bluff_zero:[[34,23,44,35],[66,23,56,35]]};
+function diagramSVG(id,card){
+  const c=card||root.CallSheet?.packs?.cardDef?.(id)||{};
+  if(c.signature)return '';
+  const rootId=c.evolvedFrom||c.upgradeOf||id;
+  if(!c.family&&!c.box){
+    // Tactic schematic badge
+    const accent=c.info?'#38d9f5':c.side==='def'?'#ff857a':'#f5c95c';
+    const glyph=c.info?'M18 24 Q50 8 82 24 Q50 40 18 24 Z M50 24 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0'
+      :c.side==='def'?'M50 8 L76 16 V28 C76 38 50 44 50 44 C50 44 24 38 24 28 V16 Z'
+      :'M54 8 L34 26 H48 L44 42 L68 22 H53 Z';
+    return `<svg class="cs-face-diagram is-tactic" viewBox="0 0 100 48" aria-hidden="true"><rect width="100" height="48" rx="6" fill="#0d171c"/><line x1="0" y1="24" x2="100" y2="24" stroke="rgba(255,255,255,.06)"/><path d="${glyph}" fill="none" stroke="${accent}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+  const fam=c.family||(c.pressure>0?'pressure':c.coverage==='man'?'man':'zone');
+  const col=DIAG_FAM[fam]||'#f5c95c';
+  let s=`<svg class="cs-face-diagram" viewBox="0 0 100 48" aria-hidden="true"><rect width="100" height="48" rx="6" fill="#102921"/>`;
+  for(const x of [16,33,50,67,84])s+=`<line x1="${x}" y1="0" x2="${x}" y2="48" stroke="rgba(255,255,255,.05)"/>`;
+  s+=`<line x1="0" y1="34" x2="100" y2="34" stroke="rgba(90,195,255,.35)" stroke-dasharray="2.5 2.5"/>`;
+  for(const x of [38,44,50,56,62])s+=`<circle cx="${x}" cy="37.5" r="2.2" fill="none" stroke="#efe6d2" stroke-width="1.2"/>`;
+  if(c.family){
+    const d=DIAG_ROUTES[rootId]||DIAG_ROUTES[id]||(c.family==='run'?'M50 42 L54 17':c.family==='deep'?'M18 34 L18 6 M82 34 L82 14 L52 8':'M76 34 L76 26 L56 16');
+    for(const [x,y] of [[50,43],[16,36],[84,36]])s+=`<circle cx="${x}" cy="${y}" r="2" fill="#efe6d2" opacity=".85"/>`;
+    s+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    // Arrowhead dot at terminal end
+    const m=d.match(/([0-9.]+)\s+([0-9.]+)$/);
+    if(m)s+=`<circle cx="${m[1]}" cy="${m[2]}" r="2.4" fill="${col}"/>`;
+  }else{
+    for(const x of [41,47,53,59])s+=`<text x="${x-2}" y="31" font-size="6" font-weight="900" fill="#ff7466">x</text>`;
+    const shells=DIAG_DEF[rootId]||(c.shell===2?[[28,7],[72,7]]:[[50,6]]);
+    for(const [x,y] of shells)s+=`<circle cx="${x}" cy="${y}" r="${c.coverage==='zone'?5.5:3.5}" fill="${c.coverage==='zone'?'rgba(56,217,245,.14)':'none'}" stroke="${col}" stroke-width="1.5"/>`;
+    const rush=DIAG_RUSH[rootId]||(c.pressure>0?[[36,23,44,35],[64,23,56,35]]:[]);
+    for(const [x1,y1,x2,y2] of rush)s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffb03c" stroke-width="2" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="2" fill="#ffb03c"/>`;
+  }
+  return s+`</svg>`;
+}
 function faceHTML(id,{footer='',printFinishes=finishes,teamColors}={}){
   const {packs:P,data:D}=root.CallSheet,c=P.cardDef(id)||{},r=D.rarityOf(id);
   const type=c.family?`${c.family}${c.trick?' · once per game':''}`:c.box?`${c.coverage} · ${c.box} box`:'tactic';
-  return`<article class="${faceClass(id,printFinishes)}" data-face="${escF(id)}"><span class="cs-face-cost">${c.cost??0}</span>${originHTML(id)}<b class="cs-face-name">${escF(c.name||id)}</b>${signatureIllustrationHTML(c.signature,teamColors)}<small class="cs-face-type">${escF(type)}</small><p class="cs-face-text">${escF(cleanText(c.text))}</p>${r!=='common'?`<span class="cs-face-rar">${escF(r)}</span>`:''}${footer}</article>`;
+  const fam=c.family||(c.pressure>0?'pressure':c.coverage||'tactic');
+  const sig=signatureIllustrationHTML(c.signature,teamColors);
+  const art=sig||diagramSVG(id,c);
+  return`<article class="${faceClass(id,printFinishes)}" data-face="${escF(id)}" data-fam="${escF(fam)}"><span class="cs-face-cost">${c.cost??0}</span>${originHTML(id)}<b class="cs-face-name">${escF(c.name||id)}</b>${art}<small class="cs-face-type">${escF(type)}</small><p class="cs-face-text">${escF(cleanText(c.text))}</p>${r!=='common'?`<span class="cs-face-rar">${escF(r)}</span>`:''}${footer}</article>`;
 }
-const FACE_CSS=`.cs-face{position:relative;display:flex;flex-direction:column;gap:4px;padding:12px 12px 22px;border:1px solid #384555;border-radius:12px;background:linear-gradient(170deg,#1c2533,#121821 70%);color:#f2efe5;text-align:left}
+const FACE_CSS=`.cs-face{position:relative;display:flex;flex-direction:column;gap:4px;padding:12px 12px 22px;border:1px solid #384555;border-top:3px solid var(--fam-accent,#4a5c72);border-radius:12px;background:linear-gradient(170deg,#1c2533,#121821 70%);color:#f2efe5;text-align:left;transition:transform .14s ease,box-shadow .14s ease}
+.cs-face:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.cs-face[data-fam="run"]{--fam-accent:#f5b841}.cs-face[data-fam="quick"],.cs-face[data-fam="zone"]{--fam-accent:#38d9f5}.cs-face[data-fam="deep"],.cs-face[data-fam="man"]{--fam-accent:#ff6b6b}.cs-face[data-fam="constraint"],.cs-face[data-fam="pressure"]{--fam-accent:#4ce0a0}
+.cs-face-diagram{width:100%;height:46px;display:block;border-radius:6px;border:1px solid rgba(255,255,255,.1);margin:2px 0;background:#102921}
 .cs-face.r-rare{border-color:#ffd84d;background:linear-gradient(170deg,#3a2f12,#161a22 70%)}
 .cs-face.r-legendary{border:2px solid transparent;background:linear-gradient(170deg,#24123a,#101522 70%) padding-box,linear-gradient(120deg,#ff7a7a,#ffe066,#7af0a0,#7ad0ff,#d09bff) border-box}
 .cs-face.r-evolved{border-color:#3cf0c0;background:linear-gradient(170deg,#0f3a33,#101826 70%)}
@@ -624,5 +685,5 @@ ${ready.map(r=>`<section><h3>Ready to evolve · ${esc(P.cardDef(r.rootId).name)}
   if(target)$(focusBase>=0?at('[data-base',focusBase):at('[data-owned-card',focusId))?.focus();
   return dialog;
 }
-root.CallSheet.playbookUI={thirdDownHands,firstHandChance,openingScriptHTML,presetList,savePreset,loadPreset,deckAdvice,deckCounts,ownedRows,previewPlan,open,faceHTML,faceClass,injectFaceCSS,injectPackCSS,packWrapperHTML,peelPack,signatureIllustrationHTML};
+root.CallSheet.playbookUI={thirdDownHands,firstHandChance,openingScriptHTML,presetList,savePreset,loadPreset,deckAdvice,deckCounts,ownedRows,previewPlan,open,faceHTML,faceClass,diagramSVG,injectFaceCSS,injectPackCSS,packWrapperHTML,peelPack,signatureIllustrationHTML};
 })(typeof window==='object'?window:globalThis);
