@@ -74,3 +74,28 @@
 
 .rw-budget{align-self:center;flex-shrink:0;font-size:11px;color:var(--accent2);font-weight:700;white-space:nowrap}
 @media(max-width:700px){.recruit-mode-buttons button{min-width:0}.recruit-class-views button{font-size:11px}.rw-budget{font-size:10px}}
+
+/* v0.43.0 Popup-First Board Mode & NCAA Card Cues */
+.recruit-workspace.is-popup-mode{grid-template-columns:minmax(210px,250px) minmax(0,1fr)}
+.recruit-workspace.is-popup-mode .recruit-workspace-dossier{display:none!important}
+.recruit-workspace.is-popup-mode .rw-card-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:8px;padding:10px;align-content:start}
+.recruit-workspace.is-popup-mode .rw-card-wrap{border:1px solid #223041;border-radius:10px;background:rgba(255,255,255,.02)}
+.rw-card-wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.rw-open-popup{margin:0 8px 0 2px;padding:5px 9px;border-radius:7px;border:1px solid #354a63;background:#131d29;color:#f7d47c;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}
+.rw-open-popup:hover{border-color:#e3b04b;background:#221c0e}
+.rw-pos-pill{display:inline-block;padding:0 5px;border-radius:4px;background:#1b2838;color:#9fc5ff;font-weight:800;font-size:12px}
+.rw-stars{color:#f2c94c;letter-spacing:1px}
+.rw-interest-bar{display:block;height:4px;margin-top:4px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.rw-interest-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#4c7cb8,#73a8ff)}
+.rw-interest-bar.is-warm i{background:linear-gradient(90deg,#c9942a,#f2c94c)}
+.rw-interest-bar.is-hot i{background:linear-gradient(90deg,#2fa374,#5fd39a)}
+.rw-state.is-commit{color:#7ee6b2}.rw-state.is-warn{color:#f5c56b}.rw-state.is-target{color:#9fc5ff}
+.rw-dossier-meter{margin-top:6px;display:grid;gap:4px}
+.rw-dossier-meter span{font-size:12px;font-weight:700;color:#c7d4e3}
+.rw-open-center{border:1px solid #f0c768!important;color:#160f02!important;background:linear-gradient(180deg,#f7d47c,#e3b04b)!important;font-weight:800!important}
+@media(max-width:700px){
+ .rw-card-wrap{grid-template-columns:1fr}
+ .rw-open-popup{display:none!important}
+ .recruit-workspace.is-popup-mode{grid-template-columns:1fr}
+ .recruit-workspace.is-popup-mode .rw-card-list{grid-template-columns:1fr}
+}
