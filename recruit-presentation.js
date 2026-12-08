@@ -32,9 +32,43 @@ function renderSigningClass(){
  globalThis.DynastyLabPortraits?.paint(feature);
 }
 
+function organizeRecruitModal(dlg,body,row){
+ if(!body||body.querySelector('.rc-modal-grid'))return;
+ const toolbar=document.createElement('div');
+ toolbar.className='rc-modal-toolbar';
+ const targetBtn=row?.row?.querySelector('[data-target]');
+ const quickBtn=row?.row?.querySelector('[data-scout-action="quick"]');
+ const fullBtn=row?.row?.querySelector('[data-scout-action="full"]');
+ const addBtn=(cls,label,canonBtn)=>{
+  if(!canonBtn)return;
+  const b=document.createElement('button');
+  b.type='button';b.className=cls;b.textContent=label;b.disabled=!!canonBtn.disabled;
+  b.onclick=()=>{canonBtn.click();const rid=row.id;setTimeout(()=>{if(dlg.open)dlg.close();document.querySelector(`#recruitBody [data-recruit="${CSS.escape(rid)}"]`)?.click()},30)};
+  toolbar.append(b);
+ };
+ if(targetBtn)addBtn(row.row.classList.contains('target')?'rc-tb-btn is-on':'rc-tb-btn rc-tb-primary',targetBtn.textContent.trim(),targetBtn);
+ if(quickBtn)addBtn('rc-tb-btn',quickBtn.textContent.trim(),quickBtn);
+ if(fullBtn)addBtn('rc-tb-btn',fullBtn.textContent.trim(),fullBtn);
+
+ const grid=document.createElement('div');
+ grid.className='rc-modal-grid';
+ const left=document.createElement('div');left.className='rc-modal-col rc-modal-left';
+ const right=document.createElement('div');right.className='rc-modal-col rc-modal-right';
+ const nodes=[...body.children];
+ for(const el of nodes){
+  if(el.matches('.recruit-race-card,.recruiting-desk,.profile-grid,.profile-sections'))right.append(el);
+  else left.append(el);
+ }
+ grid.append(left,right);
+ if(toolbar.children.length)body.append(toolbar);
+ body.append(grid);
+}
+
 function renderRecruitHero(){
  const dlg=document.querySelector('#recruitDialog');if(!dlg?.hasAttribute('open'))return;const head=dlg.querySelector('.dialog-head'),body=document.querySelector('#recruitDialogBody'),name=document.querySelector('#recruitDialogName')?.textContent?.trim(),meta=document.querySelector('#recruitDialogMeta')?.textContent?.trim();if(!head||!body||!name||!meta)return;
- const row=recruitRows().find(r=>r.name===name),stats=[...body.querySelectorAll('.profile-grid .profile-stat')],interest=stats.find(x=>/Interest/i.test(x.querySelector('.small')?.textContent||''))?.querySelector('.v')?.textContent||'—',stars=meta.match(/★+/)?.[0]||'',national=meta.match(/#\d+\s+national/i)?.[0]||'',pos=meta.split('·')[0]?.trim()||'RECRUIT',status=row&&/COMMITTED|WAVERING/.test(row.status.toUpperCase())?row.status.toUpperCase():'PROSPECT',key=[name,meta,status,interest].join('|');if(dlg.dataset.recruitHeroKey===key)return;dlg.dataset.recruitHeroKey=key;dlg.classList.add('sports-recruit-dialog');
+ const row=recruitRows().find(r=>r.name===name),stats=[...body.querySelectorAll('.profile-grid .profile-stat')],interest=stats.find(x=>/Interest/i.test(x.querySelector('.small')?.textContent||''))?.querySelector('.v')?.textContent||'—',stars=meta.match(/★+/)?.[0]||'',national=meta.match(/#\d+\s+national/i)?.[0]||'',pos=meta.split('·')[0]?.trim()||'RECRUIT',status=row&&/COMMITTED|WAVERING/.test(row.status.toUpperCase())?row.status.toUpperCase():'PROSPECT',key=[name,meta,status,interest].join('|');
+ organizeRecruitModal(dlg,body,row);
+ if(dlg.dataset.recruitHeroKey===key)return;dlg.dataset.recruitHeroKey=key;dlg.classList.add('sports-recruit-dialog');
  const identity=head.firstElementChild;identity?.classList.add('recruit-hero-identity');identity?.querySelector('.recruit-hero-avatar')?.remove();head.querySelector('.recruit-hero-rail')?.remove();
  if(identity){const avatar=document.createElement('div');avatar.className='recruit-hero-avatar';avatar.innerHTML=row?portraitCanvas(row.id,name,156,'recruit-profile'):`<span>${esc(initials(name))}</span><small>${esc(stars||'PROSPECT')}</small>`;identity.prepend(avatar)}
  const rail=document.createElement('div');rail.className='recruit-hero-rail';rail.innerHTML=`<div class="recruit-position-chip">${esc(pos)}</div><div><span>NATIONAL</span><strong>${esc(national.replace(/\s+national/i,'')||'—')}</strong></div><div><span>INTEREST</span><strong>${esc(interest)}</strong></div><div class="recruit-status ${status==='WAVERING'?'warn':''}"><span>STATUS</span><strong>${esc(status)}</strong></div>`;head.insertBefore(rail,head.querySelector('.dialog-close'));body.querySelector('.profile-grid')?.classList.add('sports-recruit-profile-grid');watchPortraits(dlg)
