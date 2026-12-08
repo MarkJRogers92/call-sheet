@@ -667,10 +667,11 @@ const COMBOS=[
     test:c=>(c.sit?.field??0)>=80&&(c.play.family==='constraint'||(c.play.pass&&['TE','RB'].includes(c.play.target)))&&c.results.at(-1)?.family==='run'&&(c.results.at(-1)?.yards??0)>=2&&(c.results.at(-1)?.field??0)>=80},
   {id:'two_minute_dagger',name:'Two-Minute Dagger',side:'off',duel:'F',v:1,how:'Gain 8+ yards on a quick pass in the 2-minute drill, then attack deep',reward:'Finish +1 and +1 Command',
     test:c=>!!c.drill&&c.play.family==='deep'&&!c.play.trick&&c.results.at(-1)?.family==='quick'&&c.results.at(-1)?.yards>=8},
-  {id:'double_move_trap',name:'Double-Move Trap',side:'off',duel:'F',v:1,how:'Complete a quick pass, then hit Stick-Nod, Out & Up, or a deep shot',reward:'Finish +1 and +1 Command',
-    test:c=>(c.root==='stick_nod'||c.root==='out_and_up'||(c.play.family==='deep'&&!c.play.trick&&(c.results.at(-1)?.yards??0)>=6))&&c.results.at(-1)?.family==='quick'&&!!c.results.at(-1)?.completed},
-  {id:'zero_trap',name:'Coverage Sack',side:'def',duel:'G',v:-1,how:'Defense: hold a pass to 2 or fewer yards, then bring pressure on the next snap',reward:'Their Gate −1 and +1 Command',
-    test:c=>!!c.call&&c.call.pressure>0&&!!c.results.at(-1)?.pass&&(c.results.at(-1)?.yards??99)<=2}
+  {id:'double_move_trap',name:'Double-Move Trap',side:'off',duel:'F',v:1,how:'Complete a quick pass, then call Stick-Nod or Out & Up',reward:'Finish +1 and +1 Command',
+    test:c=>['stick_nod','out_and_up'].includes(c.root)&&c.results.at(-1)?.family==='quick'&&!!c.results.at(-1)?.completed},
+  {id:'zero_trap',name:'Coverage Sack',side:'def',duel:'G',v:-1,how:'Hold a completion to 2 yards or less without blitzing, then blitz on third-and-6 or longer',reward:'Their Gate −1 and +1 Command',
+    test:c=>c.call?.pressure>0&&c.sit?.down===3&&c.sit.distance>=6&&c.calls.at(-1)?.pressure===0&&
+      c.results.at(-1)?.pass&&c.results.at(-1)?.completed&&(c.results.at(-1)?.yards??99)<=2}
 ];
 
 // Which program card each coordinator background teaches (Dynasty Lab scheme names).

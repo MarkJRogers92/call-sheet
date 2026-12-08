@@ -38,11 +38,14 @@ test('v0.40.0 expands COMBOS to 16 with Goal-Line Boot, Two-Minute Dagger, Doubl
   assert.equal(B.comboFor(b, D.PLAYS.deep_cross)?.id, 'two_minute_dagger');
 
   b.game.clock = 400;
-  assert.equal(B.comboFor(b, D.PLAYS.deep_cross)?.id, 'double_move_trap');
+  assert.notEqual(B.comboFor(b, D.PLAYS.deep_cross)?.id, 'double_move_trap');
+  assert.equal(B.comboFor(b, D.PLAYS.out_and_up)?.id, 'double_move_trap');
 
-  b.drive = { key: `${b.game.drive}:home`, fams: ['quick'], plays: ['quick_slant'], calls: [], results: [{ family: 'quick', yards: 1, field: 40, pass: true, completed: true }], combos: [], firsts: 0 };
-  const defHit = B.comboFor(b, D.PLAYS.quick_slant, D.CALLS.zone_pressure, 'def');
-  assert.equal(defHit?.id, 'zero_trap');
+  b.drive = { key: `${b.game.drive}:home`, fams: ['quick'], plays: ['quick_slant'], calls: [{ pressure: 0 }], results: [{ family: 'quick', yards: 1, field: 40, pass: true, completed: true }], combos: [], firsts: 0 };
+  b.game.down = 3; b.game.distance = 6;
+  assert.equal(B.comboFor(b, D.PLAYS.quick_slant, D.CALLS.zone_pressure, 'def')?.id, 'zero_trap');
+  b.game.distance = 5;
+  assert.notEqual(B.comboFor(b, D.PLAYS.quick_slant, D.CALLS.zone_pressure, 'def')?.id, 'zero_trap');
 });
 
 test('comboRadar detects ready combos and 1-step-away setups', () => {

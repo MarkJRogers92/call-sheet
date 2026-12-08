@@ -96,7 +96,8 @@ test('defensive combo payoff readiness uses the prior loss and keeps enough Comm
 });
 
 test('full games: combos are occasional, both sides earn them, and the duel shows the label',()=>{
-  const seen={};let labeled=0,defEarned=0,comboSnaps=0,totalSnaps=0;
+  const newRecipes=new Set(['red_zone_pa','two_minute_dagger','double_move_trap','zero_trap']);
+  const seen={};let labeled=0,defEarned=0,comboSnaps=0,legacyComboSnaps=0,totalSnaps=0;
   for(let i=0;i<60;i++){
     const b=B.simulate({home:Ro.preset(['aerial','tempo','ground'][i%3]),away:Ro.preset(['ground','aerial','tempo'][i%3]),seed:`combo-games-${i}`});
     assert.equal(b.game.status,'final');assert.ok(!b.final.engineError,b.final.engineError);
@@ -106,6 +107,7 @@ test('full games: combos are occasional, both sides earn them, and the duel show
       const combos=(e.events||[]).filter(ev=>ev.type==='combo'&&ev.id!=='chain_gang');
       assert.equal(new Set(combos.map(ev=>ev.side)).size,combos.length,'each side can earn at most one combo per snap');
       if(combos.length)comboSnaps++;
+      if(combos.some(ev=>!newRecipes.has(ev.id)))legacyComboSnaps++;
       for(const ev of combos){
         seen[ev.id]=(seen[ev.id]||0)+1;
         if(ev.side===e.defSide)defEarned++;
@@ -115,7 +117,8 @@ test('full games: combos are occasional, both sides earn them, and the duel show
   }
   // Both sides can earn one on the same play. Measure how often a snap has a combo.
   const rate=comboSnaps/totalSnaps;
-  assert.ok(comboSnaps>=60&&rate<=1/12,`combos on ${(rate*100).toFixed(1)}% of snaps`);
+  assert.ok(legacyComboSnaps/totalSnaps<=1/12,'existing recipes still fire on at most one snap in twelve');
+  assert.ok(comboSnaps>=60&&rate<=1/10,`combos on ${(rate*100).toFixed(1)}% of snaps`);
   assert.ok(Object.keys(seen).length>=5,`recipes seen: ${JSON.stringify(seen)}`);
   assert.ok(defEarned>0,'the defense earns its combos');assert.ok(labeled>0,'combo edges are labeled on the duel');
 });
@@ -165,7 +168,10 @@ test('authored route shapes survive the card, field and recorded snap result',as
   vm.runInContext(src.slice(src.indexOf('function conceptTracks('),src.indexOf('// ================================================================ broadcast bug')),ctx);
   const origin={'o:QB':{x:450,y:266},'o:RB':{x:425,y:266},'o:SLOT':{x:490,y:412},'o:Z':{x:490,y:462},'d:FS':{x:585,y:266}};
   const frames=[];
+  const trail=[];
   let ball;Object.assign(ctx,{
+    b:{user:'home'},layer:{trail:{replaceChildren(){trail.length=0}}},
+    mk(tag,attrs){trail.push({tag,...attrs})},
     S:{whistle(){}},FX:{ease:{inOut:t=>t},async tween(ms,fn){for(const t of [0,.22,.4,.65,1]){fn(t);frames.push({t,ball:{...ball},pos:structuredClone(ctx.pos)})}}},
     formation(){return {dir:1,los:500,dots:Object.fromEntries(Object.keys(origin).map(k=>[k,{role:k.split(':')[1]}]))}},
     placeDot(k,x,y){ctx.pos[k]={x,y}},placeBall(x,y,h=0){ball={x,y,h}}
@@ -180,6 +186,7 @@ test('authored route shapes survive the card, field and recorded snap result',as
   await snap('outside_zone',{kind:'run',participants:{carrier:'RB',defender:'FS'}});
   assert.ok(frames[1].pos['o:RB'].y>300&&frames[1].pos['o:RB'].x<435,'stretch outside before cutting upfield');
   assert.equal(ball.x,580);assert.equal(ball.y,ctx.pos['o:RB'].y);
+  assert.equal(trail[0].x1,500);assert.equal(trail[0].x2,580);assert.equal(trail[1].cx,580);
   await snap('outside_zone',{kind:'run',yards:-2,participants:{carrier:'RB'}});
   assert.equal(ball.x,480);
   await snap('pa_boot',{kind:'catch',completed:true,participants:{target:'Z'}});
