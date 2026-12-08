@@ -60,14 +60,14 @@ html.bi-brand .lineitem{border-bottom-color:var(--bi-line)}
 html.bi-brand .client-rail{background:linear-gradient(180deg,#070b11,#05080c);border-right-color:#141f2c}
 html.bi-brand .client-rail-brand{position:relative;padding-left:48px}
 html.bi-brand .client-rail-brand::before{
- content:"DL";position:absolute;left:6px;top:2px;width:34px;height:38px;display:grid;place-items:center;
+ content:"CS";position:absolute;left:6px;top:2px;width:34px;height:38px;display:grid;place-items:center;
  font:800 13px/1 var(--bi-display);letter-spacing:.04em;color:var(--bi-gold-hi);
  clip-path:polygon(50% 0,100% 18%,100% 62%,50% 100%,0 62%,0 18%);
  background:linear-gradient(160deg,rgba(var(--bi-gold-rgb),.28),rgba(var(--bi-gold-rgb),.06));
  box-shadow:inset 0 0 0 2px rgba(var(--bi-gold-rgb),.75)
 }
 html.bi-brand .client-rail-brand strong{font:800 20px/1 var(--bi-display);letter-spacing:.06em;background:linear-gradient(90deg,#fff 0 58%,var(--bi-gold-hi) 58%);-webkit-background-clip:text;background-clip:text;color:transparent}
-html.bi-brand .client-rail-brand span{color:var(--bi-gold-deep)}
+html.bi-brand .client-rail-brand span,html.bi-brand .client-rail-brand .rail-sub-brand{color:var(--bi-gold-hi);font-family:var(--bi-display);font-weight:800;letter-spacing:.12em}
 html.bi-brand .client-nav-label{color:#4f6177;font-size:11px}
 html.bi-brand .client-nav-item{font-weight:600;transition:background .18s var(--bi-ease),color .18s}
 html.bi-brand .client-nav-item.active{

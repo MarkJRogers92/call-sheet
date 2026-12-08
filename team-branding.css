@@ -49,6 +49,7 @@
     linear-gradient(180deg,#151f2b,#101821);
 }
 .masthead-mark{filter:drop-shadow(0 0 10px rgba(var(--team-secondary-rgb),.14))}
+.masthead-mark .team-logo{border-radius:10px;padding:4px;background:radial-gradient(circle at 35% 25%,color-mix(in srgb,var(--team-secondary) 20%,#162232),#0b121b 80%);box-shadow:0 0 0 1px color-mix(in srgb,var(--team-secondary) 45%,transparent),0 6px 16px rgba(0,0,0,.35)}
 
 .player-dialog{border-color:color-mix(in srgb,var(--team-secondary) 30%,#3a506c)}
 .dialog-head{

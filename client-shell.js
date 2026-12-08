@@ -48,14 +48,14 @@
   rail.className='client-rail';
   rail.setAttribute('aria-label','Dynasty Lab navigation');
   rail.innerHTML=`
-    <div class="client-rail-brand"><img class="dynasty-logo dynasty-logo-wide client-rail-logo" src="assets/brand/dynasty-lab-primary-v1.png" alt="Dynasty Lab" width="1774" height="887"><span>Front Office</span></div>
+    <div class="client-rail-brand"><img class="dynasty-logo dynasty-logo-wide client-rail-logo" src="assets/brand/dynasty-lab-primary-v1.png" alt="Dynasty Lab" width="1774" height="887"><span class="rail-sub-brand">Call Sheet · Front Office</span></div>
     <nav class="client-rail-nav">${NAV.map(group=>`<section class="client-nav-group"><div class="client-nav-label">${group.label}</div>${group.items.map(([tab,label])=>navButton(tab,label)).join('')}</section>`).join('')}</nav>
     <div class="client-rail-footer">
       <details class="client-utilities">
         <summary>Dynasty &amp; Saves</summary>
         <div class="client-utility-host"></div>
       </details>
-      <span data-client-version>Dynasty Lab</span>
+      <span data-client-version>Call Sheet</span>
     </div>`;
   topbar.insertAdjacentElement('beforebegin',rail);
 
@@ -107,7 +107,7 @@
     const week=clean(document.querySelector('#weekLine')?.textContent,'Week 0');
     const programEl=status.querySelector('[data-client-program]'),recordEl=status.querySelector('[data-client-record]'),rankEl=status.querySelector('[data-client-rank]'),weekEl=status.querySelector('[data-client-week]');
     if(programEl)programEl.textContent=program;if(recordEl)recordEl.textContent=record;if(rankEl)rankEl.textContent=rank;if(weekEl)weekEl.textContent=week;
-    const version=document.querySelector('[data-app-version]')?.textContent?.trim();const versionEl=rail.querySelector('[data-client-version]');if(versionEl&&version)versionEl.textContent=`Dynasty Lab ${version}`;
+    const version=document.querySelector('[data-app-version]')?.textContent?.trim();const versionEl=rail.querySelector('[data-client-version]');if(versionEl&&version)versionEl.textContent=`Call Sheet ${version}`;
   }
 
   function sync(){

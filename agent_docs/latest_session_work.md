@@ -1,5 +1,9 @@
 # Latest session work
 
+## v0.42.0
+
+Consolidated `#scorebar` secondary modals into `#matchHubBtn` + tabbed Match Hub dialog (`Combos`, `Game Card`, `Visitors`); compressed Quick Call Sheet pre-snap clutter into `.quick-read-strip` + `.quick-brief-fold` and streamlined Quick Call cards with `.quick-pips` and card-deal stagger; upgraded `SliceFX` stadium Web Audio (`DynamicsCompressorNode`, `S.brass`, `S.cardDeal`, `S.bigHit`) and `.stage-impact` micro-zoom on sacks/turnovers/20+ yd plays; unified Front Office rail/setup/Deck Room visual tokens (`Barlow Condensed` + Midnight & Brass); replaced upscaled setup logos with crisp Meshy helmet + native 32px crest medallions (`.setup-program-medallion`); and added the 15-second `Quick Huddle` (`.cpn-quick-week`) on `This Week`.
+
 ## v0.41.0
 
 Added the Recruiting ↔ Card Battle showcase loop (`visitingRecruitsForGame`, `evaluateVisitorShowcase`, `visitorMatchesCard`, `applyVisitorBuzz`, `★ Visitors` HUD modal, `★ WATCHING` card pips, and live `★ RECRUIT IMPRESSED!` callouts); added miniature chalkboard play-fit diagrams (`prospectChalkFitHTML`) and sticky dossier scrolling (`recruiting-workspace.css`); added pointer-driven 3D holographic tilt/glare (`wireCardTilt`) and mastery progress bars (`masteryBarHTML`); added the live broadcast `#momentumBar` (`momentumShare`), labeled Quick Call prep/scheme/era chips (`cardProgramEdges`), `★ Fits a targeted recruit` pack callouts, and the postgame **Game Ball & Honors** ceremony (`finalScreen`).

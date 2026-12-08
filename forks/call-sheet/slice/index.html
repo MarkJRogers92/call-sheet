@@ -776,6 +776,37 @@ html.motion-reduced #hand .fan .card.dealt{animation:none!important}
 .momentum-bar[hidden]{display:none!important}
 .momentum-bar .mb-home{height:100%;background:var(--home-c,#e5b53a);transition:width .35s ease}
 .momentum-bar .mb-mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,255,255,.45);transform:translateX(-50%)}
+#matchHubBtn[hidden]{display:none!important}
+#matchHubBtn.armed{border-color:#ffd84d;color:#ffe89a;background:linear-gradient(180deg,#382c0e,#211a08)}
+.hub-tabs{display:flex;gap:6px;margin:8px 0 12px;border-bottom:1px solid #2b3848;padding-bottom:8px;flex-wrap:wrap}
+.hub-tab{min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid #354558;background:#16202c;color:#c7d4e3;font:700 13px/1 var(--cond);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.hub-tab[aria-selected="true"]{border-color:#ffd84d;background:#2f2610;color:#ffe9a3}
+.hub-pane[hidden]{display:none!important}
+.quick-read-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;margin:4px 0 6px;padding:5px 9px;border-radius:8px;border:1px solid #2e3b4c;background:#131b26}
+.quick-read-strip #quickClue{margin:0;flex:1 1 220px;font:600 clamp(13.5px,1.8vw,15.5px)/1.3 system-ui}
+.quick-read-chips{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.quick-brief-fold{margin:0 0 6px;border:1px solid #2a3646;border-radius:8px;background:#121a24;padding:3px 9px}
+.quick-brief-fold summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 0;min-height:36px;font:700 12px/1.2 system-ui;color:#cbd6e4;list-style:none}
+.quick-brief-fold summary::-webkit-details-marker{display:none}
+.quick-brief-fold summary::before{content:'▸';color:#ffd84d;font-size:11px;transition:transform .12s}
+.quick-brief-fold[open] summary::before{transform:rotate(90deg)}
+.quick-brief-tag{padding:1px 6px;border-radius:4px;background:rgba(255,216,77,.14);border:1px solid rgba(255,216,77,.35);color:#f5df9a;font:700 11px/1.2 system-ui}
+.quick-brief-body{padding:4px 0 6px;display:grid;gap:4px;border-top:1px solid #243040}
+.quick-choice{display:flex;flex-direction:column;gap:3px;padding:8px 10px!important}
+.quick-choice .cs-face-diagram{height:34px;margin:2px 0}
+.quick-pips{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:0}
+.quick-pips:empty{display:none}
+.quick-choice .quick-aim{margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quick-choice .quick-actor{margin-top:1px}
+.quick-choice .quick-estimate{margin-top:2px}
+.quick-choice .cs-mastery-bar{margin-top:auto;height:10px}
+.quick-choice .cs-mastery-bar span{font-size:8px}
+@keyframes quickDeal{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+.quick-choice.dealt{animation:quickDeal .18s ease-out backwards;animation-delay:calc(var(--deal-i,0)*40ms)}
+@keyframes stageImpact{0%{transform:scale(1)}35%{transform:scale(1.022)}100%{transform:scale(1)}}
+#stage.stage-impact{animation:stageImpact .22s ease-out}
+html.motion-reduced .quick-choice.dealt,html.motion-reduced #stage.stage-impact{animation:none!important}
+@media(prefers-reduced-motion:reduce){.quick-choice.dealt,#stage.stage-impact{animation:none!important}}
 #visitorsBtn[hidden]{display:none!important}
 #visitorsBtn.impressed{border-color:#ffd84d;color:#ffe89a;background:linear-gradient(180deg,#3a2d0d,#211908)}
 .quick-edge-row{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0}
@@ -821,7 +852,7 @@ html.motion-reduced #hand .fan .card.dealt{animation:none!important}
 </head>
 <body>
 <div id="root">
-  <header id="scorebar"><div id="bug"></div><span id="driveHeat" class="heat-pill" hidden></span><button type="button" class="tbtn" id="coachDriveBtn" hidden>Coach this drive</button><button type="button" class="tbtn" id="visitorsBtn" aria-haspopup="dialog" hidden>Visitors</button><button type="button" class="tbtn" id="comboBookBtn" aria-haspopup="dialog" hidden>Combos</button><button type="button" class="tbtn" id="goalsBtn" aria-haspopup="dialog" hidden>Goals</button><button type="button" class="tbtn" id="sidelineBtn" aria-haspopup="dialog" hidden>Sideline</button><button id="sheetToggle" type="button" aria-expanded="false" aria-controls="side hand" hidden>Full call sheet</button><button type="button" id="battleSettings" class="tbtn" aria-haspopup="dialog" hidden>Game settings</button></header>
+  <header id="scorebar"><div id="bug"></div><span id="driveHeat" class="heat-pill" hidden></span><button type="button" class="tbtn" id="coachDriveBtn" hidden>Coach this drive</button><button type="button" class="tbtn" id="matchHubBtn" aria-haspopup="dialog" hidden>Match Hub</button><button type="button" class="tbtn" id="sidelineBtn" aria-haspopup="dialog" hidden>Sideline</button><button id="sheetToggle" type="button" aria-expanded="false" aria-controls="side hand" hidden>Full call sheet</button><button type="button" id="battleSettings" class="tbtn" aria-haspopup="dialog" hidden>Game settings</button></header>
   <div id="momentumBar" class="momentum-bar" aria-hidden="true" hidden><i class="mb-home"></i><span class="mb-mid"></span><i class="mb-away"></i></div>
   <aside id="side"></aside>
   <main id="stage">

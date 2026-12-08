@@ -2244,6 +2244,24 @@ function normalizeCallSheet(u){
     const stakeCell=`<div class="cpn-rundown-cell"><span>Season stake</span><b>${escH(goalLine)}</b><button type="button" class="cpn-link" data-card-dynasty-tab="season">Season</button></div>`;
     return `<div class="cpn-rundown" aria-label="Saturday rundown">${oppCell}${visitCell}${availCell}${stakeCell}</div>`;
   }
+  function quickWeekSummary(){
+    const me=selected();if(!me||universe?.phase!=='regular')return null;
+    const g=currentCardGame(),opp=g?T(g.home===me.name?g.away:g.home):null;
+    const pending=(universe.weeklyDecisions||[]).filter(d=>d.season===universe.year&&d.week===universe.week&&d.teamId===me.id&&!d.resolved&&d.type!=='WEEKLY_GAMEPLAN');
+    const prep=opp&&typeof v0102WeeklyPrepFor==='function'?v0102WeeklyPrepFor(me,opp.name):null;
+    const prepCount=(prep?.focuses||[]).length;
+    const canKick=!!(g&&!g.played&&!cardGameBlocker()&&!deckEditsLocked());
+    const canAdvance=!!(g?.played&&typeof guidanceActionEligibility==='function'&&guidanceActionEligibility('advance-week',me).allowed);
+    return {pendingDecisions:pending.length,prepCount,opponent:opp?.name||null,canKick,canAdvance};
+  }
+  function quickSaturdayBarHTML(){
+    if(deckEditsLocked())return '';
+    const sum=quickWeekSummary();if(!sum)return '';
+    const decBtn=sum.pendingDecisions?`<button type="button" class="cpn-quick-btn" data-quick-delegate-decisions>Let Staff Handle Decisions (${sum.pendingDecisions})</button>`:`<span class="cpn-quick-ok">✓ Decisions clear</span>`;
+    const prepBtn=sum.opponent?(sum.prepCount?`<span class="cpn-quick-ok">✓ Prep set (${sum.prepCount})</span>`:`<button type="button" class="cpn-quick-btn" data-quick-delegate-prep>Apply Staff Prep</button>`):'';
+    const cta=sum.canKick?`<button type="button" class="cpn-btn cpn-quick-go" data-coach-cards>Kickoff vs ${escH(sum.opponent)} →</button>`:sum.canAdvance?`<button type="button" class="cpn-btn cpn-quick-go" data-quick-advance>Next Saturday →</button>`:'';
+    return `<div class="cpn-quick-week" aria-label="Quick Saturday Huddle"><span class="cpn-quick-label">Quick Huddle</span>${decBtn}${prepBtn}${cta}</div>`;
+  }
   function paintCardProgram(){
     if(typeof document==='undefined'||typeof document.getElementById!=='function'||typeof document.createElement!=='function')return;
     try{if(typeof document.querySelector==='function'){watchDecidingSnap();paintDecidingSnap()}}catch(err){console.error(err)}
@@ -2258,8 +2276,9 @@ function normalizeCallSheet(u){
     const wonLine=won?`<p class="cpn-last-card" id="lastGameCard"><span>From ${escH(won.source)}:</span> <b>${escH(won.name)}</b> ${wonWhere}</p>`:'';
     let tipLine='';try{const tip=installTip();if(tip?.reason==='finish'&&!universe.callSheet.installFocus)tipLine=`<p class="cpn-last-card" id="installTipWeek"><span>Install:</span> ${escH(tip.text)} Pick it in Deck Room.</p>`}catch(err){console.error(err)}
     const rundown=saturdayRundownHTML();
+    const quickBar=quickSaturdayBarHTML();
     const payoffLine=installPayoffHTML();
-    const shortcut=`<div id="cardDeskLink" class="card cpn-shortcut" data-dview="week"><b>Cards &amp; Deck</b><button type="button" data-card-dynasty-tab="deckroom">Deck Room</button>${packs?`<button type="button" data-card-dynasty-tab="collection">${packs} unopened pack${packs===1?'':'s'}</button>`:''}${payoffLine}${wonLine}${tipLine}${rundown}</div>`;
+    const shortcut=`<div id="cardDeskLink" class="card cpn-shortcut" data-dview="week"><b>Cards &amp; Deck</b><button type="button" data-card-dynasty-tab="deckroom">Deck Room</button>${packs?`<button type="button" data-card-dynasty-tab="collection">${packs} unopened pack${packs===1?'':'s'}</button>`:''}${payoffLine}${wonLine}${tipLine}${rundown}${quickBar}</div>`;
     if(old)old.outerHTML=shortcut;else dash.insertAdjacentHTML('beforeend',shortcut);
     try{
       if(cardGameIsDefault()){
@@ -2285,9 +2304,16 @@ function normalizeCallSheet(u){
   function injectCardProgramStyles(){
     if(document.getElementById('cardProgramStyles'))return;
     const st=document.createElement('style');st.id='cardProgramStyles';st.textContent=`
-.cpn{padding:clamp(16px,3vw,32px);border-radius:14px;background:linear-gradient(135deg,#10172a,#1a1030);color:#eef2ff;border:1px solid #2f3a66}
-.cpn h2{font-size:clamp(26px,4vw,40px);margin:4px 0;color:#fff;line-height:1.1}.cpn .eyebrow{color:#aebfff;letter-spacing:.12em;font-size:12px}
-.cpn h3{margin:22px 0 8px;font-size:20px;color:#fff}.cpn-intro{margin:5px 0 12px;color:#d3dded}.cpn-actions,.cpn-shortcut{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.cpn-shortcut{padding:10px 14px}.cpn-rundown{flex-basis:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 2px}.cpn-rundown-cell{background:rgba(255,255,255,.05);border:1px solid #394365;border-radius:9px;padding:8px 10px;display:grid;gap:2px;min-width:0}.cpn-rundown-cell span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#aebfff}.cpn-rundown-cell b{font-size:13px;color:#fff;overflow-wrap:anywhere}.cpn-rundown-cell .cpn-link{margin:2px 0 0;min-height:44px;text-align:left}@media(max-width:720px){.cpn-rundown{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:359px){.cpn-rundown{grid-template-columns:1fr}}.cpn-last-card{margin:0;flex:1 1 260px;color:#d3dded}.cpn-last-card span{color:#9fb0c8}.cpn-last-card b{color:#fff}.cpn-actions{margin:8px 0 16px}.cpn-actions button:disabled{opacity:.55;cursor:not-allowed}
+.cpn{padding:clamp(16px,3vw,32px);border-radius:14px;background:linear-gradient(155deg,#101925,#0a111a);color:#eef2ff;border:1px solid #243447}
+.cpn h2{font-size:clamp(26px,4vw,40px);margin:4px 0;color:#fff;line-height:1.1}.cpn .eyebrow{color:#e3b04b;letter-spacing:.12em;font-size:12px}
+.cpn h3{margin:22px 0 8px;font-size:20px;color:#fff}.cpn-intro{margin:5px 0 12px;color:#d3dded}.cpn-actions,.cpn-shortcut{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.cpn-shortcut{padding:10px 14px}.cpn-rundown{flex-basis:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 2px}.cpn-rundown-cell{background:rgba(255,255,255,.05);border:1px solid #394365;border-radius:9px;padding:8px 10px;display:grid;gap:2px;min-width:0}.cpn-rundown-cell span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#aebfff}.cpn-rundown-cell b{font-size:13px;color:#fff;overflow-wrap:anywhere}.cpn-rundown-cell .cpn-link{margin:2px 0 0;min-height:44px;text-align:left}@media(max-width:720px){.cpn-rundown{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:359px){.cpn-rundown{grid-template-columns:1fr}}
+.cpn-quick-week{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:8px;margin-top:2px;border-top:1px solid #263547}
+.cpn-quick-label{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#e3b04b}
+.cpn-quick-ok{font-size:13px;color:#72f08a;font-weight:600}
+.cpn-quick-btn{min-height:44px;padding:6px 12px;border-radius:8px;border:1px solid #3c5068;background:#141e2b;color:#e6eef8;font-size:13px;font-weight:700;cursor:pointer}
+.cpn-quick-btn:hover{border-color:#e3b04b}
+.cpn-quick-go{margin-left:auto;min-height:44px;font-size:13px}
+@media(max-width:600px){.cpn-quick-go{margin-left:0}}.cpn-last-card{margin:0;flex:1 1 260px;color:#d3dded}.cpn-last-card span{color:#9fb0c8}.cpn-last-card b{color:#fff}.cpn-actions{margin:8px 0 16px}.cpn-actions button:disabled{opacity:.55;cursor:not-allowed}
 .cpn-faces,.cpn .cs-ring{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,166px),1fr));gap:16px;padding:12px 8px 6px 0}
 .cpn-fold,.cpn-pile,.cpn-albums{border-top:1px solid #3d4561;padding:4px 0}.cpn .cpn-fold:first-of-type{margin-top:20px}.cpn details summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}.cpn .cpn-league{margin-top:22px}.cpn .cs-face{min-width:0;overflow-wrap:anywhere}
 .cpn-connections{margin:16px 0}.cpn-connections h4{margin:0 0 8px;color:#fff}.cpn-bridge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}.cpn-bridge-grid article{background:rgba(255,255,255,.06);border:1px solid #394365;border-radius:10px;padding:12px}.cpn-bridge-grid p{font-size:13px;line-height:1.5;color:#c5cfee;margin:6px 0}.cpn-link{min-height:44px;margin:4px 8px 0 0;padding:6px 0;background:none;border:0;color:#ffe291;text-decoration:underline;font:inherit;font-size:13px;cursor:pointer}.cpn-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
@@ -2310,9 +2336,9 @@ function normalizeCallSheet(u){
 .cpn .muted{color:#aab6e8}.cpn-foot{margin:10px 0 0;font-size:12px}
 @media(max-width:720px){.cpn .eyebrow,.cpn .cpn-stats span,.cpn .cpn-foot,.cs-mini small,.cs-mini em,.cs-coach small{font-size:12px!important}}
 #cardSettings{position:fixed;inset:0;z-index:2147482000;background:rgba(4,6,14,.72);display:flex;align-items:center;justify-content:center;padding:16px}
-#cardSettings .cps{background:#10172a;color:#eef2ff;border:1px solid #2f3a66;border-radius:16px;max-width:560px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:20px}
+#cardSettings .cps{background:linear-gradient(155deg,#101925,#0a111a);color:#eef2ff;border:1px solid #243447;border-radius:16px;max-width:560px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:20px}
 #cardSettings h2{margin:0 0 4px;color:#fff}#cardSettings fieldset{border:0;margin:14px 0 0;padding:0}
-#cardSettings legend{font-weight:800;margin-bottom:6px;color:#9fb4ff;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+#cardSettings legend{font-weight:800;margin-bottom:6px;color:#e3b04b;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
 #cardSettings label.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);margin-bottom:6px;cursor:pointer}
 #cardSettings label.opt small{display:block;color:#aab6e8}
 #cardSettings .seg{display:flex;gap:6px;flex-wrap:wrap}#cardSettings .seg label.opt{flex:1;min-width:110px;margin:0}
@@ -2850,7 +2876,7 @@ function normalizeCallSheet(u){
   globalThis.DynastyRecruitCard={dossierHTML:id=>{try{return recruitDossierCardHTML(id)}catch(err){console.error(err);return''}}};
   if(typeof document!=='undefined'&&document.head&&typeof document.createElement==='function'&&!document.getElementById('rwCardHintStyles')){const st=document.createElement('style');st.id='rwCardHintStyles';st.textContent='.rw-card-hint{margin:12px 0;padding:10px 12px;border:1px dashed #8ea2d6aa;border-radius:10px;background:#141c30}.rw-card-hint p{margin:4px 0;color:#e6ecf7;font-size:14px;line-height:1.4}.rw-card-hint small{color:#9fb0c8}.cs-fit-plays{margin:8px 0;display:grid;gap:6px}.cs-fit-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cs-fit-grade{padding:2px 8px;border-radius:999px;background:#ffd34d22;border:1px solid #ffd34d88;color:#ffe694;font:800 11px/1.2 system-ui}.cs-visit-tag{padding:2px 8px;border-radius:999px;background:#9f8eff26;border:1px solid #9f8eff99;color:#e5dcff;font:800 11px/1.2 system-ui}.cs-fit-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px}.cs-fit-chip{display:grid;gap:3px;padding:5px;border-radius:7px;border:1px solid #304157;background:#0e1722;text-align:center}.cs-fit-chip .cs-face-diagram{height:30px;margin:0}.cs-fit-chip b{font-size:11px;color:#e6ecf7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';document.head.appendChild(st)}
   globalThis.DynastyCardGameDay={signingGoals:(season=universe.year)=>{const me=selected();const cls=(me.roster||[]).filter(p=>String(recruitmentOf(p)?.schoolId)===String(me.id)&&Number(recruitmentOf(p)?.season)===season);return signingGoals(cls,me,season)},seasonRecap:()=>CS.battle.seasonRecap(universe.callSheet?.seasonCalls?.[String(universe.year)]),hireFilmEffect,setRivalryPrep,rivalryHistory:()=>{const g=currentCardGame(),me=selected(),opp=g&&me?T(g.home===me.name?g.away:g.home):null;return opp?rivalryHistory(me,opp):null},opponentIdentity:()=>{const g=currentCardGame(),me=selected(),opp=g&&me?T(g.home===me.name?g.away:g.home):null;return opp?opponentIdentityFor(me,opp):null},packStakes:()=>{const g=currentCardGame(),me=selected(),opp=g&&me?T(g.home===me.name?g.away:g.home):null;return opp?CS.packs.packStakes({rivalry:(me.protectedRivalIds||[]).includes(opp.id),stage:g.stage||null}):null},filmNote:()=>{const g=currentCardGame(),me=selected();return g&&me?filmNote(me,T(g.home===me.name?g.away:g.home),g):null},installTip,cardProgramHTML:()=>cardProgramHTML(),recruitDeckFit:id=>{const r=universe?.recruits?.find(x=>String(x.id)===String(id)),pe=r&&selected()?prospectEstimate(r,selected()):null;return pe?{fit:prospectDeckFit(pe.bp),ovr:[pe.lo,pe.hi],archetype:pe.bp.archetype}:null},open:openCardGameDay,blocker:cardGameBlocker,weather:battleWeather,
-    applyFilmPrep,applyProtectionPrep:()=>applyFilmPrep('protection'),setRecruitingBracket,pregameSwapSuggestion,applyPregameSwap,revertPregameSwap,
+    applyFilmPrep,applyProtectionPrep:()=>applyFilmPrep('protection'),setRecruitingBracket,pregameSwapSuggestion,applyPregameSwap,revertPregameSwap,quickWeekSummary,
     recruitingMatchup:()=>{
       const g=currentCardGame(),me=selected(),opp=g&&me?T(g.home===me.name?g.away:g.home):null;
       if(!opp||g.played)return {rows:[],html:''};
@@ -2861,5 +2887,20 @@ function normalizeCallSheet(u){
     integrations:()=>INTEGRATIONS.map(x=>({id:x.id,label:x.label,about:x.about,on:integrationOn(x)})),
     setIntegration(id,on){cardMeta().settings.integrations[id]=!!on;try{applyCardMode()}catch(err){}},
     connectionsHTML,openDynastyConnection,retrainBranch,offseasonRetools,recruitingFit,trainingFor,syncProgramCapacity,programAwards,takeRewardCard,takeGamePack,miniCard:(id)=>{const h=findPlayer(id);return h?miniCardHTML(h.p,h.team):''},prospectMini:(id)=>prospectMiniHTML(universe.recruits.find(x=>x.id===id),selected()),applyCardMode,cardGameIsDefault,coachableGame,nextLabel,eraFor,wornPlays,setInstallFocus,installable,noteUsage,installWeek,addRingForTest:entry=>{if(!globalThis.__DL_TEST__)return;const pb=userPlaybook();(pb.ringOfHonor??=[]).push({id:`sig_${entry.playerId}`,...entry})},returnBorrowed,albumProgress,trackAlbum,pursuit,checkAlbums,markArchive,trophyCaseHTML,walkOnBreakouts,bowlTheme,honorTiers,trophyEdge,coachDepartures,programMilestones,springGame,isWalkOn,rewards:{booster:boosterPack,signing:signingPack,scheme:schemeCards,legacy:legacyCards,portal:portalCards,potw:potwBreakouts,mentor:mentorCards,snapshot:gradeSnapshot},isNemesis,campAudition,register:registerCardIntegration,openSettings:openCardSettings,paint:paintCardProgram,news:()=>JSON.parse(JSON.stringify(universe?.callSheet?.newsLog||[])),recruitCard:(id)=>recruitCardHTML(universe.recruits.find(x=>x.id===id),selected()),playerCard:(id)=>profileCard(findPlayer(id)),launch:()=>buildLaunch(),enable:()=>{cardMeta();userPlaybook()}};
-  document.addEventListener('click',e=>{if(e.target.closest('[data-coach-cards]'))openCardGameDay()});
+  document.addEventListener('click',e=>{
+    if(e.target.closest('[data-coach-cards]')){openCardGameDay();return}
+    if(e.target.closest('[data-quick-delegate-decisions]')){
+      const me=selected();if(!me||typeof delegatedWeeklyOption!=='function'||typeof applyWeeklyDecision!=='function')return;
+      const pending=(universe.weeklyDecisions||[]).filter(d=>d.season===universe.year&&d.week===universe.week&&d.teamId===me.id&&!d.resolved&&d.type!=='WEEKLY_GAMEPLAN');
+      for(const d of pending){const opt=delegatedWeeklyOption(d,me);if(opt)applyWeeklyDecision(d.id,opt.id,{selectedBy:'staff',coachId:me.staff?.HC?.id})}
+      if(pending.length){render();setStatus?.(`Staff resolved ${pending.length} weekly decision${pending.length===1?'':'s'}.`)}
+      return;
+    }
+    if(e.target.closest('[data-quick-delegate-prep]')){
+      const me=selected(),g=currentCardGame(),opp=g&&me?T(g.home===me.name?g.away:g.home):null;
+      if(me&&opp&&typeof v0102DelegateWeeklyPrep==='function')v0102DelegateWeeklyPrep(me,opp);
+      return;
+    }
+    if(e.target.closest('[data-quick-advance]')){document.querySelector('#hubAdvance')?.click()}
+  });
 })();

@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.42.0 — HUD compression, stadium audio & impact, unified branding, logo medallions, and Quick Saturday Huddle
+
+- **Battle HUD & Quick Call Sheet compression:** Consolidated `#visitorsBtn`, `#comboBookBtn`, and `#goalsBtn` into a single `#matchHubBtn` opening a tabbed **Match Hub** dialog (`Combos`, `Game Card`, `Visitors`); merged pre-snap Quick Call Sheet text clutter into a single `.quick-read-strip` (`#quickClue` + confirmed look chips) plus a collapsible `Coach's notes` drawer (`.quick-brief-fold`); streamlined Quick Call cards into a 4-tier layout (title/CMD, chalkboard SVG, unified `.quick-pips` row, actor/1-line aim/forecast + compact mastery bar) with card-deal stagger animations.
+- **Upgraded stadium Web Audio & impact feel:** Added `DynamicsCompressorNode` mastering, warm detuned filtered brass synthesis (`S.brass`), 3-band stadium crowd swells (`S.crowd`), dual-tone warble whistle (`S.whistle`), tactile card select/deal cues (`S.cardSelect`, `S.cardDeal`), and `S.bigHit()` + `.stage-impact` micro-zoom pulse on sacks, turnovers, and 20+ yard explosives (strictly respecting `FX.reduce` and `prefers-reduced-motion`).
+- **Call Sheet × Front Office visual unification:** Unified `client-shell.js` rail branding (`CS` shield, `Call Sheet · Front Office` sub-brand, `Call Sheet vX.Y.Z` footer while preserving `alt="Dynasty Lab"`), switched `new-dynasty-setup.css` display headlines from Georgia serif to `Barlow Condensed`, and harmonized `card-gameday.js` Deck Room / Collection / Card Settings surfaces to Midnight & Brass tokens.
+- **Crisper large school logo medallions:** Replaced upscaled 74px–84px sprites in `new-dynasty-setup.js` with `.setup-program-medallion` combining the 128px Meshy 3D helmet atlas with a native-scale 32px school crest badge, plus crisp medallion framing on `.masthead-mark`.
+- **15-second "Next Saturday" weekly loop:** Added `.cpn-quick-week` (`Quick Huddle`) inside `#cardDeskLink` on `This Week` with 1-click canonical staff delegation for pending weekly decisions and prep plus direct `Kickoff vs ... →` / `Next Saturday →` progression.
+
 ## v0.41.0 — Recruiting showcase visits, holographic cards, prep badges, and Game Ball honors
 
 - **Recruiting ↔ Gameplay showcase bridge:** Uncommitted recruits visiting for a home game now appear on your sideline (`★ Visitors` HUD pill + portrait modal), highlight matching plays on your Call Sheet (`★ WATCHING`), trigger live `★ RECRUIT IMPRESSED!` arcade callouts when executed, and earn real postgame recruiting interest (`+1.5` to `+3.0`) on return to Dynasty.

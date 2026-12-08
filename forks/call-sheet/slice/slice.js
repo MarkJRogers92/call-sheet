@@ -444,34 +444,26 @@ function renderBug(st=sitNow(),score=b.game.score){
     const canJump=!busy&&options?.canCoachDrive&&!options.coachDrive&&req?.kind==='snap';
     coachBtn.hidden=!canJump;
   }
-  const comboBtn=$('#comboBookBtn');
-  if(comboBtn&&b){
-    const radar=B.comboRadar(b,req);
-    comboBtn.hidden=!req||req.kind!=='snap';
-    comboBtn.textContent=radar.ready.length?`Combos · ${radar.ready.length} ARMED`:`Combos · ${save.combos?.length||0}/${radar.total}`;
-    comboBtn.classList.toggle('armed',radar.ready.length>0);
-  }
-  const goalsBtn=$('#goalsBtn');
-  if(goalsBtn&&b){
+  const hubBtn=$('#matchHubBtn');
+  if(b){
     const goals=B.evaluateGameObjectives(b);
-    goalsBtn.hidden=!goals.length||!req||req.kind!=='snap';
     if(goals.length){
       const done=goals.filter(g=>g.done).length;
       if(b._goalsDone!=null&&done>b._goalsDone)S.objectiveDone();
       b._goalsDone=done;
-      goalsBtn.textContent=`Goals ${done}/${goals.length}`;
-      goalsBtn.classList.toggle('armed',done>=2);
     }
-  }
-  const visBtn=$('#visitorsBtn');
-  if(visBtn&&b){
-    const vis=b.visitors||[],imp=vis.filter(v=>(v.hits||0)>0).length;
-    visBtn.hidden=!vis.length||!req||req.kind!=='snap';
-    if(vis.length){
-      visBtn.textContent=imp?`★ ${imp}/${vis.length} Impressed`:`★ ${vis.length} Visitor${vis.length===1?'':'s'}`;
-      visBtn.classList.toggle('impressed',imp>0);
+    if(hubBtn){
+      const radar=B.comboRadar(b,req),vis=b.visitors||[],imp=vis.filter(v=>(v.hits||0)>0).length;
+      const done=goals.filter(g=>g.done).length;
+      hubBtn.hidden=!req||req.kind!=='snap';
+      const bits=[];
+      if(radar.ready.length)bits.push(`⚡${radar.ready.length}`);
+      if(goals.length)bits.push(`🎯${done}/${goals.length}`);
+      if(vis.length)bits.push(`★${imp}/${vis.length}`);
+      hubBtn.textContent=bits.length?`Hub · ${bits.join(' · ')}`:`Combos · ${save.combos?.length||0}/${radar.total}`;
+      hubBtn.classList.toggle('armed',radar.ready.length>0||done>=2||imp>0);
     }
-  }
+  }else if(hubBtn){hubBtn.hidden=true}
   const mbar=$('#momentumBar');
   if(mbar){
     mbar.hidden=!b;
@@ -1149,42 +1141,47 @@ function quickFeatureHTML(actor){
 }
 function quickSheetHTML(view,detailsOpen){
   const opt=req.options,selected=opt.plays.find(p=>p.id===sel.play),cost=selCost();
-  const diag=window.CallSheet?.playbookUI?.diagramSVG;
-  const masteryBar=window.CallSheet?.playbookUI?.masteryBarHTML;
+  const win=typeof window!=='undefined'?window:globalThis;
+  const ui=win.CallSheet?.playbookUI,diag=ui?.diagramSVG,masteryBar=ui?.masteryBarHTML;
+  const pb=typeof save!=='undefined'?save?.playbook:null;
+  const dynConf=typeof DYN!=='undefined'?DYN?.scouting?.confidence:undefined;
+  const isTacticBlocked=typeof tacticBlock==='function'?tacticBlock:()=>false;
+  const getTacticSynergy=typeof tacticSynergy==='function'?tacticSynergy:()=>'';
   const cards=view.choices.map(c=>{
     const p=opt.plays.find(p=>p.id===c.id);
     const cardDef=p?.card;
     const fam=cardDef?.family||(cardDef?.pressure>0?'pressure':cardDef?.coverage||'tactic');
-    const comboHit=!p?.blocked&&cardDef&&B.comboRead(b,req,cardDef);
-    const edges=cardDef?B.cardProgramEdges(b,req,cardDef):[];
-    const watchers=B.visitorMatchesCard(b,c.id);
+    const comboHit=!p?.blocked&&cardDef&&B.comboRead?.(b,req,cardDef);
+    const edges=cardDef&&B.cardProgramEdges?B.cardProgramEdges(b,req,cardDef).slice(0,2):[];
+    const watchers=B.visitorMatchesCard?B.visitorMatchesCard(b,c.id):[];
     const prefix=c.aim?c.aim+'. ':'';
     const detail=prefix&&c.detail.startsWith(prefix)?c.detail.slice(prefix.length):c.detail;
     const badge=c.badge?`<em class="quick-badge ${/COMBO|CMD IF/.test(c.badge)?'sequence-ready':''}">${esc(c.badge)}</em>`:'';
     const comboPip=comboHit?`<span class="quick-combo-pip">⚡ ${esc(comboHit.name)}</span>`:'';
-    const visPip=watchers.length?`<span class="quick-visitor-pip">★ ${watchers[0].stars}★ ${esc(watchers[0].pos)} WATCHING</span>`:'';
-    const edgeRow=edges.length?`<div class="quick-edge-row">${edges.map(e=>`<span class="quick-edge-chip" title="${esc(e.src)}">${esc(e.short)}</span>`).join('')}</div>`:'';
+    const visPip=watchers.length?`<span class="quick-visitor-pip">★ ${watchers[0].stars}★ ${esc(watchers[0].pos)}</span>`:'';
+    const edgeChips=edges.map(e=>`<span class="quick-edge-chip" title="${esc(e.src)}">${esc(e.short)}</span>`).join('');
+    const pips=(comboPip||visPip||edgeChips||badge)?`<div class="quick-pips">${comboPip}${visPip}${edgeChips}${badge}</div>`:'';
     const actor=c.actor?`<span class="quick-actor">${c.actor.kind==='runner'?'Ball carrier':'Target'} · ${esc(c.actor.name)}</span>`:'';
-    const tradeoff=c.tradeoff?`<span class="quick-tradeoff">${esc(c.tradeoff)}</span>`:'';
     const svgArt=diag&&cardDef?diag(c.id,cardDef):'';
-    const mBar=req.side===b.user&&masteryBar?masteryBar(save.playbook,c.id):'';
-    return `<button type="button" class="quick-choice" data-quick-call="${esc(c.id)}" data-fam="${esc(fam)}" aria-pressed="${c.id===sel.play}"><span class="quick-choice-title"><b>${esc(c.label)}</b><small>${p.cost} CMD</small></span>${svgArt}${comboPip}${visPip}${edgeRow}${actor}${c.aim?`<span class="quick-aim">${esc(c.aim)}</span>`:''}${tradeoff}${quickEstimateHTML(c.forecast)}${badge}${c.forecast?'':`<span class="trade">${esc(detail)}</span>`}${mBar}</button>`;
+    const mBar=req.side===b?.user&&pb&&masteryBar?masteryBar(pb,c.id):'';
+    const tip=c.tradeoff?` title="${esc(c.tradeoff)}"`:'';
+    return `<button type="button" class="quick-choice" data-quick-call="${esc(c.id)}" data-fam="${esc(fam)}" aria-pressed="${c.id===sel.play}"${tip}><span class="quick-choice-title"><b>${esc(c.label)}</b><small>${p.cost} CMD</small></span>${svgArt}${pips}${actor}${c.aim?`<span class="quick-aim">${esc(c.aim)}</span>`:''}${quickEstimateHTML(c.forecast)}${c.forecast?'':`<span class="trade">${esc(detail)}</span>`}${mBar}</button>`;
   }).join('');
   const opener=opt.plays.find(p=>p.id===opt.openingScript);
-  const tactics=selectedTactics().map(id=>D.TACTICS[id]?.name).filter(Boolean);
-  const combo=selected&&B.comboRead(b,req,selected.card);
+  const tactics=selectedTactics().map(id=>typeof D!=='undefined'?D.TACTICS[id]?.name:null).filter(Boolean);
+  const combo=selected&&B.comboRead?.(b,req,selected.card);
   const selectedView=view.choices.find(c=>c.id===sel.play);
-  const estimate=selected?(selectedView?.forecast||B.quickForecast(b,req,snapChoice(selectedTactics()),DYN?.scouting?.confidence)):null;
+  const estimate=selected?(selectedView?.forecast||B.quickForecast?.(b,req,snapChoice(selectedTactics()),dynConf)):null;
   const matchup=selected?matchupHTML():'';
-  if(!selected)clearGlow();
-  const playableTactics=(opt.tactics||[]).filter(t=>!t.card?.info&&(!selected||!tacticBlock(t,selected))).slice(0,3);
+  if(!selected&&typeof clearGlow==='function')clearGlow();
+  const playableTactics=(opt.tactics||[]).filter(t=>!t.card?.info&&(!selected||!isTacticBlocked(t,selected))).slice(0,3);
   const quickTacticStrip=playableTactics.length?`<div class="quick-tactics-strip" aria-label="Playable tactics">${playableTactics.map(t=>{
-    const on=sel.tac.includes(t.slot),syn=selected?tacticSynergy(t,selected):'';
+    const on=sel.tac.includes(t.slot),syn=selected?getTacticSynergy(t,selected):'';
     return `<button type="button" class="quick-tactic-chip" data-tactic-slot="${t.slot}" aria-pressed="${on}" title="${esc(t.card.text)}">${esc(t.card.name)} <small>${t.cost} CMD${syn?` · ${esc(syn)}`:''}</small></button>`;
   }).join('')}</div>`:'';
   let tacticOptionHTML='';
   if(selected&&req.situation&&typeof snapChoice==='function'&&typeof B.quickTactics==='function'){
-    const qTactics=B.quickTactics(b,req,snapChoice(selectedTactics()),sel.tac,DYN?.scouting?.confidence);
+    const qTactics=B.quickTactics(b,req,snapChoice(selectedTactics()),sel.tac,dynConf);
     const bestTac=qTactics.find(t=>!t.active&&t.without&&t.with);
     if(bestTac){
       const mid=p=>(p[0]+p[1])/2;
@@ -1197,17 +1194,23 @@ function quickSheetHTML(view,detailsOpen){
       }
     }
   }
-  const details=selected?`<details class="quick-details" data-play="${esc(sel.play)}" ${detailsOpen?'open':''}><summary>Matchup, assignments &amp; tactics</summary>${selectedView?.forecast?`<p class="trade">${esc(selectedView.detail)}</p>`:''}${forecastReadHTML()}${assignmentHTML()}${matchup}${quickTacticsHTML()}</details>`:'';
+  const leanTxt=typeof leanMeterText==='function'?leanMeterText(req):'';
+  const pinnedHTML=pinnedCallHTML(),comboSetupHTML=equippedComboHTML(view.comboSetup);
+  const notes=[view.staffRecap||'',pinnedHTML,view.setupCue||'',leanTxt?`<small class="mini">${esc(leanTxt)}</small>`:'',view.defensePlan?`<p id="quickDefensePlan"><strong>${view.defensePlan.adjusted?'Defense adjusted':'Opponent game plan'}</strong> · ${esc(view.defensePlan.text)}</p>`:'',comboSetupHTML].filter(Boolean);
+  const noteTags=[view.staffRecap?'Staff recap':'',pinnedHTML?'Last call':'',view.setupCue?'Setup ready':'',view.defensePlan?(view.defensePlan.adjusted?'Defense adjusted':'Game plan'):'',view.comboSetup&&!view.comboSetup.ready?view.comboSetup.name:''].filter(Boolean);
+  const notesFold=notes.length?`<details class="quick-brief-fold"><summary>Coach's notes${noteTags.length?` ${noteTags.map(t=>`<span class="quick-brief-tag">${esc(t)}</span>`).join('')}`:''}</summary><div class="quick-brief-body">${notes.join('')}</div></details>`:'';
+  const chipsHTML=view.chipsHTML?`<div class="quick-read-chips">${view.chipsHTML}</div>`:'';
+  const details=selected?`<details class="quick-details" data-play="${esc(sel.play)}" ${detailsOpen?'open':''}><summary>Matchup, assignments &amp; tactics</summary>${selectedView?.tradeoff?`<p class="trade"><b>Tradeoff:</b> ${esc(selectedView.tradeoff)}</p>`:''}${selectedView?.forecast?`<p class="trade">${esc(selectedView.detail)}</p>`:''}${forecastReadHTML()}${assignmentHTML()}${matchup}${quickTacticsHTML()}</details>`:'';
   return `<div class="quick-scroll"><div class="quick-board">
-    <div class="quick-heading"><span class="eyebrow">${b.guidedDrive?.active?'Guided drive · ':view.ownDrive?'Your drive · ':''}${req.role==='off'?'Offense':'Defense'} · ${opt.command} command left</span>${opener?`<small>Scripted: ${esc(opener.card.name)}</small>`:''}</div>
-    ${req.role==='off'&&req.situation?.down===3&&req.situation.period<=4?twoDownButton():''}
-    ${b.challenge?`<p class="challenge-objective">${esc(challengeLabel())}${b.challengeLook?' · '+esc(activeChallenge.alternate?.name||''):''} · ${esc(activeChallenge.objective)}</p>${challengeRunNote()}`:''}
-    ${view.quickBarHTML||''}${view.staffRecap||''}${pinnedCallHTML()}${view.setupCue||''}<p id="quickClue">${esc(view.clue)}</p>${req.leanMeter?`<small>${esc(leanMeterText(req))}</small>`:''}
-    ${view.defensePlan?`<p id="quickDefensePlan"><strong>${view.defensePlan.adjusted?'Defense adjusted':'Opponent game plan'}</strong> · ${esc(view.defensePlan.text)}</p>`:''}
-    ${equippedComboHTML(view.comboSetup)}
+    <div class="quick-heading"><span class="eyebrow">${b?.guidedDrive?.active?'Guided drive · ':view.ownDrive?'Your drive · ':''}${req.role==='off'?'Offense':'Defense'} · ${opt.command} command left</span>${opener?`<small>Scripted: ${esc(opener.card.name)}</small>`:''}</div>
+    ${req.role==='off'&&req.situation?.down===3&&req.situation.period<=4&&typeof twoDownButton==='function'?twoDownButton():''}
+    ${b?.challenge?`<p class="challenge-objective">${esc(challengeLabel())}${b.challengeLook?' · '+esc(activeChallenge.alternate?.name||''):''} · ${esc(activeChallenge.objective)}</p>${challengeRunNote()}`:''}
+    ${view.quickBarHTML||''}
+    <div class="quick-read-strip"><p id="quickClue">${esc(view.clue)}</p>${chipsHTML}</div>
+    ${notesFold}
     <section class="quick-choices" aria-label="Contrasting calls">${cards||'<p>No available quick call. Open the full sheet or delegate this snap.</p>'}</section>
     ${quickTacticStrip}
-    ${b.coachedSnap?coachedSnapReviewHTML():''}
+    ${b?.coachedSnap&&typeof coachedSnapReviewHTML==='function'?coachedSnapReviewHTML():''}
     <div class="quick-tools">${quickFeatureHTML(selectedView?.actor)}${tacticOptionHTML}${details}${redrawButton()}</div>
     ${redrawText()?`<p class="call-notice">${esc(redrawText())}</p>`:''}
     ${guidedDriveHTML()}</div></div>
@@ -1240,14 +1243,20 @@ function renderQuickHand(h){
     .map(({t,facts})=>`<button type="button" class="tbtn" data-quick-info="${t.slot}" title="Confirm ${esc(facts.map(id=>scoutLabels[id]||id).join(', '))}. ${esc(t.card.text)}">${tacticEquipment(t.id)}Scout: ${esc(t.card.name)} · ${t.cost} CMD</button>`).join('');
   const personnel=personnelSelect('data-quick-personnel');
   const payoff=comboPayoffButton();
-  const quickBarHTML=(chips.length||infoBtns||personnel||payoff)?`<div class="quick-bar">${personnel}${chips.join('')}${infoBtns}${payoff}</div>`:'';
+  const quickBarHTML=(infoBtns||personnel||payoff)?`<div class="quick-bar">${personnel}${infoBtns}${payoff}</div>`:'';
   const details=h.querySelector('.quick-details'),sameSnap=quickSnap===b.snap;
   const detailsOpen=sameSnap&&details?.open&&details.dataset.play===sel.play;
   const previousScroll=sameSnap?h.querySelector('.quick-scroll')?.scrollTop||0:0;
   const view=B.snapDecisions(b,req,{...sel,read:readMode},DYN?.scouting?.confidence);
   h.innerHTML=quickSheetHTML({...view,
-    ownDrive:!!B.sidelineOptions(b)?.coachDrive,staffRecap:staffRecapHTML(),setupCue:setupCueHTML(),quickBarHTML},detailsOpen);
+    ownDrive:!!B.sidelineOptions(b)?.coachDrive,staffRecap:staffRecapHTML(),setupCue:setupCueHTML(),quickBarHTML,chipsHTML:chips.join('')},detailsOpen);
   quickSnap=b.snap;h.querySelector('.quick-scroll').scrollTop=previousScroll;
+  if(!sameSnap&&!FX.reduce&&!FX.skipping){
+    [...h.querySelectorAll('[data-quick-call]')].forEach((btn,i)=>{
+      btn.classList.add('dealt');btn.style.setProperty('--deal-i',i);
+      if(i<4)S.cardDeal?.(i);
+    });
+  }
   {const story=$('#matchupStory');if(story&&!story.dataset.moment&&h.querySelector('#pinnedCall'))story.hidden=true} // one place for the coach's last call
   for(const el of h.querySelectorAll('[data-quick-call]'))el.onclick=()=>{
     if(busy)return;const id=el.dataset.quickCall,wasFocused=document.activeElement===el;
@@ -1321,7 +1330,7 @@ function renderHand(){
     const combo=!p.blocked&&p.cost<=o.command&&B.comboRead(b,req,c);
     const pip=!combo&&B.setupProgress?.(b,c,role)?.label;
     const el=card(p.id,{cost:p.cost,base:p.base,blocked:!!p.blocked,selected:sel.play===p.id,why:p.blocked,notch,setupPip:pip||'',mastery:req.side===b.user?EV.progress(save.playbook,p.id):null,teamColors});
-    if(freshDeal){el.classList.add('dealt');el.style.setProperty('--deal-i',i)}
+    if(freshDeal){el.classList.add('dealt');el.style.setProperty('--deal-i',i);if(i<4&&!FX.reduce&&!FX.skipping)S.cardDeal?.(i)}
     const n=o.plays.length,mid=(n-1)/2;el.style.setProperty('--rot',`${(i-mid)*4}deg`);el.style.setProperty('--arc',`${Math.abs(i-mid)**2*3}px`);el.style.zIndex=i;
     if(combo){
       el.insertAdjacentHTML('beforeend',`<span class="setup-ready sequence-ready">${combo.condition?'SETUP POSSIBLE':'SETUP READY'} · ${esc(comboEffect(combo))}</span>`);
@@ -1439,61 +1448,57 @@ if($('#coachDriveBtn'))$('#coachDriveBtn').onclick=()=>{
   const o=B.sidelineOptions(b);if(!o?.canCoachDrive)return;
   B.setSideline(b,{coachDrive:true});writeSave();S.cardSelect();renderBug();refresh();
 };
-function openComboBook(){
+function openMatchHub(initialTab='combos'){
   if(!b)return;
   const radar=B.comboRadar(b,req),seenIds=new Set(save.combos||[]);
-  const dialog=document.createElement('dialog');dialog.className='cs-hud-dialog';
+  const goals=B.evaluateGameObjectives(b),done=goals.filter(g=>g.done).length;
+  const vis=b.visitors||[],imp=vis.filter(v=>(v.hits||0)>0).length;
+  const tc=teamOf(b.user).colors||['#234875','#d6b45e'];
+  const tab=(['combos','goals','visitors'].includes(initialTab)&&(initialTab!=='visitors'||vis.length))?initialTab:'combos';
   const armed=radar.ready.map(r=>`<div class="cs-hud-item is-armed"><strong>⚡ ${esc(r.combo.name)} (${esc(r.cardName)})</strong><small>${esc(r.combo.reward)} · ${esc(r.combo.how)}</small></div>`).join('');
   const oneAway=radar.oneAway.map(r=>`<div class="cs-hud-item"><strong>1 Snap Away · ${esc(r.name)}</strong><small>${esc(r.hint)}</small></div>`).join('');
   const known=D.COMBOS.filter(c=>seenIds.has(c.id)).map(c=>`<div class="cs-hud-item is-done"><strong>✓ ${esc(c.name)}</strong><small>${esc(c.how)} · ${esc(c.reward)}</small></div>`).join('');
   const unknown=D.COMBOS.filter(c=>!seenIds.has(c.id)).map(c=>`<div class="cs-hud-item"><strong>??? Undiscovered (${c.side==='def'?'Defense':'Offense'})</strong><small>Hint: ${esc(c.how)}</small></div>`).join('');
-  dialog.innerHTML=`<h2>Combo Book (${seenIds.size}/${D.COMBOS.length})</h2>
-    <p class="mini">Chain plays on the same drive to trigger +1 duel bonuses and +1 Command rebates.</p>
-    ${armed?`<h3>Armed Right Now</h3><div class="cs-hud-list">${armed}</div>`:''}
-    ${oneAway?`<h3>1 Step Away</h3><div class="cs-hud-list">${oneAway}</div>`:''}
-    <h3>Discovered &amp; Catalog</h3><div class="cs-hud-list">${known}${unknown}</div>
-    <button type="button" class="btn" id="closeComboBook">Close</button>`;
-  document.body.appendChild(dialog);dialog.showModal();
-  dialog.querySelector('#closeComboBook').onclick=()=>dialog.close();
-  dialog.addEventListener('close',()=>dialog.remove());
-}
-function openGoalsModal(){
-  if(!b)return;
-  const goals=B.evaluateGameObjectives(b);if(!goals.length)return;
-  const done=goals.filter(g=>g.done).length;
-  const dialog=document.createElement('dialog');dialog.className='cs-hud-dialog';
-  dialog.innerHTML=`<h2>Coach's Game Card (${done}/${goals.length})</h2>
-    <p class="mini">${done>=2?'Unlocked! Postgame reward pack deals +1 bonus card choice.':'Complete 2+ objectives in this game to earn +1 bonus card choice in your postgame pack.'}</p>
-    <div class="cs-hud-list">${goals.map(g=>`<div class="cs-hud-item ${g.done?'is-done':''}"><strong>${g.done?'✓ ':''}${esc(g.title)} (${g.current}/${g.target})</strong><small>${esc(g.detail)}</small></div>`).join('')}</div>
-    <button type="button" class="btn" id="closeGoals">Close</button>`;
-  document.body.appendChild(dialog);dialog.showModal();
-  dialog.querySelector('#closeGoals').onclick=()=>dialog.close();
-  dialog.addEventListener('close',()=>dialog.remove());
-}
-if($('#comboBookBtn'))$('#comboBookBtn').onclick=()=>{if(!busy)openComboBook()};
-if($('#goalsBtn'))$('#goalsBtn').onclick=()=>{if(!busy)openGoalsModal()};
-function openVisitorsModal(){
-  if(!b?.visitors?.length)return;
-  const tc=teamOf(b.user).colors||['#234875','#d6b45e'];
-  const dialog=document.createElement('dialog');dialog.className='cs-hud-dialog';
-  dialog.innerHTML=`<h2>Visiting Recruits (${b.visitors.length})</h2>
-    <p class="mini">Execute their showcase plays (or big plays at their position) to impress them and earn postgame recruiting interest.</p>
-    <div class="cs-hud-list">${b.visitors.map((v,i)=>`<div class="visitor-row ${(v.hits||0)>0?'is-impressed':''}">
+  const goalsBody=goals.length?`<p class="mini">${done>=2?'Unlocked! Postgame reward pack deals +1 bonus card choice.':'Complete 2+ objectives in this game to earn +1 bonus card choice in your postgame pack.'}</p>
+    <div class="cs-hud-list">${goals.map(g=>`<div class="cs-hud-item ${g.done?'is-done':''}"><strong>${g.done?'✓ ':''}${esc(g.title)} (${g.current}/${g.target})</strong><small>${esc(g.detail)}</small></div>`).join('')}</div>`:'<p class="mini">Game Card objectives are active in full games.</p>';
+  const visBody=vis.length?`<p class="mini">Execute their showcase plays (or big plays at their position) to impress them and earn postgame recruiting interest.</p>
+    <div class="cs-hud-list">${vis.map((v,i)=>`<div class="visitor-row ${(v.hits||0)>0?'is-impressed':''}">
       <canvas width="46" height="46" data-vis-idx="${i}"></canvas>
       <div><strong>${esc(v.name)} · ${'★'.repeat(v.stars||3)} ${esc(v.pos)}</strong>
       <small>Showcase plays: ${esc((v.playNames||[]).join(', ')||'Playbook fit')}</small>
-      <small>${v.hits>=2?'★ Max Impression (+3.0 interest)!':v.hits===1?'★ Impressed (+1.5 interest) · 1 more for max':'Waiting for a showcase play (0/2)'}</small></div></div>`).join('')}</div>
-    <button type="button" class="btn" id="closeVisitors">Close</button>`;
+      <small>${v.hits>=2?'★ Max Impression (+3.0 interest)!':v.hits===1?'★ Impressed (+1.5 interest) · 1 more for max':'Waiting for a showcase play (0/2)'}</small></div></div>`).join('')}</div>`:'';
+  const dialog=document.createElement('dialog');dialog.className='cs-hud-dialog';
+  dialog.innerHTML=`<h2>Match Hub</h2>
+    <div class="hub-tabs" role="tablist" aria-label="Match Hub sections">
+      <button type="button" class="hub-tab" role="tab" data-hub-tab="combos" aria-selected="${tab==='combos'}">Combos (${seenIds.size}/${D.COMBOS.length})</button>
+      <button type="button" class="hub-tab" role="tab" data-hub-tab="goals" aria-selected="${tab==='goals'}">Game Card (${done}/${goals.length})</button>
+      ${vis.length?`<button type="button" class="hub-tab" role="tab" data-hub-tab="visitors" aria-selected="${tab==='visitors'}">Visitors (${imp}/${vis.length})</button>`:''}
+    </div>
+    <div class="hub-pane" data-hub-pane="combos" ${tab==='combos'?'':'hidden'}>
+      <p class="mini">Chain plays on the same drive to trigger +1 duel bonuses and +1 Command rebates.</p>
+      ${armed?`<h3>Armed Right Now</h3><div class="cs-hud-list">${armed}</div>`:''}
+      ${oneAway?`<h3>1 Step Away</h3><div class="cs-hud-list">${oneAway}</div>`:''}
+      <h3>Discovered &amp; Catalog</h3><div class="cs-hud-list">${known}${unknown}</div>
+    </div>
+    <div class="hub-pane" data-hub-pane="goals" ${tab==='goals'?'':'hidden'}>${goalsBody}</div>
+    ${vis.length?`<div class="hub-pane" data-hub-pane="visitors" ${tab==='visitors'?'':'hidden'}>${visBody}</div>`:''}
+    <button type="button" class="btn" id="closeMatchHub">Close</button>`;
   document.body.appendChild(dialog);
   for(const cv of dialog.querySelectorAll('canvas[data-vis-idx]')){
-    const v=b.visitors[Number(cv.dataset.visIdx)];
+    const v=vis[Number(cv.dataset.visIdx)];
     if(v)paintPortrait(cv,{id:v.id,name:v.name,pos:v.pos,portraitSeed:v.portraitSeed,number:v.stars||5},tc,46);
   }
+  for(const btn of dialog.querySelectorAll('[data-hub-tab]'))btn.onclick=()=>{
+    const t=btn.dataset.hubTab;
+    for(const b2 of dialog.querySelectorAll('[data-hub-tab]'))b2.setAttribute('aria-selected',String(b2.dataset.hubTab===t));
+    for(const p of dialog.querySelectorAll('[data-hub-pane]'))p.hidden=p.dataset.hubPane!==t;
+  };
   dialog.showModal();
-  dialog.querySelector('#closeVisitors').onclick=()=>dialog.close();
+  dialog.querySelector('#closeMatchHub').onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>dialog.remove());
 }
-if($('#visitorsBtn'))$('#visitorsBtn').onclick=()=>{if(!busy)openVisitorsModal()};
+const openComboBook=()=>openMatchHub('combos'),openGoalsModal=()=>openMatchHub('goals'),openVisitorsModal=()=>openMatchHub('visitors');
+if($('#matchHubBtn'))$('#matchHubBtn').onclick=()=>{if(!busy)openMatchHub('combos')};
 window.CallSheet?.playbookUI?.wireCardTilt?.(document.body);
 
 function headsetInputs(){
@@ -1790,13 +1795,14 @@ async function cinematic(e){
   renderBug(e.after,e.score);
   const goodFor=offGood=>offGood===uo;
   const firstDown=e.after.possession===e.offSide&&e.after.down===1&&!td&&!e.turnover;
+  const impactPulse=()=>{if(FX.reduce||FX.skipping)return;S.bigHit?.();stage.classList.remove('stage-impact');void stage.offsetWidth;stage.classList.add('stage-impact');setTimeout(()=>stage.classList.remove('stage-impact'),240)};
   if(td){await bigMoment('TOUCHDOWN!',goodFor(true),offT.short)}
-  else if(e.turnover==='interception')await callout('PICKED OFF!',goodFor(false)?'':'bad',1200,e.text.split(':')[1]?.split('.')[0]);
-  else if(e.turnover==='fumble')await callout('FUMBLE!',goodFor(false)?'':'bad',1200);
-  else if(e.kind==='sack')await callout('SACK!',goodFor(false)?'':'bad',1100,`${e.yards} yards`);
+  else if(e.turnover==='interception'){impactPulse();await callout('PICKED OFF!',goodFor(false)?'':'bad',1200,e.text.split(':')[1]?.split('.')[0])}
+  else if(e.turnover==='fumble'){impactPulse();await callout('FUMBLE!',goodFor(false)?'':'bad',1200)}
+  else if(e.kind==='sack'){impactPulse();await callout('SACK!',goodFor(false)?'':'bad',1100,`${e.yards} yards`)}
   else if(e.kind==='inc')await callout('INCOMPLETE',goodFor(false)?'small':'cool small',800);
   else if(e.after.possession!==e.offSide)await callout('STOPPED!',goodFor(false)?'':'bad',1100,'turnover on downs');
-  else if(e.yards>=20)await callout('BIG PLAY!',goodFor(true)?'':'bad',1200,`+${e.yards} yards${firstDown?' · first down':''}`);
+  else if(e.yards>=20){impactPulse();await callout('BIG PLAY!',goodFor(true)?'':'bad',1200,`+${e.yards} yards${firstDown?' · first down':''}`)}
   else if(firstDown)await callout('FIRST DOWN!',goodFor(true)?'':'bad',1000);
   else if(e.yards<=0)await callout('STUFFED!',goodFor(false)?'':'bad small',800);
   if(goodFor(true)&&(td||e.yards>=20||firstDown))S.crowd(td?2:1.2,td?.55:.35);

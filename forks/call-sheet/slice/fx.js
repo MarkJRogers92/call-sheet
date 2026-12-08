@@ -42,7 +42,7 @@ FX.shake=(el,power=1)=>{
 
 // ---------------------------------------------------------------- sound (synthesized)
 const S={ctx:null,on:true,master:null};
-S.init=()=>{if(S.ctx)return;try{const C=root.AudioContext||root.webkitAudioContext;if(!C)return;S.ctx=new C();S.master=S.ctx.createGain();S.master.gain.value=.55;S.master.connect(S.ctx.destination)}catch(e){S.ctx=null}};
+S.init=()=>{if(S.ctx)return;try{const C=root.AudioContext||root.webkitAudioContext;if(!C)return;S.ctx=new C();S.master=S.ctx.createGain();S.master.gain.value=.55;try{const comp=S.ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=18;comp.ratio.value=6;S.master.connect(comp);comp.connect(S.ctx.destination)}catch(e){S.master.connect(S.ctx.destination)}}catch(e){S.ctx=null}};
 const live=()=>S.on&&S.ctx&&!FX.skipping;
 S.tone=(freq,dur=.12,type='sine',gain=.25,slide=0,delay=0)=>{
   if(!live())return;const c=S.ctx,t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();
@@ -59,22 +59,35 @@ S.noise=(dur=.3,freq=1200,gain=.3,q=1,sweep=1,type='bandpass',delay=0)=>{
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+Math.min(.05,dur/4));g.gain.exponentialRampToValueAtTime(.0008,t+dur);
   src.connect(f);f.connect(g);g.connect(S.master);src.start(t,Math.random());src.stop(t+dur+.05);
 };
-S.thump=(p=1)=>{S.tone(90,.25,'sine',.6*p,.4);S.noise(.12,500,.3*p,.7,.5,'lowpass')};
-S.clash=()=>{S.thump(1.2);S.noise(.18,3000,.25,1.2,.4);S.tone(220,.08,'square',.08,.5)};
+S.brass=(freq,dur=.35,gain=.14,delay=0)=>{
+  if(!live())return;const c=S.ctx,t=c.currentTime+delay,f=c.createBiquadFilter(),g=c.createGain();
+  f.type='lowpass';f.Q.value=1.8;f.frequency.setValueAtTime(650,t);f.frequency.exponentialRampToValueAtTime(2400,t+Math.min(.07,dur*.3));f.frequency.exponentialRampToValueAtTime(1300,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+.016);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  f.connect(g);g.connect(S.master);
+  for(const [type,detune,v] of [['sawtooth',4,.65],['triangle',-3,.55]]){
+    const o=c.createOscillator(),og=c.createGain();
+    o.type=type;o.frequency.setValueAtTime(freq,t);o.detune.setValueAtTime(detune,t);og.gain.value=v;
+    o.connect(og);og.connect(f);o.start(t);o.stop(t+dur+.05);
+  }
+};
+S.thump=(p=1)=>{S.tone(115,.26,'sine',.58*p,.33);S.noise(.06,850,.32*p,1.1,.45,'bandpass')};
+S.clash=()=>{S.thump(1.25);S.noise(.14,1800,.26,1.3,.45,'bandpass');S.tone(3200,.035,'triangle',.09,.4)};
 S.whoosh=()=>S.noise(.35,600,.22,1.4,6);
 S.tick=i=>S.tone(500+i*38,.05,'square',.06);
 S.chime=()=>{[784,988,1319].forEach((f,i)=>S.tone(f,.35,'triangle',.18,1,i*.07))};
-S.fanfare=()=>{[523,659,784,1047].forEach((f,i)=>S.tone(f,.4,'sawtooth',.09,1,i*.09));S.crowd(1.6,.5)};
-S.crowd=(dur=1.4,gain=.35)=>{S.noise(dur,900,gain,.5,.7,'bandpass');S.noise(dur*.9,2400,gain*.35,.6,.8,'bandpass',.05)};
+S.fanfare=()=>{S.brass(262,.55,.11,0);[523,659,784,1047].forEach((f,i)=>S.brass(f,.42,.13,i*.085));S.crowd(1.7,.48)};
+S.crowd=(dur=1.4,gain=.35)=>{S.noise(dur,320,gain*.55,.55,.8,'lowpass');S.noise(dur,1050,gain,.65,.75,'bandpass',.04);S.noise(dur*.85,2600,gain*.32,.7,.8,'bandpass',.08)};
 S.groan=()=>{S.noise(.9,400,.25,.6,.6,'lowpass');S.tone(180,.6,'sawtooth',.05,.6)};
-S.whistle=()=>{S.tone(2600,.25,'sine',.12,1.02);S.tone(2650,.25,'sine',.08,1.02,.02)};
+S.whistle=()=>{S.tone(2720,.26,'sine',.11,1.02);S.tone(2860,.26,'sine',.07,1.01,.015);S.noise(.12,2800,.04,4,1,'bandpass')};
 S.rip=()=>{S.noise(.45,2500,.4,2,.3,'highpass');S.noise(.2,800,.3,1,2)};
 S.burn=()=>S.noise(.7,1800,.18,.8,.3,'bandpass');
 S.rattle=i=>S.noise(.09,1500+i*400,.15+i*.05,3,1.2,'bandpass');
 S.error=()=>S.tone(160,.15,'square',.08,.8);
 S.fire=()=>{S.noise(.8,700,.3,.6,2.2,'bandpass');S.tone(330,.5,'sawtooth',.06,2)};
 S.comboChain=(n=1)=>{const base=440*Math.pow(1.12,Math.min(5,Math.max(0,n-1)));[1,1.25,1.5].forEach((m,i)=>S.tone(base*m,.24,'triangle',.16,1,i*.055))};
-S.cardSelect=()=>S.tone(520,.045,'triangle',.09,1.15);
+S.cardSelect=()=>{S.noise(.03,2400,.07,2,.6,'bandpass');S.tone(560,.045,'triangle',.09,1.18)};
+S.cardDeal=(i=0)=>S.noise(.045,1900,.08,1.8,1.3,'bandpass',i*.045);
+S.bigHit=()=>{S.thump(1.35);S.crowd(.75,.28)};
 S.objectiveDone=()=>{[587,740,880,1175].forEach((f,i)=>S.tone(f,.28,'triangle',.14,1,i*.06))};
 FX.sfx=S;
 
