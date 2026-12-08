@@ -28082,6 +28082,8 @@ if(typeof window!=='undefined'&&window.__DL_TEST__)window.__DL_TEST__.departures
 };
 if(typeof window!=='undefined'&&window.__DL_TEST__)window.__DL_TEST__.signingOverFixture=(n=2)=>{
  const t=selected();
+ // The contested signing ceremony has its own fixture and test.
+ universe.signingDay={year:universe.year,board:[],revealed:0};
  for(const r of universe.recruits||[]){if(scholarshipSummary(t).over>=n)break;if(r.committed||recruitBlocked(t,r))continue;
   r.committed=t.name;r.commitWeek=universe.week;universe.recruitClassCounts??={};universe.recruitClassCounts[t.name]=classCommitCount(t.name)+1}
  const s=offseasonStopState();s.seen.signing=false;s.open=null;return scholarshipSummary(t);
