@@ -17,7 +17,8 @@ function winRate(gap,n){
 }
 
 test('talent decides games but a big favorite can still lose',()=>{
-  const small=winRate(4,80),big=winRate(12,80);
+  // A small talent edge needs a wider sample across matchups and home/away assignments.
+  const small=winRate(4,240),big=winRate(12,80);
   assert.ok(small>.55&&small<.85,`4-point favorite wins ${small}`);
   assert.ok(big>.8&&big<.99,`12-point favorite wins ${big}: talent matters, upsets still happen`);
   assert.ok(big>small);
