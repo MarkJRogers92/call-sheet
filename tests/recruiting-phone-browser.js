@@ -82,6 +82,18 @@ const {startNewDynasty}=require('./helpers/start-new-dynasty');
   await page.waitForFunction(()=>document.querySelectorAll('.recruit-workspace-card').length===0);
   assert.equal(await page.locator('.recruit-workspace-dossier').isVisible(),false,'empty phone results do not leave a stale dossier');
   await page.fill('#rwSearch','');await page.waitForSelector('.recruit-workspace-card');
+  await page.locator('.recruit-workspace-card').first().click();
+  const popup=page.locator('[data-rw-popup-toggle]');
+  await popup.click();
+  assert.equal(await popup.getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('.recruit-workspace-list').isVisible(),true,'Popup Board replaces an open phone dossier with the list');
+  for(const selector of ['#recruitWorkspace','.rw-card-list']){
+   assert.equal(await page.locator(selector).evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),1,'Popup Board stays single-column on a phone');
+  }
+  await page.locator('.recruit-workspace-card').first().click();
+  await page.locator('#recruitDialog[open] .rc-modal-grid').waitFor();
+  await page.keyboard.press('Escape');
+  await popup.click();
   await page.setViewportSize({width:1440,height:1000});
   assert.equal(await page.locator('.recruit-workspace-list').isVisible(),true);
   assert.equal(await page.locator('.recruit-workspace-dossier').isVisible(),true,'desktop keeps the side-by-side dossier');

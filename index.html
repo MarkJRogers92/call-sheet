@@ -824,6 +824,8 @@ tbody tr:hover{background:rgba(115,168,255,.04)}
  .rw-list-head{padding:10px}
  .recruit-workspace[data-phone-view="list"]>.recruit-workspace-dossier{display:none}
  .recruit-workspace[data-phone-view="dossier"]>.recruit-workspace-nav,.recruit-workspace[data-phone-view="dossier"]>.recruit-workspace-list{display:none}
+ .client-shell-ready #recruiting.rw-phone-dossier .recruit-workspace-dossier{max-height:none;overflow:visible}
+ :root:has(#recruiting.rw-phone-dossier.active){scroll-padding-block-end:var(--client-mobile-nav-h,62px)}
  #recruiting.rw-phone-dossier>#rwFilters{display:none}
  .rw-back{display:block;justify-self:start;min-height:42px}
 }
@@ -868,7 +870,9 @@ tbody tr:hover{background:rgba(115,168,255,.04)}
 @media(max-width:700px){.recruit-mode-buttons button{min-width:0}.recruit-class-views button{font-size:11px}.rw-budget{font-size:10px}}
 
 /* v0.43.0 Popup-First Board Mode & NCAA Card Cues */
-html.bi-brand #recruiting .recruit-workspace.is-popup-mode,.recruit-workspace.is-popup-mode{grid-template-columns:minmax(200px,240px) minmax(0,1fr)!important}
+@media(min-width:701px){
+ html.bi-brand #recruiting .recruit-workspace.is-popup-mode,.recruit-workspace.is-popup-mode{grid-template-columns:minmax(200px,240px) minmax(0,1fr)!important}
+}
 .recruit-workspace.is-popup-mode .recruit-workspace-dossier{display:none!important}
 .recruit-workspace.is-popup-mode .rw-card-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;align-content:start}
 .recruit-workspace.is-popup-mode .rw-card-wrap{border:1px solid #223041;border-radius:10px;background:rgba(255,255,255,.02)}
@@ -888,7 +892,6 @@ html.bi-brand #recruiting .recruit-workspace.is-popup-mode,.recruit-workspace.is
 @media(max-width:700px){
  .rw-card-wrap{grid-template-columns:1fr}
  .rw-open-popup{display:none!important}
- .recruit-workspace.is-popup-mode{grid-template-columns:1fr}
  .recruit-workspace.is-popup-mode .rw-card-list{grid-template-columns:1fr}
 }
 
@@ -33770,7 +33773,7 @@ function momentum(intel,x){return intel?.momentum||x?.trend||'Steady'}
 function battleRead(intel,x){const s=intel?.battle;return s?{label:s.label||'No race',rank:s.rank?`#${s.rank}`:'Outside top group',gap:s.gap==null?'—':s.gap===0?'Even':`${s.gap>0?'+':''}${s.gap}`,leader:s.leader||x?.leader||'—'}:{label:'Race developing',rank:'—',gap:'—',leader:x?.leader||'—'}}
 function ensure(){
  const tab=$('#recruiting'),head=tab?.querySelector(':scope > .section-head');if(!tab||!head)return null;
- if(!$('#rwSwitch')){const n=document.createElement('div');n.id='rwSwitch';n.className='recruit-workspace-switcher';n.innerHTML='<div><span class="eyebrow">RECRUITING MODE</span><strong>Scout and act without losing board context.</strong></div><div class="recruit-mode-buttons"><button data-rwm="workspace" class="active">Workspace</button><button data-rwm="table">Table</button><button type="button" data-rw-popup-toggle aria-pressed="false" title="Expand prospect list and open the full Scouting Center popup on click">Popup Board</button><span class="rw-budget" data-rw-budget title="Evaluation hours shared with the rising class"></span><span class="rw-budget" data-rw-rhours title="Recruiting hours: calls, pitches, offers and visits"></span></div>';head.after(n);n.querySelectorAll('[data-rwm]').forEach(b=>b.onclick=()=>{mode=b.dataset.rwm;phoneDetail=false;render()});const pt=n.querySelector('[data-rw-popup-toggle]');if(pt)pt.onclick=()=>{popupMode=!popupMode;pt.setAttribute('aria-pressed',String(popupMode));pt.classList.toggle('active',popupMode);if(mode!=='workspace'){mode='workspace';phoneDetail=false}render()}}
+ if(!$('#rwSwitch')){const n=document.createElement('div');n.id='rwSwitch';n.className='recruit-workspace-switcher';n.innerHTML='<div><span class="eyebrow">RECRUITING MODE</span><strong>Scout and act without losing board context.</strong></div><div class="recruit-mode-buttons"><button data-rwm="workspace" class="active">Workspace</button><button data-rwm="table">Table</button><button type="button" data-rw-popup-toggle aria-pressed="false" title="Expand prospect list and open the full Scouting Center popup on click">Popup Board</button><span class="rw-budget" data-rw-budget title="Evaluation hours shared with the rising class"></span><span class="rw-budget" data-rw-rhours title="Recruiting hours: calls, pitches, offers and visits"></span></div>';head.after(n);n.querySelectorAll('[data-rwm]').forEach(b=>b.onclick=()=>{mode=b.dataset.rwm;phoneDetail=false;render()});const pt=n.querySelector('[data-rw-popup-toggle]');if(pt)pt.onclick=()=>{popupMode=!popupMode;mode='workspace';phoneDetail=false;render()}}
  if(!$('#rwFilters')){const n=document.createElement('details');n.id='rwFilters';n.className='rw-extra-filters';n.innerHTML='<summary>Filters</summary>';tab.querySelector(':scope > .table-wrap').before(n)}
  if(!$('#recruitWorkspace')){const n=document.createElement('section');n.id='recruitWorkspace';n.className='recruit-workspace';tab.querySelector(':scope > .table-wrap').before(n)}
  return $('#recruitWorkspace')

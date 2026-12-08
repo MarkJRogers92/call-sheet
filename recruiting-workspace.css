@@ -32,6 +32,8 @@
  .rw-list-head{padding:10px}
  .recruit-workspace[data-phone-view="list"]>.recruit-workspace-dossier{display:none}
  .recruit-workspace[data-phone-view="dossier"]>.recruit-workspace-nav,.recruit-workspace[data-phone-view="dossier"]>.recruit-workspace-list{display:none}
+ .client-shell-ready #recruiting.rw-phone-dossier .recruit-workspace-dossier{max-height:none;overflow:visible}
+ :root:has(#recruiting.rw-phone-dossier.active){scroll-padding-block-end:var(--client-mobile-nav-h,62px)}
  #recruiting.rw-phone-dossier>#rwFilters{display:none}
  .rw-back{display:block;justify-self:start;min-height:42px}
 }
@@ -76,7 +78,9 @@
 @media(max-width:700px){.recruit-mode-buttons button{min-width:0}.recruit-class-views button{font-size:11px}.rw-budget{font-size:10px}}
 
 /* v0.43.0 Popup-First Board Mode & NCAA Card Cues */
-html.bi-brand #recruiting .recruit-workspace.is-popup-mode,.recruit-workspace.is-popup-mode{grid-template-columns:minmax(200px,240px) minmax(0,1fr)!important}
+@media(min-width:701px){
+ html.bi-brand #recruiting .recruit-workspace.is-popup-mode,.recruit-workspace.is-popup-mode{grid-template-columns:minmax(200px,240px) minmax(0,1fr)!important}
+}
 .recruit-workspace.is-popup-mode .recruit-workspace-dossier{display:none!important}
 .recruit-workspace.is-popup-mode .rw-card-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;align-content:start}
 .recruit-workspace.is-popup-mode .rw-card-wrap{border:1px solid #223041;border-radius:10px;background:rgba(255,255,255,.02)}
@@ -96,6 +100,5 @@ html.bi-brand #recruiting .recruit-workspace.is-popup-mode,.recruit-workspace.is
 @media(max-width:700px){
  .rw-card-wrap{grid-template-columns:1fr}
  .rw-open-popup{display:none!important}
- .recruit-workspace.is-popup-mode{grid-template-columns:1fr}
  .recruit-workspace.is-popup-mode .rw-card-list{grid-template-columns:1fr}
 }
