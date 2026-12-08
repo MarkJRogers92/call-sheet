@@ -4088,6 +4088,14 @@ select{min-width:44px}
 #recruiting>.section-head>div:first-child{flex:1 0 100%}
 #recruiting>.section-head>details{flex:0 1 auto!important;width:auto!important}
 #recruiting>.section-head>details[open]{flex:1 0 100%!important}
+/* The open Scouting Center is outside the board and has its own compact labels. */
+#recruitDialog :is(
+ .eyebrow,.recruit-hero-rail span,.cs-pcard-badge,.cs-fit-grade,.cs-fit-chip b,.cs-visit-tag,
+ .cs-pcard-note,.cs-pcard-career span,.scouting-profile-actions button,.archetype-chip,
+ .ra-motives b,.ra-funnel b,.ra-weekend-controls label,.rc-stage b,.recruit-race-kpis span,
+ .rc-race-name em,.profile-section h3,.rc-pitch-pill,.rc-spark-head
+){font-size:12px!important}
+#recruitDialog .rc-stage b{letter-spacing:normal;text-transform:none}
 }
 </style></head><body>
 <section id="titleScreen" class="title-screen" role="main" aria-labelledby="titleGameName">
