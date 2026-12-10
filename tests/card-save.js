@@ -29,9 +29,14 @@ const P=require('../forks/call-sheet/core/packs.js');
   const ui=globalThis.CallSheet.playbookUI,plan=ui.previewPlan(near,'off','ground',500);assert.equal(plan.storageBlock,null);
   const packed={callSheet:{version:1,playbook:{...near,off:plan.deck,reserve:{...near.reserve,off:plan.reserve}}}},round=JSON.parse(JSON.stringify(packed));
   n(round);assert.deepEqual(round.callSheet.playbook.off,packed.callSheet.playbook.off);assert.deepEqual(round.callSheet.playbook.reserve,packed.callSheet.playbook.reserve);
-  // Damage is repaired or reset, never fatal.
-  const bad={callSheet:{version:1,playbook:{off:{base:['inside_zone'],wrinkles:[3,'x']},def:{}},combos:'nope',settings:{mode:'warp'},games:-5}};
-  n(bad);assert.equal(bad.callSheet.playbook,null,'a broken call sheet resets');assert.deepEqual(bad.callSheet.combos,[]);
+  // Repair each base sheet while preserving the rest of the playbook.
+  const bad={callSheet:{version:1,playbook:{off:{base:['inside_zone'],wrinkles:[3,'x']},def:{},mastery:{inside_zone:12}},combos:'nope',settings:{mode:'warp'},games:-5}};
+  n(bad);
+  const starter=P.newPlaybook();
+  assert.deepEqual(bad.callSheet.playbook.off.base,starter.off.base,'short offense keeps its usable call and fills the empty slots');
+  assert.deepEqual(bad.callSheet.playbook.def.base,starter.def.base,'empty defense gets its own starter base');
+  assert.equal(bad.callSheet.playbook.mastery.inside_zone,12,'base repair preserves the collection history');
+  assert.deepEqual(bad.callSheet.combos,[]);
   assert.equal(bad.callSheet.settings.mode,'key');assert.equal(bad.callSheet.games,0);
   const junk={callSheet:'garbage'};n(junk);assert.equal(junk.callSheet,undefined,'a non-object is removed');
   const capped={callSheet:{version:1,playbook:{...P.newPlaybook(),capacity:{wrinkles:999,tactics:-3}}}};n(capped);
@@ -46,7 +51,10 @@ const P=require('../forks/call-sheet/core/packs.js');
   // A playbook from a newer version refuses to load rather than being silently damaged.
   assert.throws(()=>n({callSheet:{version:99}}),/newer version/);
   // It runs as part of every load.
-  e.universe.callSheet={version:1,playbook:{off:{base:[]},def:{base:[]}}};e.normalizeUniverse();assert.equal(e.universe.callSheet.playbook,null);
+  e.universe.callSheet={version:1,playbook:{off:{base:[]},def:{base:[]}}};
+  e.normalizeUniverse();
+  assert.deepEqual(e.universe.callSheet.playbook.off.base,starter.off.base);
+  assert.deepEqual(e.universe.callSheet.playbook.def.base,starter.def.base);
   console.log('ok  card playbook saves are versioned, repaired and validated on load');
 })().then(()=>second()).catch(err=>{console.error('not ok',err.stack);process.exit(1)});
 // Signature cards follow their players: a graduate retires to the Ring of Honor, a transfer takes his card with him.
