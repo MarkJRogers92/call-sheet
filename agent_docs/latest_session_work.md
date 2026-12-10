@@ -1,5 +1,9 @@
 # Latest session work
 
+## v0.43.1
+
+Mid-battle Pause waits for a completed browser save and stays open on write failure. Base-sheet repair preserves owned copies, mastery, signatures, and Ring of Honor records. Defensive deck advice counts loaded boxes, the 3rd-and-7 report refreshes when a signature changes, and fourth-down reasons reflect the score and field position.
+
 ## v0.43.0
 
 Expanded `#recruitDialog` into a `1240px` × `92dvh` 2-column NCAA-style Scouting Center popup with a sticky hero header, 1-click `.rc-modal-toolbar` (`Add to Board`, `Quick Film`, `Full Evaluation`), fog-honest `0–100` scouting range tracks (`.sd-track`), a 5-step Recruiting Stage Stepper (`Open → Top 5 → Top 3 → Finalist → Committed`), Top 5 team-colored bar charts with school logos, inline SVG interest sparklines (`.rc-sparkline`), and diverging pitch grade bars (`A+`–`D`). Added `Popup Board` mode (`[data-rw-popup-toggle]`) for a 2-column board that opens the Scouting Center on click, plus 1-click `Scout ↗` buttons and visual interest bars on prospect cards.

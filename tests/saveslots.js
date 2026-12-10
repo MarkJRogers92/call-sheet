@@ -224,7 +224,7 @@ test('a failed autosave reports itself and leaves the dynasty playable',async()=
  // Play continues: the in-memory dynasty is untouched and a later save still works.
  assert.equal(e.universe.year,year);
  e.simWeek();
- assert.equal(await e.saveBrowser(),undefined);
+ assert.equal(await e.saveBrowser(),true,'a later manual save reports success');
  const week=e.universe.week;
  await e.loadBrowser();
  assert.equal(e.universe.week,week,'a later manual save still lands');

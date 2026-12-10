@@ -1,14 +1,14 @@
 # Roadmap execution status
 
-Last reconciled: 2026-12-07, source `6352615` (`v0.43.0`).
+Last reconciled: 2026-12-09, source `f62aaac` (`v0.43.1`).
 
 ## Current source and publication
 
-The source above is the V39.3 release reconciliation. [Call Sheet](https://markjrogers92.github.io/call-sheet/) is served from the fork's GitHub Pages branch. Release notes and deployment history are in `agent_docs/latest_session_work.md`.
+The source above contains the v0.43.1 playtest fixes. [Call Sheet](https://markjrogers92.github.io/call-sheet/) is served from the fork's GitHub Pages branch. Release notes and deployment history are in `agent_docs/latest_session_work.md`.
 
 ## Next action
 
-Release work is complete. Gather playtesting feedback before expanding the simulation. Do not rebuild systems already present in v0.33.
+Gather playtesting feedback before expanding the simulation. Do not rebuild systems already present in v0.33.
 
 ## Remaining work
 
