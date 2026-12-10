@@ -1,10 +1,10 @@
 # Roadmap execution status
 
-Last reconciled: 2026-12-09, source `f62aaac` (`v0.43.1`).
+Last reconciled: 2026-12-09, source `13f3a52` (`v0.43.2`).
 
 ## Current source and publication
 
-The source above contains the v0.43.1 playtest fixes. [Call Sheet](https://markjrogers92.github.io/call-sheet/) is served from the fork's GitHub Pages branch. Release notes and deployment history are in `agent_docs/latest_session_work.md`.
+The source above includes the fix for card simulation without an available quarterback. [Call Sheet](https://markjrogers92.github.io/call-sheet/) is served from the fork's GitHub Pages branch. Release notes and deployment history are in `agent_docs/latest_session_work.md`.
 
 ## Next action
 
