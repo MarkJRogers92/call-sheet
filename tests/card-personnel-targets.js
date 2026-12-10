@@ -322,3 +322,15 @@ test('Quick Calls never recommend holding a grouping that cannot be fielded',()=
   assert.equal(B.packageLineup(b,side,'12'),null);
   assert.equal(B.setupLook(b,side).elsewhere,null);
 });
+
+test('card simulation keeps team passing and sack totals when no quarterback is available',()=>{
+  const home=Ro.preset('aerial'),away=Ro.preset('ground');
+  const unavailable=home.lineup.off.QB.id;
+  delete home.lineup.off.QB;
+  const b=B.simulate({home,away,seed:'missing-quarterback-playoff'});
+  assert.equal(b.game.status,'final');
+  assert.equal(b.final.engineError,undefined);
+  assert.ok(b.box.home.passAtt>0&&b.box.home.comp>0);
+  assert.ok(b.box.home.sacks>0);
+  assert.equal(b.players[unavailable],undefined);
+});

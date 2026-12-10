@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.43.2 — Postseason simulation fix
+
+- Card games finish when a team has no available quarterback. Team totals still record passes and sacks, with individual statistics credited to players who took the snap.
+
 ## v0.43.1 — Battle saves, collection repair, and coaching advice
 
 - Save & return to Dynasty waits for the checkpoint to finish, works with autosave off, and keeps the battle open if the save fails.

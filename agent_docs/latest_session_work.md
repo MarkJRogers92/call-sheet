@@ -1,5 +1,9 @@
 # Latest session work
 
+## v0.43.2
+
+Card simulations preserve team passing and sack totals when the quarterback slot is empty. The regression covers a complete simulated game with no quarterback available.
+
 ## v0.43.1
 
 Mid-battle Pause waits for a completed browser save and stays open on write failure. Base-sheet repair preserves owned copies, mastery, signatures, and Ring of Honor records. Defensive deck advice counts loaded boxes, the 3rd-and-7 report refreshes when a signature changes, and fourth-down reasons reflect the score and field position.

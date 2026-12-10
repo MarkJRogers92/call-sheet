@@ -2032,11 +2032,28 @@ function recordStats(b,off,def,out,before){
   const gained=!out.turnover&&out.yards>=before.distance;
   if(gained){bo.firstDowns++;if(before.down===3)bo.thirdConv++;if(before.down===4)bo.fourthConv++}
   if(out.yards>=20&&!out.turnover)bo.explosives++;
-  if(out.kind==='sack'){bo.sacks++;bo.rushAtt++;bo.rushYds+=out.yards;bo.yards+=out.yards;const q=pstat(b,off,'QB','off');q.sacksTaken++;q.rushAtt++;q.rushYds+=out.yards;const s=pstat(b,def,P.sacker,'def');if(s){s.sacks++;s.tackles++}}
-  else if(out.engineKind==='pass'){
-    bo.passAtt++;const q=pstat(b,off,'QB','off');q.passAtt++;const t=pstat(b,off,P.target,'off');if(t)t.targets++;
-    if(out.completed){bo.comp++;bo.passYds+=out.yards;bo.yards+=out.yards;q.comp++;q.passYds+=out.yards;if(t){t.rec++;t.recYds+=out.yards}if(td){q.passTD++;if(t)t.recTD++}const d=pstat(b,def,P.defender,'def');if(d&&!td)d.tackles++}
-    if(out.turnover==='interception'){bo.ints++;q.ints++;const d=pstat(b,def,P.defender,'def');if(d)d.intDef++}
+  // Ineligible or injured quarterbacks can leave the passer slot empty.
+  // Keep team totals and only credit a quarterback when one took the snap.
+  if(out.kind==='sack'){
+    bo.sacks++;bo.rushAtt++;bo.rushYds+=out.yards;bo.yards+=out.yards;
+    const q=pstat(b,off,'QB','off'),s=pstat(b,def,P.sacker,'def');
+    if(q){q.sacksTaken++;q.rushAtt++;q.rushYds+=out.yards}
+    if(s){s.sacks++;s.tackles++}
+  }else if(out.engineKind==='pass'){
+    bo.passAtt++;
+    const q=pstat(b,off,'QB','off'),t=pstat(b,off,P.target,'off');
+    if(q)q.passAtt++;
+    if(t)t.targets++;
+    if(out.completed){
+      bo.comp++;bo.passYds+=out.yards;bo.yards+=out.yards;
+      if(q){q.comp++;q.passYds+=out.yards;if(td)q.passTD++}
+      if(t){t.rec++;t.recYds+=out.yards;if(td)t.recTD++}
+      const d=pstat(b,def,P.defender,'def');if(d&&!td)d.tackles++;
+    }
+    if(out.turnover==='interception'){
+      bo.ints++;if(q)q.ints++;
+      const d=pstat(b,def,P.defender,'def');if(d)d.intDef++;
+    }
   }else{
     bo.rushAtt++;bo.rushYds+=out.yards;bo.yards+=out.yards;const c=pstat(b,off,P.carrier,'off');if(c){c.rushAtt++;c.rushYds+=out.yards;if(td)c.rushTD++}
     if(out.turnover==='fumble')bo.fumbles++;const d=pstat(b,def,P.defender,'def');if(d&&!td)d.tackles++;
