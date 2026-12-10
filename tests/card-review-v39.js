@@ -233,4 +233,57 @@ test('normalizeCallSheet repairs bad base calls without wiping collection and fo
   assert.ok(typeof req.reason==='string'&&req.reason.length>5,'fourthRequest includes a plain-language reason');
   assert.throws(()=>B.submit(b,{choice:'field_goal'}),/Choose go, punt or field_goal/);
   assert.equal(b.pending?.kind,'fourth','invalid fourth choice keeps b.pending intact');
+  for(const {deficit,fieldPosition,distance,expected,reason} of [
+    {deficit:14,fieldPosition:75,distance:8,expected:'field_goal',reason:'In reliable field-goal range'},
+    {deficit:10,fieldPosition:75,distance:8,expected:'field_goal',reason:'A make cuts the deficit to one score'},
+    {deficit:0,fieldPosition:30,distance:1,expected:'go',reason:'Short yardage — keep possession'}
+  ]){
+    b.pending=null;b.snap=null;
+    Object.assign(b.game,{possession:'home',period:4,clock:240,down:4,distance,fieldPosition,score:{home:7,away:7+deficit}});
+    const req=B.advance(b);
+    assert.equal(req.kind,'fourth');
+    assert.equal(req.recommended,expected);
+    assert.ok(req.options.includes(expected));
+    assert.equal(req.reason,reason);
+  }
+});
+
+test('short, overlong, stale and duplicate base sheets preserve owned copies and player history',async()=>{
+  const env=await engine(411),CS=globalThis.CallSheet;
+  globalThis.DynastyCardGameDay.enable();
+  const cs=env.universe.callSheet,defaults=CS.data.DEFAULT_DECKS.off.base;
+  const signature=CS.signatures.specFor({id:'repair-rb',name:'Test Runner',role:'RB',pos:'RB'});
+  const storedSignature=CS.signatures.specFor({id:'repair-qb',name:'Test Passer',role:'QB',pos:'QB'});
+  const honor={id:'honor-repair',playerId:'retired-repair',cardCareer:{w:9,l:2,big:3,games:5}};
+  for(const {old,base,displaced=[],atLimit=false} of [
+    {old:['quick_slant'],base:['quick_slant','inside_zone','outside_zone','stick']},
+    {old:['power','deep_cross','pa_boot','screen','quick_slant'],base:['power','deep_cross','pa_boot','quick_slant'],displaced:['screen']},
+    {old:['stale1','stale2','stale3','stale4'],base:defaults},
+    {old:['deep_cross','deep_cross','inside_zone'],base:['deep_cross','inside_zone','outside_zone','quick_slant'],displaced:['deep_cross']},
+    {old:['power','deep_cross','pa_boot','qb_sneak'],base:['power','deep_cross','pa_boot','inside_zone'],displaced:['qb_sneak']},
+    {old:['power','deep_cross','pa_boot','screen'],base:['power','deep_cross','pa_boot','inside_zone'],displaced:['screen'],atLimit:true}
+  ]){
+    const pb=CS.packs.newPlaybook();
+    const stored=Array(atLimit?500:2).fill('draw');
+    pb.off.base=old;
+    pb.reserve.off.wrinkles=[...stored];
+    pb.mastery={inside_zone:12};
+    pb.signatures=[structuredClone(signature)];
+    pb.reserveSignatures=[structuredClone(storedSignature)];
+    pb.ringOfHonor=[structuredClone(honor)];
+    cs.playbook=pb;
+    for(let load=0;load<2;load++){
+      env.normalizeUniverse();
+      const book=cs.playbook;
+      assert.deepEqual(book.off.base,base);
+      assert.ok(book.off.base.some(CS.packs.freeBaseCall));
+      assert.deepEqual(book.def,CS.data.DEFAULT_DECKS.def,'the other base sheet is unchanged');
+      assert.deepEqual(book.off.wrinkles,CS.data.DEFAULT_DECKS.off.wrinkles);
+      assert.deepEqual(book.reserve.off.wrinkles,[...stored,...displaced]);
+      assert.deepEqual(book.mastery,{inside_zone:12});
+      assert.deepEqual(book.signatures,[signature]);
+      assert.deepEqual(book.reserveSignatures,[storedSignature]);
+      assert.deepEqual(book.ringOfHonor,[honor]);
+    }
+  }
 });

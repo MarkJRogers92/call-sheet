@@ -20,10 +20,10 @@ function loadSave(){
   if(DYN)return{team:null,world:null,playbook:DYN.playbook?JSON.parse(JSON.stringify(DYN.playbook)):P.newPlaybook(),settings:DYN.settings||null,activeBattle:DYN.activeBattle||null,combos:[...(DYN.combos||[])],games:DYN.games||0,seenHelp:!!DYN.seenHelp};
   try{const t=localStorage.getItem(STORE);if(t){const s=JSON.parse(t);if(s&&typeof s==='object'&&!Array.isArray(s)){s.playbook=(s.playbook&&typeof s.playbook==='object')?s.playbook:P.newPlaybook();s.settings=(s.settings&&typeof s.settings==='object')?s.settings:{mode:'key',control:'offense',fast:false,sound:true};s.combos=Array.isArray(s.combos)?s.combos:[];s.games=Number.isFinite(Number(s.games))?s.games:0;return s}}}catch(e){}return null;
 }
-function writeSave(){
+function writeSave(explicit=false){
   if(campaignSave||DYN?.classicDrive)return;
   if(b&&!b._closed)save.activeBattle={seed:b.seed,battle:B.save(b)};
-  if(DYN){HOST.save({activeBattle:save.activeBattle||null,playbook:save.playbook,combos:save.combos,settings:save.settings,games:save.games,seenHelp:!!save.seenHelp});return}
+  if(DYN)return HOST.save({activeBattle:save.activeBattle||null,playbook:save.playbook,combos:save.combos,settings:save.settings,games:save.games,seenHelp:!!save.seenHelp},{explicit});
   try{localStorage.setItem(STORE,JSON.stringify(save))}catch(e){}
 }
 let save=loadSave()||{team:null,playbook:P.newPlaybook(),settings:{mode:'key',control:'offense',fast:false,sound:true},combos:[],games:0};
@@ -1510,6 +1510,7 @@ function updateHeadset(input){
   writeSave();
 }
 const preferences=$('#battlePreferences');
+const pauseButton=$('#saveAndLeave'),pauseStatus=$('#pauseSaveStatus');
 $('#battleSettings').onclick=()=>{
   if(busy)return;
   preferences.querySelector('#controlMode').value=save.settings.control||'offense';
@@ -1519,7 +1520,8 @@ $('#battleSettings').onclick=()=>{
   preferences.querySelector('#soundMode').checked=save.settings.sound!==false;
   preferences.querySelector('#fieldHighlights').checked=save.settings.fieldHighlights!==false;
   preferences.querySelector('#readPolicy').value=readMode;
-  const sal=$('#saveAndLeave');if(sal)sal.hidden=!(DYN&&!DYN.classicDrive&&b&&!b._closed);
+  pauseButton.hidden=!(DYN&&!DYN.classicDrive&&b&&!b._closed);
+  pauseStatus.textContent='';
   $('#headsetControls').innerHTML=headsetInputs();
   preferences.showModal();
 };
@@ -1540,7 +1542,24 @@ preferences.onchange=e=>{
   settings.readMode=readMode=$('#readPolicy').value;writeSave();refresh();
 };
 $('#settingsHelp').onclick=()=>{preferences.close();howToPlay()};
-if($('#saveAndLeave'))$('#saveAndLeave').onclick=()=>{writeSave();preferences.close();HOST.close('Game paused. Resume from This Week or Deck Room.')};
+preferences.addEventListener('cancel',e=>{if(pauseButton.disabled)e.preventDefault()});
+pauseButton.onclick=async()=>{
+  const form=preferences.querySelector('form');
+  pauseButton.disabled=true;
+  form.inert=true;
+  pauseStatus.textContent='Saving game…';
+  let saved=false;
+  try{saved=await writeSave(true)}
+  catch(error){console.error(error)}
+  finally{form.inert=false;pauseButton.disabled=false}
+  if(!saved){
+    pauseStatus.textContent='Could not save the game. Your battle is still open. Try again.';
+    pauseButton.focus();
+    return;
+  }
+  preferences.close();
+  HOST.close('Game paused. Resume from This Week or Deck Room.');
+};
 preferences.addEventListener('close',()=>{if(!$('#modal').classList.contains('on'))$('#battleSettings').focus({preventScroll:true})});
 
 // The same overlay hosts several game screens. Inert the field only while that overlay is showing.

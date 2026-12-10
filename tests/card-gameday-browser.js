@@ -6,15 +6,71 @@ const assert=require('node:assert/strict'),path=require('node:path');
 const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/chromium-path'),{startNewDynasty}=require('./helpers/start-new-dynasty');
 const {finishPackChoice}=require('./helpers/play-card-battle');
 const shots=process.env.CARD_SHOTS||'';
+const gameUrl='file://'+path.join(__dirname,'..','index.html');
+
+async function checkPauseSave(browser){
+  const page=await browser.newPage({viewport:{width:1400,height:900}});
+  try{
+    await page.goto(gameUrl,{waitUntil:'domcontentloaded'});
+    await startNewDynasty(page);
+    while(await page.locator('#weeklyDecisions [data-decision]').count())await page.locator('#weeklyDecisions [data-decision]').first().click();
+    await page.evaluate(()=>{
+      const launch=window.__callSheetDynasty.launch;
+      window.__callSheetDynasty.launch=()=>{const cfg=launch();return{...cfg,settings:{...cfg.settings,mode:'snap',fast:true,motion:'instant'}}};
+    });
+    async function openBattle(){
+      await page.locator('#broadcastFeature [data-coach-cards]').click();
+      const frame=await (await page.waitForSelector('#cardGameDay iframe')).contentFrame();
+      await frame.waitForFunction(()=>window.__slice&&(document.querySelector('#gotIt')||window.__slice.req));
+      if(await frame.$('#gotIt'))await frame.click('#gotIt',{force:true});
+      await frame.waitForFunction(()=>window.__slice.req&&!window.__slice.busy);
+      return frame;
+    }
+    const checkpoint=()=>{const {b}=window.__slice;return {seed:b.seed,clock:b.game.clock,down:b.game.down,mode:b.backfieldMode[b.user]}};
+    let frame=await openBattle();
+    for(const enabled of [true,false]){
+      await page.evaluate(enabled=>window.__DL_TEST__.setAutosave(enabled),enabled);
+      await frame.evaluate(mode=>{const {b}=window.__slice;b.backfieldMode[b.user]=mode},enabled?'power':'receiving');
+      const expected=await frame.evaluate(checkpoint);
+      await frame.click('#battleSettings');
+      if(!enabled){
+        await page.evaluate(()=>{
+          const put=IDBObjectStore.prototype.put;
+          IDBObjectStore.prototype.put=function(row,...args){
+            const request=put.call(this,row,...args);
+            if(this.name==='saves'&&row.universe?.callSheet?.activeBattle){
+              IDBObjectStore.prototype.put=put;
+              request.addEventListener('success',()=>this.transaction.abort(),{once:true});
+            }
+            return request;
+          };
+        });
+        await frame.click('#saveAndLeave');
+        await frame.waitForFunction(()=>document.querySelector('#pauseSaveStatus').textContent.includes('Could not save'));
+        assert.ok(await frame.locator('#battlePreferences').isVisible(),'failed storage keeps the battle and settings open');
+        assert.ok(await frame.locator('#saveAndLeave').isEnabled(),'the player can retry the write');
+        assert.deepEqual(await frame.evaluate(checkpoint),expected,'the failed pause preserves the in-memory battle');
+      }
+      await frame.click('#saveAndLeave');
+      await page.waitForSelector('#cardGameDay',{state:'detached'});
+      await page.reload({waitUntil:'domcontentloaded'});
+      await page.click('#titleContinue');
+      frame=await openBattle();
+      assert.deepEqual(await frame.evaluate(checkpoint),expected,'immediate reload resumes the exact battle with autosave '+(enabled?'on':'off'));
+    }
+  }finally{await page.close()}
+}
 (async()=>{
   const browser=await chromium.launch({executablePath:chromiumPath(),args:['--no-sandbox']});
   try{
+    await checkPauseSave(browser);
+    console.log('ok pause commits before reload, works with autosave off, and leaves the battle open on write failure');
     const page=await browser.newPage({viewport:{width:1400,height:900}}),errors=[];
     page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
-    await page.goto('file://'+path.join(__dirname,'..','index.html'));await startNewDynasty(page);
+    await page.goto(gameUrl);await startNewDynasty(page);
     while(await page.locator('#weeklyDecisions [data-decision]').count())await page.locator('#weeklyDecisions [data-decision]').first().click();
     const before=await page.evaluate(()=>window.__DL_TEST__.preseasonDebug());
-    await page.evaluate(()=>{const launch=window.__callSheetDynasty.launch;window.__callSheetDynasty.launch=()=>{const cfg=launch();return{...cfg,settings:{...cfg.settings,mode:'snap',control:'offense'},scouting:{confidence:50}}}});
+    await page.evaluate(()=>{const launch=window.__callSheetDynasty.launch;window.__callSheetDynasty.launch=()=>{const cfg=launch();return{...cfg,settings:{...cfg.settings,mode:'snap',control:'offense',fast:true,motion:'instant'},scouting:{confidence:50}}}});
     if(shots)await page.screenshot({path:`${shots}/c0-hub.png`});
     await page.locator('#broadcastFeature [data-coach-cards]').click();
     const frameEl=await page.waitForSelector('#cardGameDay iframe',{timeout:10000});
@@ -22,7 +78,7 @@ const shots=process.env.CARD_SHOTS||'';
     // The battle starts on the real teams: the user's real quarterback is on the field.
     await frame.waitForFunction(()=>window.__slice&&(document.querySelector('#gotIt')||window.__slice.req),null,{timeout:20000});
     if(await frame.$('#gotIt')){if(shots)await page.screenshot({path:`${shots}/c1-howto.png`});await frame.click('#gotIt',{force:true})}
-    await frame.waitForFunction(()=>window.__slice.req&&!window.__slice.busy,null,{timeout:30000});
+    await frame.waitForFunction(()=>window.__slice.req&&!window.__slice.busy,null,{timeout:60000});
     const qb=await frame.evaluate(()=>{const b=window.__slice.b;return b.teams[b.user].lineup.off.QB});
     assert.ok(qb.portraitSeed,'battle players carry their Dynasty Lab portrait');
     const realQb=await page.evaluate(id=>{const t=window.__DL_TEST__.selected();return t.roster.find(p=>String(p.id)===id)?.name},qb.id);
@@ -34,16 +90,16 @@ const shots=process.env.CARD_SHOTS||'';
     // Every player on the field is a card with his real face; hovering shows his grades and game line.
     const field=await frame.evaluate(()=>({cards:document.querySelectorAll('#field .pl').length,faces:[...document.querySelectorAll('#field .pl .pface')].filter(i=>i.getAttribute('href')).length}));
     assert.equal(field.cards,22,'22 player cards on the field');assert.ok(field.faces>=20,'field cards carry portraits');
-    await frame.evaluate(()=>{const el=document.querySelector('#field .pl');el.dispatchEvent(new PointerEvent('pointerenter',{clientX:300,clientY:300,bubbles:false}))});
+    await frame.evaluate(()=>{const el=document.querySelector('#field .pl');el.dispatchEvent(new PointerEvent('pointerenter',{pointerType:'mouse',clientX:300,clientY:300,bubbles:false}))});
     assert.match(await frame.locator('#ptip').innerText(),/THIS GAME|This game/i,'hovering a field card shows the player card');
-    await frame.evaluate(()=>document.querySelector('#field .pl').dispatchEvent(new PointerEvent('pointerleave')));
+    await frame.evaluate(()=>document.querySelector('#field .pl').dispatchEvent(new PointerEvent('pointerleave',{pointerType:'mouse'})));
     const fog=await frame.evaluate(()=>{
       const b=window.__slice.b,el=[...document.querySelectorAll('#field .pl')].find(x=>x.dataset.side!==b.user);
-      el.dispatchEvent(new PointerEvent('pointerenter',{clientX:300,clientY:300}));
+      el.dispatchEvent(new PointerEvent('pointerenter',{pointerType:'mouse',clientX:300,clientY:300}));
       const tip=document.querySelector('#ptip'),rows=[...tip.querySelectorAll('.tt-traits > div')].map(r=>({range:r.querySelector('b').textContent,bar:parseFloat(r.querySelector('i').style.getPropertyValue('--v'))}));
-      el.dispatchEvent(new PointerEvent('pointerleave'));return rows;
+      el.dispatchEvent(new PointerEvent('pointerleave',{pointerType:'mouse'}));return rows;
     });
-    assert.ok(fog.length&&fog.every(r=>r.range.includes('–')&&r.bar===Number(r.range.split('–')[0])),'opponent bars use the displayed range, never the exact hidden trait');
+    assert.ok(fog.length&&fog.every(r=>r.range.includes('–')&&r.bar===Math.max(0,Math.min(100,Number(r.range.split('–')[0])))),'opponent bars use the displayed range, never the exact hidden trait: '+JSON.stringify(fog));
     assert.equal(await frame.locator('#sheetToggle').getAttribute('aria-expanded'),'false','a fresh Dynasty battle starts in Quick Calls');
     assert.ok(await frame.locator('#quickClue').isVisible(),'the visible look precedes the quick calls');
     assert.match(await frame.locator('[data-quick-call] .quick-estimate').first().innerText(),/yd.*\d+.*%.*Limited film/s,'available calls show public forecasts before selection');

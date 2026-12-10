@@ -232,7 +232,7 @@ function loadPreset(pb,index){
   for(const side of ['off','def']){
     const d=copyDeck(preset[side]),table=side==='off'?D.PLAYS:D.CALLS;
     const baseOK=id=>Object.hasOwn(table,id)&&!table[id].trick&&!table[id].signature;
-    const free=id=>table[id].cost===0&&!table[id].needs;
+    const free=P.freeBaseCall;
     if(d.base.length!==4||new Set(d.base).size!==4||!d.base.every(baseOK)||!d.base.some(free))throw new Error('Preset needs four valid base calls, including a free unrestricted call.');
     for(const pile of ['wrinkles','tactics']){
       if(d[pile].length>pb.capacity[pile])throw new Error('Preset exceeds your current deck capacity.');
@@ -273,7 +273,7 @@ function deckAdvice(pb,lineup=null,side='off'){
   const {data:D,resolver:R}=root.CallSheet;
   if(side==='def'){
     const calls=[...new Set([...pb.def.base,...pb.def.wrinkles])].map(id=>D.CALLS[id]).filter(Boolean);
-    const runBox=calls.filter(c=>c.box>=8).length,cov=calls.filter(c=>c.coverage==='zone'&&c.shell>=2).length,total=calls.length;
+    const runBox=calls.filter(c=>c.box==='loaded').length,cov=calls.filter(c=>c.coverage==='zone'&&c.shell>=2).length,total=calls.length;
     return{identity:total&&runBox/total>=.5?'Run-stuffing':total&&cov/total>=.5?'Coverage-first':'Balanced',warnings:[],suggestions:[]};
   }
   const off=lineup?.off||lineup;
@@ -485,7 +485,7 @@ function previewPlan(pb,side,key,maxStored=Infinity){
   const pool=[...d.base,...d.wrinkles,...(r.wrinkles||[])],ts=[...d.tactics,...(r.tactics||[])];
   const rootOf=id=>{const c=P.cardDef(id);return c?.evolvedFrom||c?.upgradeOf||id};
   const take=(pool,root)=>{const i=pool.findIndex(id=>rootOf(id)===root);return i<0?null:pool.splice(i,1)[0]};
-  const base=spec.base.map(id=>take(pool,id));if(base.some(id=>!id)||new Set(base).size!==4||!base.some(id=>{const c=P.cardDef(id);return c.cost===0&&!c.needs}))return null;
+  const base=spec.base.map(id=>take(pool,id));if(base.some(id=>!id)||new Set(base).size!==4||!base.some(P.freeBaseCall))return null;
   const draw=(pool,want,limit)=>{const list=[];for(let copy=0;copy<2;copy++)for(const target of want){if(list.length>=limit)return list;const got=take(pool,target);if(got)list.push(got)}return list};
   const deck={...d,base,wrinkles:draw(pool,spec.plays,pb.capacity.wrinkles),tactics:draw(ts,spec.tactics,pb.capacity.tactics)};
   if(!spec.plays.every(target=>deck.wrinkles.some(id=>rootOf(id)===target))||!spec.tactics.every(target=>deck.tactics.some(id=>rootOf(id)===target)))return null;
@@ -645,7 +645,7 @@ function open(pb,{onSave=()=>{},onClose=()=>{},team=null,lineup=team?.lineup||nu
     let list='';
     if(category==='base'){
       const table=side==='off'?D.PLAYS:D.CALLS,owned=ownedRows([...deck.base,...deck.wrinkles],reserve.wrinkles).map(r=>r.id);
-      list=`<div class="de-base">${deck.base.map((id,i)=>`<label>Base call ${i+1}<select data-base="${i}" aria-label="Base call ${i+1}">${owned.filter(x=>!table[x]?.trick&&!table[x]?.signature).map(x=>{const dup=x!==id&&deck.base.includes(x),wouldLoseFree=!deck.base.map((old,j)=>j===i?x:old).some(y=>table[y].cost===0&&!table[y].needs);return `<option value="${esc(x)}"${x===id?' selected':''}${dup||wouldLoseFree?' disabled':''}>${esc(cardName(x))} · ${table[x].cost} Command${dup?' (already a base call)':wouldLoseFree?' (keep a free call)':''}</option>`}).join('')}</select></label>`).join('')}</div>`;
+      list=`<div class="de-base">${deck.base.map((id,i)=>`<label>Base call ${i+1}<select data-base="${i}" aria-label="Base call ${i+1}">${owned.filter(x=>!table[x]?.trick&&!table[x]?.signature).map(x=>{const dup=x!==id&&deck.base.includes(x),wouldLoseFree=!deck.base.map((old,j)=>j===i?x:old).some(P.freeBaseCall);return `<option value="${esc(x)}"${x===id?' selected':''}${dup||wouldLoseFree?' disabled':''}>${esc(cardName(x))} · ${table[x].cost} Command${dup?' (already a base call)':wouldLoseFree?' (keep a free call)':''}</option>`}).join('')}</select></label>`).join('')}</div>`;
     }else if(shared){
       const all=[...draft.signatures,...draft.reserveSignatures],rows=ownedRows(draft.signatures.map(s=>s.id),draft.reserveSignatures.map(s=>s.id));
       list=rows.length?`<div class="de-grid">${rows.map(r=>tile(r.id,r.inDeck,r.owned,all.find(s=>s.id===r.id))).join('')}</div>`:'<p class="de-banner">No signatures yet. Player breakouts can earn them; you don’t need one to play.</p>';
@@ -656,7 +656,7 @@ function open(pb,{onSave=()=>{},onClose=()=>{},team=null,lineup=team?.lineup||nu
     const plan=previewPlan(draft,side,planKey,maxStored),spec=GAME_PLANS[side][planKey],advice=deckAdvice(draft,lineup,side);
     const ready=root.CallSheet.evolution?.ready(draft,{lineup})||[];
     if(showHands){
-      const hk=JSON.stringify([draft.off,draft.def,side,useFilm]);
+      const hk=JSON.stringify([draft.off,draft.def,draft.signatures,side,useFilm]);
       if(hk!==handCacheKey){handCache=thirdDownHands(pb,draft,lineup,team,side,practiceFilm,useFilm);handCacheKey=hk}
     }
     body.innerHTML=help+(presetChanges.length?`<aside class="de-banner" data-preset-repair><b>Preset repairs</b><ul>${presetChanges.map(note=>`<li>${esc(note)}</li>`).join('')}</ul>Save deck to keep these selections and update the repaired preset.</aside>`:'')+list+(lineup?.off&&lineup?.def?`<section><button type="button" data-hand-test aria-expanded="${showHands}" aria-controls="de-hand-report">Test ten third-and-seven ${side==='def'?'defensive ':''}hands</button><div id="de-hand-report" ${showHands?'':'hidden'}>${showHands?thirdDownHTML(handCache,side):''}</div></section>`:'')+`<details data-more-options ${moreOpen?'open':''}><summary>More deck options${ready.length?' · '+ready.length+' ready to evolve':''}</summary>

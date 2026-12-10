@@ -124,4 +124,22 @@ module.exports = function exerciseOwnedDeck() {
   count('signatures',3,4);total(59,72);
   click(attr('data-sig-equip',players[3].id));count('signatures',4,4);total(60,72);click('[data-save]');
   eq(saved.signatures.map(x=>x.id),players.map(x=>x.id),'the facilities slot accepts the fourth signature');
+
+  const practice=packs.newPlaybook(),team=window.CallSheet.roster.preset('ground');
+  practice.def.base=['run_fit','cover1','bear','cover0'];
+  practice.def.wrinkles=[];
+  eq(playbookUI.deckAdvice(practice,null,'def').identity,'Run-stuffing','defense advice recognizes loaded boxes');
+  practice.off.wrinkles=['deep_cross'];
+  const signature=signatures.specFor(team.lineup.off.RB);
+  practice.reserveSignatures=[signature];
+  playbookUI.open(practice,{team});
+  click('[data-hand-test]');
+  click('[data-category="signatures"]');
+  const appearsInDraft=()=>all('#de-hand-report details > p:nth-of-type(2)').some(el=>el.textContent.includes(packs.cardDef(signature.id).name));
+  eq(appearsInDraft(),false,'the stored signature is outside the draft hands');
+  click(attr('data-sig-equip',signature.id));
+  eq(appearsInDraft(),true,'equipping a signature refreshes the open hand report');
+  click(attr('data-sig-store',signature.id));
+  eq(appearsInDraft(),false,'storing the signature refreshes the report again');
+  click('[data-cancel]');
 };

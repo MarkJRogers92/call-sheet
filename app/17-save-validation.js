@@ -127,6 +127,8 @@ function saveBrowser(){return storageOperation(async()=>{
   const occupied=activeSlotMeta()&&!activeSlotMeta().empty&&!currentArchiveState();
   if(occupied&&!confirm(`Replace ${activeSlotMeta().label}? Its current dynasty will be overwritten.`))return false;
   const target=universe,slot=activeSaveSlot;await writeBrowserSave('manual');
-  if(target===universe&&slot===activeSaveSlot)setStatus(`Saved ${universe.year}, ${seasonStageLabel()} to ${activeSlotMeta()?.label||savedDynastyLabel()} ${storageLocation()}.`);
+  if(target!==universe||slot!==activeSaveSlot)return false;
+  setStatus(`Saved ${universe.year}, ${seasonStageLabel()} to ${activeSlotMeta()?.label||savedDynastyLabel()} ${storageLocation()}.`);
+  return true;
 })}
 

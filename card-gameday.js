@@ -22,32 +22,42 @@ function cleanStaffCards(grants){
 function normalizeCardPlaybook(pb,maxSignatures=3){
   if(!pb||typeof pb!=='object'||Array.isArray(pb))return null;
   const CS=globalThis.CallSheet,D=CS?.data;
-  const ids=(a,max)=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.length>0&&x.length<80).slice(0,max):[];
+  const ids=(a,max=Infinity)=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.length>0&&x.length<80).slice(0,max):[];
   const int=(v,lo,hi,d)=>Number.isFinite(Number(v))?Math.max(lo,Math.min(hi,Math.round(Number(v)))):d;
   const intMap=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([,v])=>Number.isFinite(Number(v))).map(([k,v])=>[k,int(v,0,100000,0)]));
   const strMap=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([,v])=>typeof v==='string'));
   const objs=(a,max)=>Array.isArray(a)?a.filter(x=>x&&typeof x==='object'&&typeof x.id==='string').slice(-max):[];
   const legal=(id,side,tactic)=>{const table=tactic?D?.TACTICS:side==='off'?D?.PLAYS:D?.CALLS;return table&&Object.hasOwn(table,id)&&table[id].side===side&&!table[id].signature};
-  const deck=(d,side)=>({base:ids(d?.base,4).filter(id=>legal(id,side,false)),wrinkles:ids(d?.wrinkles,40).filter(id=>legal(id,side,false)),tactics:ids(d?.tactics,40).filter(id=>legal(id,side,true)),
+  const deck=(d,side)=>({base:ids(d?.base).filter(id=>legal(id,side,false)),wrinkles:ids(d?.wrinkles,40).filter(id=>legal(id,side,false)),tactics:ids(d?.tactics,40).filter(id=>legal(id,side,true)),
     ...(typeof d?.comboPlan?.id==='string'&&typeof d.comboPlan.play==='string'?{comboPlan:{id:d.comboPlan.id,play:d.comboPlan.play}}:{})});
-  const opener=pb.off?.openingScript,rawBase={off:pb.off?.base,def:pb.def?.base};
+  const opener=pb.off?.openingScript;
   pb.off=deck(pb.off,'off');pb.def=deck(pb.def,'def');
-  if(D?.canScriptOpener(pb.off,opener))pb.off.openingScript=opener;
+  // Repaired sheets can overflow the editor's storage limit. Keep their owned
+  // play copies on later loads as well, including duplicates moved from base.
+  pb.reserve=Object.fromEntries(['off','def'].map(side=>[side,{wrinkles:ids(pb.reserve?.[side]?.wrinkles).filter(id=>legal(id,side,false)),tactics:ids(pb.reserve?.[side]?.tactics,CALL_SHEET_RESERVE_LIMIT).filter(id=>legal(id,side,true))}]));
   for(const side of ['off','def']){
-    const d=pb[side],table=side==='off'?D?.PLAYS:D?.CALLS,defaults=D?.DEFAULT_DECKS?.[side]?.base||[];
-    const unique=[];
-    for(const id of d.base)if(!unique.includes(id))unique.push(id);
-    if(Array.isArray(rawBase[side])&&rawBase[side].length===4&&unique.length>=1){
-      for(const id of defaults)if(unique.length<4&&legal(id,side,false)&&!unique.includes(id))unique.push(id);
-      if(table&&unique.length===4&&!unique.some(id=>table[id]?.cost===0&&!table[id]?.needs)){
-        const freeDef=defaults.find(id=>legal(id,side,false)&&table[id]?.cost===0&&!table[id]?.needs&&!unique.includes(id));
-        if(freeDef)unique[3]=freeDef;
-      }
-      d.base=unique;
+    const d=pb[side],table=side==='off'?D.PLAYS:D.CALLS,defaults=D.DEFAULT_DECKS[side].base;
+    const stored=pb.reserve[side].wrinkles;
+    const free=CS.packs.freeBaseCall;
+    const base=[...new Set(d.base.filter(id=>!table[id].trick))].slice(0,4);
+    if(!base.some(free)){
+      // Keep a free call already owned on the old sheet if it was beyond slot four.
+      if(base.length===4)base.pop();
+      const oldFree=d.base.find(id=>!table[id].trick&&free(id));
+      if(oldFree)base.push(oldFree);
     }
+    const kept=new Set(base);
+    for(const id of d.base)if(!kept.delete(id))stored.push(id);
+    const addDefault=id=>{
+      const pile=d.wrinkles.includes(id)?d.wrinkles:stored,index=pile.indexOf(id);
+      if(index>=0)pile.splice(index,1);
+      base.push(id);
+    };
+    if(!base.some(free))addDefault(defaults.find(free));
+    for(const id of defaults)if(base.length<4&&!base.includes(id))addDefault(id);
+    d.base=base;
   }
-  if([pb.off,pb.def].some(d=>new Set(d.base).size!==4))return null; // invalid base sheets reset rather than crash on the next draw
-  pb.reserve=Object.fromEntries(['off','def'].map(side=>[side,{wrinkles:ids(pb.reserve?.[side]?.wrinkles,CALL_SHEET_RESERVE_LIMIT).filter(id=>legal(id,side,false)),tactics:ids(pb.reserve?.[side]?.tactics,CALL_SHEET_RESERVE_LIMIT).filter(id=>legal(id,side,true))}]));
+  if(D.canScriptOpener(pb.off,opener))pb.off.openingScript=opener;
   pb.achievements=[...new Set(ids(pb.achievements,30))].filter(id=>CS.packs.ACHIEVEMENTS.some(a=>a.id===id));
   pb.capacity={wrinkles:int(pb.capacity?.wrinkles,10,30,14),tactics:int(pb.capacity?.tactics,10,30,14)};
   if(pb.signatureSlots!==undefined)pb.signatureSlots=int(pb.signatureSlots,3,4,3);
@@ -999,9 +1009,7 @@ function normalizeCallSheet(u){
       const candidates=[...deck.wrinkles,...reserve.wrinkles].filter(x=>!deck.base.includes(x));
       const replacement=candidates.find(x=>{
         const c=CS.packs.cardDef(x);
-        return c&&!c.trick&&!c.signature&&deck.base.some((old,i)=>{
-          const next=i===slot?c:CS.packs.cardDef(old);return next.cost===0&&!next.needs;
-        });
+        return c&&!c.trick&&!c.signature&&deck.base.some((old,i)=>CS.packs.freeBaseCall(i===slot?x:old));
       });
       if(!replacement)return false;
       CS.packs.setBase(pb,side,slot,replacement);
@@ -2024,7 +2032,7 @@ function normalizeCallSheet(u){
       const copies=[...deck.base,...deck.wrinkles,...(pb.reserve?.[side]?.wrinkles||[])].filter(id=>id===from).length;
       if(!copies)continue;
       const base=deck.base.map(id=>id===from?to:id);
-      if(new Set(base).size!==4||!base.some(id=>{const c=CS.packs.cardDef(id);return c.cost===0&&!c.needs}))continue;
+      if(new Set(base).size!==4||!base.some(CS.packs.freeBaseCall))continue;
       options.push({root,side,from,to,copies,coach:coach.name,player:player.name,need:n.label,rating:player.traits[n.trait],minimum:n.grade*10});
     }
     return options;
@@ -2845,8 +2853,9 @@ function normalizeCallSheet(u){
         return{ok:true,result:out.result,...reviews}}
       catch(err){console.error(err);return{ok:false,error:err.message||String(err)}}
     },
-    save(data){
+    save(data,{explicit=false}={}){
       Object.assign(cardMeta(),JSON.parse(JSON.stringify(data)));
+      if(explicit){sessionCheckpointVersion++;return saveBrowser()}
       try{autosaveAfter('game')}catch(err){console.error(err)}
     },
     close(message,{reviewFilm=false}={}){

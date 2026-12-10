@@ -872,8 +872,9 @@ html.motion-reduced .quick-choice.dealt,html.motion-reduced #stage.stage-impact{
 </div>
 <div id="modal" role="dialog" aria-label="Game decision" aria-modal="true" tabindex="-1"></div>
 <dialog id="battlePreferences" aria-labelledby="settingsTitle">
+  <h2 id="settingsTitle">Game settings</h2>
+  <div id="pauseSaveStatus" role="status"></div>
   <form method="dialog">
-    <h2 id="settingsTitle">Game settings</h2>
     <label>Control <select id="controlMode"><option value="offense">Offense only</option><option value="both">Both sides (Off + Def)</option><option value="defense">Defense only</option></select></label>
     <label>Motion <select id="motionMode"><option value="system">Use system preference</option><option value="reduced">Reduced motion</option><option value="instant">Instant results</option></select></label>
     <label>Replay <select id="replayMode"><option value="moments">Key moments</option><option value="all">All coached snaps</option></select></label>

@@ -83,16 +83,15 @@ function reconcileAwards(pb){
     const owned=[...d.base,...d.wrinkles,...reserve];
     if(!owned.some(id=>awardedId(pb,id)!==id))continue;
     const base=d.base.map(id=>awardedId(pb,id)),piles=[d.wrinkles,reserve].map(xs=>xs.map(id=>awardedId(pb,id)));
-    const free=id=>cardDef(id)?.cost===0&&!cardDef(id)?.needs;
     for(const [i,id] of base.entries()){
-      if(base.indexOf(id)===i&&!(i===base.length-1&&!base.some(free)))continue;
-      const needFree=!base.some((x,j)=>j!==i&&free(x));
-      const legal=x=>!base.includes(x)&&!cardDef(x)?.trick&&!cardDef(x)?.signature&&(!needFree||free(x));
+      if(base.indexOf(id)===i&&!(i===base.length-1&&!base.some(freeBaseCall)))continue;
+      const needFree=!base.some((x,j)=>j!==i&&freeBaseCall(x));
+      const legal=x=>!base.includes(x)&&!cardDef(x)?.trick&&!cardDef(x)?.signature&&(!needFree||freeBaseCall(x));
       const from=piles.find(xs=>xs.some(legal));
       if(!from)continue;
       const slot=from.findIndex(legal);base[i]=from[slot];from[slot]=id;
     }
-    if(new Set(base).size!==4||!base.some(free))continue;
+    if(new Set(base).size!==4||!base.some(freeBaseCall))continue;
     d.base=base;d.wrinkles=piles[0];
     if(pb.reserve?.[side])pb.reserve[side].wrinkles=piles[1];
     if(side==='off'&&d.openingScript){d.openingScript=awardedId(pb,d.openingScript);clearStaleOpener(pb)}
@@ -381,7 +380,7 @@ function setBase(pb,side,slot,id){
   const reserve=ensureCollection(pb)[side].wrinkles,from=deck.wrinkles.includes(id)?deck.wrinkles:reserve,index=from.indexOf(id);
   if(index<0)throw new Error('Unlock this card first.');
   const proposed=deck.base.map((old,i)=>i===slot?id:old);
-  if(!proposed.some(x=>{const c=cardDef(x);return c.cost===0&&!c.needs}))throw new Error('Keep at least one free, unrestricted base play so you can always call a snap.');
+  if(!proposed.some(freeBaseCall))throw new Error('Keep at least one free, unrestricted base play so you can always call a snap.');
   from[index]=deck.base[slot];deck.base[slot]=id;clearStaleOpener(pb);repairComboPlans(pb);
 }
 const ACHIEVEMENTS=[
@@ -436,6 +435,10 @@ function grantCard(pb,id,how={}){
   return{side,pile};
 }
 function cardDef(id){return D.PLAYS[id]||D.CALLS[id]||D.TACTICS[id]||null}
+function freeBaseCall(id){
+  const card=cardDef(id);
+  return card?.cost===0&&!card.trick&&!card.signature&&!card.drill&&!card.needs&&!card.maxDistance&&!card.thirdOnly&&!card.fourthOnly;
+}
 
-return{updateStarterBook,opponentIdentity,packStakes,lossSwap,lastGameCard,reconcileAwards,awardedId,packFit,rewardDestination,freezeGamePack,cleanGamePack,gamePackChoices,claimGamePack,clearStaleOpener,setOpeningScript,setComboPlan,repairComboPlans,rollFinish,rewardPack,grantCard,categoryOf,STAGE_PACKS,ensureCollection,moveCard,setBase,ACHIEVEMENTS,awardAchievements,POOL,COUNTERS,CAPACITY,MIN_CAPACITY,newPlaybook,decksOf,openPack,applyPick,overCapacity,underMinimum,repairMinimum,cut,cardDef};
+return{updateStarterBook,opponentIdentity,packStakes,lossSwap,lastGameCard,reconcileAwards,awardedId,packFit,rewardDestination,freezeGamePack,cleanGamePack,gamePackChoices,claimGamePack,clearStaleOpener,setOpeningScript,setComboPlan,repairComboPlans,rollFinish,rewardPack,grantCard,categoryOf,STAGE_PACKS,ensureCollection,moveCard,setBase,ACHIEVEMENTS,awardAchievements,POOL,COUNTERS,CAPACITY,MIN_CAPACITY,newPlaybook,decksOf,openPack,applyPick,overCapacity,underMinimum,repairMinimum,cut,cardDef,freeBaseCall};
 });

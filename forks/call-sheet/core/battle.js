@@ -1332,11 +1332,11 @@ function fourthChoice(b){
 }
 function fourthReason(b,rec){
   const g=b.game,off=offSide(b),deficit=g.score[other(off)]-g.score[off];
-  if(rec==='field_goal')return chasing(b,off)&&deficit>3?'Closes the gap to a one-score game':'In reliable field-goal range';
+  if(rec==='field_goal')return deficit>=9&&deficit<=11?'A make cuts the deficit to one score':'In reliable field-goal range';
   if(rec==='punt')return g.fieldPosition<40?'Pinned deep — flip field position':'Out of field-goal range — flip field position';
   if(chasing(b,off)&&(g.distance<=5||(g.period===4&&g.clock<=120)))return 'Trailing late — keep the offense on the field';
   if(followsTwoDownPlan(b)&&g.distance<=2)return 'Two-down plan set up a short 4th down';
-  return 'Short yardage in opponent territory';
+  return g.fieldPosition>50?'Short yardage in opponent territory':'Short yardage — keep possession';
 }
 function fourthRequest(b){
   const g=b.game,opts=['go','punt'];if(Engine.fieldGoalInRange(g,Engine.FG_OFFER_CHANCE))opts.push('field_goal');

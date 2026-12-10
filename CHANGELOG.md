@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.43.1 — Battle saves, collection repair, and coaching advice
+
+- Save & return to Dynasty waits for the checkpoint to finish, works with autosave off, and keeps the battle open if the save fails.
+- Old playbooks repair each base sheet to four different calls with a free option. Displaced owned copies go to reserve, and player signatures, mastery, and Ring of Honor history are preserved.
+- Defense advice counts loaded boxes, the third-and-seven report refreshes when an equipped signature changes, and fourth-down advice uses the actual score and field position.
+
 ## v0.43.0 — NCAA-style Recruiting visual overhaul & expanded Scouting Center popup
 
 - **Expanded 2-column Scouting Center modal (`#recruitDialog`):** Expanded the recruit popup to `min(1240px, calc(100vw - 28px))` and `92dvh` with a sticky team-colored hero header, a 1-click `.rc-modal-toolbar` (`Add to Board` / `On Board`, `Quick Film`, `Full Evaluation`), and a 2-column dashboard layout (`.rc-modal-grid`) pairing Scouting/Identity on the left with Recruiting Battle/Pitch/War Room on the right.
