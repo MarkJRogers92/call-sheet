@@ -60,6 +60,7 @@ function playBlocked(play,lineup,sit=null){
   if(play.maxDistance&&sit&&sit.distance>play.maxDistance)return `Only with ${play.maxDistance} yards or less to gain`;
   if(play.fourthOnly&&sit&&sit.down!==4)return'4th down only';
   if(play.thirdOnly&&sit&&sit.down!==3)return'3rd down only';
+  if(play.quickKick&&sit?.period>4)return'No punts in overtime';
   // The inline player sells the edge block on these wrinkles. Four-wide
   // personnel can still call the base runs or throw to the fourth receiver.
   if(rootPlay(play)==='te_pop_pass'&&lineup.TE?.pos!=='TE')return 'Needs an inline tight end. Change personnel for the pop pass.';

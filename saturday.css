@@ -9,6 +9,7 @@ html.bi-brand #app .client-rail-nav{padding:5px 10px;gap:6px}
 html.bi-brand #app .client-nav-item{border-radius:3px;min-height:32px;font-size:13px}
 html.bi-brand #app .client-nav-item.active{color:var(--amber);background:#182837;box-shadow:inset 3px 0 var(--amber)}
 html.bi-brand #app .client-nav-label{letter-spacing:.13em;font-size:11px;color:#9fb2c7}
+html.bi-brand #app .client-rail-footer [data-client-version]{color:#9fb2c7}
 html.bi-brand #app .client-nav-group{margin:3px 0;gap:1px}
 html.bi-brand #app .topbar,.client-shell-ready .tabs-shell{background:#0b1420}
 html.bi-brand #app :is(.hud-playbook-trigger, #coachHelp){border-radius:4px;color:#f6e8c8;border:1px solid #37485c;background:#152233;min-height:36px}
@@ -17,7 +18,7 @@ html.bi-brand #app .tab>.section-head h2{letter-spacing:0}
 html.bi-brand #app :is(.dash-views,.recruit-class-views,.recruit-mode-buttons){border:0;background:transparent;gap:3px;padding:0;border-radius:0}
 html.bi-brand #app :is(.dash-views,.recruit-class-views,.recruit-mode-buttons) button{border-radius:2px;min-height:38px;line-height:1.15}
 html.bi-brand #app :is(.dash-views,.recruit-class-views,.recruit-mode-buttons) button:is(.active,[aria-pressed=true]){
- background:#15283a;color:var(--amber);box-shadow:inset 0 -2px var(--amber)}
+ background:linear-gradient(180deg,#192f43,#15283a);color:var(--amber);box-shadow:inset 0 -2px var(--amber)}
 html.bi-brand #app :is(.dash-views,.recruit-class-views,.recruit-mode-buttons) button:hover{background:#1b2a3e}
 html.bi-brand #app .dash-views button.active i{background:#30465c;color:white}
 html.bi-brand #app :is(#hubAdvance,.cpn-btn,#autoTarget),#dynastySetup :is(.setup-continue,.setup-feature button):enabled{background:#ffc36c;color:#101827;border-radius:3px;border-color:#ffcf81;box-shadow:none}

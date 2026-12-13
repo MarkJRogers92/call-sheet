@@ -26,6 +26,27 @@ test('the quick kick is a 3rd-down punt that changes possession',()=>{
   assert.ok(qk);assert.match(qk.text,/quick-kicks/);assert.equal(qk.sit.down,3);assert.notEqual(qk.after.possession,qk.sit.possession,'the other team has the ball');
 });
 
+test('a coordinator cannot choose a third-down quick kick in overtime',()=>{
+  const E=require('../game-engine-v2.js');
+  const team=id=>{
+    const t=Ro.preset('ground',id);
+    t.decks=structuredClone(D.DEFAULT_DECKS);
+    t.decks.off.wrinkles=Array(10).fill('quick_kick');
+    return t;
+  };
+  const b=B.create({home:team('home'),away:team('away'),seed:'ot-kick-17',mode:'sim'});
+  E.startGame(b.game);
+  Object.assign(b.game,{period:4,clock:1,elapsed:4*E.QUARTER_SECONDS-1,fieldPosition:25,down:1,distance:10});
+  E.applyScrimmage(b.game,{kind:'rush',yards:1,clock:1});
+  assert.equal(b.game.period,5);
+  B.advance(b);
+  assert.equal(b.game.status,'final');
+  assert.equal(b.box.home.punts+b.box.away.punts,0);
+  const off=b.teams.home.lineup.off;
+  assert.equal(R.playBlocked(D.PLAYS.quick_kick,off,{period:4,down:3}),null);
+  assert.match(R.playBlocked(D.PLAYS.quick_kick,off,{period:6,down:3}),/overtime/);
+});
+
 test('in the drill, a trailing team burns timeouts to stop the clock, never below zero',()=>{
   let notes=0;
   for(let i=0;i<40;i++){

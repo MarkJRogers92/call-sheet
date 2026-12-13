@@ -17,7 +17,7 @@
   document.body.append(guide);
   const trigger=document.createElement('button');
   trigger.type='button';trigger.id='coachHelp';trigger.innerHTML='<span>Help </span>?';
-  trigger.title='Coach’s guide (?)';trigger.setAttribute('aria-label','Open coach’s guide');
+  trigger.title='Coach’s guide (?)';trigger.setAttribute('aria-label','Help ? Open coach’s guide');
   trigger.setAttribute('aria-haspopup','dialog');
   header.insertBefore(trigger,header.querySelector('.hud-pause-trigger'));
   const pages={
