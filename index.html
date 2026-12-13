@@ -25376,7 +25376,17 @@ function v2RecordValidate(candidate,record,home,away,snapshot,g){
   if(home.w!==expectedHomeW||home.l!==expectedHomeL||away.w!==expectedAwayW||away.l!==expectedAwayL)errors.push('team records do not reconcile');
   for(const [side,team,teamSnapshot] of [['home',home,snapshot.home],['away',away,snapshot.away]]){
     const before=new Map(teamSnapshot.players.map(x=>[String(x.id),x.state.stats||{}])),live=new Map((team.roster||[]).map(p=>[String(p.id),p])),arch=v2RecordLineMap(record.playerStats?.[side]),want=v2RecordLineMap(candidate.playerStats?.[side]);
-    for(const [id,stats] of want){const player=live.get(id),old=before.get(id)||{};if(!player){errors.push(`${side} live player ${id} missing`);continue}for(const [key,value] of Object.entries(stats))if((Number(player.stats?.[key])||0)-(Number(old[key])||0)!==Number(value))errors.push(`${side} live delta ${id} ${key} mismatch`);const archived=arch.get(id)||{};for(const [key,value] of Object.entries(stats))if(Number(archived[key])!==Number(value))errors.push(`${side} archive delta ${id} ${key} mismatch`)}
+    for(const [id,stats] of want){
+      const player=live.get(id),old=before.get(id)||{},archived=arch.get(id)||{};
+      if(!player){errors.push(`${side} live player ${id} missing`);continue}
+      for(const [key,value] of Object.entries(stats)){
+        // Shared protection credit can be fractional. Check the exact operations
+        // used by v2RecordApplyPlayerStats and finishGame, in the same order.
+        const prior=Number(old[key])||0,expected=prior+Number(value);
+        if(Number(player.stats?.[key])!==expected)errors.push(`${side} live delta ${id} ${key} mismatch`);
+        if(Number(archived[key])!==expected-prior)errors.push(`${side} archive delta ${id} ${key} mismatch`);
+      }
+    }
   }
   return{ok:errors.length===0,errors}
 }

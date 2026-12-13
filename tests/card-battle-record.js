@@ -17,6 +17,14 @@ const B=require('../forks/call-sheet/core/battle.js');
   const b=B.simulate({home:A.battleTeam(home),away:A.battleTeam(away),seed:`card:${g.week}`});
   assert.equal(b.game.status,'final');
   const tagged=b.game.events.filter(ev=>ev.type==='scrimmage'&&ev.kind);assert.ok(tagged.length>50,'plays are tagged for attribution');
+  // A prior three-way protection split can make (prior + credit) - prior differ
+  // from credit by one floating-point step. A later sack must still be recorded.
+  const prior=1/3;
+  const blockers=new Set(b.game.events.filter(ev=>ev.sack).flatMap(ev=>ev.card?.actors?.blockers||[]).map(String));
+  for(const p of [...home.roster,...away.roster])if(blockers.has(String(p.id))){
+    p.stats.sacksAllowed=prior;
+    p.stats.pressuresAllowed=prior;
+  }
   const out=e.recordV2GameLabResult({externalState:b.game});
   assert.ok(out.ok&&out.validation.ok,`recorded and validated: ${out.validation?.errors?.join('; ')}`);
   assert.equal(out.candidate.hp,b.game.score.home);assert.equal(out.candidate.ap,b.game.score.away);
@@ -33,10 +41,16 @@ const B=require('../forks/call-sheet/core/battle.js');
     for(const id of ids)allowed.set(String(id),(allowed.get(String(id))||0)+1/ids.length);
   }
   assert.ok(allowed.size,'fixture exercises sack attribution');
+  assert.ok([...allowed.values()].some(total=>(prior+total)-prior!==total),'fixture exercises fractional rounding');
+  const archived=new Map([...out.record.playerStats.home,...out.record.playerStats.away].map(r=>[String(r.id),r.stats]));
   for(const [id,total] of allowed){
     assert.equal(lines.get(id)?.sacksAllowed,total,'game stats retain shared protection credit');
     const player=[...home.roster,...away.roster].find(p=>String(p.id)===id);
-    assert.equal(player.stats.sacksAllowed,total,'season stats retain shared protection credit');
+    for(const key of ['sacksAllowed','pressuresAllowed']){
+      const expected=lines.get(id)[key];
+      assert.strictEqual(player.stats[key],prior+expected,'season stats retain shared protection credit');
+      assert.ok(Math.abs(archived.get(id)[key]-expected)<1e-12,'archive keeps the game share');
+    }
   }
   let checked=0;const mismatches=[];
   for(const bp of Object.values(b.players)){
