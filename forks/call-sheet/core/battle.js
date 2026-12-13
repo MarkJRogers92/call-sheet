@@ -1544,7 +1544,7 @@ function setupProgress(b,card,role='off'){
     if(root==='pa_boot'&&!used.includes('establish')&&fams.at(-1)==='run'&&fams.at(-2)!=='run')return{step:1,of:2,label:'SET UP 1/2 · 1 more run'};
     if(card.family==='deep'&&!card.trick&&!used.includes('shot_after_run')&&fams.at(-1)==='run'&&fams.at(-2)!=='run')return{step:1,of:2,label:'SET UP 1/2 · 1 more run'};
     if(card.family==='deep'&&!card.trick&&!used.includes('sell_the_slant')&&fams.at(-1)==='quick'&&fams.at(-2)!=='quick')return{step:1,of:2,label:'SET UP 1/2 · 1 more quick'};
-    if(['inside_zone','power','draw','qb_draw','wishbone_dive','power_lead'].includes(root)&&!used.includes('rhythm_and_bruise')&&results.at(-1)?.family==='quick'&&results.at(-1)?.yards>=5&&!(results.at(-2)?.family==='quick'&&results.at(-2)?.yards>=5))return{step:1,of:2,label:'SET UP 1/2 · 1 more quick'};
+    if(D.INSIDE_RUNS.includes(root)&&!used.includes('rhythm_and_bruise')&&results.at(-1)?.family==='quick'&&results.at(-1)?.yards>=5&&!(results.at(-2)?.family==='quick'&&results.at(-2)?.yards>=5))return{step:1,of:2,label:'SET UP 1/2 · 1 more quick'};
   }else{
     if(card.coverage==='man'&&card.pressure===0&&!used.includes('bait_the_throw')&&(results.at(-1)?.yards??0)>=3&&calls.at(-1)?.coverage==='zone'&&calls.at(-1)?.pressure===0&&!(calls.at(-2)?.coverage==='zone'&&calls.at(-2)?.pressure===0))return{step:1,of:2,label:'SET UP 1/2 · 1 more zone'};
     if(!used.includes('wall_up')&&results.at(-1)?.family==='run'&&results.at(-1)?.yards<=2&&!(results.at(-2)?.family==='run'&&results.at(-2)?.yards<=2))return{step:1,of:2,label:'SET UP 1/2 · 1 more run stop'};
@@ -3101,18 +3101,19 @@ function comboRadar(b,req=b?.pending){
   const deckIds=new Set([...(b.decks?.[side]?.[role]?.base||[]),...(b.decks?.[side]?.[role]?.wrinkles||[])]);
   const hasAny=ids=>ids.some(id=>deckIds.has(id)||[...deckIds].some(d=>(D.PLAYS[d]?.evolvedFrom||D.CALLS[d]?.evolvedFrom)===id));
   if(role==='off'){
+    const hasShot=[...deckIds].some(id=>D.PLAYS[id]?.family==='deep'&&!D.PLAYS[id].trick);
     if(!used.includes('establish')&&fams.at(-1)==='run'&&fams.at(-2)!=='run'&&hasAny(['pa_boot']))
       oneAway.push({id:'establish',name:'Establish the Run',hint:'1 more run arms PA Boot (Key +1, +1 CMD)'});
-    if(!used.includes('shot_after_run')&&fams.at(-1)==='run'&&fams.at(-2)!=='run'&&hasAny(['deep_cross','vertical_shot','dagger','corner']))
+    if(!used.includes('shot_after_run')&&fams.at(-1)==='run'&&fams.at(-2)!=='run'&&hasShot)
       oneAway.push({id:'shot_after_run',name:'Shot After the Run',hint:'1 more run arms a deep shot (Finish +1, +1 CMD)'});
-    if(!used.includes('sell_the_slant')&&fams.at(-1)==='quick'&&fams.at(-2)!=='quick'&&hasAny(['deep_cross','vertical_shot','dagger']))
+    if(!used.includes('sell_the_slant')&&fams.at(-1)==='quick'&&fams.at(-2)!=='quick'&&hasShot)
       oneAway.push({id:'sell_the_slant',name:'Sell the Slant',hint:'1 more quick pass arms a deep shot (Key +1, +1 CMD)'});
-    if(!used.includes('rhythm_and_bruise')&&results.at(-1)?.family==='quick'&&results.at(-1)?.yards>=5&&!(results.at(-2)?.family==='quick'&&results.at(-2)?.yards>=5)&&hasAny(['inside_zone','power','draw']))
+    if(!used.includes('rhythm_and_bruise')&&results.at(-1)?.family==='quick'&&results.at(-1)?.yards>=5&&!(results.at(-2)?.family==='quick'&&results.at(-2)?.yards>=5)&&hasAny(D.INSIDE_RUNS))
       oneAway.push({id:'rhythm_and_bruise',name:'Tempo Body Blow',hint:'1 more 5+ yd quick pass arms an inside/power run'});
   }else if(role==='def'){
     if(!used.includes('wall_up')&&results.at(-1)?.family==='run'&&results.at(-1)?.yards<=2&&!(results.at(-2)?.family==='run'&&results.at(-2)?.yards<=2))
       oneAway.push({id:'wall_up',name:'Wall Up',hint:'Stuff 1 more run (<=2 yd) to arm Wall Up'});
-    if(!used.includes('bait_the_throw')&&calls.at(-1)?.coverage==='zone'&&calls.at(-1)?.pressure===0&&(results.at(-1)?.yards??0)>=3&&hasAny(['man_free','cover1','press_man']))
+    if(!used.includes('bait_the_throw')&&calls.at(-1)?.coverage==='zone'&&calls.at(-1)?.pressure===0&&(results.at(-1)?.yards??0)>=3&&[...deckIds].some(id=>D.CALLS[id]?.coverage==='man'&&D.CALLS[id].pressure===0))
       oneAway.push({id:'bait_the_throw',name:'Bait the Throw',hint:'1 more passive zone call (3+ yd) arms Man coverage'});
   }
   return{ready,oneAway:oneAway.slice(0,3),firedThisGame:fired,total:D.COMBOS.length};
@@ -3159,14 +3160,14 @@ const SATURDAY_GAUNTLET={
   name:'Saturday Gauntlet',
   playbooks:[
     {id:'smashmouth',name:'Smashmouth Power',description:'Heavy run game, PA Boot, and goal-line physicality.',
-      base:['inside_zone','power','quick_slant','pa_boot'],wrinkles:['counter_trey','outside_zone','stick','deep_cross','screen','goal_line']},
+      base:['inside_zone','power','quick_slant','pa_boot'],wrinkles:['counter_trey','outside_zone','stick','deep_cross','screen','power_lead']},
     {id:'air_raid',name:'Air Raid Tempo',description:'Spread timing routes, RPOs, and deep vertical shots.',
-      base:['inside_zone','quick_slant','stick','mesh'],wrinkles:['rpo_bubble','deep_cross','vertical_shot','dagger','screen','pa_boot']},
-    {id:'option_chaos',name:'Option & Misdirection',description:'Read option, jet sweeps, and explosive trick counters.',
-      base:['inside_zone','read_option','quick_slant','pa_boot'],wrinkles:['triple_option','jet_sweep','counter_trey','te_pop_pass','screen','flea_flicker']},
-    {id:'lockdown_blitz',name:'Lockdown & Blitz',description:'Balanced offense paired with aggressive Cover 1 & Fire Zone.',
+      base:['inside_zone','quick_slant','stick','shallow_cross'],wrinkles:['rpo_bubble','deep_cross','vertical_shot','dagger','screen','pa_boot']},
+    {id:'option_chaos',name:'Option & Misdirection',description:'Read option, a jet reverse, and explosive trick counters.',
+      base:['inside_zone','read_option','quick_slant','pa_boot'],wrinkles:['triple_option','jet_reverse','counter_trey','te_pop_pass','screen','flea_flicker']},
+    {id:'lockdown_blitz',name:'Lockdown & Blitz',description:'Balanced offense paired with Cover 0 Blitz and Fire Zone.',
       base:['inside_zone','outside_zone','quick_slant','stick'],wrinkles:['pa_boot','deep_cross','screen','rpo_bubble'],
-      defBase:['cover3','cover2','man_blitz','fire_zone'],defWrinkles:['cover4_match','double_eagle','wide_nine','man_free']}
+      defBase:['cover3','tampa2','cover0','fire_zone'],defWrinkles:['cover4_match','double_eagle','wide_nine','man_free']}
   ],
   stages:[
     {id:'opening_script',name:'1 · Opening Script',role:'off',brief:'1st & 10 from your 25, Q1. Set the tone and score.',
@@ -3174,7 +3175,7 @@ const SATURDAY_GAUNTLET={
       goal:'touchdown',draft:['max_protect','seal_block','motion']},
     {id:'red_zone_punch',name:'2 · Red-Zone Punch',role:'off',brief:'1st & 10 at the opponent 19, Q2. Punch it into the end zone.',
       home:'ground',away:'control',field:81,down:1,distance:10,clock:240,period:2,score:[7,7],timeouts:[3,3],
-      goal:'touchdown',draft:['quick_snap','route_adjust','hard_count']},
+      goal:'touchdown',draft:['audible','route_adjust','hard_count']},
     {id:'goal_line_stand',name:'3 · Goal-Line Stand',role:'def',brief:'Up 4, 1st & Goal from your 4, Q3. Keep them out.',
       home:'control',away:'ground',field:96,down:1,distance:4,clock:195,period:3,score:[14,10],timeouts:[3,2],
       goal:'stop',draft:['stunt','lock','disguise']},
@@ -3183,7 +3184,7 @@ const SATURDAY_GAUNTLET={
       goal:'touchdown',draft:['hurry_up','check_with_me','giant_killer']},
     {id:'overtime_title',name:'5 · Championship Stop',role:'def',brief:'Overtime! 1st & 10 from the 25. Hold them out of the end zone to win the Gauntlet.',
       home:'control',away:'aerial',field:75,down:1,distance:10,clock:0,period:5,score:[24,24],timeouts:[1,1],
-      goal:'stop',draft:['bracket','spy','jump_route']}
+      goal:'stop',draft:['bracket','spy','press']}
   ]
 };
 function createGauntlet(opts={}){
@@ -3211,12 +3212,17 @@ function createGauntlet(opts={}){
   const g=b.game;Engine.startGame(g);
   const [hTo,aTo]=stage.timeouts;
   const state={...g.events.at(-1).state,period:stage.period,clock:stage.clock,
+    elapsed:Math.min(4,stage.period)*Engine.QUARTER_SECONDS-stage.clock,
     possession:stage.role==='off'?'home':'away',fieldPosition:stage.field,down:stage.down,distance:stage.distance,
     timeouts:{home:hTo,away:aTo},score:{home:0,away:0}};
+  // Enter the first overtime possession with the same state the engine creates
+  // at the end of a tied fourth quarter. Merely setting period to 5 leaves no OT.
+  if(stage.period===5)state.ot={period:1,first:state.possession,possessions:0,possession:state.possession,
+    startScore:{home:stage.score[0],away:stage.score[1]},pendingResult:null};
   Object.assign(g,state);g.events=[];
   for(const [idx,side] of ['home','away'].entries()){
     g.score[side]=stage.score[idx];
-    g.events.push({seq:idx+1,type:'challenge_opening_score',team:side,points:stage.score[idx],state:{...state,score:{...g.score},timeouts:{...state.timeouts}}});
+    g.events.push({seq:idx+1,type:'challenge_opening_score',team:side,points:stage.score[idx],state:{...state,ot:state.ot&&{...state.ot},score:{...g.score},timeouts:{...state.timeouts}}});
   }
   b.period=stage.period;b.gauntlet={seed,stage:stageIdx,id:stage.id,goal:stage.goal,startScore:[...stage.score]};
   b.replayDrive=possessionKey(g);

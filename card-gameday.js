@@ -181,6 +181,11 @@ function normalizeCallSheet(u){
   cs.honors=Object.fromEntries(Object.entries(cs.honors&&typeof cs.honors==='object'?cs.honors:{}).filter(([k,v])=>k.length<64&&Number.isFinite(Number(v))).slice(0,200).map(([k,v])=>[k,ci(v)]));
   cs.schemeGrants=cleanStaffCards(cs.schemeGrants);
   cs.installFocus=typeof cs.installFocus==='string'&&cs.installFocus.length<60?cs.installFocus:null;
+  const specialtyIds=Object.values(globalThis.CallSheet?.data?.FIELD_CALLS||{}).flat();
+  if(cs.fieldStudy){
+    const {teamId,progress,stamp}=cs.fieldStudy;
+    cs.fieldStudy={teamId:String(teamId??'').slice(0,64),progress:specialtyIds.filter(id=>Array.isArray(progress)&&progress.includes(id)),stamp:String(stamp??'').slice(0,40)};
+  }
   for(const kind of Object.keys(CARD_FILM_SAMPLES)){
     const key=kind+'Film',film=cs[key],review=cleanCardFilmReview(kind,film);
     if(review&&typeof film.teamId==='string'&&typeof film.gameId==='string'&&Number.isInteger(film.year)&&Number.isInteger(film.week)){
@@ -1251,7 +1256,7 @@ function normalizeCallSheet(u){
       launch(ctx){if(!upgradesOn())return;const prog=ctx.cfg.program??={home:{enabled:false},away:{enabled:false}},era=eraFor(universe.year);
         for(const side of ['home','away']){prog[side]??={enabled:false};prog[side].era={off:(era.off||[]).map(e=>({...e,src:era.name})),def:(era.def||[]).map(e=>({...e,src:era.name}))}}
         const opp=ctx.userSide==='home'?'away':'home',worn=wornPlays();if(worn.length){prog[opp].extra??={off:[],def:[]};prog[opp].extra.def=(prog[opp].extra.def||[]).concat(worn.map(w=>({play:w.id,duel:'K',v:1,src:`Film on your ${w.name}`})))}},
-      weekTick(){installWeek()}
+      weekTick(ctx){installWeek(ctx)}
     }});
   const upgradesOn=()=>!!universe?.callSheet&&integrationOn(UPGRADES);
   function eraFor(year){return ERAS[Math.floor(DynastyRng.create(`era:${year}`).next()*ERAS.length)]}
@@ -1275,11 +1280,57 @@ function normalizeCallSheet(u){
     return out;
   }
   const INSTALL_REPS=6;
-  function installWeek(){
+  // Learning shares the existing weekly practice slot. The first session survives a
+  // change of focus. A player who earns the same card in a pack never gets a second copy here.
+  function fieldStudies(){
+    const pb=universe?.callSheet?.playbook,team=selected();
+    if(!pb||!team||!upgradesOn())return [];
+    const study=universe.callSheet.fieldStudy;
+    return Object.entries(CS.data.FIELD_CALLS||{}).flatMap(([side,ids])=>{
+      const owned=new Set([...pb[side].base,...pb[side].wrinkles,...(pb.reserve?.[side]?.wrinkles||[])]);
+      return ids.filter(id=>!owned.has(id)).map(id=>({
+        id,side,card:CS.packs.cardDef(id),started:study?.teamId===String(team.id)&&study.progress.includes(id),
+        full:CS.packs.rewardDestination(pb,{id},false,CALL_SHEET_RESERVE_LIMIT,'collection')!=='stored'
+      }));
+    });
+  }
+  function studyWeek(meta,root,ctx){
+    const teamId=String(selected().id),stamp=`${ctx.year}/${ctx.week}`;
+    if(meta.fieldStudy?.teamId!==teamId)meta.fieldStudy={teamId,progress:[]};
+    const study=meta.fieldStudy;
+    if(study.stamp===stamp)return;
+    const entry=fieldStudies().find(x=>x.id===root);
+    if(!entry||entry.full){meta.installFocus=null;return}
+    study.stamp=stamp;
+    if(entry.started){
+      CS.packs.grantCard(userPlaybook(),root,{kind:'practice',why:'Two weeks of practice',inDeck:false});
+      study.progress=study.progress.filter(id=>id!==root);
+      meta.installFocus=null;
+      checkAlbums();
+    }else study.progress.push(root);
+    meta.lastInstallPayoff={teamId,year:universe.year,week:universe.week,root,name:entry.card.name,study:entry.started?2:1};
+  }
+  function studyHTML(){
+    if(!upgradesOn())return '';
+    const entries=fieldStudies(),focus=universe.callSheet.installFocus,selectedEntry=entries.find(x=>x.id===focus);
+    const blocked=deckEditsLocked()||universe.phase!=='regular';
+    const current=selectedEntry?`${selectedEntry.card.name} · ${selectedEntry.started?1:0}/2 weeks`:focus?`Training ${cardName(focus)}`:'Learn a new play';
+    const info=blocked?(deckEditsLocked()?'Finish this battle to change practice.':'Choose during the regular season.'):'Two weekly practices earn one copy in Collection. This uses the same slot as training a play. You can switch and keep your progress.';
+    return `<details class="cpn-fold cs-study" data-card-fold="study"><summary>Practice &nbsp; / &nbsp; ${escH(entries.length?current:'All specialty calls learned')}</summary>
+      ${entries.length?`<p>${info}</p><div class="cs-study-options">${entries.map(({id,card,side,started,full})=>`<button type="button" data-study="${id}" aria-pressed="${id===focus}" ${blocked||full?'disabled':''}>
+      <span>${side==='off'?'Offense':'Defense'} · ${card.cost} CMD</span><b>${escH(card.name)}</b>
+      ${CS.playbookUI?.diagramSVG?.(id,card)||''}<small>${escH(card.text)}</small>
+      <strong>${full?'Collection full':id===focus?'Selected · Pause':started?'Resume · 1/2 weeks':'Start practice'}</strong></button>`).join('')}</div>`:'<p>Use Build Deck to equip your calls.</p>'}
+      <button type="button" class="cpn-link" data-focus-install-picker>Train a play you already own</button></details>`;
+  }
+  function installWeek(ctx={year:universe.year,week:universe.week}){
     if(!upgradesOn())return;const meta=cardMeta(),root=meta.installFocus;
     meta.pregameSwap=null;
     if(!root)return;
     const focus=installable().find(x=>x.root===root);
+    if(!focus&&Object.values(CS.data.FIELD_CALLS||{}).flat().includes(root)){
+      studyWeek(meta,root,ctx);return;
+    }
     if(!focus){meta.installFocus=null;return}
     const before=focus.reps||0,gained=focus.need?INSTALL_REPS:0,after=focus.need?Math.min(focus.need,before+gained):0;
     const clearedWear=wornPlays().some(w=>w.id===root);
@@ -1291,18 +1342,25 @@ function normalizeCallSheet(u){
   function installPayoffHTML(){
     const p=universe?.callSheet?.lastInstallPayoff,me=selected();
     if(!p||!me||p.year!==universe.year||String(p.teamId)!==String(me.id))return '';
+    if(p.study){
+      const note=p.study===2?'Learned and added to Collection.':`1 of 2 weeks practiced.${universe.callSheet.installFocus===p.root?' One more week to learn it.':' Paused.'}`;
+      return `<p class="cpn-last-card" id="lastInstallPayoff"><b>${escH(p.name)}</b> · ${note} ${p.study===2?`<button type="button" class="cpn-link" data-card-deck data-deck-focus="${escH(p.root)}">View in Build Deck</button>`:''}</p>`;
+    }
     const detail=p.gained?`+${p.gained} reps (${p.after}/${p.need})${p.ready?' — ready to evolve!':` · ${p.need-p.after} to evolve`}`:'film wear cleared';
     const evolveBtn=p.ready?` <button type="button" class="cpn-link" data-card-deck data-deck-focus="${escH(p.root)}">Evolve in Deck Room</button>`:'';
     return `<p class="cpn-last-card" id="lastInstallPayoff"><span>Film practice:</span> <b>${escH(p.name)}</b> ${escH(detail)}.${evolveBtn}</p>`;
   }
-  function setInstallFocus(root){const meta=cardMeta();meta.installFocus=root&&installable().some(x=>x.root===root)?root:null;try{autosaveAfter('game')}catch(err){}return meta.installFocus}
+  function setInstallFocus(root){const meta=cardMeta();
+    if(deckEditsLocked())return meta.installFocus;
+    const learn=universe.phase==='regular'&&fieldStudies().some(x=>x.id===root&&!x.full);
+    meta.installFocus=root&&(learn||installable().some(x=>x.root===root))?root:null;try{autosaveAfter('game')}catch(err){}return meta.installFocus}
   function installTip(){return upgradesOn()&&universe?.callSheet?.playbook?CS.evolution.installSuggestion(installable(),{worn:wornPlays(),perInstall:INSTALL_REPS}):null}
   function upgradesHTML(){
     if(!upgradesOn())return'';const era=eraFor(universe.year),list=installable(),focus=universe.callSheet.installFocus,worn=wornPlays();
     return`<div class="cpn-upgrades"><p class="cpn-foot"><b>${universe.year}: ${escH(era.name)}</b> · ${escH(era.about)} for every team.</p>
       ${installPayoffHTML()}
       ${(()=>{const tip=installTip();return tip&&tip.root!==focus?`<p class="cpn-foot cpn-install-tip" id="installTip"><b>Suggested install:</b> ${escH(tip.text)}</p>`:''})()}
-      ${list.length?`<label class="cpn-foot">Practice this week: <select data-install><option value="">None</option>${list.map(x=>`<option value="${escH(x.root)}" ${x.root===focus?'selected':''}>${escH(x.name)} · ${x.need?`${x.reps}/${x.need} (+${INSTALL_REPS} reps)`:'rehearse to clear film wear'}</option>`).join('')}</select></label>`:''}
+      ${list.length?`<label class="cpn-foot">Practice this week: <select data-install ${deckEditsLocked()?'disabled':''}><option value="">None</option>${fieldStudies().some(x=>x.id===focus)?`<option value="${escH(focus)}" selected>Learning ${escH(cardName(focus))}</option>`:''}${list.map(x=>`<option value="${escH(x.root)}" ${x.root===focus?'selected':''}>${escH(x.name)} · ${x.need?`${x.reps}/${x.need} (+${INSTALL_REPS} reps)`:'rehearse to clear film wear'}</option>`).join('')}</select></label>`:''}
       ${worn.length?`<p class="cpn-foot">Opponents have film on ${worn.map(w=>escH(w.name)).join(' and ')} (Key −1). Mix it up, or install it again to reset.</p>`:''}</div>`;
   }
   if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('change',e=>{const el=e.target.closest?.('[data-install]');if(el){setInstallFocus(el.value||null);paintCardProgram()}});
@@ -1456,14 +1514,14 @@ function normalizeCallSheet(u){
   }
   // Specialists (kickers, punters) have no battle role but still get a card; card OVR does not depend on the role.
   const roleLabel=(role,p)=>role?(ROLE_NAMES[role]||role):({K:'Kicker',P:'Punter',LS:'Long snapper'}[p.pos]||`${p.pos} · special teams`);
-  function miniCardHTML(p,team,{role=null,note=''}={}){
+  function miniCardHTML(p,team,{role=null,note='',year=false}={}){
     const r=role?{role}:battleRoleOf(p,team)||{role:null};
     const bp=CS.adapter.toBattlePlayer(p,r.role),sig=cardOf(p,team),stamp=developmentStamp(p,team,bp.ovr);
     const nem=selected()&&String(team.id)!==String(selected().id)&&isNemesis(p,team,selected());
     const badge=nem?'NEMESIS':sig?.legacy?'LEGACY':sig?'SIGNATURE':isWalkOn(p)&&r.role&&battleRoleOf(p,team)?.depth===0?'WALK-ON':'';
     return`<button type="button" class="cs-mini${sig?' sig':''}${nem?' nem':''}" data-card-player="${escH(p.id)}" style="--tc:${escH(team?.primary||'#2a3550')};--tc2:${escH(team?.secondary||'#e8e2d0')}" title="${escH(p.name)} · card OVR ${bp.ovr}">
       <span class="cs-mini-ovr">${bp.ovr}</span>${portraitTag(p,56,'card')}<b>${escH(p.name)}</b><small>${escH(roleLabel(r.role,p))}</small><small>${escH(bp.archetype||p.pos)}</small>
-      ${badge?`<em>${badge}</em>`:''}${stamp?`<i class="${stamp.now>stamp.was?'up':'down'}">${stamp.now>stamp.was?'▲':'▼'} ${Math.abs(stamp.now-stamp.was)}</i>`:''}${note?`<small class="cs-mini-note">${escH(note)}</small>`:''}</button>`;
+      ${year?`<span class="cs-year">${escH(p.year||'')}</span>`:''}${badge?`<em>${badge}</em>`:''}${stamp?`<i class="${stamp.now>stamp.was?'up':'down'}">${stamp.now>stamp.was?'▲':'▼'} ${Math.abs(stamp.now-stamp.was)}</i>`:''}${note?`<small class="cs-mini-note">${escH(note)}</small>`:''}</button>`;
   }
   function prospectMiniHTML(r,u){
     const pe=prospectEstimate(r,u);if(!pe)return'';
@@ -1516,9 +1574,41 @@ function normalizeCallSheet(u){
     if(!grid){host.querySelector('.section-head')?.insertAdjacentHTML('afterend','<div id="rosterCards" class="cs-cards"></div>');grid=host.querySelector('#rosterCards')}
     // A class (not per-element hidden) so Dynasty Lab's own roster layer can render in any order underneath.
     host.classList.toggle('cs-cards-view',view==='cards');grid.hidden=view!=='cards';injectMiniCardStyles();if(view!=='cards')return;
-    const players=(me.roster||[]).filter(p=>f==='ALL'||p.pos===f),groups=[...new Set([...POS_ORDER,...players.map(p=>p.pos)])].filter(pos=>players.some(p=>p.pos===pos));
-    grid.innerHTML=groups.map(pos=>{const list=players.filter(p=>p.pos===pos).map(p=>({p,html:miniCardHTML(p,me),ovr:CS.adapter.toBattlePlayer(p,null).ovr})).sort((a,b)=>b.ovr-a.ovr);
-      return`<h4>${escH(pos)} · ${list.length}</h4><div class="cs-mini-row">${list.map(x=>x.html).join('')}</div>`}).join('');
+    const lineup=gameLineup(me).lineup;
+    const starters=new Map(['off','def'].flatMap(side=>Object.entries(lineup[side]).map(([role,p])=>[String(p.id),role])));
+    const players=(me.roster||[]).filter(p=>f==='ALL'||p.pos===f);
+    const groups=[...new Set([...POS_ORDER,...players.map(p=>p.pos)])].filter(pos=>players.some(p=>p.pos===pos));
+    const previous=grid.querySelector('[data-roster-group]')?.value||'all',query=grid.querySelector('[data-roster-search]')?.value||'';
+    grid.innerHTML=`<div class="cs-roster-tools"><input type="search" data-roster-search placeholder="Find a player or archetype" aria-label="Find a player or archetype">
+      <select data-roster-group aria-label="Show players"><option value="all">All players</option><option value="starter">Card starters</option><option value="reserve">Backups &amp; specialists</option><option value="senior">Seniors</option><option value="under">Freshmen &amp; sophomores</option></select>
+      <span role="status"></span></div>`+groups.map(pos=>{
+      const list=players.filter(p=>p.pos===pos).map(p=>{
+        const role=starters.get(String(p.id)),bp=CS.adapter.toBattlePlayer(p,role||battleRoleOf(p,me)?.role);
+        const note=role?`Starter · ${role}`:typeof gameAvailable==='function'&&!gameAvailable(p)?'Unavailable':'';
+        return {p,html:miniCardHTML(p,me,{year:true,role,note}),ovr:bp.ovr};
+      }).sort((a,b)=>b.ovr-a.ovr);
+      return `<section class="cs-roster-group" data-pos="${escH(pos)}"><h4>${escH(pos)} · ${list.length}</h4><div class="cs-mini-row">${list.map(x=>x.html).join('')}</div></section>`;
+    }).join('');
+    const search=grid.querySelector('[data-roster-search]'),group=grid.querySelector('[data-roster-group]');
+    const byId=new Map(players.map(p=>[String(p.id),p]));
+    function filterCards(){
+      const term=search.value.trim().toLowerCase(),mode=group.value;
+      let count=0;
+      for(const section of grid.querySelectorAll('.cs-roster-group')){
+        let visible=0;
+        for(const card of section.querySelectorAll('[data-card-player]')){
+          const id=card.dataset.cardPlayer,p=byId.get(id);
+          const matches=mode==='all'||mode==='starter'&&starters.has(id)||mode==='reserve'&&!starters.has(id)||mode==='senior'&&p.year==='SR'||mode==='under'&&['FR','SO'].includes(p.year);
+          card.hidden=!matches||!card.textContent.toLowerCase().includes(term);
+          if(!card.hidden)visible++;
+        }
+        section.hidden=!visible;section.querySelector('h4').textContent=`${section.dataset.pos} · ${visible}`;
+        count+=visible;
+      }
+      grid.querySelector('[role=status]').textContent=count?`${count} of ${players.length} players`:'No match. Clear search or change filters.';
+    }
+    group.value=previous;search.value=query;
+    group.onchange=search.oninput=filterCards;filterCards();
     wireCards(grid);
   }
   // Roles & Depth: your card starting lineup, exactly who the battle puts on the field.
@@ -2134,9 +2224,10 @@ function normalizeCallSheet(u){
     const locked=deckEditsLocked();
     const coach=locked?'<button type="button" class="cpn-btn" data-coach-cards>Resume Battle</button>':postCoachHTML()||(coachableGame()?'<button type="button" class="cpn-link" data-coach-cards>Coach this game</button>':'');
     return`<div id="cardProgram" class="card cpn">
-      <span class="eyebrow">CARDS &amp; DECK / CALL SHEET</span><h2>Deck Room</h2><p class="cpn-intro">Choose which cards from your collection to take into the next game.</p>
-      <div class="cpn-actions"><button type="button" class="cpn-btn" data-card-deck${locked?' disabled':''}>Build Deck</button>${coach}${globalThis.CallSheetBundle?'<button type="button" id="deckDriveChallenges" class="cpn-link" data-drive-challenges aria-haspopup="dialog">Drive Challenges</button>':''}</div>
+      <span class="eyebrow">CARDS &amp; DECK / CALL SHEET</span><h2>Deck Room</h2><p class="cpn-intro">Your four base calls are always available. The rest come from your draw piles.</p>
+      <div class="cpn-actions"><button type="button" class="cpn-btn" data-card-deck${locked?' disabled':''}>Build Deck</button>${coach}${globalThis.CallSheetBundle?'<button type="button" data-quick-battle data-practice class="cpn-link">Practice Field</button><button type="button" id="deckDriveChallenges" class="cpn-link" data-drive-challenges aria-haspopup="dialog">Drive Challenges</button>':''}</div>
       ${locked?'<p class="cpn-foot">Your deck is locked for the current battle. Finish it before editing.</p>':''}
+      ${studyHTML()}
       ${Object.keys(FILM_PREP).map(filmPrepHTML).join('')}
       ${turningPointFilmHTML(latestTurningFilm()?.points,true)}
       ${retoolHTML()}
@@ -2202,6 +2293,12 @@ function normalizeCallSheet(u){
       paintCardRoom();
       host.querySelector('[data-turning-confirmed]')?.focus();
     };
+    for(const button of host.querySelectorAll('[data-study]'))button.onclick=()=>{
+      const id=button.dataset.study;
+      setInstallFocus(id===universe.callSheet.installFocus?null:id);
+      paintCardRoom();
+      host.querySelector(`[data-study="${id}"]`)?.focus({preventScroll:true});
+    };
     for(const button of host.querySelectorAll('[data-focus-install-picker]'))button.onclick=()=>{
       const fold=host.querySelector('[data-card-fold="training"]');if(fold)fold.open=true;
       host.querySelector('select[data-install]')?.focus();
@@ -2265,10 +2362,10 @@ function normalizeCallSheet(u){
   function quickSaturdayBarHTML(){
     if(deckEditsLocked())return '';
     const sum=quickWeekSummary();if(!sum)return '';
-    const decBtn=sum.pendingDecisions?`<button type="button" class="cpn-quick-btn" data-quick-delegate-decisions>Let Staff Handle Decisions (${sum.pendingDecisions})</button>`:`<span class="cpn-quick-ok">✓ Decisions clear</span>`;
+    const decBtn=sum.pendingDecisions?`<button type="button" class="cpn-quick-btn" data-quick-delegate-decisions>Delegate ${sum.pendingDecisions} decision${sum.pendingDecisions===1?"":"s"}</button>`:`<span class="cpn-quick-ok">✓ Decisions clear</span>`;
     const prepBtn=sum.opponent?(sum.prepCount?`<span class="cpn-quick-ok">✓ Prep set (${sum.prepCount})</span>`:`<button type="button" class="cpn-quick-btn" data-quick-delegate-prep>Apply Staff Prep</button>`):'';
     const cta=sum.canKick?`<button type="button" class="cpn-btn cpn-quick-go" data-coach-cards>Kickoff vs ${escH(sum.opponent)} →</button>`:sum.canAdvance?`<button type="button" class="cpn-btn cpn-quick-go" data-quick-advance>Next Saturday →</button>`:'';
-    return `<div class="cpn-quick-week" aria-label="Quick Saturday Huddle"><span class="cpn-quick-label">Quick Huddle</span>${decBtn}${prepBtn}${cta}</div>`;
+    return `<div class="cpn-quick-week" aria-label="Quick Saturday Huddle"><span class="cpn-quick-label">Staff help</span>${decBtn}${prepBtn}${cta}</div>`;
   }
   function paintCardProgram(){
     if(typeof document==='undefined'||typeof document.getElementById!=='function'||typeof document.createElement!=='function')return;
@@ -2286,7 +2383,7 @@ function normalizeCallSheet(u){
     const rundown=saturdayRundownHTML();
     const quickBar=quickSaturdayBarHTML();
     const payoffLine=installPayoffHTML();
-    const shortcut=`<div id="cardDeskLink" class="card cpn-shortcut" data-dview="week"><b>Cards &amp; Deck</b><button type="button" data-card-dynasty-tab="deckroom">Deck Room</button>${packs?`<button type="button" data-card-dynasty-tab="collection">${packs} unopened pack${packs===1?'':'s'}</button>`:''}${payoffLine}${wonLine}${tipLine}${rundown}${quickBar}</div>`;
+    const shortcut=`<div id="cardDeskLink" class="card cpn-shortcut" data-dview="week"><b>Game plan</b><button type="button" data-card-dynasty-tab="deckroom">Deck Room</button>${packs?`<button type="button" data-card-dynasty-tab="collection">${packs} unopened pack${packs===1?'':'s'}</button>`:''}${quickBar}${rundown}${payoffLine}${wonLine}${tipLine}</div>`;
     if(old)old.outerHTML=shortcut;else dash.insertAdjacentHTML('beforeend',shortcut);
     try{
       if(cardGameIsDefault()){
@@ -2821,7 +2918,9 @@ function normalizeCallSheet(u){
   }
   function openQuickBattle(trigger){
     if(!globalThis.CallSheetBundle||document.getElementById('quickBattleHost'))return;
-    const {dialog,frame}=driveDialog(trigger,'quickBattleHost','Quick Battle','Back to Title','quickBattle');
+    const practice=trigger.hasAttribute('data-practice');
+    const {dialog,frame}=driveDialog(trigger,'quickBattleHost',practice?'Practice Field':'Quick Battle',trigger.closest('#titleScreen')?'Back to Title':'Return to Dynasty','quickBattle');
+    if(practice)frame.dataset.practice='true';
     showDriveDialog(dialog,frame);
   }
   document.addEventListener('click',event=>{
@@ -2895,7 +2994,7 @@ function normalizeCallSheet(u){
     meta:()=>universe?.callSheet?JSON.parse(JSON.stringify(universe.callSheet)):null,
     integrations:()=>INTEGRATIONS.map(x=>({id:x.id,label:x.label,about:x.about,on:integrationOn(x)})),
     setIntegration(id,on){cardMeta().settings.integrations[id]=!!on;try{applyCardMode()}catch(err){}},
-    connectionsHTML,openDynastyConnection,retrainBranch,offseasonRetools,recruitingFit,trainingFor,syncProgramCapacity,programAwards,takeRewardCard,takeGamePack,miniCard:(id)=>{const h=findPlayer(id);return h?miniCardHTML(h.p,h.team):''},prospectMini:(id)=>prospectMiniHTML(universe.recruits.find(x=>x.id===id),selected()),applyCardMode,cardGameIsDefault,coachableGame,nextLabel,eraFor,wornPlays,setInstallFocus,installable,noteUsage,installWeek,addRingForTest:entry=>{if(!globalThis.__DL_TEST__)return;const pb=userPlaybook();(pb.ringOfHonor??=[]).push({id:`sig_${entry.playerId}`,...entry})},returnBorrowed,albumProgress,trackAlbum,pursuit,checkAlbums,markArchive,trophyCaseHTML,walkOnBreakouts,bowlTheme,honorTiers,trophyEdge,coachDepartures,programMilestones,springGame,isWalkOn,rewards:{booster:boosterPack,signing:signingPack,scheme:schemeCards,legacy:legacyCards,portal:portalCards,potw:potwBreakouts,mentor:mentorCards,snapshot:gradeSnapshot},isNemesis,campAudition,register:registerCardIntegration,openSettings:openCardSettings,paint:paintCardProgram,news:()=>JSON.parse(JSON.stringify(universe?.callSheet?.newsLog||[])),recruitCard:(id)=>recruitCardHTML(universe.recruits.find(x=>x.id===id),selected()),playerCard:(id)=>profileCard(findPlayer(id)),launch:()=>buildLaunch(),enable:()=>{cardMeta();userPlaybook()}};
+    connectionsHTML,openDynastyConnection,retrainBranch,offseasonRetools,recruitingFit,trainingFor,syncProgramCapacity,programAwards,takeRewardCard,takeGamePack,miniCard:(id)=>{const h=findPlayer(id);return h?miniCardHTML(h.p,h.team):''},prospectMini:(id)=>prospectMiniHTML(universe.recruits.find(x=>x.id===id),selected()),applyCardMode,cardGameIsDefault,coachableGame,nextLabel,eraFor,wornPlays,setInstallFocus,fieldStudies,installable,noteUsage,installWeek,addRingForTest:entry=>{if(!globalThis.__DL_TEST__)return;const pb=userPlaybook();(pb.ringOfHonor??=[]).push({id:`sig_${entry.playerId}`,...entry})},returnBorrowed,albumProgress,trackAlbum,pursuit,checkAlbums,markArchive,trophyCaseHTML,walkOnBreakouts,bowlTheme,honorTiers,trophyEdge,coachDepartures,programMilestones,springGame,isWalkOn,rewards:{booster:boosterPack,signing:signingPack,scheme:schemeCards,legacy:legacyCards,portal:portalCards,potw:potwBreakouts,mentor:mentorCards,snapshot:gradeSnapshot},isNemesis,campAudition,register:registerCardIntegration,openSettings:openCardSettings,paint:paintCardProgram,news:()=>JSON.parse(JSON.stringify(universe?.callSheet?.newsLog||[])),recruitCard:(id)=>recruitCardHTML(universe.recruits.find(x=>x.id===id),selected()),playerCard:(id)=>profileCard(findPlayer(id)),launch:()=>buildLaunch(),enable:()=>{cardMeta();userPlaybook()}};
   document.addEventListener('click',e=>{
     if(e.target.closest('[data-coach-cards]')){openCardGameDay();return}
     if(e.target.closest('[data-quick-delegate-decisions]')){

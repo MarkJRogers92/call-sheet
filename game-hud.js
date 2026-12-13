@@ -50,7 +50,7 @@
   const trigger=document.createElement('button');
   trigger.type='button';trigger.className='hud-playbook-trigger';
   trigger.setAttribute('aria-haspopup','dialog');
-  trigger.innerHTML='<span aria-hidden="true">⌕</span> Playbook <kbd>'+(/Mac/i.test(navigator.platform)?'⌘':'Ctrl')+' K</kbd>';
+  trigger.innerHTML='<span aria-hidden="true">⌕</span> Search <kbd>'+(/Mac/i.test(navigator.platform)?'⌘':'Ctrl')+' K</kbd>';
   const pauseBtn=document.createElement('button');
   pauseBtn.type='button';pauseBtn.className='hud-pause-trigger';pauseBtn.setAttribute('aria-label','Open pause menu (Esc)');pauseBtn.title='Menu (Esc)';
   pauseBtn.textContent='❚❚';pauseBtn.addEventListener('click',()=>openPause());
@@ -66,10 +66,10 @@
   const overlay=document.createElement('div');
   overlay.className='hud-playbook';overlay.hidden=true;
   overlay.innerHTML=`<div class="hud-playbook-card" role="dialog" aria-modal="true" aria-labelledby="hudPlaybookTitle">
-    <header><span class="hud-eyebrow">PLAYBOOK</span><strong id="hudPlaybookTitle">Call your next play</strong></header>
+    <header><span class="hud-eyebrow">SEARCH</span><strong id="hudPlaybookTitle">Find a player, coach or page</strong></header>
     <input type="search" class="hud-playbook-search" placeholder="Search sections, programs, players, coaches…" aria-label="Search sections, programs, players and coaches" autocomplete="off">
     <ul class="hud-playbook-list" role="listbox" aria-label="Sections"></ul>
-    <footer><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> run play</span><span><kbd>1</kbd>–<kbd>6</kbd> groups</span><span><kbd>Esc</kbd> close · pause</span></footer>
+    <footer><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>1</kbd>–<kbd>6</kbd> groups</span><span><kbd>Esc</kbd> close · pause</span></footer>
   </div>`;
   document.body.append(overlay);
   const input=overlay.querySelector('input'),list=overlay.querySelector('ul');
@@ -187,7 +187,7 @@
   const statusLine=document.querySelector('#saveStatus');
   let lastStatus=statusLine?.textContent?.trim()||'';
   // The header already says the season has begun; a toast on top of the content adds nothing.
-  const ROUTINE_STATUS=/^Season begun\. Week \d+ is ready\.?$/;
+  const ROUTINE_STATUS=/^Season begun\. Week \d+ is ready\.?$| accepted\. Your (?:dynasty|commissioner universe) is saved and ready for /i;
   function toast(text){
     const t=document.createElement('div');t.className='hud-toast';
     const ok=/sav|load|export|import/i.test(text)&&!/fail|could not|error/i.test(text);

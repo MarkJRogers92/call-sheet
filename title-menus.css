@@ -1,12 +1,12 @@
 /* Call Sheet's pregame menu. The title uses its own palette and keeps the
    Dynasty screens and any embedded battle outside this styling. */
 .title-screen {
-  --title-dark: #0a1212;
-  --title-panel: #111b1a;
-  --title-line: #3c4944;
+  --title-dark: #0a1624;
+  --title-panel: #111f30;
+  --title-line: #435770;
   --title-ink: #fbf3df;
-  --title-muted: #b8c1b7;
-  --title-brass: #efcb7c;
+  --title-muted: #c2cddd;
+  --title-brass: #ffbf59;
   --title-display: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
   position: fixed;
   inset: 0;
@@ -39,8 +39,8 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(0deg, #0a1212 0%, #0a121200 27%),
-    linear-gradient(90deg, #0a1212d9, #0a121255 45%, #0a121200 65%);
+    linear-gradient(0deg, #0a1624 0%, #0a162400 27%),
+    linear-gradient(90deg, #0a1624d9, #0a162455 45%, #0a162400 65%);
 }
 
 .title-screen-content {
@@ -83,7 +83,7 @@
   width: 30px;
   height: 30px;
   flex: 0 0 30px;
-  border: 1px solid #efcb7c7a;
+  border: 1px solid #ffbf597a;
   border-radius: 4px;
 }
 
@@ -125,15 +125,15 @@
 .title-brand .title-intro {
   margin: 23px 0 0;
   max-width: 42ch;
-  color: #e0e4d9;
+  color: #f2ede2;
   font-size: clamp(14px, 1.3vw, 18px);
   line-height: 1.52;
 }
 
-.title-menu-shell { width: min(100%, 585px); }
+.title-menu-shell { width: min(100%, 628px); }
 .title-menu, .title-career, .title-play { display: grid; gap: 10px; }
 .title-career:has(#titleContinue:not([hidden])) { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
-.title-play { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.title-play { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 .title-screen button, .title-screen select, .title-screen input:not([type=range]):not([type=checkbox]) {
   border: 1px solid var(--title-line);
@@ -157,13 +157,13 @@
   min-width: 0;
   min-height: 78px;
   padding: 13px 18px;
-  background: #111b1af2;
+  background: #111f30f2;
   box-shadow: inset 0 1px #fff1, 0 8px 24px #0003;
   text-align: left;
   transition: background-color .16s ease, border-color .16s ease, color .16s ease;
 }
 
-.title-screen .title-action:enabled:hover { background: #1a2825; }
+.title-screen .title-action:enabled:hover { background: #20374a; }
 .title-action span { display: grid; min-width: 0; gap: 4px; }
 .title-action strong {
   font: 800 26px/.98 var(--title-display);
@@ -379,7 +379,7 @@
 
 @media (max-width: 860px) and (min-width: 701px) {
   .title-screen-art::after {
-    background: linear-gradient(90deg, #0a1212ed, #0a12124d 77%), linear-gradient(0deg, #0a1212, #0a121200 32%);
+    background: linear-gradient(90deg, #0a1624ed, #0a16244d 77%), linear-gradient(0deg, #0a1624, #0a162400 32%);
   }
 }
 
@@ -387,7 +387,7 @@
   .title-screen-art { position: absolute; height: clamp(310px, 58svh, 505px); }
   .title-screen-art img { object-position: 84% 36%; }
   .title-screen-art::after {
-    background: linear-gradient(0deg, #0a1212 1%, #0a1212e8 24%, #0a121200 70%);
+    background: linear-gradient(0deg, #0a1624 1%, #0a1624e8 24%, #0a162400 70%);
   }
   .title-screen-content {
     justify-content: flex-start;
@@ -414,6 +414,21 @@
   .title-screen:has(.title-subpanel:not([hidden])) .title-screen-art { opacity: .3; }
 }
 
+.title-screen .title-play .title-action { padding-inline:13px; border-top:2px solid #bf9254; align-items:flex-start }
+.title-play .title-arrow {display:none}
+.title-play strong {font-size:23px}
+.title-play small {font-size:12px}
+.title-screen .title-action {border-radius:3px}
+.title-screen .title-brand h1 {transform:skew(-6deg);transform-origin:left bottom;letter-spacing:-.024em}
+.title-screen .title-route {border:0;background:#ffbf59;color:#0a1624;transform:skew(-8deg);border-radius:1px}
+@media(max-width:700px) {
+ .title-play{grid-template-columns:1fr 1fr}
+ .title-screen #titlePractice{min-height:46px;grid-column:1/-1;align-items:center}
+ #titlePractice span{display:flex;align-items:center;flex-wrap:wrap;gap:5px 16px}
+ .title-screen .title-play strong{font-size:20px}
+ .title-screen .title-action small{line-height:1.24}
+ .title-screen .title-play .title-action{padding:10px}
+}
 @media (max-width: 380px) {
   .title-action:not(.title-action--primary) .title-arrow { display: none; }
   .title-career:has(#titleContinue:not([hidden])) { grid-template-columns: 1fr; }

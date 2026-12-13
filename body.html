@@ -1,12 +1,12 @@
 <section id="titleScreen" class="title-screen" role="main" aria-labelledby="titleGameName">
   <div class="title-screen-art" aria-hidden="true">
-    <img src="assets/call-sheet-tunnel.webp" width="1672" height="941" alt="" fetchpriority="high">
+    <img src="assets/saturday.webp" width="1672" height="941" alt="" fetchpriority="high">
   </div>
   <div class="title-screen-content">
     <header class="title-brand">
-      <p class="title-genre"><span class="title-route" aria-hidden="true"></span>College football card battler</p>
+      <p class="title-genre"><span class="title-route" aria-hidden="true"></span>College football &nbsp; / &nbsp; Game day</p>
       <h1 id="titleGameName">Call <span>Sheet</span></h1>
-      <p class="title-intro">Build a playbook around your roster, read the defense, and call the game one snap at a time.</p>
+      <p class="title-intro">Coach a college team one card at a time.</p>
     </header>
 
     <div class="title-menu-shell">
@@ -16,15 +16,18 @@
             <span><strong>Continue Dynasty</strong><small id="titleContinueMeta"></small></span><i class="title-arrow" aria-hidden="true"></i>
           </button>
           <button id="titleNew" class="title-action title-action--primary" type="button">
-            <span><strong>New Dynasty</strong><small>Recruit a roster and build your program.</small></span><i class="title-arrow" aria-hidden="true"></i>
+            <span><strong>New Dynasty</strong><small>Pick a school, recruit players and coach each season.</small></span><i class="title-arrow" aria-hidden="true"></i>
           </button>
         </div>
         <div class="title-play">
           <button id="titleQuickBattle" class="title-action" type="button" aria-haspopup="dialog" data-quick-battle>
-            <span><strong>Quick Battle</strong><small>Pick a team and play.</small></span><i class="title-arrow" aria-hidden="true"></i>
+            <span><strong>Quick Battle</strong><small>Play an eight-team league.</small></span><i class="title-arrow" aria-hidden="true"></i>
           </button>
           <button id="titleDriveChallenges" class="title-action" type="button" aria-haspopup="dialog" data-drive-challenges>
-            <span><strong>Drive Challenges</strong><small>Coach one or three drives.</small></span><i class="title-arrow" aria-hidden="true"></i>
+            <span><strong>Drive Challenges</strong><small>One drive or three.</small></span><i class="title-arrow" aria-hidden="true"></i>
+          </button>
+          <button id="titlePractice" class="title-action" type="button" aria-haspopup="dialog" data-quick-battle data-practice>
+            <span><strong>Practice Field</strong><small>Learn with short drills.</small></span><i class="title-arrow" aria-hidden="true"></i>
           </button>
         </div>
         <div class="title-utilities">
@@ -240,7 +243,7 @@
 
     <section id="roster" class="panel tab stacked-table">
       <div class="section-head has-art"><img class="dl-art dl-art-head" src="assets/awards/roster-jersey.webp" alt="" aria-hidden="true" width="256" height="256">
-        <div><h2>Roster</h2><div class="muted">Grades are your staff&#39;s estimates. The bar shows how sure they are.</div></div>
+        <div><h2>Roster</h2><div class="muted"><span class="roster-classic-note">Grades are your staff&#39;s estimates. The bar shows how sure they are.</span><span class="roster-cards-note">Starters show their game day role. Select a player to see ratings and development.</span></div></div>
         <select id="positionFilter" aria-label="Filter roster by position"><option value="ALL">All positions</option></select>
       </div>
       <div class="table-wrap"><table><thead><tr>

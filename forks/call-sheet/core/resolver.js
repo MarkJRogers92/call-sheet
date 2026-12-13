@@ -94,11 +94,11 @@ function tacticBlocked(tac,play,offLineup){
   return null;
 }
 
-// A limited second primary read, using the same play identity and result table.
+// A limited second primary read, preserving card identity and using the printed route’s result table.
 const TARGETS={deep_cross:['Z','TE'],quick_slant:['SLOT','X']};
 function targetOptions(play,off){
   if(!play||play.signature)return [];
-  const roles=TARGETS[rootPlay(play)];
+  const roles=play.secondRead?[play.target,play.secondRead.role]:TARGETS[rootPlay(play)];
   if(!roles||play.target!==roles[0]||!roles.every(r=>off[r]))return [];
   return roles.map(role=>{
     const p=off[role];
@@ -116,6 +116,10 @@ function targetedPlay(play,target,off){
     if(!d.off.includes(play.target))continue;
     duels[key]={...d,off:d.off.map(role=>role===play.target?target:role),
       def:d.release||d.separation?[option.defRole]:d.def};
+  }
+  if(play.secondRead){
+    duels.K={...duels.K,label:play.secondRead.label};
+    return{...play,target,duels,results:play.secondRead.results};
   }
   return{...play,target,duels};
 }
@@ -207,7 +211,7 @@ function buildSnap(ctx){
     if(dt.has('press')&&d.release){add(-1,'Press');flags.press=true}
     if(dt.has('identify_protection')&&d.protect&&call.pressure>0)add(-1,'Aimed pressure');
     // Generic card effects (new tactics, signature cards, calls with duel mods). Each names which duels it touches.
-    const hits=e=>whenOn(e.when)&&(e.duel==null||e.duel===key)&&(!e.flag||(e.flag==='run'?play.family==='run':e.flag==='pass'?!!play.pass:e.flag==='countered'?(call.counters||[]).includes(play.family):e.flag==='versatile'?d.off.some(r=>(off[r]?.traits?.versatility??0)>=80):!!d[e.flag]))&&(!e.role||d.off.includes(e.role)||d.def.includes(e.role));
+    const hits=e=>whenOn(e.when)&&(!e.target||e.target===play.target)&&(e.duel==null||e.duel===key)&&(!e.flag||(e.flag==='run'?play.family==='run':e.flag==='pass'?!!play.pass:e.flag==='countered'?(call.counters||[]).includes(play.family):e.flag==='versatile'?d.off.some(r=>(off[r]?.traits?.versatility??0)>=80):!!d[e.flag]))&&(!e.role||d.off.includes(e.role)||d.def.includes(e.role));
     // Card-specific matchup is separate from a player's passive ability. Counters win ties.
     let facts;
     const matchup=(card,sign)=>{

@@ -335,7 +335,7 @@ async function setFormation(st,ms=380,e=null){
 function conceptTracks(e,play,starts,dir,endX){
   if(!play||e.kind==='sack'||e.kind==='scramble')return {};
   const concept=play.evolvedFrom||play.upgradeOf||play.id;
-  if(!['outside_zone','pa_boot','rpo_bubble'].includes(concept))return {};
+  if(!['outside_zone','pa_boot','rpo_bubble'].includes(concept)&&!D.DIAGRAMS?.tracks?.[concept])return {};
   const tracks={},qb=starts['o:QB'],actual=e.participants||{};
   for(const route of window.SliceCards.pairRoutes(play)){
     const role=route.receiver?(e.primaryTarget||play.target):route.role,key='o:'+role,start=starts[key];
@@ -1204,6 +1204,7 @@ function quickSheetHTML(view,detailsOpen){
   return `<div class="quick-scroll"><div class="quick-board">
     <div class="quick-heading"><span class="eyebrow">${b?.guidedDrive?.active?'Guided drive · ':view.ownDrive?'Your drive · ':''}${req.role==='off'?'Offense':'Defense'} · ${opt.command} command left</span>${opener?`<small>Scripted: ${esc(opener.card.name)}</small>`:''}</div>
     ${req.role==='off'&&req.situation?.down===3&&req.situation.period<=4&&typeof twoDownButton==='function'?twoDownButton():''}
+    ${b?.gauntlet?`<p class="challenge-objective">${esc(B.SATURDAY_GAUNTLET.stages[b.gauntlet.stage].name)} · ${b.gauntlet.goal==='stop'?'Keep them out of the end zone.':'Score a touchdown.'}</p>`:''}
     ${b?.challenge?`<p class="challenge-objective">${esc(challengeLabel())}${b.challengeLook?' · '+esc(activeChallenge.alternate?.name||''):''} · ${esc(activeChallenge.objective)}</p>${challengeRunNote()}`:''}
     ${view.quickBarHTML||''}
     <div class="quick-read-strip"><p id="quickClue">${esc(view.clue)}</p>${chipsHTML}</div>
@@ -1217,7 +1218,7 @@ function quickSheetHTML(view,detailsOpen){
     <div class="quick-footer">
       <div class="quick-receipt"><strong>${selected?esc(selected.card.name):'Select a call'}</strong>${tactics.length?`<small>${tactics.map(esc).join(' + ')}</small>`:''}${comboReceiptHTML(combo,opt.command,cost)}</div>
       ${callForecastHTML(true,estimate)}
-      <div class="quick-actions"><button type="button" class="auto" id="autoBtn" title="Let staff call this snap">Staff call</button><button type="button" class="snap" id="snapBtn" ${!selected||selected.blocked||blockedSelection(selected)||cost>opt.command?'disabled':''}>${selected?`Snap · ${cost} CMD`:'Snap'}</button></div>
+      <div class="quick-actions"><button type="button" class="auto" data-snap-hint aria-haspopup="dialog">Hint</button><button type="button" class="auto" id="autoBtn" title="Let staff call this snap">Staff call</button><button type="button" class="snap" id="snapBtn" ${!selected||selected.blocked||blockedSelection(selected)||cost>opt.command?'disabled':''}>${selected?`Snap · ${cost} CMD`:'Snap'}</button></div>
       ${err?`<div role="status" class="quick-error">${esc(err)}</div>`:''}
     </div>`;
 }
@@ -1227,6 +1228,50 @@ function scoutFacts(tactic){
   const look=req.role==='off'?req.look:req.offLook;
   return (fields[tactic.id]||tactic.card.reveal||[]).filter(id=>look?.[id]&&!look[id].confirmed);
 }
+// No request to the simulation. Rank the same legal options and rounded ranges
+// displayed on the quick sheet, including any choices the player has already made.
+function callAdvice(view,request){
+  const {down,distance}=request.situation,defense=request.role==='def';
+  const candidates=view.choices.filter(c=>c.forecast&&c.id!=='spike'&&!D.PLAYS[c.id]?.quickKick);
+  if(!candidates.length)return null;
+  const odds=down>=3||candidates[0].forecast.goal==='touchdown';
+  const mid=pair=>(pair[0]+pair[1])/2;
+  const command=id=>request.options.plays.find(p=>p.id===id)?.cost||0;
+  const value=c=>(defense?-1:1)*mid(c.forecast[odds?'first':'yards']);
+  const [first,other]=candidates.sort((x,y)=>value(y)-value(x)||command(x.id)-command(y.id));
+  const metric=odds?(first.forecast.goal==='touchdown'?'touchdown chance':'conversion chance'):'yards';
+  const objective=defense?'Limit their '+metric:odds?'Maximize your '+metric:'Gain yards on an early down';
+  const describe=c=>{
+    const stats=forecastNumbers(c.forecast);
+    return odds?stats.first+'%':stats.yards+' yd';
+  };
+  const comparison=other?`${first.label} projects ${describe(first)}, compared with ${describe(other)} for ${other.label}.`:`${first.label} projects ${describe(first)}.`;
+  const close=other&&Math.abs(value(first)-value(other))<(odds?4:1);
+  return{first,objective,comparison,context:`${distance} yd to go · ${request.options.command} Command left`,
+    note:close?'These estimates are close. Consider the cheaper call or the matchup you trust.':'The ranges are scouting estimates. Check the clock and score before snapping.'};
+}
+function showSnapHint(){
+  if(busy||req?.kind!=='snap'||$('#snapHint'))return;
+  const view=B.snapDecisions(b,req,{...sel,read:readMode},DYN?.scouting?.confidence),a=callAdvice(view,req);
+  const d=document.createElement('dialog');d.id='snapHint';d.setAttribute('aria-labelledby','hintTitle');
+  d.innerHTML=`<form method="dialog"><button class="tbtn" autofocus>Close</button></form><small>${req.role==='def'?'Defense · lower is better':'Offense · higher is better'}</small>
+    <h2 id="hintTitle">${esc(a?.objective||'Check your remaining calls')}</h2>
+    ${a?`<p>${esc(a.context)}</p><strong>${esc(a.first.label)}</strong><p>${esc(a.comparison)} ${esc(a.note)}</p><p>${esc(a.first.detail)}</p>`:`<p>${esc(view.clue)} No comparable yardage estimates. Check the full sheet or let the staff take this snap.</p>`}
+    <p class="hint-rule">CMD pays for calls and tactics until the next set of downs. Pick a card to inspect it. Only Snap or Staff call runs the play.</p>
+    ${a?`<button type="button" id="hintPreview">Preview ${esc(a.first.label)}</button>`:''}`;
+  document.body.append(d);
+  d.onclose=()=>d.remove();
+  const preview=d.querySelector('#hintPreview');
+  if(preview)preview.onclick=()=>{
+    d.close();if(busy)return;
+    if(sel.play!==a.first.id)choosePlay(a.first.id);
+    renderHand();
+    const card=[...document.querySelectorAll('[data-quick-call]')].find(el=>el.dataset.quickCall===a.first.id);
+    (card||$('#snapBtn'))?.focus();
+  };
+  d.showModal();
+}
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-snap-hint]'))showSnapHint()});
 function renderQuickHand(h){
   const l=req.look||{},o=req.options,chips=[];
   if(req.role==='off'){
@@ -1349,7 +1394,7 @@ function renderHand(){
   const over=cost>o.command,why=play&&(play.blocked||blockedSelection(play));
   const comboReceipt=comboReceiptHTML(combo,o.command,cost);
   cmd.innerHTML=`${play?`<strong class="call-receipt">${esc(play.card.name)}${sel.tac.length?' + '+sel.tac.map(slot=>esc(o.tactics.find(t=>t.slot===slot)?.card.name)).join(', '):''}${comboReceipt}</strong>`:''}${personnelSelect('data-cmd-personnel')}${assignmentHTML()}${role==='off'&&req.situation?.down===3&&req.situation.period<=4?twoDownButton():''}<div class="coins" aria-label="${o.command} Command left">${coins}</div><div class="cmdl">${o.command} COMMAND · THIS SERIES</div>
-    ${callForecastHTML()}${redrawButton()}${comboPayoffButton()}<button class="snap" id="snapBtn" ${!play||over||why?'disabled':''}>SNAP IT${play?` · ${cost}`:''}</button><button class="auto" id="autoBtn">Coordinator, call it</button>${redrawText()?`<p class="call-notice">${esc(redrawText())}</p>`:''}`;
+    ${callForecastHTML()}${redrawButton()}${comboPayoffButton()}<button class="snap" id="snapBtn" ${!play||over||why?'disabled':''}>SNAP IT${play?` · ${cost}`:''}</button><button class="auto" data-snap-hint aria-haspopup="dialog">Hint</button><button class="auto" id="autoBtn">Coordinator, call it</button>${redrawText()?`<p class="call-notice">${esc(redrawText())}</p>`:''}`;
   const fanT=document.createElement('div');fanT.className='fan';fanT.style.position='relative';fanT.innerHTML='<span class="fanlab">TACTICS</span>';
   o.tactics.forEach((t,i)=>{
     const why=tacticBlock(t,play),selected=sel.tac.includes(t.slot);
@@ -2620,20 +2665,34 @@ function finishGauntletDrive(result){
   $('#gNewSeed').onclick=()=>startGauntletRun(null,Math.random().toString(36).slice(2,8).toUpperCase());
   $('#challengeMenu').onclick=()=>{gauntletRun=null;challengeMenu()};
 }
+function practiceField(){
+  window.CallSheet.practice.open($('#modal'),()=>{
+    const host=quickBattleFrame&&frameData.practice==='true'&&window.frameElement.closest('dialog');
+    if(host){host.close();return}
+    title();
+    $('#practiceField').focus();
+  });
+}
 function title(){
   const m=$('#modal'),pb=save.playbook,st=save.settings;
   const opt=(k,v,l)=>`<button class="opt ${st[k]===v?'on':''}" data-k="${k}" data-v="${v}">${l}</button>`;
   const picker=!save.team;
-  m.innerHTML=`<div class="mwrap"><p class="big gold">${quickBattleFrame?'QUICK BATTLE':'CALL SHEET'}</p><button class="tbtn" id="driveChallenges">Drive Challenges</button><p class="statline">${picker?'CHOOSE YOUR PROGRAM':`${esc(specOf(save.team).name)} · SEASON <b>${save.world.season}</b> · WEEK <b>${save.world.week%save.world.order.length+1}</b> · RECORD <b>${pb.record.w}-${pb.record.l}</b> · PACKS <b>${pb.packsOpened}</b>`}</p>
-    ${picker?`<div class="teams">${Object.entries(W.SPECS).map(([k,p])=>`<button class="tcard" data-team="${k}"><div class="tn">${esc(p.name)}</div><div class="ts" style="background:linear-gradient(90deg,${p.colors[0]},${p.colors[1]})"></div><div class="mini">${esc(identity(p))}<br>Coordinator ${esc(p.coach)}</div></button>`).join('')}</div>`
+  m.innerHTML=`<div class="mwrap qb-menu"><p class="big gold">${quickBattleFrame?'QUICK BATTLE':'CALL SHEET'}</p><button class="tbtn" id="practiceField">Practice Field</button> <button class="tbtn" id="driveChallenges">Drive Challenges</button><p class="statline">${picker?'CHOOSE YOUR PROGRAM':`${esc(specOf(save.team).name)} · SEASON <b>${save.world.season}</b> · WEEK <b>${save.world.week%save.world.order.length+1}</b> · RECORD <b>${pb.record.w}-${pb.record.l}</b> · PACKS <b>${pb.packsOpened}</b>`}</p>
+    ${picker?`<div class="teams">${Object.entries(W.SPECS).map(([k,p])=>`<button class="tcard" data-team="${k}" style="--uniform:${p.colors[0]};--stripe:${p.colors[1]}">
+      <svg aria-hidden="true" viewBox="0 0 76 54"><path d="M6 36Q3 7 29 4Q53 1 60 26L43 28L45 41L32 48L11 41Z" fill="var(--uniform)" stroke="#f4ecd7" stroke-width="1.6"/>
+      <path d="M18 9Q36 1 49 26M8 31L30 39" stroke="var(--stripe)" stroke-width="4" fill="none"/>
+      <path d="M40 33L66 29L69 47L47 47L32 33M46 40L67 38M59 31L60 46" fill="none" stroke="#e3e6de" stroke-width="2.1" stroke-linejoin="round"/>
+      <text x="23" y="29" font-size="19" font-family="var(--cond)" fill="white" font-weight="800" text-anchor="middle">${esc(p.name[0])}</text></svg><div class="tn">${esc(p.name)}</div>
+      <div class="mini">${esc(identity(p))}<br>Coach ${esc(p.coach)}</div></button>`).join('')}</div>`
       :`<div class="box" style="text-align:left;margin:14px auto;max-width:720px"><h3>The league</h3>${standingsHTML()}<div class="mini" style="margin-top:6px">Tap a program to scout its playbook. AI programs open packs, cut cards and evolve plays every week too.</div></div>`}
     <div class="opts">${opt('mode','key','Key moments')}${opt('mode','snap','Every snap')}</div>
     <div class="opts">${opt('control','offense','Coach offense')}${opt('control','both','Coach both sides')}</div>
     ${st.mode==='key'?`<details class="headset-options"><summary>Key Moments headset</summary>${headsetInputs()}</details>`:''}
     <div>${save.team?`<button class="btn go" id="play">${save.activeBattle?'RESUME GAME':save.world?.offseason?'SEASON FINALE →':`PLAY · vs ${esc(specOf(oppId()).name)}`}</button><button class="btn" id="rost">ROSTER</button><button class="btn" id="pbv" ${save.activeBattle?'disabled title="Finish the current game before editing"':''}>BUILD DECK</button><button class="btn" id="reset">NEW DYNASTY</button>`:''}</div>
     ${err?`<p class="mini" role="status" style="color:var(--lose);margin-top:10px">${esc(err)}</p>`:''}
-    <p class="mini" style="margin-top:14px">Progress stays in this browser only.</p></div>`;
+    <p class="mini" style="margin-top:14px">${st.mode==='key'?'Staff play between the moments you coach.':'You call every snap on the side you control.'} Progress saves in this browser.</p></div>`;
   m.classList.add('on');
+  $('#practiceField').onclick=practiceField;
   $('#driveChallenges').onclick=challengeMenu;
   m.querySelectorAll('[data-team]').forEach(el=>el.onclick=()=>{S.init();save.team=el.dataset.team;save.playbook=P.newPlaybook();save.combos=[];save.games=0;save.world=W.newWorld(save.team,`w${Date.now()%1e6}`);writeSave();S.chime();title()});
   m.querySelectorAll('[data-prog]').forEach(el=>el.onclick=()=>{S.tick(6);playbookView(save.world.programs[el.dataset.prog].playbook,specOf(el.dataset.prog).name,el.dataset.prog)});
@@ -2821,6 +2880,8 @@ FX.speed=save.settings.fast?.45:1;S.on=save.settings.sound!==false;FX.setMotion(
 PT.mount($('#fx'));
 // Test hook: lets automated checks drive the slice without pixel hunting.
 window.__slice={resumeBattle,seasonEndScreen,signingDayScreen,rosterView,howToPlay,get b(){return b},get req(){return req},get busy(){return busy},save:()=>save,go,startGame,title,evolutionScreen,leagueScreen,breakoutScreen,setWeather,scoutingReport};
-if(challengeFrame||(!DYN&&new URLSearchParams(window.location?.search||'').get('mode')==='challenges'))challengeMenu();
+const launchMode=!DYN&&new URLSearchParams(window.location?.search||'').get('mode');
+if(challengeFrame||launchMode==='challenges')challengeMenu();
+else if(launchMode==='practice'||(quickBattleFrame&&frameData.practice==='true'))practiceField();
 else if(DYN)dynastyStart();else title();
 })();

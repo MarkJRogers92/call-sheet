@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.44.0 — Saturday school
+
+- New illustrated title, program and game screens, faster weekly navigation and help for the page you are on.
+- Play six practice situations, ask for an explanation before a snap, or try eight new offense and defense cards.
+- Use weekly practice to learn a specialty play or improve an existing call. Preview a deck change before you save.
+- Find position needs and close races, compare roster roles, and choose when to spend your head coach’s follow-up. Campus visits now check the right priorities.
+
 ## v0.43.2 — Postseason simulation fix
 
 - Card games finish when a team has no available quarterback. Team totals still record passes and sacks, with individual statistics credited to players who took the snap.

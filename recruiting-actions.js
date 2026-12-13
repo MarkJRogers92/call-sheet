@@ -8,8 +8,9 @@
 // existing recruitPitch / advanceRecruiting / scheduleVisit functions) and adds the desk UI.
 function makeRecruitingActionSystem(env){
  'use strict';
- const COSTS={call:2,pitch:3,offer:2,visit:5,inhome:8,keep:2};
- const LABELS={call:'Call',pitch:'Pitch',offer:'Offer',visit:'Campus Visit',inhome:'In-Home Visit',keep:'Check-in'};
+ const COSTS={call:2,pitch:3,offer:2,visit:5,inhome:8,keep:2,followup:4};
+ const LABELS={call:'Call',pitch:'Pitch',offer:'Offer',visit:'Campus Visit',inhome:'In-Home Visit',keep:'Check-in',followup:'Head coach follow-up'};
+ const FOLLOW_UP={boost:6,interest:3,relationship:4};
  // Calibrated against full seasons: a board that is only called and offered when ripe lands about what
  // passive targeting used to, an idle board lands a little less, and a board worked with pitches and
  // in-homes on the winnable targets lands clearly more. Calls and pitches shrink inside a single week
@@ -74,7 +75,11 @@ function makeRecruitingActionSystem(env){
  // Counters that only mean something inside one week.
  function weekState(rec){
   const wk=universe().week;
-  if(!rec.week||rec.week.week!==wk)rec.week={week:wk,calls:0,pitches:{},pitchCount:0,hours:0};
+  if(!rec.week||rec.week.week!==wk){
+   // A busy week can roll the previous conversation out of the ten-entry history.
+   if(rec.week?.calls||rec.week?.pitchCount||rec.week?.inHome)rec.priorConversation=rec.week.week;
+   rec.week={week:wk,calls:0,pitches:{},pitchCount:0,hours:0};
+  }
   return rec.week;
  }
  function workedThisWeek(r,t){const rec=record(r,t,false);return rec.lastWorkedWeek===universe().week}
@@ -93,17 +98,17 @@ function makeRecruitingActionSystem(env){
  const WEEKEND_CAP=3,PAIR_PITCH=2,RIVALRY_PITCH=2;
  const VISIT_FOCUSES=[
   {id:'balanced',label:'Full campus tour',topics:[]},
-  {id:'early_role',label:'Early playing time',topics:['playing_time']},
-  {id:'scheme_fit',label:'Scheme & pro film',topics:['scheme','nfl']},
-  {id:'campus_nil',label:'Campus & NIL table',topics:['campus','nil']}
+  {id:'early_role',label:'Early playing time',topics:['Early Role']},
+  {id:'scheme_fit',label:'Scheme & development',topics:['Scheme Fit','Development']},
+  {id:'campus_nil',label:'Campus & NIL',topics:['Campus Life','NIL']}
  ];
  function visitFocusInfo(id){return VISIT_FOCUSES.find(f=>f.id===id)||VISIT_FOCUSES[0]}
  function visitFocusFit(t,r,focusId){
   const focus=visitFocusInfo(focusId);
   if(!focus.topics.length)return{...focus,bonus:0,tag:'Steady'};
-  const known=new Set(intel(r,t).known);
+  const {primary,secondary}=intel(r,t);
   const avgStrength=focus.topics.reduce((s,topic)=>s+topicStrength(t,r,topic),0)/focus.topics.length;
-  const matchBoost=focus.topics.some(topic=>known.has(topic))?6:0;
+  const matchBoost=focus.topics.some(topic=>topic===primary||topic===secondary)?6:0;
   const score=avgStrength+matchBoost;
   if(score>=68)return{...focus,bonus:1.5,tag:'Strong fit'};
   if(score>=52)return{...focus,bonus:0.6,tag:'Solid'};
@@ -280,6 +285,55 @@ function makeRecruitingActionSystem(env){
   const i=intel(r,t);return i.dealbreaker&&i.dealbreaker.topic&&!i.dealbreaker.met?i.dealbreaker:null;
  }
 
+ // The head coach can personally follow up once per prospect and once per week.
+ // Staff may make the introductions. Booking a future visit does not count as meeting him.
+ function coachSlot(t){
+  const w=t?.recruitingWeek,u=universe();
+  return w?.year===u.year&&w.week===u.week?w.followUp:null;
+ }
+ function followUpReason(r,t,rec){
+  const u=universe(),w=u.week;
+  if(rec.followUp)return 'The head coach already followed up with him this season.';
+  if(w>=LAST_WEEK)return 'The final recruiting update is over.';
+  if(!r.targeted)return 'Add him to your board first.';
+  const block=knownBlock(r,t);
+  if(block)return `Your program must meet his ${block.topic} requirement first.`;
+  const slot=coachSlot(t);
+  if(slot)return `The head coach spent this week’s follow-up on ${slot.name}.`;
+  const receipt=rec.visitWeekend?.receipt;
+  const hosted=receipt?.attended&&receipt.week<=w&&receipt.week>=w-1;
+  const recent=week=>Number.isInteger(week)&&week<w&&week>=w-2;
+  const conversation=h=>['call','pitch','inhome'].includes(h.kind);
+  // Earlier saves only have the rolling ten-action history.
+  const talked=recent(rec.priorConversation)||rec.history.some(h=>recent(h.week)&&conversation(h));
+  if(u.phase!=='regular'||w<1||(!hosted&&!talked)){
+   if(w===LAST_WEEK-1)return 'No recent conversation or campus visit. This is the final week.';
+   if(!rec.offered)return 'Make a scholarship offer and talk with him to set up a follow-up next week.';
+   if(rec.history.some(h=>h.week===w&&conversation(h)))return 'You made contact. You can follow up in either of the next two weeks.';
+   return 'Call or pitch this week to unlock a follow-up for the next two weeks. A completed priority visit also qualifies.';
+  }
+  if(!rec.offered)return 'Make a scholarship offer first.';
+  return null;
+ }
+ function closingBoost(r,rec){
+  const saved=rec?.followUp,u=universe();
+  if(saved?.plan!=='close'||!rec.offered||!r.targeted||r.committed||funnelState(r)?.cut)return 0;
+  // The engine increments the week BEFORE ranking the programs. Expire after that ranking.
+  return u.week===saved.week||(u.week===saved.week+1&&funnelState(r)?.lastWeek!==u.week)?FOLLOW_UP.boost:0;
+ }
+ function trustGains(r,t){
+  const interest=r.interest||0,relationship=r.relationship||0;
+  const territory=env.territoryBonus?.(r,t)||0;
+  return{dI:Math.min(100,Math.round(interest+FOLLOW_UP.interest+territory))-interest,
+   dR:Math.min(100,relationship+FOLLOW_UP.relationship)-relationship};
+ }
+ // Public board/desk preview. Use perform(r,t,'followup',{plan:'close'|'trust'}) to spend.
+ function followUp(r,t){
+  const check=availability(r,t,'followup'),rec=r&&t?record(r,t,false):null,saved=rec?.followUp;
+  return{ok:check.ok,reason:check.reason||null,cost:COSTS.followup,used:!!saved,spentOn:coachSlot(t)?.name||null,
+   active:!!closingBoost(r,rec),boost:FOLLOW_UP.boost,trust:check.ok?trustGains(r,t):null,receipt:saved?{...saved}:null};
+ }
+
  // ---------- availability / perform ----------
  function narrowingAdvice(r,t){
   const none=text=>({kind:null,text});
@@ -311,6 +365,12 @@ function makeRecruitingActionSystem(env){
   if(env.recruitBlocked&&env.recruitBlocked(t,r))return{ok:false,reason:`${r.name} will not consider ${t.name} again.`};
   const rec=record(r,t,false),left=hoursLeft(t);
   let cost=COSTS[kind],visitDate=null;
+  if(kind==='followup'){
+   const reason=followUpReason(r,t,rec);
+   if(reason)return{ok:false,reason};
+   if(opts.plan!=null&&!['close','trust'].includes(opts.plan))return{ok:false,reason:'Choose a closing pitch or build trust.'};
+   if(opts.plan==='trust'&&r.interest>=100&&r.relationship>=100)return{ok:false,reason:'Interest and relationship are already at 100.'};
+  }
   if(kind==='offer'){
    if(rec.offered)return{ok:false,reason:'A scholarship offer is already out.'};
    const limit=offerLimit(t),out=offersOut(u.recruits,t);
@@ -343,6 +403,7 @@ function makeRecruitingActionSystem(env){
  function pushHistory(rec,row){rec.history.push(row);if(rec.history.length>10)rec.history.splice(0,rec.history.length-10)}
  function perform(r,t,kind,opts={}){
   const check=availability(r,t,kind,opts);if(!check.ok)return check;
+  if(kind==='followup'&&!opts.plan)return{ok:false,reason:'Choose a closing pitch or build trust.'};
   const u=universe();
   if(kind==='visit'&&check.visitDate&&!check.cost){
    env.scheduleVisit(r,check.visitDate.week);
@@ -364,7 +425,14 @@ function makeRecruitingActionSystem(env){
   }else if(kind==='offer'){
    rec.offered=true;rec.offerWeek=u.week;dI=OFFER.interest;dR=OFFER.relationship;note='Scholarship offer is out.';
   }else if(kind==='inhome'){
-   rec.inHome=true;dI=INHOME.interest;dR=INHOME.relationship;note='The family hosted your staff.';
+   rec.inHome=true;wk.inHome=true;dI=INHOME.interest;dR=INHOME.relationship;note='The family hosted your staff.';
+  }else if(kind==='followup'){
+   if(opts.plan==='close'){
+    topic='Closing pitch';note=`+${FOLLOW_UP.boost} pitch through the next recruiting update.`;
+   }else{
+    topic='Build trust';({dI,dR}=trustGains(r,t));
+   }
+   rec.followUp={week:u.week,plan:opts.plan,dI,dR};
   }else if(kind==='visit'){
    env.scheduleVisit(r,check.visitDate?.week);dR=2;note=`Visit set for week ${r.visitWeek}.`;
    if(check.visitDate)syncScheduledVisit(t,r,opts.focus);else rec.visitedScheduled=true;
@@ -372,11 +440,12 @@ function makeRecruitingActionSystem(env){
    rec.keptWeek=u.week;dR=KEEP.relationship;note='He knows you are still in his corner.';
   }
   // Staff assignments: a contact that gains interest gains more in the territory of a strong recruiter.
-  const territory=dI>0&&env.territoryBonus?env.territoryBonus(r,t)||0:0;
+  const territory=kind!=='followup'&&dI>0&&env.territoryBonus?env.territoryBonus(r,t)||0:0;
   if(territory){dI+=territory;note=`${note?note+' ':''}Territory bonus from your ${r.homeRegion} recruiter.`}
   if(dI)r.interest=clamp(Math.round((r.interest||0)+dI),1,100);
   if(dR){r.relationship=clamp((r.relationship||0)+dR,0,100);if(dR>0&&env.growRecruiterRelationship)env.growRecruiterRelationship(r,t,dR)}
   const week=ensureWeek(t);week.spent+=check.cost;
+  if(kind==='followup')week.followUp={id:r.id,name:r.name};
   rec.lastWorkedWeek=u.week;wk.hours+=check.cost;rec.hours=(rec.hours||0)+check.cost;
   const reveals=learn(rec,r,kind,topic);
   const answered=answerRivals(r,kind);
@@ -425,7 +494,7 @@ function makeRecruitingActionSystem(env){
  // An unmet dealbreaker drags it down for as long as it stands.
  function pitchBoost(r,t){
   const x=r?.recruitingActions?.[String(t?.id)];if(!x||x.season!==universe().year)return 0;
-  return(x.offered?OFFER.boost:0)+(x.inHome?INHOME.boost:0)+(dealbreakerUnmet(r,t)?DEALBREAKER_PITCH:0);
+  return(x.offered?OFFER.boost:0)+(x.inHome?INHOME.boost:0)+closingBoost(r,x)+(dealbreakerUnmet(r,t)?DEALBREAKER_PITCH:0);
  }
 
  // ---------- rival reactions ----------
@@ -580,12 +649,12 @@ function makeRecruitingActionSystem(env){
    if(r.committed)continue;
    const had=funnelState(r)?.cut,f=ensureFunnel(r);
    if(f.lastWeek===w)continue;
-   f.lastWeek=w;
    // A reopened recruitment gets a fresh list and at least one week to hear from schools. Do not
    // undo the engine's decommitment by recommitting him in the same advance.
    const justReopened=(u.decommitLog||[]).some(e=>e.id===r.id&&e.year===u.year&&e.week===w&&!e.to);
-   if(f.decided||justReopened){f.decided=null;f.top5=null;f.top3=null;f.cut=null;f.announcement=null;f.signingDay=false;f.reopenedWeek=w;continue}
+   if(f.decided||justReopened){f.lastWeek=w;f.decided=null;f.top5=null;f.top3=null;f.cut=null;f.announcement=null;f.signingDay=false;f.reopenedWeek=w;continue}
    const profile=timelineProfile(r),ranked=standings(r,t),read=timingRead(r,t,f,ranked,profile);
+   f.lastWeek=w;
    f.readiness=read.readiness;if(read.visitDone)f.visitCompleted=true;f.context=read.pendingVisit?'visit':read.gap<8?'competition':profile.patient?'patient':'fit';
    applyCuts(r,t,f,ranked,profile);
    if(r.targeted&&!had&&f.cut&&f.cut.week===w)out.cut.push(r);
@@ -799,7 +868,7 @@ function makeRecruitingActionSystem(env){
  }
 
  return{COSTS,LABELS,INHOME,OFFER,WEEKEND_CAP,VISIT_FOCUSES,visitFocusFit,syncScheduledVisit,visitWeekend,visitWeekendOwner:weekendOwner,visitDates,prepareWeekend,weekendPitch,finishWeekend,cancelWeekend,
-  hoursBudgetFor,weekInfo,ensureWeek,hoursLeft,isActive,record,weekState,workedThisWeek,
+  hoursBudgetFor,weekInfo,ensureWeek,hoursLeft,isActive,record,weekState,workedThisWeek,followUp,
   offerLimit,offersOut,hasOffer,topicStrength,motivesFor,dealbreakerUnmet,intel,knownBlock,pitchProjection,pitchOptions,narrowingAdvice,availability,perform,withdrawOffer,
   effort,previewEffort,effortFromSince,weeksSinceWorked,mayCommit,pitchBoost,status,workload,staffPlan,isAuto,setAuto,funnelOn,funnelState,funnelStatus,narrowingWithoutYou,runFunnel,holds,decisionsDue,keepBoost,noteWeek,newsItems,deskSummary,rivalHeat,rivalPressure,addRivalEvent,generateRivals,answerRivals,rivalMoves,liveMoves,unansweredMoves,grandfather};
 }
@@ -998,11 +1067,12 @@ if(typeof module==='object'&&module.exports){
   const focusId=plan?.focus||'balanced';
   const focusOpts=recruitingActions.VISIT_FOCUSES.map(f=>{
    const fit=recruitingActions.visitFocusFit(t,r,f.id);
-   return `<option value="${f.id}" ${f.id===focusId?'selected':''}>${raEsc(f.label)} (${raEsc(fit.tag)})</option>`;
+   const delta=fit.bonus?` ${fit.bonus>0?'+':''}${fit.bonus}`:'';
+   return `<option value="${f.id}" ${f.id===focusId?'selected':''}>${raEsc(f.label)} (${raEsc(fit.tag)}${delta})</option>`;
   }).join('');
   const label=r.visitWeek?'Update priority visit':`Book priority visit · ${recruitingActions.COSTS.visit}h`;
   return `<details class="ra-weekend" ${plan&&!receipt?'open':''}><summary>Plan a recruiting weekend${hint}</summary>
-   <p>Host up to ${cap} priority recruits per home game. QB/WR and OL/RB pairings help both guests. Rivalry dates add atmosphere, but waiting gives other schools more time.</p>
+   <p>Host up to ${cap} per home game. A QB/WR or OL/RB pair gets +2 pitch each. Rivalries add +2. Focus estimates use current team strengths and known priorities.</p>
    <div class="ra-weekend-controls"><label>Home date
     <select data-ra-visit-date>${dates.map(d=>`<option value="${d.week}" ${d===initial?'selected':''} ${d.guests.length>=cap?'disabled':''}>Week ${d.week} vs ${raEsc(d.opponent)}${d.rival?' · rivalry':''} · ${d.guests.length}/${cap} other guests</option>`).join('')}</select></label>
     <label>Visit pitch focus
@@ -1078,6 +1148,26 @@ if(typeof module==='object'&&module.exports){
   const open=universe.week>=5;
   return`<section class="recruiting-desk ra-care" data-recruiting-desk="${raEsc(r.id)}"><div class="ra-head"><div><span class="eyebrow">COMMITMENT</span><strong>Committed to you · ${left} / ${w.budget} hours left</strong></div><div class="ra-chips">${chips}</div></div>${rivalHTML(r)}<div class="ra-actions"><button type="button" class="${a.ok&&live?'ra-answer':''}" data-ra-action="keep" data-ra-recruit="${raEsc(r.id)}" ${a.ok?'':`disabled title="${raEsc(a.reason)}"`}>Check in · ${recruitingActions.COSTS.keep}h</button></div><small class="muted">${open?'Flip season is on: rivals keep working on committed players. A check-in answers every move aimed at him and holds him for two weeks.':'Flip season opens in week 5; there is nothing to defend yet.'}</small></section>`;
  }
+ function followUpHTML(r,t,rec){
+  if(!recruitingActions.isActive()||recruitingActions.funnelState(r)?.cut||(!r.targeted&&!rec.followUp))return'';
+  const f=recruitingActions.followUp(r,t),receipt=f.receipt;
+  const gains=x=>[`+${x.dI} interest`,`+${x.dR} relationship`].join(' · ');
+  if(receipt){
+   const result=receipt.plan==='trust'?gains(receipt):f.active?`+${f.boost} pitch through the next update`:'Closing pitch ended';
+   return `<div class="ra-followup" role="status"><b>Head coach follow-up used</b> · ${raEsc(result)}</div>`;
+  }
+  if(!f.ok)return `<div class="ra-followup"><b>Head coach follow-up (${f.cost}h)</b> · ${raEsc(f.reason)}</div>`;
+  const common=`type="button" data-ra-action="followup" data-ra-recruit="${raEsc(r.id)}"`;
+  const full=!f.trust.dI&&!f.trust.dR;
+  return `<section class="ra-followup ra-followup-ready" aria-label="Head coach follow-up">
+   <b>Head coach follow-up · ${f.cost}h</b>
+   <small>Choose one recruit this week. You can follow up with him only once this season.</small>
+   <div class="ra-followup-choices">
+    <button ${common} data-ra-plan="close">Closing pitch<small>+${f.boost} pitch for the next update only</small></button>
+    <button ${common} data-ra-plan="trust" ${full?'disabled':''}>Build trust<small>${full?'Both already at 100':raEsc(gains(f.trust))}</small></button>
+   </div>
+  </section>`;
+ }
  function deskHTML(id){
   if(!universe?.teams)return'';
   const r=raRecruit(id),t=selected();if(!r||!t)return'';
@@ -1091,7 +1181,8 @@ if(typeof module==='object'&&module.exports){
   const rec=recruitingActions.record(r,t,false);
   const withdraw=rec.offered&&!r.committed?`<button type="button" class="ra-quiet" data-ra-action="withdraw" data-ra-recruit="${raEsc(r.id)}" title="Takes the offer back. He cools toward you.">Withdraw offer</button>`:'';
   const hist=recruitingActions.status(r,t).history.map(h=>`<span>W${h.week}: ${raEsc(h.kind==='withdraw'?'Offer withdrawn':recruitingActions.LABELS[h.kind]+(h.topic?' · '+h.topic:''))}${h.dI?` · ${h.dI>0?'+':''}${h.dI} interest`:''}</span>`).join('');
-  return`<section class="recruiting-desk" data-recruiting-desk="${raEsc(r.id)}"><div class="ra-head"><div><span class="eyebrow">RECRUITING DESK</span><strong>${left} / ${w.budget} hours left this week</strong></div><div class="ra-chips">${chipsHTML(r,t)}</div></div>${motivesHTML(r,t)}${funnelHTML(r,t)}${rivalHTML(r)}<div class="ra-actions">${btn('call','Call')}<span class="ra-pitch">${select}${btn('pitch','Pitch')}</span>${btn('offer','Offer')}${btn('visit','Visit')}${btn('inhome','In-Home')}${withdraw}</div>${weekendPlannerHTML(r,t)}${hist?`<div class="ra-history">${hist}</div>`:''}<small class="muted">Sell what he cares about, and only what you can back up: a weak topic costs you interest. He needs an offer before he can commit to you.</small><div class="ra-desk-staff">${staffControlsHTML(recruitingActions.workload(universe.recruits,t))}</div></section>`;
+  return`<section class="recruiting-desk" data-recruiting-desk="${raEsc(r.id)}"><div class="ra-head"><div><span class="eyebrow">RECRUITING DESK</span><strong>${left} / ${w.budget} hours left this week</strong></div><div class="ra-chips">${chipsHTML(r,t)}</div></div>${motivesHTML(r,t)}${funnelHTML(r,t)}${rivalHTML(r)}<div class="ra-actions">${btn('call','Call')}<span class="ra-pitch">${select}${btn('pitch','Pitch')}</span>${btn('offer','Offer')}${btn('visit','Visit')}${btn('inhome','In-Home')}${withdraw}</div>
+   ${followUpHTML(r,t,rec)}${weekendPlannerHTML(r,t)}${hist?`<div class="ra-history">${hist}</div>`:''}<small class="muted">A weak pitch can cost interest. He needs a scholarship offer to commit.</small><div class="ra-desk-staff">${staffControlsHTML(recruitingActions.workload(universe.recruits,t))}</div></section>`;
  }
  function announce(res,r){
   const t=selected();
@@ -1117,6 +1208,7 @@ if(typeof module==='object'&&module.exports){
      res=recruitingActions.perform(r,t,'visit',{visitWeek:week,focus});
     }
     else if(kind==='cancel-weekend')res=recruitingActions.cancelWeekend(r,t);
+    else if(kind==='followup')res=recruitingActions.perform(r,t,kind,{plan:b.dataset.raPlan});
     else{const topic=kind==='pitch'?(b.dataset.raTopicChoice||b.parentElement?.querySelector('select')?.value):undefined;res=recruitingActions.perform(r,t,kind,{topic})}
     if(res.ok)autosaveAfter('management');
     announce(res,r);

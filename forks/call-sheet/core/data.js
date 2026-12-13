@@ -633,11 +633,111 @@ Object.assign(TACTICS,{
 });
 Object.assign(RARITY,{spinner:'rare',buck_lateral:'rare',triple_option:'rare',split_veer:'common',shallow_cross:'common',curl_flat:'common',forty_six:'rare',zone_blitz:'common',two_way_star:'rare'});
 
+// Specialty calls can be earned in packs or practiced in Dynasty.
+const FIELD_CALLS={off:['guard_trap','texas_angle','mills_post','shovel_pass'],def:['palms','cone_x','double_a','peel_blitz']};
+Object.assign(PLAYS,{
+  guard_trap:{id:'guard_trap',side:'off',name:'Guard Trap',family:'run',cost:1,carrier:'RB',
+    text:'Pull a guard to trap a blitzing defender. A crowded line can jam the pull.',
+    matchups:[{when:'pressure',duel:'G',v:2,src:'The pulling guard trapped the rush'}],
+    duels:{
+      G:{label:'Trap the tackle',off:['LG','C'],ot:['speed','technique'],def:['DT3'],dt:['iq','power'],bias:1},
+      K:{label:'Cut off the guard',off:['RB','RG'],ot:['iq','technique'],def:['MIKE'],dt:['iq','speed'],bias:0},
+      F:{label:'Break the safety’s tackle',off:['RB'],ot:['power','speed'],def:['BOXS'],dt:['technique','power'],bias:0}},
+    results:{fail:[R(1,'run',[-2,1.2])],short:[R(1,'run',[2,1])],success:[R(1,'run',[5.5,1.6])],explosive:[R(1,'run',[12,4],{tail:.1})]}},
+  texas_angle:{id:'texas_angle',side:'off',name:'Texas Angle',family:'quick',cost:1,target:'RB',pass:true,
+    text:'The back fakes outside and cuts in. Make a linebacker chase in man. Zone defenders can sit on the cut.',
+    matchups:[{when:'man',duel:'G',v:1,src:'Swing fake cleared the release'},{when:'man',duel:'K',v:1,src:'Linebacker turned outside'},{when:'zone',duel:'K',v:-1,src:'Zone closed the inside window'}],
+    duels:{
+      G:{label:'Sell the swing',off:['RB'],ot:['speed','versatility'],def:['WILL'],dt:['speed','iq'],bias:1,release:true},
+      K:{label:'Cut across the linebacker',off:['RB','QB'],ot:['technique','iq'],def:['MIKE'],dt:['iq','technique'],bias:0,qbRead:true},
+      F:{label:'Turn upfield',off:['RB'],ot:['speed','power'],def:['BOXS'],dt:['speed','technique'],bias:0}},
+    results:{fail:[R(.75,'inc',[0,0],{int:.035}),R(.25,'catch',[1,1])],short:[R(.55,'catch',[4,1]),R(.45,'inc',[0,0],{int:.04})],success:[R(.89,'catch',[8,2]),R(.11,'inc',[0,0],{int:.025})],explosive:[R(1,'catch',[15,5],{tail:.08})]}},
+  mills_post:{id:'mills_post',side:'off',name:'Mills Post',family:'deep',cost:2,target:'X',pass:true,protection:true,
+    text:'Attack two deep safeties. Target X on the deep post or the slot on the shorter, safer dig.',
+    matchups:[{when:'shell2',duel:'K',v:2,src:'Post and dig split the safeties'},{when:'shell1',duel:'K',v:-1,src:'Single safety patrolled the middle'}],
+    duels:{
+      G:{label:'Hold the pocket',off:['LT','RT','C'],ot:['technique','composure'],def:['RUSH','NT'],dt:['power','speed'],bias:1,protect:true},
+      K:{label:'Win the post',off:['X'],ot:['speed','technique'],def:['BCB'],dt:['speed','technique'],bias:0,separation:true},
+      F:{label:'Lead the receiver',off:['QB'],ot:['power','iq'],def:['FS'],dt:['iq','speed'],bias:0,qbRead:true}},
+    results:{fail:[R(.42,'sack',[-7,2]),R(.58,'inc',[0,0],{int:.065})],short:[R(.75,'inc',[0,0],{int:.07}),R(.25,'catch',[7,2])],success:[R(.65,'catch',[17,4]),R(.35,'inc',[0,0],{int:.055})],explosive:[R(1,'catch',[29,7],{tail:.15})]},
+    secondRead:{role:'SLOT',label:'Break inside on the dig',
+      results:{fail:[R(.42,'sack',[-7,2]),R(.58,'inc',[0,0],{int:.045})],short:[R(.55,'inc',[0,0],{int:.04}),R(.45,'catch',[6,2])],success:[R(.86,'catch',[12,2]),R(.14,'inc',[0,0],{int:.03})],explosive:[R(1,'catch',[18,4],{tail:.04})]}}},
+  shovel_pass:{id:'shovel_pass',side:'off',name:'Shovel Pass',family:'constraint',cost:1,target:'TE',pass:true,
+    text:'Fake a sweep. Flip inside to the tight end behind the blitz. A heavy box plugs the lane.',
+    matchups:[{when:'pressure',duel:'G',v:1,src:'Rush took the sweep fake'},{when:'loaded',duel:'K',v:-1,src:'The inside lane filled up'}],
+    duels:{
+      G:{label:'Carry the fake outside',off:['QB','RB'],ot:['speed','composure'],def:['SET'],dt:['iq','speed'],bias:1,fake:true},
+      K:{label:'Slip underneath',off:['TE'],ot:['technique','versatility'],def:['MIKE'],dt:['iq','speed'],bias:0,separation:true},
+      F:{label:'Catch in traffic',off:['TE','QB'],ot:['technique','composure'],def:['BOXS'],dt:['power','technique'],bias:0,qbRead:true}},
+    results:{fail:[R(.7,'inc',[0,0],{int:.02}),R(.3,'catch',[-2,1])],short:[R(.65,'catch',[2.5,1]),R(.35,'inc',[0,0],{int:.02})],success:[R(.92,'catch',[6,2]),R(.08,'inc',[0,0],{int:.02})],explosive:[R(1,'catch',[12,4],{tail:.09})]}}
+});
+Object.assign(CALLS,{
+  palms:{id:'palms',side:'def',name:'Palms',family:'zone',cost:1,box:'light',shell:2,coverage:'zone',pressure:0,counters:['quick'],look:{pressureShown:true},
+    text:'Show pressure, then jump short routes to the slot. The light box invites a run.',
+    effects:[{duel:'K',target:'SLOT',v:1,src:'Corner jumped the slot route'}]},
+  cone_x:{id:'cone_x',side:'def',name:'Cone X',family:'man',cost:1,box:'normal',shell:1,coverage:'man',pressure:0,counters:['deep'],look:{pressureShown:false},
+    text:'Double the outside receiver (X). The slot loses safety help.',
+    effects:[{duel:'K',target:'X',v:2,src:'Safety doubled X'},{duel:'K',target:'SLOT',v:-1,src:'No safety help in the slot'}]},
+  double_a:{id:'double_a',side:'def',name:'Double A Blitz',family:'pressure',cost:2,box:'normal',shell:1,coverage:'zone',pressure:1,counters:['run','quick'],look:{pressureShown:true},
+    text:'Blitz both sides of the center. Extra pressure on third and fourth down. The tight end has room.',
+    effects:[{when:'money',flag:'protect',duel:'G',v:1,src:'Both inside gaps threatened'},{target:'TE',duel:'K',v:-1,src:'Blitz left the tight end free'}]},
+  peel_blitz:{id:'peel_blitz',side:'def',name:'Peel Blitz',family:'pressure',cost:1,box:'normal',shell:1,coverage:'zone',pressure:1,counters:['constraint'],look:{pressureShown:false},
+    text:'Hide the blitz and follow the back to stop screens. Watch for a QB keeper.',
+    effects:[{duel:'K',target:'RB',v:1,src:'Edge defender tracked the back'},{flag:'qbRun',duel:'K',v:-1,src:'Peel opened a lane for the QB'}]}
+});
+Object.assign(RARITY,{guard_trap:'common',texas_angle:'common',mills_post:'rare',shovel_pass:'common',palms:'common',cone_x:'common',double_a:'rare',peel_blitz:'common'});
+
+// A single 100 × 48 chalkboard for the playbook, game-day hand and field overlays.
+// Points with an assigned role start on that player even when the formation changes.
+const DIAGRAMS={
+  tracks:{
+    guard_trap:[['LG',[[44,37],[46,41],[56,40],[59,31]]],['RB',[[50,43],[53,38],[54,30],[50,19]]]],
+    texas_angle:[['TE',[[68,36],[68,19],[72,9]]],['RB',[[50,43],[36,39],[31,32],[38,26],[55,18]]]],
+    mills_post:[['SLOT',[[68,36],[68,18],[36,18]]],['X',[[16,36],[16,19],[39,4]]]],
+    shovel_pass:[['QB',[[50,43],[38,43],[30,38]]],['TE',[[68,36],[60,42],[48,40],[42,32],[42,20]]]]
+  },
+  routes:{
+    hb_wheel:'M50 43 Q78 42 86 33 L86 6',qb_draw:'M50 38 L50 45 L44 29 L47 14',
+    hook_ladder:'M84 36 L84 18 L78 24 L67 30 M68 36 L68 29 L78 6',
+    counter_trey:'M56 37 L36 39 L29 30 M50 43 L57 40 L37 29 L34 14',
+    buck_sweep:'M44 37 L70 39 L76 30 M56 37 L80 38 L84 30 M50 43 L79 42 L90 31 L90 18',
+    midline_option:'M50 42 L48 23 M50 42 L58 32 L61 19',
+    choice_route:'M68 36 L68 21 L54 13 M68 21 L82 13 M68 21 L68 7',
+    dagger:'M68 36 L68 4 M16 36 L16 14 L57 14',smash:'M84 36 L84 26 L79 29 M68 36 L68 20 L88 9',
+    flea_flicker:'M50 43 L53 31 L47 43 M16 36 L16 20 L29 4',jet_reverse:'M84 36 L50 41 L19 34 M16 36 L50 44 L79 34 L85 14',
+    sideline_out:'M84 36 L84 18 L96 18',spike:'M50 42 L51 36 L56 39',wishbone_dive:'M34 43 L42 32 M66 43 L58 32 M50 43 L50 20',
+    power_lead:'M68 36 L60 40 L54 29 M50 43 L54 34 L54 18',
+    fake_punt:'M50 36 L42 43 L34 31 L34 20',fake_field_goal:'M50 36 L50 44 M68 36 L76 31 L87 19',
+    fade_route:'M16 36 L12 24 L6 9',quick_kick:'M50 42 Q32 22 18 4',
+    spinner:'M50 42 C72 35 41 28 47 42 L59 23',buck_lateral:'M50 42 L50 32 L68 42 M68 36 L55 19 L31 10',
+    triple_option:'M50 43 L50 22 M50 43 L74 34 L75 21 M74 34 L89 40 L92 21',
+    split_veer:'M50 43 L39 33 L38 19 M50 43 L60 34 L75 21',
+    shallow_cross:'M68 36 L63 27 L21 25',curl_flat:'M84 36 L84 15 L77 21 M50 43 L73 32 L91 30'
+  },
+  def:{
+    palms:[[26,7],[74,7],[65,23]],cone_x:[[14,22],[23,13],[51,6]],double_a:[[50,6],[24,16],[76,16]],peel_blitz:[[50,6],[32,23]],
+    tampa2:[[24,6],[76,6],[50,13]],ghost_blitz:[[31,7],[69,7]],cover4_match:[[16,8],[39,8],[61,8],[84,8]],
+    double_eagle:[[50,6],[35,19],[65,19]],fire_zone:[[20,11],[50,6],[80,11]],wide_nine:[[29,7],[71,7]],
+    man_free:[[50,6],[16,23],[84,23]],bluff_zero:[[28,6],[72,6],[21,21],[50,19],[79,21]],
+    forty_six:[[50,6],[42,18],[58,18]],zone_blitz:[[22,11],[50,6],[78,11],[63,22]]
+  },
+  rush:{
+    double_a:[[42,21,48,36],[58,21,52,36]],peel_blitz:[[68,22,57,39]],
+    ghost_blitz:[[20,21,36,36],[40,20,48,36],[60,20,52,36],[80,21,64,36]],
+    double_eagle:[[44,24,46,35],[56,24,54,35]],fire_zone:[[24,22,38,35],[66,22,56,35]],
+    wide_nine:[[24,25,38,35],[76,25,62,35]],forty_six:[[30,21,40,36],[50,23,50,36],[70,21,60,36]],zone_blitz:[[37,22,44,36]]
+  }
+};
+for(const [id,tracks] of Object.entries(DIAGRAMS.tracks)){
+  DIAGRAMS.routes[id]=tracks.map(([,points])=>'M'+points.map(p=>p.join(' ')).join(' L')).join(' ');
+}
+
 // --- Combos (rules v0.8) -------------------------------------------------------------------------------
 // Real sequencing: set something up, then make them pay. Each is checked before a snap from this drive's memory
 // (c.fams / c.plays / c.calls / c.results, oldest first) and gives one labeled +1 (v is from the offense's point of
 // view, so defensive combos are negative) plus +1 Command to the side that earned it. Each team completes each combo at most once per half.
 const lastN=(a,n)=>a.length>=n?a.slice(-n):null;
+const INSIDE_RUNS=['inside_zone','power','draw','qb_draw','wishbone_dive','power_lead','guard_trap'];
 const COMBOS=[
   {id:'sell_the_sneak',name:'Sell the Sneak',side:'off',duel:'K',v:1,how:'QB Sneak, then TE Pop Pass on the same drive',reward:'Key +1 and +1 Command',
     test:c=>c.root==='te_pop_pass'&&c.plays.at(-1)==='qb_sneak'},
@@ -656,7 +756,7 @@ const COMBOS=[
   {id:'wall_up',name:'Wall Up',side:'def',duel:'G',v:-1,how:'Defense: stuff two runs in a row, then they run again',reward:'Their Gate −1 and +1 Command',
     test:c=>!!c.call&&c.play.family==='run'&&!!lastN(c.results,2)?.every(r=>r.family==='run'&&r.yards<=2)},
   {id:'rhythm_and_bruise',name:'Tempo Body Blow',side:'off',duel:'G',v:1,how:'Two 5+ yard quick passes, then an inside or power run',reward:'Gate +1 and +1 Command',
-    test:c=>['inside_zone','power','draw','qb_draw','wishbone_dive','power_lead'].includes(c.root)&&!!lastN(c.results,2)?.every(r=>r.family==='quick'&&r.yards>=5)},
+    test:c=>INSIDE_RUNS.includes(c.root)&&!!lastN(c.results,2)?.every(r=>r.family==='quick'&&r.yards>=5)},
   {id:'change_of_pace',name:'Change of Pace',side:'off',duel:'K',v:1,how:'An 8+ yard run, then Read Option, Triple Option or RPO Bubble',reward:'Key +1 and +1 Command',
     test:c=>['read_option','triple_option','rpo_bubble'].includes(c.root)&&c.results.at(-1)?.family==='run'&&c.results.at(-1)?.yards>=8},
   {id:'bait_the_throw',name:'Bait the Throw',side:'def',duel:'K',v:-1,how:'Defense: two passive zone calls with a 3+ yd gain, then man coverage',reward:'Their Key −1 and +1 Command',
@@ -713,5 +813,5 @@ function validComboPlan(deck,side,plan){
     comboPlanOptions(deck,side).some(o=>o.id===plan.id&&o.play===plan.play);
 }
 
-return{canScriptOpener,comboPlanOptions,validComboPlan,COMBOS,DRILL_CARDS,SCHEME_CARDS,PROGRAM_CARDS,STYLES,STYLE_TRAITS,TRAITS,OFF_ROLES,DEF_ROLES,WIN_CHANCE,chip,PLAYS,CALLS,TACTICS,SIGNATURES,DEFAULT_DECKS,RULES,RARITY,rarityOf};
+return{DIAGRAMS,FIELD_CALLS,INSIDE_RUNS,canScriptOpener,comboPlanOptions,validComboPlan,COMBOS,DRILL_CARDS,SCHEME_CARDS,PROGRAM_CARDS,STYLES,STYLE_TRAITS,TRAITS,OFF_ROLES,DEF_ROLES,WIN_CHANCE,chip,PLAYS,CALLS,TACTICS,SIGNATURES,DEFAULT_DECKS,RULES,RARITY,rarityOf};
 });

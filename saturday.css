@@ -1,0 +1,202 @@
+/* Saturday program. Keep team colors for uniforms, the score and primary actions. */
+:root{--paper:#fff3d7;--amber:#ffc36c;--steel:#30445a;--stand:#0e1b29;--sport:'Barlow Condensed',Impact,sans-serif}
+html.bi-brand body{background:#080f18;color-scheme:dark}
+html.bi-brand #app.client-shell-ready .client-rail{background:#0b1420;border-color:#25364a}
+html.bi-brand #app .client-rail-brand{display:flex;align-items:center;justify-content:start;gap:10px;padding:13px 14px;border-bottom:1px solid var(--steel)}
+html.bi-brand #app .client-rail-logo{width:76px;height:auto;margin:0;flex:none}
+html.bi-brand #app .rail-sub-brand{font:800 17px/1 var(--sport);color:var(--paper);letter-spacing:.035em;margin:0}
+html.bi-brand #app .client-rail-nav{padding:5px 10px;gap:6px}
+html.bi-brand #app .client-nav-item{border-radius:3px;min-height:32px;font-size:13px}
+html.bi-brand #app .client-nav-item.active{color:var(--amber);background:#182837;box-shadow:inset 3px 0 var(--amber)}
+html.bi-brand #app .client-nav-label{letter-spacing:.13em;font-size:11px;color:#9fb2c7}
+html.bi-brand #app .client-nav-group{margin:3px 0;gap:1px}
+html.bi-brand #app .topbar,.client-shell-ready .tabs-shell{background:#0b1420}
+html.bi-brand #app :is(.hud-playbook-trigger, #coachHelp){border-radius:4px;color:#f6e8c8;border:1px solid #37485c;background:#152233;min-height:36px}
+html.bi-brand #app .tab>.section-head{align-items:center}
+html.bi-brand #app .tab>.section-head h2{letter-spacing:0}
+html.bi-brand #app :is(.dash-views,.recruit-class-views,.recruit-mode-buttons){border:0;background:transparent;gap:3px;padding:0;border-radius:0}
+html.bi-brand #app :is(.dash-views,.recruit-class-views,.recruit-mode-buttons) button{border-radius:2px;min-height:38px;line-height:1.15}
+html.bi-brand #app :is(.dash-views,.recruit-class-views,.recruit-mode-buttons) button:is(.active,[aria-pressed=true]){
+ background:#15283a;color:var(--amber);box-shadow:inset 0 -2px var(--amber)}
+html.bi-brand #app :is(.dash-views,.recruit-class-views,.recruit-mode-buttons) button:hover{background:#1b2a3e}
+html.bi-brand #app .dash-views button.active i{background:#30465c;color:white}
+html.bi-brand #app :is(#hubAdvance,.cpn-btn,#autoTarget),#dynastySetup :is(.setup-continue,.setup-feature button):enabled{background:#ffc36c;color:#101827;border-radius:3px;border-color:#ffcf81;box-shadow:none}
+html.bi-brand #app :is(#hubAdvance,.cpn-btn,#autoTarget):enabled:hover,#dynastySetup :is(.setup-continue,.setup-feature button):enabled:hover{background:#ffdb9a}
+#dynastySetup .setup-feature{background:#101c2a;border-radius:4px;border-top:3px solid var(--amber);display:flex;flex-direction:column;align-items:start;justify-content:flex-start}
+#dynastySetup .setup-feature p{max-width:48ch;margin-bottom:16px}
+#dynastySetup .setup-feature button{margin-top:auto}
+#dynastySetup #setupContent:has(.setup-welcome-grid) .setup-screen-head{
+ background:linear-gradient(90deg,#0c1827 14%,#0c1827ef 34%,transparent 80%),url('assets/campus.webp') right 60%/cover;
+ padding:24px;max-width:none;margin:0 0 16px;border-radius:4px}
+#dynastySetup .setup-screen-head:has(+.setup-welcome-grid) p{max-width:43ch;color:#f4f1ea}
+#dynastySetup .setup-welcome-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.bi-brand #app #dashboard .program-masthead{
+ background:linear-gradient(90deg,#0b1b2c 0%,#0b1b2ce8 32%,#0b1b2c15 70%,#081524df 98%),url('assets/campus.webp') right 64%/80% auto no-repeat,#0b1b2c;
+ padding:12px 16px 6px;gap:5px 16px}
+html.bi-brand #app #dashboard .program-masthead::after{display:none}
+html.bi-brand #app #dashboard .program-details{padding:0;margin:0;border:0}
+html.bi-brand #app #dashboard .program-details[open]{background:#0b1826e8;padding:8px}
+html.bi-brand #app #dashboard .program-details>summary{color:#cfdae7;min-height:26px;font-size:12px}
+html.bi-brand #app #dashboard .bi-strip-host{border:0;padding:0}
+html.bi-brand #app #dashboard .bi-strip{padding:0;gap:3px}
+html.bi-brand #app #dashboard .bi-chip{display:grid;grid-template-columns:1fr 1fr;align-content:center;min-width:48px;padding:3px 4px;background:#091422e8;border-color:#3d5167}
+html.bi-brand #app #dashboard .bi-chip.is-next{background:#453324;border-color:var(--amber)}
+html.bi-brand #app #dashboard .bi-chip .bi-helmet--chip{grid-area:1/2/3/3;width:22px;align-self:center}
+html.bi-brand #app #dashboard .bi-chip b{grid-column:1;line-height:1.15}
+html.bi-brand #app #dashboard :is(.masthead-status,.masthead-copy){text-shadow:0 2px 5px #030914}
+html.bi-brand #app #dashboard .masthead-status>.eyebrow{display:none}
+html.bi-brand #app #dashboard #teamName{font-size:32px;color:var(--paper)}
+html.bi-brand #app #dashboard #teamMeta{color:#e3ebf3}
+html.bi-brand #app #dashboard .dash-views{margin-bottom:3px}
+html.bi-brand #app #dashboard .command-center{padding:10px 0 0;border-top:1px solid var(--steel)}
+html.bi-brand #app #dashboard .command-center>.section-head{margin:0;padding:0 0 9px}
+html.bi-brand #app #dashboard .command-center>.section-head .eyebrow{display:none}
+html.bi-brand #app #dashboard .command-center>.section-head h2{font-size:30px}
+html.bi-brand #app #weeklyDeskFocus{margin:6px 0;padding:9px 13px}
+html.bi-brand #app #cardDeskLink{gap:8px;background:#0d1926;border:1px solid #27394b;border-radius:3px;padding:9px 12px;box-shadow:none}
+#cardDeskLink .cpn-quick-week{flex:1 1 auto;border:0;margin:0 0 0 auto;padding:0;justify-content:flex-end}
+#cardDeskLink .cpn-rundown{gap:0;border-top:1px solid #263b50;margin:0}
+#cardDeskLink .cpn-rundown-cell{border:0;border-radius:0;background:none;padding:9px 10px 0;align-content:space-between}
+#cardDeskLink .cpn-rundown-cell span{color:#b8c9da;font:600 14px var(--sport);letter-spacing:.07em}
+#cardDeskLink .cpn-rundown-cell b{font-size:14px}
+#cardDeskLink .cpn-rundown-cell button{min-height:34px;line-height:1.3;text-decoration:none;color:var(--amber)}
+#cardDeskLink .cpn-rundown-cell button:hover{text-decoration:underline}
+#cardDeskLink button:not(.cpn-link){border-radius:3px}
+#cardDeskLink .cpn-quick-btn{min-height:38px}
+#cardDeskLink .cpn-quick-ok{color:#98e5bf}
+#cardDeskLink .cpn-quick-go{margin-left:0}
+#app #cardProgram,#app #cardBinder{background:#101c2a;border:1px solid var(--steel);border-radius:4px;box-shadow:none}
+#app #cardProgram{background:linear-gradient(90deg,#101c2a 36%,transparent),linear-gradient(0deg,#101c2a 0%,transparent 82%) top right/100% 210px no-repeat,url('assets/saturday.webp') top right/auto 290px no-repeat,#101c2a}
+#app #cardProgram .cpn-intro{max-width:min(36em,66%);line-height:1.45}
+#app #cardProgram .cpn-link{color:#ffda92}
+#cardProgram .cs-study{background:#101f30;border:1px solid #395067;padding:0 12px;margin:10px 0;border-radius:4px}
+#cardProgram .cs-study summary{color:var(--paper);font:600 19px/1.15 var(--sport)}
+.cs-study p{color:#c6d5e5;font-size:14px;line-height:1.4;max-width:75ch}
+.cs-study-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;margin:8px 0}
+.cs-study-options button{display:flex;flex-direction:column;text-align:left;gap:5px;padding:12px;color:#e8f0f7;border:1px solid #445b72;background:#0a1522;border-radius:4px}
+.cs-study-options button:is(:hover,[aria-pressed=true]){border-color:var(--amber);background:#192a39}
+.cs-study-options button>span,.cs-study-options strong{color:var(--amber);font-size:12px}
+.cs-study-options b{font:800 21px var(--sport)}
+.cs-study-options .cs-face-diagram{height:56px;width:100%;margin:0}
+.cs-study-options small{font:13px/1.4 system-ui;color:#ccd8e0}
+.cs-study-options strong{margin-top:auto}
+.cs-roster-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.cs-roster-tools input{width:min(100%,260px)}
+#app .cs-roster-tools input,#cgFind{background:#101f30;border:1px solid #465d73;border-radius:4px;padding:10px 12px;color:#fcf9ee;font:15px/1.35 system-ui}
+#app .cs-roster-tools input::placeholder,#cgFind::placeholder{color:#b9c7d4;opacity:1}
+.cs-roster-tools [role=status]{color:#bccee2;font-size:13px}
+#app .cs-cards .cs-mini-row{gap:9px;grid-template-columns:repeat(auto-fill,minmax(min(143px,100%),1fr))}
+#app .cs-cards .cs-mini{padding:9px 6px 11px;gap:2px;border:1px solid #3a5064;border-radius:4px;overflow:hidden;background:linear-gradient(153deg,color-mix(in srgb,var(--tc) 62%,#102330),#101b2c 69%);box-shadow:inset 0 3px color-mix(in srgb,var(--tc2) 76%,#607284)}
+#app .cs-cards .cs-mini[hidden],#app .cs-roster-group[hidden]{display:none}
+#app .cs-cards .cs-mini:is(.sig,:hover,:focus-visible){border-color:var(--amber);box-shadow:inset 0 3px var(--amber)}
+#app .cs-cards .cs-mini.nem{border-color:#ed826e}
+#app .cs-cards .cs-mini-ovr{top:10px;font-size:21px}
+#app .cs-cards .cs-mini b{color:var(--paper);font:800 18px/1.1 var(--sport);white-space:normal;overflow-wrap:anywhere}
+#app .cs-cards .cs-mini small{font-size:12px;color:#d5e1ec}
+#app .cs-cards .cs-mini .cs-mini-note{color:#ffcf7f;font-weight:700;font-size:11px;margin-top:auto}
+#app .cs-cards .cs-year{position:absolute;top:13px;right:8px;font:600 14px var(--sport);color:#fff}
+#app .cs-cards .cs-mini i{top:34px}
+#app .cs-cards .cs-mini canvas{border-radius:2px}
+#app .cs-cards .cs-mini.prospect canvas{margin-top:19px}
+#app .cs-cards h4{color:#bdcbdd;display:flex;align-items:center;gap:14px}
+#app .cs-cards h4::after{content:"";height:1px;background:#2e4052;flex:1}
+#app .cs-coach article{background:var(--stand);border-radius:3px;border:1px solid var(--steel);border-top:3px solid var(--amber)}
+#app .cs-coach article b{font:800 21px var(--sport);color:var(--paper);margin:4px 0}
+#app .cs-coach article ul{padding-left:13px;line-height:1.45;color:#c4d2e1}
+#app #recruiting.active>#rwPriorities{order:1;margin-bottom:7px}
+#recruiting.rw-phone-dossier #rwPriorities{display:none}
+#rwPriorities{border-left:3px solid var(--amber);background:#122436;color:#f0f1ea}
+#rwPriorities summary{padding:11px 14px;cursor:pointer;font-weight:700}
+#rwPriorities summary small{font-size:13px;color:#c1d2de;margin-left:14px;font-weight:500}
+.priority-body{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:0 14px 12px}
+.priority-body>div{max-height:49vh;overflow:auto;min-width:0;scrollbar-width:thin}
+.priority-body h3{font:800 23px var(--sport);margin:5px 0}
+.priority-body p,.priority-body small{font-size:13px;line-height:1.4;color:#bfcedc}
+.priority-body article{border-bottom:1px solid #415061}
+.priority-body button{background:#0e1b29;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;width:100%;padding:9px 10px;border-radius:0;border:0;border-bottom:1px solid var(--steel);text-align:left}
+.priority-body button:hover{background:#21354b}
+.priority-body button:is(.cs-need,:focus-visible){color:var(--amber)}
+.priority-body button b{font-size:15px}
+.priority-body button strong{color:#a8e3da;margin-left:auto}
+.priority-body small{flex-basis:100%}
+#app #rwSwitch{margin:2px 0 8px}
+#app #rwFilters{padding:5px 12px;border-radius:2px}
+#app #recruitClassViews{margin-block:3px}
+#app #recruitWorkspace .rw-rank{color:#b8c5d5}
+#app #recruitWorkspace .rw-conf{height:17px;border-radius:2px}
+#app #recruitWorkspace .rw-conf b{line-height:17px;font-size:11.5px}
+#app #recruitWorkspace .rw-main strong{font-size:14px}
+#app #recruitWorkspace .rw-list-head small{line-height:1.35}
+#app #recruitWorkspace .rw-card-list{background:#0b1420}
+#app #recruitWorkspace .recruit-workspace-card.active{background:#192c3c}
+#coachGuide{box-sizing:border-box;width:min(580px,94vw);max-height:86dvh;background:#101c2a;color:#f5efe2;border:1px solid #516175;border-radius:6px;padding:0;overflow:auto}
+#coachGuide::backdrop{background:#030b14ca}
+#coachGuide header{padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(90deg,#102031 12%,#12253860),url('assets/campus.webp') right 60%/cover}
+#coachGuide header small{font:800 14px var(--sport);text-transform:uppercase;letter-spacing:.1em;color:var(--amber)}
+#coachGuide h2{margin:0;font:800 31px/1.1 var(--sport);color:white}
+#coachGuide .cg-content{padding:16px 20px}
+#coachGuide p{line-height:1.5;font-size:15px;margin:0 0 14px;color:#dfebf8}
+#cgActions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:21px}
+#cgActions button:first-child{background:var(--amber);color:#121c2a}
+#coachGuide label{display:block;font-weight:bold;font-size:14px}
+#cgFind{width:100%;margin:6px 0 12px}
+#cgTerms details{border-top:1px solid #344358}
+#cgTerms summary{padding:11px 0;color:#ffe1ac;font-size:14px;cursor:pointer;font-weight:bold}
+@media(min-width:1000px){
+ #app:has(#dashboard.active) #clientStatus .client-status-facts [data-client-rank]{display:none}
+ #app #dashboard .command-center:has(#weeklyDeskFocus[data-status="blocked"]){display:flex;flex-direction:column}
+ #dashboard .command-center:has(#weeklyDeskFocus[data-status="blocked"])>#weeklyDecisions{order:-1}
+ #dashboard .command-center:has(#weeklyDeskFocus[data-status="blocked"])>:is(.section-head,#weeklyDeskFocus,#cardDeskLink){order:-2}
+}
+@media(max-width:950px){
+ #coachHelp span{display:none}
+ html.bi-brand #app #coachHelp{padding:0 6px;min-width:32px;min-height:36px}
+ #app #clientStatus{gap:6px}
+}
+@media(max-width:700px){
+ #dynastySetup .setup-welcome-grid,.priority-body{grid-template-columns:1fr;gap:10px}
+ #dynastySetup #setupContent:has(.setup-welcome-grid) .setup-screen-head{background-position:60% center;padding:15px;background-image:linear-gradient(90deg,#091a2af5,#091a2a75),url('assets/campus.webp')}
+ #dynastySetup .setup-welcome-grid .setup-feature{min-height:0;padding:16px}
+ html.bi-brand #app #dashboard .program-masthead{padding:10px 11px 5px;background-size:cover;background-position:center}
+ html.bi-brand #app #dashboard #teamName{font-size:26px}
+ html.bi-brand #app #dashboard .masthead-status{display:none}
+ html.bi-brand #app #dashboard #teamMeta{font-size:12px}
+ html.bi-brand #app #dashboard .command-center>.section-head{gap:5px}
+ html.bi-brand #app #dashboard .command-center>.section-head h2{font-size:24px}
+ #app #cardProgram .cpn-intro{max-width:100%;text-shadow:0 1px 4px #000}
+ #app #cardProgram{background:#101c2a}
+ #cardDeskLink .cpn-quick-week{justify-content:flex-start}
+ #cardDeskLink .cpn-rundown-cell{padding:8px 4px 0}
+ #cardDeskLink .cpn-rundown-cell button{min-height:44px}
+ #app .cs-cards .cs-mini-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app .cs-cards .cs-mini-ovr{font-size:18px}
+ /* Recruiting is the only tab in its group. The bottom nav and board heading already identify it. */
+ #app:has(#recruiting.active) .tabs-shell{display:none}
+ #rwPriorities summary small{font-size:12px;margin-left:6px}
+ .priority-body>div{max-height:40vh}
+ .cs-roster-tools input{width:100%}
+ #app #clientStatus{display:grid;grid-auto-flow:column;grid-template-columns:minmax(0,1fr);grid-template-rows:20px 16px;row-gap:0}
+ #app #clientStatus .client-status-program{grid-area:1 / 1;min-width:0}
+ #app #clientStatus .client-status-program strong{font-size:16px;max-width:100%;line-height:19px}
+ #app #clientStatus .client-status-facts{grid-area:2 / 1;min-width:0;gap:6px;justify-content:flex-start}
+ #app #clientStatus .client-status-facts [data-client-record]{font-size:14px;color:#fbd481}
+ #app #clientStatus .client-status-facts [data-client-week]{font-size:11px;max-width:none}
+ #app #clientStatus>:not(.client-status-program,.client-status-facts){grid-row:span 2}
+ html.bi-brand #app #recruiting #rwSwitch .recruit-mode-buttons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%;gap:2px}
+ html.bi-brand #app #rwSwitch .recruit-mode-buttons button{grid-column:span 2;padding:6px 2px;font-size:13px;letter-spacing:.03em;min-height:33px}
+ html.bi-brand #app #rwSwitch .rw-budget{grid-column:span 3;text-align:center;letter-spacing:.02em;padding:4px 0 5px;font-size:13px}
+ #app #rwSwitch .recruit-mode-buttons [hidden]{display:none}
+ #app #clientStatus .hud-playbook-trigger{margin-left:auto}
+ #app #clientStatus>button{flex:none}
+}
+@media(max-width:380px){
+ #app #clientStatus{column-gap:3px}
+ #app #clientStatus .client-status-facts [data-client-week]{overflow:hidden;text-overflow:ellipsis;font-size:0}
+ #app #clientStatus .client-status-facts [data-short-week]::after{content:attr(data-short-week);font-size:11px}
+ #app #clientStatus .client-status-program strong{font-size:14px}
+ #app #clientStatus .hud-playbook-trigger,#app #clientStatus .hud-pause-trigger{min-width:30px;padding:0}
+ #app #clientStatus .hud-playbook-trigger kbd{display:none}
+ #rwPriorities summary small{display:none}
+}
+
+#roster:not(.cs-cards-view) .roster-cards-note,#roster.cs-cards-view .roster-classic-note{display:none}

@@ -9,6 +9,10 @@ let finishes=null;
 function faceClass(id,printFinishes=finishes){const {packs:P,data:D}=root.CallSheet,c=P.cardDef(id)||{},o=originOf(id,c),f=printFinishes?.[id];return`cs-face r-${D.rarityOf(id)}${c.legacy?' r-legacy':''}${o?' o-'+o.replace(/[^a-z]+/g,'-'):''}${f?' f-'+f:''}`}
 function originHTML(id){const c=root.CallSheet.packs.cardDef(id)||{},o=originOf(id,c);return o?`<span class="cs-face-origin">${escF(o)}</span>`:''}
 function cleanText(t){return String(t||'').replace(/^(EVOLVED|COACHING TREE|TRICK|TWO-MINUTE DRILL|OPTION ERA|SINGLE WING|WEST COAST|46|ZONE BLITZ|IRON MAN) · /,'').replace(/^LEGACY of #\S* [^·]*· /,'')}
+function cardType(card){
+  if(card.box)return (card.coverage==='man'?'Man':'Zone')+(card.pressure?' blitz':' coverage');
+  return ({run:'Run',quick:'Quick pass',deep:'Deep pass',constraint:'Misdirection'})[card.family]||'Tactic';
+}
 const SIGNATURE_POSES={
   qb_audible:'qb',qb_keeper:'qb-keeper',rb_express:'rb',rb_wheel:'rb',
   wr_special:'wr',te_seam:'te',ol_wall:'ol',dl_unleashed:'dl',
@@ -63,7 +67,7 @@ const DIAG_RUSH={zone_pressure:[[36,24,44,35],[64,24,56,35]],cover0:[[30,22,42,3
 function diagramSVG(id,card){
   const c=card||root.CallSheet?.packs?.cardDef?.(id)||{};
   if(c.signature)return '';
-  const rootId=c.evolvedFrom||c.upgradeOf||id;
+  const rootId=c.evolvedFrom||c.upgradeOf||id,art=root.CallSheet.data?.DIAGRAMS;
   if(!c.family&&!c.box){
     // Tactic schematic badge
     const accent=c.info?'#38d9f5':c.side==='def'?'#ff857a':'#f5c95c';
@@ -78,8 +82,8 @@ function diagramSVG(id,card){
   for(const x of [16,33,50,67,84])s+=`<line x1="${x}" y1="0" x2="${x}" y2="48" stroke="rgba(255,255,255,.05)"/>`;
   s+=`<line x1="0" y1="34" x2="100" y2="34" stroke="rgba(90,195,255,.35)" stroke-dasharray="2.5 2.5"/>`;
   for(const x of [38,44,50,56,62])s+=`<circle cx="${x}" cy="37.5" r="2.2" fill="none" stroke="#efe6d2" stroke-width="1.2"/>`;
-  if(c.family){
-    const d=DIAG_ROUTES[rootId]||DIAG_ROUTES[id]||(c.family==='run'?'M50 42 L54 17':c.family==='deep'?'M18 34 L18 6 M82 34 L82 14 L52 8':'M76 34 L76 26 L56 16');
+  if(c.side!=='def'){
+    const d=art?.routes?.[id]||DIAG_ROUTES[id]||art?.routes?.[rootId]||DIAG_ROUTES[rootId]||(c.family==='run'?'M50 42 L54 17':c.family==='deep'?'M18 34 L18 6 M82 34 L82 14 L52 8':'M76 34 L76 26 L56 16');
     for(const [x,y] of [[50,43],[16,36],[84,36]])s+=`<circle cx="${x}" cy="${y}" r="2" fill="#efe6d2" opacity=".85"/>`;
     s+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
     // Arrowhead dot at terminal end
@@ -87,9 +91,9 @@ function diagramSVG(id,card){
     if(m)s+=`<circle cx="${m[1]}" cy="${m[2]}" r="2.4" fill="${col}"/>`;
   }else{
     for(const x of [41,47,53,59])s+=`<text x="${x-2}" y="31" font-size="6" font-weight="900" fill="#ff7466">x</text>`;
-    const shells=DIAG_DEF[rootId]||(c.shell===2?[[28,7],[72,7]]:[[50,6]]);
+    const shells=art?.def?.[id]||DIAG_DEF[id]||art?.def?.[rootId]||DIAG_DEF[rootId]||(c.shell===2?[[28,7],[72,7]]:c.shell===0?[]:[[50,6]]);
     for(const [x,y] of shells)s+=`<circle cx="${x}" cy="${y}" r="${c.coverage==='zone'?5.5:3.5}" fill="${c.coverage==='zone'?'rgba(56,217,245,.14)':'none'}" stroke="${col}" stroke-width="1.5"/>`;
-    const rush=DIAG_RUSH[rootId]||(c.pressure>0?[[36,23,44,35],[64,23,56,35]]:[]);
+    const rush=art?.rush?.[id]||DIAG_RUSH[id]||art?.rush?.[rootId]||DIAG_RUSH[rootId]||(c.pressure>0?[[36,23,44,35],[64,23,56,35]]:[]);
     for(const [x1,y1,x2,y2] of rush)s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffb03c" stroke-width="2" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="2" fill="#ffb03c"/>`;
   }
   return s+`</svg>`;
@@ -103,7 +107,7 @@ function masteryBarHTML(pb,id){
 }
 function faceHTML(id,{footer='',printFinishes=finishes,teamColors,playbook=null}={}){
   const {packs:P,data:D}=root.CallSheet,c=P.cardDef(id)||{},r=D.rarityOf(id);
-  const type=c.family?`${c.family}${c.trick?' · once per game':''}`:c.box?`${c.coverage} · ${c.box} box`:'tactic';
+  const type=cardType(c)+(c.trick?' · once per game':'');
   const fam=c.family||(c.pressure>0?'pressure':c.coverage||'tactic');
   const sig=signatureIllustrationHTML(c.signature,teamColors);
   const art=sig||diagramSVG(id,c);
@@ -512,6 +516,79 @@ function ownedRows(active,unused){
   const name=id=>root.CallSheet.packs.cardDef(id)?.name||id;
   return [...rows.values()].sort((a,b)=>name(a.id).localeCompare(name(b.id),'en')||a.id.localeCompare(b.id,'en'));
 }
+// Trade one physical copy without changing pile sizes. A new book has no reserves,
+// so offer promotions to the four base slots alongside collection swaps.
+function playSwaps(pb,side='off',lineup=null,film=null){
+  const {data:D,packs:P,resolver:R}=root.CallSheet,off=side==='off',deck=pb[side],stored=pb.reserve?.[side]?.wrinkles||[];
+  const catalog=off?D.PLAYS:D.CALLS,players=lineup?.off||lineup;
+  const eligible=id=>{
+    const p=Object.hasOwn(catalog,id)&&catalog[id];
+    return p&&!p.signature&&!p.drill&&!p.trick&&!p.thirdOnly&&!p.fourthOnly&&!p.quickKick&&!p.setupPlay&&!p.maxDistance&&
+      (!off||!players||!R.playBlocked(p,players));
+  };
+  const roles=id=>!eligible(id)?[]:off?[catalog[id].family]:catalog[id].counters;
+  const count=(ids,role)=>ids.filter(id=>roles(id).includes(role)).length;
+  const active=[...deck.base,...deck.wrinkles],options=[];
+  const labels={run:'runs',quick:'quick passes',deep:'deep passes',constraint:'misdirection'};
+  // Only use recorded third downs from previous meetings, never the opponent's current hand.
+  const prior=!off&&Object.entries(film?.counts||{}).filter(([id,n])=>Object.hasOwn(D.PLAYS,id)&&Number.isInteger(n)&&n>0)
+    .sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0];
+  const threat=prior&&D.PLAYS[prior[0]];
+  for(const add of new Set([...stored,...deck.wrinkles])){
+    if(deck.base.includes(add)||!eligible(add)||deck.openingScript===add||deck.comboPlan?.play===add)continue;
+    const base=deck.wrinkles.includes(add),pool=base?deck.base:deck.wrinkles;
+    const targets=roles(add),gap=targets.find(f=>!count(active,f)),onFilm=threat&&targets.includes(threat.family);
+    if(!targets.length)continue;
+    const missingBase=targets.find(f=>!count(deck.base,f));
+    // Prefer replacing a blocked call or an extra copy. Avoid giving away the only
+    // answer to another family when we can keep it.
+    let best=null;
+    for(const remove of new Set(pool)){
+      if(!Object.hasOwn(catalog,remove)||catalog[remove].signature||remove===deck.openingScript||remove===deck.comboPlan?.play)continue;
+      const next={...deck,base:[...deck.base],wrinkles:[...deck.wrinkles]};
+      const reserve=[...stored];
+      const from=base?next.wrinkles:reserve,to=base?next.base:next.wrinkles;
+      from[from.indexOf(add)]=remove;to[to.indexOf(remove)]=add;
+      if(!next.base.some(P.freeBaseCall))continue;
+      const duplicate=active.filter(id=>id===remove).length>1;
+      if(deck.comboPlan&&!base&&!duplicate&&!D.validComboPlan(next,side,deck.comboPlan))continue;
+      const lost=roles(remove).filter(f=>!targets.includes(f)&&count(base?pool:active,f)===1);
+      const blocked=off&&players&&R.playBlocked(catalog[remove],players);
+      const rank=lost.length?3:blocked?0:duplicate?1:2;
+      if(!best||rank<best.rank)best={remove,rank,deck:next,reserve,lost};
+    }
+    if(!best)continue;
+    const focus=gap||onFilm&&threat.family||missingBase||targets[0];
+    const role=(off?'':'Defend ')+labels[focus];
+    let reason=gap?(off?'Your regular plays lack ':'Your regular calls have no counter for ')+labels[gap]+'.':
+      base?'Move this play into your base four so you can call it without a draw.':'Bring this play in from your collection without making your draw pile larger.';
+    if(onFilm)reason+=' '+(film.name||'Your opponent')+' ran '+threat.name+' '+prior[1]+' time'+(prior[1]===1?'':'s')+' on recorded third downs.';
+    if(best.lost.length)reason+=' You’ll lose your only '+(base?'base ':'')+(off?'option for ':'counter to ')+labels[best.lost[0]]+'.';
+    const priority=gap?0:onFilm?1:!base?2:missingBase?3:4;
+    options.push({...best,add,base,priority,reason,role:role[0].toUpperCase()+role.slice(1)});
+  }
+  const redundant=o=>Number(o.base&&o.deck.wrinkles.includes(o.add));
+  return options.sort((a,b)=>a.priority-b.priority||a.rank-b.rank||redundant(a)-redundant(b)||catalog[a.add].cost-catalog[b.add].cost||a.add.localeCompare(b.add));
+}
+function swapPreviewHTML(pb,side,lineup,options,selected,undo,open){
+  const {packs:P}=root.CallSheet;
+  if(!options.length&&!undo)return '';
+  const choice=options.find(x=>x.add===selected)||options[0],name=id=>escF(P.cardDef(id).name);
+  const title=undo?'Swap in draft':choice.priority===0?'Find a swap · '+choice.role:'Find a swap';
+  let preview='';
+  if(undo)preview=`<p><b>${name(undo.add)}</b> replaced ${name(undo.remove)} in your draft. Save to keep it.</p><button type="button" data-swap-undo>Undo swap</button>`;
+  else{
+    const {add,remove,base}=choice,trial={...pb,[side]:choice.deck};
+    const chance=(book,id)=>Math.round(100*firstHandChance(book,side,id,lineup))+'%';
+    const row=(id,to)=>`<div class="de-swap-row">${diagramSVG(id)}<div><strong>${name(id)}</strong><small>${to} · ${cardType(P.cardDef(id))} · ${P.cardDef(id).cost} Command</small></div><b>${chance(pb,id)} → ${chance(trial,id)}</b></div>`;
+    preview=`<label>Try an owned play<select data-swap-pick>${options.map(o=>`<option value="${escF(o.add)}" ${o===choice?'selected':''}>${o.role} · ${name(o.add)}</option>`).join('')}</select></label>
+      <p>${escF(choice.reason)} ${escF(cleanText(P.cardDef(add).text))}</p>
+      <small>First hand · before → after</small>
+      ${row(add,base?'To base':'To draw pile')}${row(remove,base?'To draw pile':'To collection')}
+      <button type="button" data-swap-try>Try swap</button> <small>Only changes this draft.</small>`;
+  }
+  return `<details data-swap-coach ${open?'open':''}><summary>${title}</summary><div class="de-swap">${preview}</div></details>`;
+}
 const EDITOR_CSS=`
 #deckEditor{width:min(940px,calc(100vw - 40px));height:min(850px,92vh);height:min(850px,92dvh);max-width:none;max-height:none;padding:0;border:1px solid #4b5360;border-radius:16px;background:#101720;color:#f1f4f7;font:15px/1.45 system-ui,sans-serif;text-align:left;box-shadow:0 18px 80px #0008;overflow:hidden;z-index:2147483646}
 #deckEditor[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}#deckEditor::backdrop{background:#050912d9}
@@ -543,6 +620,15 @@ const EDITOR_CSS=`
 #deckEditor label{display:grid;gap:5px;color:#d1d9e2;font:600 13px/1.3 system-ui,sans-serif;text-transform:none;letter-spacing:normal}#deckEditor select,#deckEditor input{width:100%}
 #deckEditor .de-banner{padding:8px 10px;margin:0 0 11px;border-left:3px solid #e1bd63;background:#2c2920;color:#fbe4a7;font-size:13px}
 #deckEditor details{margin:12px 0;background:transparent}#deckEditor summary{cursor:pointer;color:#e6cb82;font-weight:650}
+#deckEditor [data-swap-coach]{margin:0 0 12px;border-block:1px solid #354454}
+#deckEditor [data-swap-coach] summary{padding:8px 0;font-size:14px;color:#ffd578}
+#deckEditor .de-swap{background:#0c141e;padding:12px;overflow-wrap:anywhere;font-size:14px;color:#f5eddd}
+#deckEditor .de-swap p{margin:8px 0;color:#d4dce6}#deckEditor .de-swap small{color:#bccbdb;font-size:12px}
+#deckEditor .de-swap-row{display:grid;grid-template-columns:70px 1fr auto;align-items:center;gap:9px;padding:8px 0;border-top:1px solid #263749}
+#deckEditor .de-swap-row small{display:block}#deckEditor .de-swap-row b{white-space:nowrap;font-variant-numeric:tabular-nums}
+#deckEditor .de-swap-row svg{width:100%;height:auto;margin:0}#deckEditor .de-swap-row:first-of-type b{color:#ffda83}
+#deckEditor .de-swap button{background:#ffda83;color:#241d0f;border-color:#ffda83}
+@media(max-width:460px){#deckEditor .de-swap-row{grid-template-columns:1fr auto;gap:5px}#deckEditor .de-swap-row svg{display:none}#deckEditor .de-swap button{width:100%}}
 #deckEditor [data-more-options]{padding:12px 0 0;border-top:1px solid #354354;margin-top:20px}
 #deckEditor [data-more-options] section,#deckEditor [data-more-options] details{margin:15px 0}#deckEditor [data-more-options] p{margin:7px 0;color:#c4ceda;font-size:14px}#deckEditor [data-more-options] button{margin:5px 0}
 #deckEditor .de-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #354454;background:#171f2a}
@@ -588,13 +674,14 @@ function open(pb,{onSave=()=>{},onClose=()=>{},team=null,lineup=team?.lineup||nu
   const $=s=>dialog.querySelector(s),body=$('.de-body'),close=()=>{dialog.close();dialog.remove();onClose()};
   const snapKey=d=>JSON.stringify({off:d.off,def:d.def,reserve:d.reserve,signatures:d.signatures,reserveSignatures:d.reserveSignatures,deckPresets:d.deckPresets});
   const initialSnap=snapKey(draft),isDirty=()=>snapKey(draft)!==initialSnap;
+  let swaps=[],swapPick='',undoSwap=null;
   let handCacheKey='',handCache=[];
   const status=(msg,error=false)=>{const el=$('[data-deck-status]');el.textContent=msg;el.dataset.error=String(error)};
   const cardName=(id)=>P.cardDef(id)?.name||id;
   const titleOf={wrinkles:'Plays',tactics:'Tactics',base:'Base calls',signatures:'Signatures'};
   const categories=Object.keys(titleOf),nounOf={wrinkles:'play',tactics:'tactic',signatures:'signature'};
   const cardNames=ids=>{const groups=new Map();ids.forEach(id=>groups.set(id,(groups.get(id)||0)+1));return [...groups].map(([id,n])=>esc(cardName(id))+(n>1?' ×'+n:'')).join(' · ')||'None'};
-  const info=id=>{const c=P.cardDef(id);return `<b>${esc(c.name)}</b><small>${c.cost} Command · ${esc(c.family||'Tactic')}</small><p>${esc(cleanText(c.text))}</p>`};
+  const info=id=>{const c=P.cardDef(id);return `<b>${esc(c.name)}</b><small>${c.cost} Command · ${cardType(c)}</small><p>${esc(cleanText(c.text))}</p>`};
   const tooManyUnusedSignatures=()=>draft.reserveSignatures.length>maxUnusedSignatures;
   function invalidDraft(){
     const over=P.overCapacity(draft);if(over){
@@ -616,6 +703,8 @@ function open(pb,{onSave=()=>{},onClose=()=>{},team=null,lineup=team?.lineup||nu
   }
   function render({reset=false,focus=null}={}){
     const prevScroll=reset?0:body.scrollTop;
+    const swapOpen=!!$('[data-swap-coach]')?.open;
+    if(undoSwap&&undoSwap.snapshot!==snapKey(draft))undoSwap=null;
     const moreOpen=!!$('[data-more-options]')?.open,advancedOpen=!!$('[data-deck-advice]')?.open,plansOpen=!!$('[data-plans]')?.open,presetName=$('#deckPresetName')?.value||'';
     P.repairComboPlans(draft);
     const deck=draft[side],reserve=draft.reserve[side],sideName=side==='off'?'Offense':'Defense',adjective=side==='off'?'offensive':'defensive';
@@ -630,7 +719,10 @@ function open(pb,{onSave=()=>{},onClose=()=>{},team=null,lineup=team?.lineup||nu
       `Keep ${P.MIN_CAPACITY[category]}–${g.limit} copies in the deck. Removed copies stay in your collection.`;
     const wrong=invalidDraft();
     const warning=wrong&&wrong.category===category&&(shared||side===wrong.side)?wrong.msg:full&&unused>0&&noun?`All ${g.limit} slots are in use. Remove one ${noun} from the deck before adding another.`:'';
-    const help=`<h3 id="de-list-title" tabindex="-1">${heading}</h3><p class="de-sub">${note}</p>${warning?`<p class="de-banner" id="de-limit-note">${esc(warning)}</p>`:''}`;
+    const undo=undoSwap?.side===side?undoSwap:null;
+    swaps=category==='wrinkles'&&!undo?playSwaps(draft,side,lineup,practiceFilm):[];
+    const coach=category==='wrinkles'?swapPreviewHTML(draft,side,lineup,swaps,swapPick,undo,swapOpen):'';
+    const help=`<h3 id="de-list-title" tabindex="-1">${heading}</h3><p class="de-sub">${note}</p>${warning?`<p class="de-banner" id="de-limit-note">${esc(warning)}</p>`:''}${coach}`;
     function tile(id,inDeck,owned,sg=null){
       const def=P.cardDef(id),baseAlso=category==='wrinkles'&&deck.base.includes(id);
       const unavailable=sg&&lineup&&root.CallSheet.resolver.signatureBlocked(def,lineup[sg.side]||{});
@@ -639,7 +731,7 @@ function open(pb,{onSave=()=>{},onClose=()=>{},team=null,lineup=team?.lineup||nu
       const edition=[originOf(id,def),D.rarityOf(id)!=='common'&&D.rarityOf(id),draft.finishes?.[id]].filter(Boolean).join(' · ');
       const control=(add,disabled)=>`<button type="button" ${sg?(add?'data-sig-equip':'data-sig-store')+'="'+esc(id)+'"':'data-move="'+(add?'add':'remove')+'"'} aria-label="${add?'Add one':'Remove one'} ${esc(def.name)} ${add?'to':'from'} deck"${disabled?' disabled':''}${add&&full&&warning?' aria-describedby="de-limit-note"':''}>${add?'Add to deck':'Remove from deck'}</button>`;
       return `<article class="de-card" data-owned-card="${esc(id)}" data-selected="${inDeck>0}" tabindex="-1"><div class="de-card-title"><h4>${esc(def.name)}</h4><span data-copy-count title="${owned} owned in this type">${inDeck} of ${owned} in deck</span></div>${signatureIllustrationHTML(sg,team?.colors)}
-        <small>${sg?esc(sg.name)+' · '+esc(sg.role)+' · ':''}${def.cost} Command · ${esc(def.family||'Tactic')}${baseAlso?' · 1 more copy is a base call':''}${edition?' · <span class="de-edition">'+esc(edition)+'</span>':''}</small>
+        <small>${sg?esc(sg.name)+' · '+esc(sg.role)+' · ':''}${def.cost} Command · ${cardType(def)}${baseAlso?' · Also in base':''}${edition?' · <span class="de-edition">'+esc(edition)+'</span>':''}</small>
         <p class="de-text">${esc(cleanText(def.text))}</p><small data-draw-chance>${access}</small><div class="de-card-actions">${inDeck<owned?control(true,full):''}${inDeck?control(false,false):''}</div></article>`;
     }
     let list='';
@@ -681,7 +773,7 @@ ${ready.map(r=>`<section><h3>Ready to evolve · ${esc(P.cardDef(r.rootId).name)}
     </details>`;
     $('#deckPresetName').value=presetName;body.scrollTop=prevScroll;
     $('[data-save]').textContent=isDirty()?'Save changes':'Save deck';
-    if(focus){const el=$(focus);el?.focus({preventScroll:true})}
+    if(focus){const el=$(focus);el?.focus({preventScroll:true});if(el?.closest('[data-swap-coach]'))el.scrollIntoView({block:'nearest'})}
   }
   const at=(sel,id)=>sel+'="'+String(id).replace(/["\\]/g,'\\$&')+'"]';
   const focusCard=(id,action,isSig)=>{
@@ -696,6 +788,17 @@ ${ready.map(r=>`<section><h3>Ready to evolve · ${esc(P.cardDef(r.rootId).name)}
     if(b.hasAttribute('data-side')){side=b.dataset.side;if(category==='signatures')category='wrinkles';planKey='';render({reset:true,focus:at('[data-side',side)});status(invalidDraft()?.msg||'Ready to play.',!!invalidDraft());return}
     if(b.hasAttribute('data-category')){category=b.dataset.category;render({reset:true,focus:at('[data-category',category)});status(invalidDraft()?.msg||'Ready to play.',!!invalidDraft());return}
     if(b.hasAttribute('data-hand-test')){showHands=!showHands;render({focus:'[data-hand-test]'});return}
+    if(b.hasAttribute('data-swap-try')){
+      const choice=swaps.find(o=>o.add===$('[data-swap-pick]').value);if(!choice)return;
+      const {add,remove}=choice,deck=draft[side],reserve=draft.reserve[side].wrinkles;
+      draft[side]=choice.deck;draft.reserve[side].wrinkles=choice.reserve;
+      undoSwap={side,deck,reserve,add,remove,snapshot:snapKey(draft)};
+      render({focus:'[data-swap-undo]'});status(invalidDraft()?.msg||'Swap in draft.',!!invalidDraft());return;
+    }
+    if(b.hasAttribute('data-swap-undo')&&undoSwap?.side===side&&undoSwap.snapshot===snapKey(draft)){
+      draft[side]=undoSwap.deck;draft.reserve[side].wrinkles=undoSwap.reserve;undoSwap=null;
+      render({focus:'[data-swap-try]'});status(invalidDraft()?.msg||'Swap undone.',!!invalidDraft());return;
+    }
     if(b.hasAttribute('data-cancel')){close();return}
     if(b.hasAttribute('data-save')){const wrong=invalidDraft();if(wrong){side=wrong.side;category=wrong.category;render({reset:true,focus:'#de-list-title'});status(wrong.msg,true);return}if(repairingPreset&&draft.deckPresets.includes(repairingPreset))savePreset(draft,repairingPreset.name);onSave(draft);close();return}
     const sig=b.hasAttribute('data-sig-store')||b.hasAttribute('data-sig-equip');
@@ -713,6 +816,7 @@ ${ready.map(r=>`<section><h3>Ready to evolve · ${esc(P.cardDef(r.rootId).name)}
   });
   dialog.addEventListener('change',e=>{
     const el=e.target;
+    if(el.hasAttribute('data-swap-pick')){swapPick=el.value;render({focus:'[data-swap-pick]'});return}
     if(el.hasAttribute('data-practice-source')){useFilm=el.value==='film';render({focus:'[data-practice-source]'});return}
     if(el.hasAttribute('data-plan')){planKey=el.value;render({focus:'[data-plan]'});status(invalidDraft()?.msg||'Ready to play.',!!invalidDraft());return}
     if(el.hasAttribute('data-base')){const i=Number(el.dataset.base),id=el.value;act(()=>P.setBase(draft,side,i,id),`Base call ${i+1}: ${cardName(id)}.`,()=>$(at('[data-base',String(i)))?.focus({preventScroll:true}));return}
@@ -726,5 +830,5 @@ ${ready.map(r=>`<section><h3>Ready to evolve · ${esc(P.cardDef(r.rootId).name)}
   if(target)$(focusBase>=0?at('[data-base',focusBase):at('[data-owned-card',focusId))?.focus();
   return dialog;
 }
-root.CallSheet.playbookUI={thirdDownHands,firstHandChance,openingScriptHTML,presetList,savePreset,loadPreset,deckAdvice,deckCounts,ownedRows,previewPlan,open,faceHTML,faceClass,diagramSVG,masteryBarHTML,wireCardTilt,injectFaceCSS,injectPackCSS,packWrapperHTML,peelPack,signatureIllustrationHTML};
+root.CallSheet.playbookUI={thirdDownHands,firstHandChance,openingScriptHTML,presetList,savePreset,loadPreset,deckAdvice,deckCounts,ownedRows,previewPlan,playSwaps,open,faceHTML,faceClass,diagramSVG,masteryBarHTML,wireCardTilt,injectFaceCSS,injectPackCSS,packWrapperHTML,peelPack,signatureIllustrationHTML};
 })(typeof window==='object'?window:globalThis);

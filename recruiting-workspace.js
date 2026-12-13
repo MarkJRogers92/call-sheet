@@ -20,9 +20,48 @@ function staffRead(intel,x){
 function scoutStage(intel){return intel?.stage||'Preliminary'}
 function momentum(intel,x){return intel?.momentum||x?.trend||'Steady'}
 function battleRead(intel,x){const s=intel?.battle;return s?{label:s.label||'No race',rank:s.rank?`#${s.rank}`:'Outside top group',gap:s.gap==null?'—':s.gap===0?'Even':`${s.gap>0?'+':''}${s.gap}`,leader:s.leader||x?.leader||'—'}:{label:'Race developing',rank:'—',gap:'—',leader:x?.leader||'—'}}
+// Open only on request. The shortlist is a set of links, never an automatic spend.
+function paintPriorities(){
+ const panel=$('#rwPriorities');
+ if(!panel?.open)return;
+ const model=globalThis.DynastyRecruitingWorkspaceIntel?.priorities?.();
+ if(!model)return;
+ const {targets,openings,active,hours}=model;
+ const link=(r,note)=>`<button type="button" data-priority-id="${esc(r.id)}"><span>${esc(r.pos)} · ${esc(r.stars)}★</span>
+  <b>${esc(r.name)}</b><strong>${r.interest}% interest</strong><small>${esc(note)}</small></button>`;
+ const lines=targets.map(x=>{
+   const {follow:f,race}=x;
+   const move=f.ok?'Coach follow-up available · '+f.cost+'h':f.active?'Closing pitch active':!x.offer?'Needs an offer':x.clue;
+   const gap=x.close?`#${race.rank} · ${Math.abs(race.gap)} behind ${race.leader}`:race?.label||'';
+   return link(x,[x.need?'Position need':'',gap,active?move:x.clue].filter(Boolean).join(' · '));
+ });
+ const left=openings.map(x=>{
+   const label=`${x.pos} · ${x.gap} short · ${x.targeted} targeted`;
+   return `<article><button type="button" class="cs-need" data-position-pool="${esc(x.pos)}">${esc(label)} →</button>${x.option?link(x.option,'Most interested uncommitted option off your board'):'<small>No other eligible prospect</small>'}</article>`;
+ });
+ const body=panel.querySelector('.priority-body');
+ body.innerHTML=`<div><h3>Your races</h3><p>${active?`${hours} recruiting hours left. Check upcoming decisions and close races first.`:'Review your targets before the next recruiting window.'}</p>${lines.join('')||'<p>Target a prospect to follow his race here.</p>'}</div>
+ <div><h3>Next year’s openings</h3><p>Returning players plus commits compared with your roster target. Pick a position to replace filters and browse the class.</p>${left.join('')||'<p>All position groups meet their roster target.</p>'}</div>`;
+ for(const button of body.querySelectorAll('[data-priority-id]'))button.onclick=()=>globalThis.DynastyRecruitingNeeds.openRecruit(button.dataset.priorityId);
+ for(const button of body.querySelectorAll('[data-position-pool]'))button.onclick=()=>{
+  panel.open=false;focusPosition(button.dataset.positionPool);
+ };
+}
+function focusPosition(pos){
+ mode='workspace';filter='all';phoneDetail=false;shown=PAGE;sel='';clearTimeout(searchTimer);
+ poolFilters()?.setState({pos,query:'',state:'ALL',verdict:'ALL',stage:'ALL',targetedOnly:false});
+ render();
+ const result=$('#recruitWorkspace .recruit-workspace-card')||$('#rwSearch');
+ result?.focus({preventScroll:true});result?.scrollIntoView({block:'center'});
+}
 function ensure(){
  const tab=$('#recruiting'),head=tab?.querySelector(':scope > .section-head');if(!tab||!head)return null;
- if(!$('#rwSwitch')){const n=document.createElement('div');n.id='rwSwitch';n.className='recruit-workspace-switcher';n.innerHTML='<div><span class="eyebrow">RECRUITING MODE</span><strong>Scout and act without losing board context.</strong></div><div class="recruit-mode-buttons"><button data-rwm="workspace" class="active">Workspace</button><button data-rwm="table">Table</button><button type="button" data-rw-popup-toggle aria-pressed="false" title="Expand prospect list and open the full Scouting Center popup on click">Popup Board</button><span class="rw-budget" data-rw-budget title="Evaluation hours shared with the rising class"></span><span class="rw-budget" data-rw-rhours title="Recruiting hours: calls, pitches, offers and visits"></span></div>';head.after(n);n.querySelectorAll('[data-rwm]').forEach(b=>b.onclick=()=>{mode=b.dataset.rwm;phoneDetail=false;render()});const pt=n.querySelector('[data-rw-popup-toggle]');if(pt)pt.onclick=()=>{popupMode=!popupMode;mode='workspace';phoneDetail=false;render()}}
+ if(!$('#rwSwitch')){const n=document.createElement('div');n.id='rwSwitch';n.className='recruit-workspace-switcher';n.innerHTML='<div><span class="eyebrow">RECRUITING MODE</span><strong>Choose a board view</strong></div><div class="recruit-mode-buttons"><button data-rwm="workspace" class="active">Workspace</button><button data-rwm="table">Table</button><button type="button" data-rw-popup-toggle aria-pressed="false" title="Expand prospect list and open the full Scouting Center popup on click">Popup Board</button><span class="rw-budget" data-rw-budget title="Evaluation hours shared with the rising class"></span><span class="rw-budget" data-rw-rhours title="Recruiting hours: calls, pitches, offers and visits"></span></div>';head.after(n);n.querySelectorAll('[data-rwm]').forEach(b=>b.onclick=()=>{mode=b.dataset.rwm;phoneDetail=false;render()});const pt=n.querySelector('[data-rw-popup-toggle]');if(pt)pt.onclick=()=>{popupMode=!popupMode;mode='workspace';phoneDetail=false;render()}}
+ if(globalThis.DynastyRecruitingWorkspaceIntel?.priorities&&!$('#rwPriorities')){
+  const n=document.createElement('details');n.id='rwPriorities';
+  n.innerHTML='<summary>Needs &amp; races <small>Find a prospect or follow up</small></summary><div class="priority-body"></div>';
+  n.ontoggle=paintPriorities;$('#rwSwitch').after(n);
+ }
  if(!$('#rwFilters')){const n=document.createElement('details');n.id='rwFilters';n.className='rw-extra-filters';n.innerHTML='<summary>Filters</summary>';tab.querySelector(':scope > .table-wrap').before(n)}
  if(!$('#recruitWorkspace')){const n=document.createElement('section');n.id='recruitWorkspace';n.className='recruit-workspace';tab.querySelector(':scope > .table-wrap').before(n)}
  return $('#recruitWorkspace')
@@ -54,12 +93,13 @@ function dossier(x){
 }
 function syncCanonicalSelection(all){for(const x of all)x.row.classList.toggle('recruit-selected-row',x.id===sel)}
 function render(){
- const tab=$('#recruiting'),shell=ensure();if(!tab||!shell)return;$$('#rwSwitch [data-rwm]').forEach(b=>b.classList.toggle('active',b.dataset.rwm===mode));const table=tab.querySelector(':scope > .table-wrap'),battle=$('#recruitBattleBoard')?.closest('.card');shell.hidden=mode!=='workspace';table?.classList.toggle('recruit-table-hidden',mode==='workspace');battle?.classList.toggle('recruit-table-hidden',mode==='workspace');tab.classList.toggle('rw-mode',mode==='workspace');const budget=$('[data-rw-budget]'),hours=$('.scouting-budget-strip span')?.textContent.match(/^(\d+)\s*\/\s*(\d+)/),budgetText=hours?`${hours[1]} / ${hours[2]}h left`:'';if(budget.textContent!==budgetText)budget.textContent=budgetText;budget.hidden=!hours;const rh=$('[data-rw-rhours]'),rhours=$('.recruiting-hours-strip span')?.textContent.match(/^(\d+)\s*\/\s*(\d+)/),rhText=rhours?`${rhours[1]} / ${rhours[2]}h recruiting`:'';if(rh){if(rh.textContent!==rhText)rh.textContent=rhText;rh.hidden=!rhours}
+ const tab=$('#recruiting'),shell=ensure();if(!tab||!shell)return;$$('#rwSwitch [data-rwm]').forEach(b=>b.classList.toggle('active',b.dataset.rwm===mode));const table=tab.querySelector(':scope > .table-wrap'),battle=$('#recruitBattleBoard')?.closest('.card');shell.hidden=mode!=='workspace';table?.classList.toggle('recruit-table-hidden',mode==='workspace');battle?.classList.toggle('recruit-table-hidden',mode==='workspace');tab.classList.toggle('rw-mode',mode==='workspace');const budget=$('[data-rw-budget]'),hours=$('.scouting-budget-strip span')?.textContent.match(/^(\d+)\s*\/\s*(\d+)/),budgetText=hours?`${hours[1]} / ${hours[2]}h scouting`:'';if(budget.textContent!==budgetText)budget.textContent=budgetText;budget.hidden=!hours;const rh=$('[data-rw-rhours]'),rhours=$('.recruiting-hours-strip span')?.textContent.match(/^(\d+)\s*\/\s*(\d+)/),rhText=rhours?`${rhours[1]} / ${rhours[2]}h recruiting`:'';if(rh){if(rh.textContent!==rhText)rh.textContent=rhText;rh.hidden=!rhours}
+ if($('#rwPriorities')?.open&&tab.classList.contains('active'))paintPriorities();
  const strip=$('[data-recruiting-filters]'),extra=$('#rwFilters');extra.hidden=mode!=='workspace';
  if(strip){const count=strip.querySelector('.recruiting-filter-count');if(count)count.hidden=mode==='workspace';if(mode==='workspace'){if(strip.parentElement!==extra){const focus=strip.contains(document.activeElement)?document.activeElement:null;extra.append(strip);focus?.focus({preventScroll:true})}const state=poolFilters()?.getState()||{},active=['pos','state','stage','verdict'].filter(k=>state[k]&&state[k]!=='ALL').length+(state.targetedOnly?1:0),label='Filters'+(active?' · '+active+' active':'');if(extra.firstElementChild.textContent!==label)extra.firstElementChild.textContent=label}else if(table&&strip.nextElementSibling!==table)table.before(strip)}if(mode!=='workspace')return;
  const scroll=phoneDetail?listScroll:($('.rw-card-list')?.scrollTop||0),action=document.activeElement?.dataset.rwa;
  const oldSelection=sel;
- const all=data();if(!boardSeen&&all.length){boardSeen=true;if(filter==='board'&&!all.some(x=>x.target))filter='all'}markChanges(all);const vis=filtered(all);if(!all.some(x=>x.id===sel))sel=(vis[0]||all[0])?.id||'';if(filter!=='all'&&vis.length&&!vis.some(x=>x.id===sel))sel=vis[0].id;const chosen=all.find(x=>x.id===sel),q=poolFilters()?.getState().query||'',keepFocus=document.activeElement?.id==='rwSearch'?document.activeElement.selectionStart:null,meta=$('[data-recruit-pool]')?.dataset||{},poolMatching=+meta.matching||all.length,poolTotal=+meta.total||poolMatching,shownNow=Math.min(shown,vis.length),headMatching=filter==='all'?Math.max(poolMatching,vis.length):vis.length,headline=(shownNow<headMatching?'Showing '+fmt(shownNow)+' of '+fmt(headMatching):fmt(headMatching))+' prospects',hint=filter==='all'&&poolMatching>all.length?'Best '+fmt(all.length)+' of '+fmt(poolTotal)+' in board order. Narrow by position, state or search to reach the rest.':'Selection stays anchored while scouting updates',more=vis.length>shown?'<button type="button" class="rw-more" data-rw-more>Show '+Math.min(PAGE,vis.length-shown)+' more</button>':'';
+ const all=data();if(!boardSeen&&all.length){boardSeen=true;if(filter==='board'&&!all.some(x=>x.target))filter='all'}markChanges(all);const vis=filtered(all);if(!all.some(x=>x.id===sel))sel=(vis[0]||all[0])?.id||'';if(filter!=='all'&&vis.length&&!vis.some(x=>x.id===sel))sel=vis[0].id;const chosen=all.find(x=>x.id===sel),q=poolFilters()?.getState().query||'',keepFocus=document.activeElement?.id==='rwSearch'?document.activeElement.selectionStart:null,meta=$('[data-recruit-pool]')?.dataset||{},poolMatching=+meta.matching||all.length,poolTotal=+meta.total||poolMatching,shownNow=Math.min(shown,vis.length),headMatching=filter==='all'?Math.max(poolMatching,vis.length):vis.length,headline=(shownNow<headMatching?'Showing '+fmt(shownNow)+' of '+fmt(headMatching):fmt(headMatching))+' prospects',hint=filter==='all'&&poolMatching>all.length?'Best '+fmt(all.length)+' of '+fmt(poolTotal)+' in board order. Narrow by position, state or search to reach the rest.':'Select a player to review his scouting report.',more=vis.length>shown?'<button type="button" class="rw-more" data-rw-more>Show '+Math.min(PAGE,vis.length-shown)+' more</button>':'';
  shell.classList.toggle('is-popup-mode',popupMode);
  const pt=$('[data-rw-popup-toggle]');if(pt){pt.setAttribute('aria-pressed',String(popupMode));pt.classList.toggle('active',popupMode)}
  shell.innerHTML='<aside class="recruit-workspace-nav"><span class="eyebrow">BOARD</span><strong>Recruiting Desk</strong><input id="rwSearch" type="search" value="'+esc(q)+'" placeholder="Name, school or city" aria-label="Search recruits by name, school or city" maxlength="40"><div class="rw-filter-stack"><button data-rwf="board" class="'+(filter==='board'?'active':'')+'">My Board <b>'+all.filter(x=>x.target).length+'</b></button><button data-rwf="all" class="'+(filter==='all'?'active':'')+'">All Recruits <b>'+fmt(poolMatching)+'</b></button><button data-rwf="commits" class="'+(filter==='commits'?'active':'')+'">Commits <b>'+all.filter(x=>x.commit).length+'</b></button></div>'+(globalThis.DynastyRecruitingDesk?.nav?.()||'')+'</aside><div class="recruit-workspace-list"><div class="rw-list-head"><strong>'+headline+'</strong><small>'+hint+'</small></div><div class="rw-card-list">'+(vis.slice(0,shown).map(card).join('')||'<div class="rw-empty">No prospects here yet. Use All Recruits to browse, or Auto-Target 20 to start a board.</div>')+more+'</div></div><aside class="recruit-workspace-dossier'+(chosen&&changed(chosen)?' rw-dossier-updated':'')+'">'+dossier(chosen)+'</aside>';
@@ -72,7 +112,7 @@ function render(){
 }
 // Device-local view preferences restore the file being read, never a scouting action.
 globalThis.DynastyRecruitingWorkspaceView=Object.freeze({
- read:()=>({mode,filter,selectedId:sel,shown}),
+ focusPosition,read:()=>({mode,filter,selectedId:sel,shown}),
  restore(view){
   if(!view||!['workspace','table'].includes(view.mode)||!['board','all','commits'].includes(view.filter))return false;
   const rows=data(),selected=typeof view.selectedId==='string'&&rows.some(row=>row.id===view.selectedId)?view.selectedId:'';

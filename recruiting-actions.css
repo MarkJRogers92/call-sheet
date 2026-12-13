@@ -82,3 +82,10 @@
 .ra-decision-badge{display:block;color:var(--muted);font-size:.68rem;overflow-wrap:anywhere}
 
 .ra-next-action{display:block;min-height:44px;margin-top:8px;white-space:normal}
+.ra-followup{color:var(--muted);font-size:.79rem;line-height:1.4}
+.ra-followup-ready{display:grid;gap:5px;border-inline-start:3px solid var(--accent);padding:4px 0 4px 10px}
+.ra-followup-ready b{color:var(--accent);font-size:.86rem}
+.ra-followup small{display:block;font-size:.76rem;line-height:1.4;font-weight:400}
+.ra-followup-choices{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(152px,100%),1fr))}
+.ra-followup-choices button{min-height:48px;padding:8px 10px;text-align:start;white-space:normal;font-size:.82rem}
+.ra-followup-choices button small{color:inherit;margin-top:2px;letter-spacing:normal;text-transform:none}

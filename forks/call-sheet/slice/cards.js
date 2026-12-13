@@ -17,8 +17,12 @@ const concepts={
   pa_boot:[mesh,chalk('QB',[[50,40],[42,43],[29,40],[25,37]]),chalk('receiver',[[84,36],[84,25],[34,13]],{receiver:true})],
   rpo_bubble:[mesh,chalk('receiver',[[68,36],[72,39],[80,39],[92,33]],{receiver:true})]
 };
+for(const [id,tracks] of Object.entries(D.DIAGRAMS.tracks)){
+  concepts[id]=tracks.map(([role,points])=>chalk(role,points));
+}
 function pairRoutes(card){return concepts[card.evolvedFrom||card.upgradeOf||card.id]}
 const ROUTES={
+  ...D.DIAGRAMS.routes,
   qb_sneak:'M50 41 L50 36 L48 30',te_pop_pass:'M50 42 L50 37 M68 36 L67 29 Q65 25 55 18',power:'M44 36 L57 36 M50 42 L54 18',read_option:'M50 38 Q34 36 26 18 M50 38 L57 22',
   quick_slant:'M78 34 L78 30 L60 18',stick:'M66 34 L66 22 L60 22',deep_cross:'M82 34 L82 24 L20 8',vertical_shot:'M16 34 L16 2',
   quick_out:'M16 36 L16 23 L6 23',out_and_up:'M16 36 L16 23 L9 23 L9 4',
@@ -27,8 +31,8 @@ const ROUTES={
 };
 for(const [id,parts] of Object.entries(concepts))ROUTES[id]=parts.map(part=>part.d).join(' ');
 ROUTES.inside_zone_plus=ROUTES.inside_zone;ROUTES.quick_slant_plus=ROUTES.quick_slant;ROUTES.pa_boot_plus=ROUTES.pa_boot;
-const DEF={two_high:[[30,6],[70,6]],cover1:[[50,4]],cover3:[[20,8],[50,6],[80,8]],run_fit:[[50,18],[36,22],[64,22]],zone_pressure:[[50,6]],cover0:[],sim_pressure:[[50,6]],two_man:[[28,6],[72,6]],robber:[[50,16],[50,4]],bear:[[50,6]],corner_blitz:[[50,6]],cover2_trap:[[28,6],[72,6]],midnight_mirage:[[28,6],[72,6]]};
-const RUSH={zone_pressure:[[36,24,44,36],[64,24,56,36]],cover0:[[30,22,42,36],[50,20,50,36],[70,22,58,36],[18,26,36,36]],sim_pressure:[[40,22,46,36]],bear:[[44,24,46,35],[56,24,54,35]],corner_blitz:[[10,30,36,36]],midnight_mirage:[[36,24,44,36],[64,24,56,36]]};
+const DEF={...D.DIAGRAMS.def,two_high:[[30,6],[70,6]],cover1:[[50,4]],cover3:[[20,8],[50,6],[80,8]],run_fit:[[50,18],[36,22],[64,22]],zone_pressure:[[50,6]],cover0:[],sim_pressure:[[50,6]],two_man:[[28,6],[72,6]],robber:[[50,16],[50,4]],bear:[[50,6]],corner_blitz:[[50,6]],cover2_trap:[[28,6],[72,6]],midnight_mirage:[[28,6],[72,6]]};
+const RUSH={...D.DIAGRAMS.rush,zone_pressure:[[36,24,44,36],[64,24,56,36]],cover0:[[30,22,42,36],[50,20,50,36],[70,22,58,36],[18,26,36,36]],sim_pressure:[[40,22,46,36]],bear:[[44,24,46,35],[56,24,54,35]],corner_blitz:[[10,30,36,36]],midnight_mirage:[[36,24,44,36],[64,24,56,36]]};
 function diagram(id,side){
   let s=`<svg class="card-scheme" viewBox="0 0 100 48" aria-hidden="true">`;
   for(const x of [10,30,50,70,90])s+=`<line x1="${x}" y1="0" x2="${x}" y2="48" stroke="rgba(255,255,255,.06)"/>`;

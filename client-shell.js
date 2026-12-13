@@ -106,7 +106,11 @@
     const rank=clean(document.querySelector('#rankLine')?.textContent,'Preseason');
     const week=clean(document.querySelector('#weekLine')?.textContent,'Week 0');
     const programEl=status.querySelector('[data-client-program]'),recordEl=status.querySelector('[data-client-record]'),rankEl=status.querySelector('[data-client-rank]'),weekEl=status.querySelector('[data-client-week]');
-    if(programEl)programEl.textContent=program;if(recordEl)recordEl.textContent=record;if(rankEl)rankEl.textContent=rank;if(weekEl)weekEl.textContent=week;
+    if(programEl)programEl.textContent=program;if(recordEl)recordEl.textContent=record;if(rankEl)rankEl.textContent=rank;if(weekEl){
+      weekEl.textContent=week;
+      weekEl.dataset.shortWeek=week.replace(/^\d{4}\s*·\s*/,'').replace(/^Week /,'Wk ');
+      weekEl.title=week;
+    }
     const version=document.querySelector('[data-app-version]')?.textContent?.trim();const versionEl=rail.querySelector('[data-client-version]');if(versionEl&&version)versionEl.textContent=`Call Sheet ${version}`;
   }
 

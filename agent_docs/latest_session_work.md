@@ -1,5 +1,9 @@
 # Latest session work
 
+## v0.44.0
+
+Local upgrade based on 3520e89. Rebuild with `npm run build`. Run `npm run test:saturday-browser` to exercise the new paths. Quick Battle and the embedded game share the same play definitions and Practice Field. The specialty practice plan uses the existing install slot, with partial progress stored in `callSheet.fieldStudy`.
+
 ## v0.43.2
 
 Card simulations preserve team passing and sack totals when the quarterback slot is empty. The regression covers a complete simulated game with no quarterback available.

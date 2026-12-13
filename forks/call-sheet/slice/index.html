@@ -848,6 +848,66 @@ html.motion-reduced .quick-choice.dealt,html.motion-reduced #stage.stage-impact{
   .walkout-matchup{padding:18px max(20px,env(safe-area-inset-left));background:none}
   .walkout-matchup h2{font-size:clamp(28px,7vw,44px)}
 }
+/* Illustrated program and pre-snap decisions */
+#modal:has(.qb-menu){background:linear-gradient(180deg,#06162759,#071524e3 51%,#071321 92%),url('../../../assets/campus.webp') center 62%/cover}
+.qb-menu{color:#fff5de;text-align:left}
+#modal .qb-menu .big.gold{background:none;color:#ffcf78;filter:none;font:800 clamp(46px,6vw,86px)/.98 var(--cond);text-shadow:0 4px 12px #0007;transform:skew(-6deg);letter-spacing:-.02em}
+#modal .qb-menu .tbtn{background:#0d1d2d;border-radius:3px;border:1px solid #678298;margin:14px 4px 4px 0;color:#fff4da}
+.qb-menu .statline{font-weight:800;letter-spacing:.07em;color:#e4e9ed}
+.qb-menu .teams{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0 14px}
+.qb-menu .tcard{display:flex;flex-direction:column;gap:6px;border:1px solid #53677c;border-radius:4px;background:linear-gradient(144deg,color-mix(in srgb,var(--uniform) 58%,#0a182b),#0c1929 82%);border-top:4px solid var(--stripe);padding:13px}
+.qb-menu .tcard svg{width:64px;filter:drop-shadow(0 3px 2px #0005)}
+.qb-menu .tcard .tn{font-size:23px;color:#fff1d4}
+.qb-menu .tcard .mini{color:#dce5ea;font-size:12px}
+.qb-menu .tcard:is(:hover,:focus-visible){border-color:#ffca70;background:#23364c;box-shadow:none}
+.qb-menu .opts{justify-content:flex-start;flex-wrap:wrap}
+.qb-menu .opt,.qb-menu .btn{border-radius:4px}
+.qb-menu .opt.on{border-color:#ffce73;color:#ffce73;background:#172535}
+.qb-menu .headset-options,.qb-menu>.box{margin-inline:0!important}
+#snapHint{padding:20px;width:min(485px,94vw);max-height:91dvh;overflow:auto;box-sizing:border-box;border:1px solid #586b80;border-top:3px solid #ffcb70;border-radius:4px;background:#0f1f30;color:#f8f0d9}
+#snapHint::backdrop{background:#06101acc}
+#snapHint h2{font:800 28px/1.1 var(--cond);margin:5px 0}
+#snapHint form{float:right;margin-left:8px}
+#snapHint small,#snapHint strong{font:800 19px/1.1 var(--cond);color:#ffcc76}
+#snapHint p{font:14px/1.5 system-ui;color:#d9e3eb;margin:8px 0 16px}
+#snapHint .hint-rule{border-top:1px solid #415269;padding-top:12px;color:#b4c8db}
+#snapHint button{padding:10px 12px;min-height:42px;background:#1b3045;border-radius:4px;font-weight:700}
+#snapHint #hintPreview{background:#ffca70;color:#132133}
+#hand [data-snap-hint]{color:#ffdc99;border:1px solid #7d6a45;border-radius:4px;min-height:38px;padding:4px 10px}
+#root .quick-board{border-radius:4px 4px 0 0;border-color:#425268;background:#0e1c2c}
+#root .quick-footer{border-radius:0 0 4px 4px;border-color:#445673;background:#132337}
+#root .quick-choice{border-radius:4px;background:#15283b;border-color:#465e74}
+#root .quick-choice[aria-pressed=true]{background:#342f23;border-color:#ffc456;box-shadow:inset 3px 0 #ffc456}
+#root .quick-choice .cs-face-diagram{height:50px;background:#0d2929;border-radius:2px}
+#root .quick-choice-title b{font-size:22px;color:#fff4df}
+#root .quick-aim{color:#ffcf7d;font-weight:700}
+#root .quick-choice .quick-actor{color:#cbd9e6}
+#root .quick-estimate{font-size:13px}
+#root .quick-estimate b{color:#fff0ce}
+#root .quick-brief-fold,#root .quick-read-strip{border-radius:3px}
+#root .quick-read-strip{background:#102637;border-left:3px solid #75b9bc}
+#root .quick-choice .cs-mastery-bar{height:12px}
+#root .quick-choice .cs-mastery-bar span{font-size:10px}
+@media(max-width:900px){.qb-menu .teams{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .qb-menu .tcard{padding:9px;gap:5px}
+ .qb-menu .teams{gap:6px}
+ .qb-menu .tcard .tn{font-size:18px;line-height:1.04}
+ .qb-menu .tcard .mini{font-size:11px}
+ .qb-menu .tcard svg{width:44px}
+ #modal .qb-menu .big.gold{font-size:42px}
+ #root .quick-choice{display:grid;grid-template-columns:minmax(0,1fr) 72px;align-items:center;gap:3px 5px}
+ #root .quick-choice .cs-face-diagram{width:72px;height:38px;grid-column:2;grid-row:2/4}
+ #root .quick-choice :is(.quick-choice-title,.quick-estimate,.cs-mastery-bar,.quick-pips,.trade){grid-column:1/-1;max-width:100%}
+ #root .quick-choice :is(.quick-actor,.quick-aim){grid-column:1;white-space:normal;overflow-wrap:anywhere;font-size:12px}
+ #root .quick-choice-title b{font-size:19px}
+ #root .quick-choice .quick-estimate{font-size:12px}
+ #root .quick-footer .quick-actions{gap:5px}
+ #root .quick-footer .quick-actions button{font-size:12px!important;padding:4px 6px!important}
+ #root .quick-footer .quick-actions .auto{min-width:36px}
+ #root .quick-footer .quick-receipt strong{font-size:16px;white-space:normal}
+}
+@media(max-width:390px){#root .quick-footer{grid-template-columns:minmax(0,1fr)}#root .quick-footer .quick-actions{grid-column:1;grid-row:3;justify-content:space-between}#root .quick-footer .quick-actions button{flex:1}}
 </style>
 </head>
 <body>
@@ -914,6 +974,7 @@ html.motion-reduced .quick-choice.dealt,html.motion-reduced #stage.stage-impact{
 <script src="cards.js"></script>
 <script src="../core/playbook-ui.js"></script>
 <script src="challenge-awards.js"></script>
+<script src="practice.js"></script>
 <script src="slice.js"></script>
 </body>
 </html>
