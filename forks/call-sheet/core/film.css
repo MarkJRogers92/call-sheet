@@ -1,0 +1,32 @@
+/* One photographic language for the hand, the playbook and player editions.
+   Fit a 3:2 tile to any window without stretching it or bleeding into the next shot. */
+:root{--film-a:url('../../../assets/card-art/game-night.webp');--film-b:url('../../../assets/card-art/trenches.webp')}
+.cs-film{position:absolute;inset:0;overflow:hidden;display:block;container-type:size;pointer-events:none}
+.cs-film::before{content:"";position:absolute;left:50%;top:50%;width:105%;height:105%;width:max(105cqw,157.5cqh);height:max(105cqh,70cqw);transform:translate(-50%,-50%);background:var(--film) var(--fx) var(--fy) / 300% 300% no-repeat}
+.call-art,.cs-signature-illustration{isolation:isolate;position:relative;display:block;overflow:hidden;width:100%;height:100%;background:#0b111a}
+.call-art .cs-film{left:28%;mask-image:linear-gradient(90deg,transparent,#000 40%)}
+.call-art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#080e17 0%,#0c1720bd 30%,#1829330a 75%),linear-gradient(0deg,#07101980,transparent 65%)}
+.call-art .cs-face-diagram,.card .art .call-art .cs-face-diagram,#root .quick-choice .call-art .cs-face-diagram{display:block;position:absolute;z-index:1;left:1%;top:5%;width:55%;height:90%;margin:0;border:0;border-radius:0;background:transparent;filter:drop-shadow(0 1px 2px #0009)}
+.cs-signature-illustration{background:linear-gradient(123deg,#0b111a,color-mix(in srgb,var(--signature-primary) 80%,#122434))}
+.cs-signature-illustration .cs-film{left:18%;mask-image:linear-gradient(90deg,transparent,#000 48%)}
+.cs-signature-label{position:absolute;left:8%;top:50%;transform:translateY(-50%);font:800 30px/1 var(--cond,var(--sport,system-ui));color:#fff;text-shadow:0 2px 5px #0008}
+.cs-signature-label small{display:block;margin-top:4px;font:700 11px/1 system-ui;color:#ffdc99;letter-spacing:.1em}
+.cs-face>.call-art,.cs-face>.cs-signature-illustration,#deckEditor .de-card>:is(.call-art,.cs-signature-illustration){height:clamp(74px,10vh,104px);flex:none;border-radius:5px}
+#deckEditor .de-card>.call-art{height:clamp(72px,10vh,102px)}
+#deckEditor .de-grid .de-card{border-radius:7px;background:#121b26;gap:8px;overflow:hidden;border:1px solid #334251;border-top:2px solid #465568;padding:14px}
+#deckEditor .de-grid .de-card[data-selected=true]{border-top-color:#e8bc72}
+#deckEditor .de-grid .de-card .de-card-title h4{font:800 23px/1.08 var(--cond,var(--sport,system-ui));color:#f4f6fa}
+#deckEditor .de-grid .de-card [data-copy-count]{background:none;border:none;color:#c7d4df;text-align:right;padding:0}
+#deckEditor .de-grid .de-card .de-card-actions button{border-radius:5px}
+article.cs-face .cs-face-cost{top:9px;right:9px;height:24px;width:24px;border-radius:4px;background:#edc882;color:#131a23;font:750 13px/1 system-ui}
+article.cs-face .cs-face-name{font:800 21px/1.05 var(--cond,var(--sport,system-ui));color:#fafaf7;padding-right:26px}
+article.cs-face{border-radius:8px;gap:7px}
+article.cs-face .cs-face-text{font:450 13px/1.42 system-ui}
+article.cs-face .cs-face-type{letter-spacing:.05em;text-transform:uppercase;font:700 11px/1.2 system-ui;color:var(--fam-accent,#d1def1)}
+#root .fan .card .art .cs-signature-label{font-size:22px}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+ html:not(.motion-reduced) .cs-film::before{transition:transform .36s ease-out}
+ html:not(.motion-reduced) :is(.cs-face,.de-card,.card,.quick-choice):hover .cs-film::before{transform:translate(-50%,-50%) scale(1.05)}
+ html:not(.motion-reduced) .quick-choice[aria-pressed=true] .cs-route{animation:trace-route .44s ease-out both}
+}
+@keyframes trace-route{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}

@@ -78,6 +78,22 @@ test('personnel, free calls, protected openers, combo payoffs and the last setup
 test('card diagrams show defensive coverage and rushers instead of an offensive route',()=>{
   const zone=U.diagramSVG('cover3'),rush=U.diagramSVG('cover0');
   assert.match(zone,/cx="20" cy="9"/);
-  assert.match(rush,/x1="30" y1="22" x2="42" y2="35"/);
-  assert.doesNotMatch(zone,/<path /);assert.match(U.diagramSVG('deep_cross'),/<path /);
+  assert.match(rush,/class="cs-route" pathLength="1" d="M30 22 L42 35"/);
+  assert.doesNotMatch(zone,/class="cs-route"/);
+  assert.match(U.diagramSVG('deep_cross'),/class="cs-route"/);
+  assert.equal((U.diagramSVG('four_verts').match(/class="cs-route"/g)||[]).length,4);
+});
+
+test('photographic play art varies by call and never changes the deck or its draw sequence',()=>{
+  for(const hand of [['inside_zone','inside_zone_plus','fake_punt'],['cover3','two_high','cover4_match'],['stick','quick_slant','quick_out']]){
+    const seen=new Set(),cards=hand.map(id=>D.PLAYS[id]||D.CALLS[id]),before=JSON.stringify(cards);
+    const art=cards.map(card=>U.callArtHTML(card,U.diagramSVG(card.id,card),seen));
+    assert.equal(seen.size,3);
+    for(const html of art){
+      assert.match(html,/class="cs-film"/);
+      assert.match(html,/class="cs-face-diagram"/);
+      assert.doesNotMatch(html,/NaN|undefined/);
+    }
+    assert.equal(JSON.stringify(cards),before);
+  }
 });

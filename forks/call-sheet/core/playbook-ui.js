@@ -20,27 +20,44 @@ const SIGNATURE_POSES={
 };
 // An alignment sets the play. The player's roster position sets the illustration.
 const POSITION_POSES={QB:'qb',RB:'rb',WR:'wr',TE:'te',OT:'ol',OG:'ol',C:'ol',EDGE:'dl',DT:'dl',LB:'lb',CB:'cb',S:'s'};
-let signatureArtSources;
+// Each row of the two 3x3 contact sheets is a group of related concepts.
+// Select by football action, and use another angle if that shot is already in hand.
+const SHOTS={
+  run:[0,12,9,3,13],quick:[1,10,11,3],deep:[2,10,11,1],constraint:[3,11,9,0],
+  man:[5,14,6],zone:[6,14,5],pressure:[4,15,13],tactic:[8,17,16]
+};
+const ACTION_SHOT={
+  qb_sneak:13,inside_zone:0,outside_zone:9,read_option:3,power:12,power_lead:13,guard_trap:13,
+  pa_boot:2,quick_slant:1,quick_out:10,stick:11,deep_cross:10,vertical_shot:2,screen:0,draw:3,
+  jet_reverse:9,counter_trey:12,dagger:2,four_verts:10,quick_kick:7,fake_punt:7,fake_field_goal:7,
+  rpo_bubble:3,cover1:5,cover3:6,two_high:14,cover0:4,run_fit:13,zone_pressure:15,
+  seal_block:13,max_protect:13,spy:5,press:14,film_tell:17,identify_protection:15,onside_kick:7
+};
+const POSITION_SHOT={qb:2,'qb-keeper':11,rb:0,wr:10,te:1,ol:13,dl:4,lb:6,cb:5,s:14};
+function photograph(n){
+  return `<span class="cs-film" aria-hidden="true" data-shot="${n}" style="--film:var(--film-${n<9?'a':'b'});--fx:${n%3*50}%;--fy:${Math.floor(n%9/3)*50}%"></span>`;
+}
+function callArtHTML(c,diagram,used){
+  const key=c.evolvedFrom||c.upgradeOf||c.id;
+  const family=c.pressure>0?'pressure':c.family||c.coverage||'tactic';
+  const group=SHOTS[family]||SHOTS.tactic;
+  const first=ACTION_SHOT[key]??group[0];
+  const shot=used?.has(first)?group.find(n=>!used.has(n))??first:first;
+  used?.add(shot);
+  return `<span class="call-art" aria-hidden="true">${photograph(shot)}${diagram||''}</span>`;
+}
 function signatureIllustrationHTML(spec,teamColors){
-  if(!spec||!root.document)return '';
-  const positional=Object.hasOwn(POSITION_POSES,spec.pos)?POSITION_POSES[spec.pos]:null;
+  if(!spec)return '';
+  const pos=Object.hasOwn(POSITION_POSES,spec.pos)?POSITION_POSES[spec.pos]:null;
   const template=Object.hasOwn(SIGNATURE_POSES,spec.template)?SIGNATURE_POSES[spec.template]:null;
-  const requested=positional==='qb'&&template==='qb-keeper'?template:positional||template||(spec.role==='QB'?'qb':null);
-  if(!requested)return '';
-  signatureArtSources??=JSON.parse(root.document.getElementById?.('cs-signature-art-assets')?.textContent||'{}');
-  const base=signatureArtSources.base;
-  const pose=requested==='qb-keeper'&&!base&&!signatureArtSources[requested]?'qb':requested;
-  const art=base?{src:`${base}/${pose}-signature.webp`,mask:`${base}/${pose}-signature-mask.webp`}:signatureArtSources[pose];
-  if(!art)return '';
-  const validColor=(color,fallback)=>/^#[\da-f]{6}$/i.test(color)?color:fallback;
-  const primary=validColor(teamColors?.[0]||spec.colors?.[0],'#283e62');
-  const secondary=validColor(teamColors?.[1]||spec.colors?.[1],'#d5ad68');
+  const pose=pos==='qb'&&template==='qb-keeper'?template:pos||template||(spec.role==='QB'?'qb':null);
+  if(!pose)return '';
+  const color=teamColors?.[0]||spec.colors?.[0];
+  const primary=/^#[\da-f]{6}$/i.test(color)?color:'#283e62';
   const number=spec.number==null||spec.number===''?'':`#${escF(spec.number)}`;
-  const position=spec.pos||spec.role;
-  const tint=art.mask?`<span class="cs-signature-tint" style="--signature-mask:url(&quot;${escF(art.mask)}&quot;)"></span>`:'';
-  return `<span class="cs-signature-illustration" data-signature-pose="${pose}" style="--signature-primary:${primary};--signature-secondary:${secondary}">
-    <span class="cs-signature-art" aria-hidden="true"><img class="cs-signature-sculpt" src="${escF(art.src)}" alt="" draggable="false">${tint}</span>
-    <span class="cs-signature-label">${number}<small>${escF(position)}</small></span>
+  return `<span class="cs-signature-illustration" data-signature-pose="${pose}" style="--signature-primary:${primary}">
+    ${photograph(POSITION_SHOT[pose])}
+    <span class="cs-signature-label">${number}<small>${escF(spec.pos||spec.role)}</small></span>
   </span>`;
 }
 const DIAG_FAM={run:'#f5b841',quick:'#38d9f5',deep:'#ff6b6b',constraint:'#4ce0a0',zone:'#38d9f5',man:'#ff6b6b',pressure:'#ff9a3c'};
@@ -64,6 +81,17 @@ const DIAG_ROUTES={
 };
 const DIAG_DEF={two_high:[[30,7],[70,7]],cover1:[[50,5]],cover3:[[20,9],[50,7],[80,9]],run_fit:[[50,18],[36,22],[64,22]],zone_pressure:[[50,7]],cover0:[],sim_pressure:[[50,7]],two_man:[[28,7],[72,7]],robber:[[50,16],[50,5]],bear:[[50,7]],corner_blitz:[[50,7]],cover2_trap:[[28,7],[72,7]],midnight_mirage:[[28,7],[72,7]],cover4_match:[[18,8],[39,8],[61,8],[82,8]],double_eagle:[[50,16],[34,20],[66,20]],fire_zone:[[24,9],[50,7],[76,9]],wide_nine:[[28,7],[72,7]],man_free:[[50,6]],bluff_zero:[[30,7],[70,7]]};
 const DIAG_RUSH={zone_pressure:[[36,24,44,35],[64,24,56,35]],cover0:[[30,22,42,35],[50,20,50,35],[70,22,58,35],[18,26,36,35]],sim_pressure:[[40,22,46,35]],bear:[[44,24,46,35],[56,24,54,35]],corner_blitz:[[10,30,36,35]],midnight_mirage:[[36,24,44,35],[64,24,56,35]],fire_zone:[[24,22,38,35],[66,22,56,35]],wide_nine:[[24,25,38,35],[76,25,62,35]],bluff_zero:[[34,23,44,35],[66,23,56,35]]};
+// Draw each route with its own tip, including multi-option plays. Local geometry
+// avoids marker IDs colliding when the same call appears in two parts of a page.
+function routeInk(d,col){
+  return d.split(/(?=M)/).map(part=>{
+    const pts=part.match(/-?[\d.]+/g)?.map(Number)||[];
+    const [a,b,x,y]=pts.slice(-4);
+    if(pts.length<4)return '';
+    const angle=Math.round(Math.atan2(y-b,x-a)*180/Math.PI);
+    return `<path class="cs-route" pathLength="1" d="${part}" fill="none" stroke="${col}" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/><path transform="translate(${x} ${y}) rotate(${angle})" d="M2 0 -4 -3 -3 0 -4 3Z" fill="${col}"/>`;
+  }).join('');
+}
 function diagramSVG(id,card){
   const c=card||root.CallSheet?.packs?.cardDef?.(id)||{};
   if(c.signature)return '';
@@ -78,23 +106,20 @@ function diagramSVG(id,card){
   }
   const fam=c.family||(c.pressure>0?'pressure':c.coverage==='man'?'man':'zone');
   const col=DIAG_FAM[fam]||'#f5c95c';
-  let s=`<svg class="cs-face-diagram" viewBox="0 0 100 48" aria-hidden="true"><rect width="100" height="48" rx="6" fill="#102921"/>`;
-  for(const x of [16,33,50,67,84])s+=`<line x1="${x}" y1="0" x2="${x}" y2="48" stroke="rgba(255,255,255,.05)"/>`;
-  s+=`<line x1="0" y1="34" x2="100" y2="34" stroke="rgba(90,195,255,.35)" stroke-dasharray="2.5 2.5"/>`;
-  for(const x of [38,44,50,56,62])s+=`<circle cx="${x}" cy="37.5" r="2.2" fill="none" stroke="#efe6d2" stroke-width="1.2"/>`;
+  let s=`<svg class="cs-face-diagram" viewBox="-1 -3 102 53" aria-hidden="true">`;
+  for(const y of [6,18,30,42])s+=`<path d="M4 ${y}H96" stroke="#ffffff" stroke-opacity=".11" stroke-width=".6"/>`;
+  s+='<path d="M3 34H97" stroke="#bedcf1" stroke-dasharray="1 2" stroke-width=".7" opacity=".65"/>';
+  for(const x of [38,44,50,56,62])s+=`<circle cx="${x}" cy="37.5" r="2" fill="#0b121a" stroke="#f1f2eb" stroke-width="1.25"/>`;
   if(c.side!=='def'){
     const d=art?.routes?.[id]||DIAG_ROUTES[id]||art?.routes?.[rootId]||DIAG_ROUTES[rootId]||(c.family==='run'?'M50 42 L54 17':c.family==='deep'?'M18 34 L18 6 M82 34 L82 14 L52 8':'M76 34 L76 26 L56 16');
     for(const [x,y] of [[50,43],[16,36],[84,36]])s+=`<circle cx="${x}" cy="${y}" r="2" fill="#efe6d2" opacity=".85"/>`;
-    s+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
-    // Arrowhead dot at terminal end
-    const m=d.match(/([0-9.]+)\s+([0-9.]+)$/);
-    if(m)s+=`<circle cx="${m[1]}" cy="${m[2]}" r="2.4" fill="${col}"/>`;
+    s+=routeInk(d,col);
   }else{
     for(const x of [41,47,53,59])s+=`<text x="${x-2}" y="31" font-size="6" font-weight="900" fill="#ff7466">x</text>`;
     const shells=art?.def?.[id]||DIAG_DEF[id]||art?.def?.[rootId]||DIAG_DEF[rootId]||(c.shell===2?[[28,7],[72,7]]:c.shell===0?[]:[[50,6]]);
     for(const [x,y] of shells)s+=`<circle cx="${x}" cy="${y}" r="${c.coverage==='zone'?5.5:3.5}" fill="${c.coverage==='zone'?'rgba(56,217,245,.14)':'none'}" stroke="${col}" stroke-width="1.5"/>`;
     const rush=art?.rush?.[id]||DIAG_RUSH[id]||art?.rush?.[rootId]||DIAG_RUSH[rootId]||(c.pressure>0?[[36,23,44,35],[64,23,56,35]]:[]);
-    for(const [x1,y1,x2,y2] of rush)s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffb03c" stroke-width="2" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="2" fill="#ffb03c"/>`;
+    for(const [x1,y1,x2,y2] of rush)s+=routeInk(`M${x1} ${y1} L${x2} ${y2}`,'#ffb03c');
   }
   return s+`</svg>`;
 }
@@ -110,7 +135,7 @@ function faceHTML(id,{footer='',printFinishes=finishes,teamColors,playbook=null}
   const type=cardType(c)+(c.trick?' · once per game':'');
   const fam=c.family||(c.pressure>0?'pressure':c.coverage||'tactic');
   const sig=signatureIllustrationHTML(c.signature,teamColors);
-  const art=sig||diagramSVG(id,c);
+  const art=sig||callArtHTML(c,diagramSVG(id,c));
   const bar=playbook?masteryBarHTML(playbook,id):'';
   return`<article class="${faceClass(id,printFinishes)}" data-face="${escF(id)}" data-fam="${escF(fam)}"><span class="cs-face-cost">${c.cost??0}</span>${originHTML(id)}<b class="cs-face-name">${escF(c.name||id)}</b>${art}<small class="cs-face-type">${escF(type)}</small><p class="cs-face-text">${escF(cleanText(c.text))}</p>${bar}${r!=='common'?`<span class="cs-face-rar">${escF(r)}</span>`:''}${footer}</article>`;
 }
@@ -164,14 +189,7 @@ const FACE_CSS=`.cs-face{position:relative;display:flex;flex-direction:column;ga
 .cs-face-name{font-size:15px;padding-right:14px}.cs-face-type{color:#aab6e8;text-transform:capitalize;font-size:12px}.cs-face-text{margin:0;color:#c9cfdc;font-size:13px;flex:1}
 .cs-face-rar{position:absolute;left:12px;bottom:5px;font:800 10px system-ui;letter-spacing:.16em;text-transform:uppercase;color:#ffd84d}
 .cs-face.r-legendary .cs-face-rar{background:linear-gradient(90deg,#ff7a7a,#ffe066,#7af0a0,#7ad0ff,#d09bff);-webkit-background-clip:text;background-clip:text;color:transparent}.cs-face.r-evolved .cs-face-rar{color:#7dffd8}.cs-face.r-legacy .cs-face-rar{color:#cfe0ff}
-.cs-signature-illustration{position:relative;display:block;isolation:isolate;height:100%;overflow:hidden;box-sizing:border-box;background:radial-gradient(ellipse at 85% 0%,color-mix(in srgb,var(--signature-secondary) 50%,transparent),transparent 63%),linear-gradient(125deg,#0b111c 19%,color-mix(in srgb,var(--signature-primary) 57%,#0b111c));color:#fff0c5}
-.cs-signature-art{position:absolute;inset:2px 2% -46% 30%;isolation:isolate;pointer-events:none}
-.cs-signature-sculpt{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;object-position:right center}
-.cs-signature-tint{position:absolute;inset:0;background:var(--signature-primary);mask:var(--signature-mask) right center/contain no-repeat;mix-blend-mode:color}
-.cs-signature-label{position:absolute;left:9%;top:50%;transform:translateY(-50%);text-shadow:0 1px 4px #080c12;font:800 clamp(16px,3dvh,24px)/.96 var(--cond,system-ui);font-variant-numeric:tabular-nums}
-.cs-signature-label small{display:block;margin-top:4px;color:#e8d7aa;font:800 10px/1 system-ui;letter-spacing:.13em}
-.cs-face>.cs-signature-illustration,.de-card>.cs-signature-illustration{height:76px;border:1px solid #8b7445;border-radius:6px}
-.cs-face>.cs-signature-illustration .cs-signature-art,.de-card>.cs-signature-illustration .cs-signature-art{right:10%}`;
+`;
 function injectFaceCSS(doc=document){if(doc.getElementById('csFaceStyles'))return;const st=doc.createElement('style');st.id='csFaceStyles';st.textContent=FACE_CSS;doc.head.appendChild(st)}
 const PACK_CSS=`.cs-pack{--pack-light:#f9d68a;--pack-dark:#78552d;--pack-ink:#1d1207;position:relative;display:block;isolation:isolate;width:168px;height:238px;padding:0;margin:20px auto 26px;border:0;border-radius:5px;background:transparent;color:var(--pack-light);cursor:pointer;perspective:600px}
 .cs-pack[data-skin="rivalry"]{--pack-light:#ffc2a8;--pack-dark:#853032;--pack-ink:#260d14}
@@ -730,7 +748,7 @@ function open(pb,{onSave=()=>{},onClose=()=>{},team=null,lineup=team?.lineup||nu
       const access=unavailable?esc(unavailable):def.special?'Special teams · available in its game situation':`First ${(sg?.side||side)==='off'?'offensive':'defensive'} series · saved ${probability(pb)}% → draft ${probability(draft)}%`;
       const edition=[originOf(id,def),D.rarityOf(id)!=='common'&&D.rarityOf(id),draft.finishes?.[id]].filter(Boolean).join(' · ');
       const control=(add,disabled)=>`<button type="button" ${sg?(add?'data-sig-equip':'data-sig-store')+'="'+esc(id)+'"':'data-move="'+(add?'add':'remove')+'"'} aria-label="${add?'Add one':'Remove one'} ${esc(def.name)} ${add?'to':'from'} deck"${disabled?' disabled':''}${add&&full&&warning?' aria-describedby="de-limit-note"':''}>${add?'Add to deck':'Remove from deck'}</button>`;
-      return `<article class="de-card" data-owned-card="${esc(id)}" data-selected="${inDeck>0}" tabindex="-1"><div class="de-card-title"><h4>${esc(def.name)}</h4><span data-copy-count title="${owned} owned in this type">${inDeck} of ${owned} in deck</span></div>${signatureIllustrationHTML(sg,team?.colors)}
+      return `<article class="de-card" data-fam="${esc(def.family||(def.pressure?'pressure':def.coverage||'tactic'))}" data-owned-card="${esc(id)}" data-selected="${inDeck>0}" tabindex="-1"><div class="de-card-title"><h4>${esc(def.name)}</h4><span data-copy-count title="${owned} owned in this type">${inDeck} of ${owned} in deck</span></div>${signatureIllustrationHTML(sg,team?.colors)||callArtHTML(def,diagramSVG(id,def))}
         <small>${sg?esc(sg.name)+' · '+esc(sg.role)+' · ':''}${def.cost} Command · ${cardType(def)}${baseAlso?' · Also in base':''}${edition?' · <span class="de-edition">'+esc(edition)+'</span>':''}</small>
         <p class="de-text">${esc(cleanText(def.text))}</p><small data-draw-chance>${access}</small><div class="de-card-actions">${inDeck<owned?control(true,full):''}${inDeck?control(false,false):''}</div></article>`;
     }
@@ -830,5 +848,5 @@ ${ready.map(r=>`<section><h3>Ready to evolve · ${esc(P.cardDef(r.rootId).name)}
   if(target)$(focusBase>=0?at('[data-base',focusBase):at('[data-owned-card',focusId))?.focus();
   return dialog;
 }
-root.CallSheet.playbookUI={thirdDownHands,firstHandChance,openingScriptHTML,presetList,savePreset,loadPreset,deckAdvice,deckCounts,ownedRows,previewPlan,playSwaps,open,faceHTML,faceClass,diagramSVG,masteryBarHTML,wireCardTilt,injectFaceCSS,injectPackCSS,packWrapperHTML,peelPack,signatureIllustrationHTML};
+root.CallSheet.playbookUI={thirdDownHands,firstHandChance,openingScriptHTML,presetList,savePreset,loadPreset,deckAdvice,deckCounts,ownedRows,previewPlan,playSwaps,open,faceHTML,faceClass,diagramSVG,masteryBarHTML,wireCardTilt,injectFaceCSS,injectPackCSS,packWrapperHTML,peelPack,photograph,callArtHTML,signatureIllustrationHTML};
 })(typeof window==='object'?window:globalThis);

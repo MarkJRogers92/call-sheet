@@ -44,6 +44,12 @@
    host.innerHTML='<span class="weekly-desk-status">In progress</span><h3>Return to the field</h3><p>Your place in the game is saved.</p>';
    return;
   }
+  if(!next&&f.key==='advance-week'&&f.status!=='blocked'&&universe?.callSheet&&
+     /\bWeek \d+ (?:vs\.?|at) /i.test(f.title||'')){
+   const optional=f.status==='caution';
+   host.innerHTML=`<span class="weekly-desk-status">Game day</span><h3>Ready for kickoff</h3>${optional?'<p>Optional prep is still available.</p>':''}`;
+   return;
+  }
   host.innerHTML=`<span class="weekly-desk-status">${esc(label)}</span><h3>${esc(title)}</h3><p>${esc(detail)}</p>`;
  }
  // Setup reminders stay visible on the weekly desk instead of only inside the full briefing.
@@ -130,7 +136,7 @@
  function renderReturnSummary(){
   const host=target('#guidanceReturnSummary');if(!host)return;
   const summary=typeof guidanceReturnSummary==='function'?guidanceReturnSummary():null;
-  if(!summary){host.innerHTML='';return}
+  if(!summary||universe?.callSheet?.activeBattle){host.innerHTML='';return}
   if(typeof summary==='string'){host.innerHTML=`<div class="guidance-welcome"><div><div class="eyebrow">WELCOME BACK</div><p>${esc(summary)}</p><small>No simulation occurred while you were away.</small></div><button type="button" data-guidance-dismiss-return>Dismiss</button></div>`;return}
   const boundary=summary.boundary?.title||summary.boundary?.label||summary.boundary||summary.forecast?.title||summary.title||'Current coaching boundary';
   const counts=summaryCounts(summary);

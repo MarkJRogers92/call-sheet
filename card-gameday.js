@@ -2340,19 +2340,20 @@ function normalizeCallSheet(u){
     const g=currentCardGame(),opp=g?T(g.home===me.name?g.away:g.home):null;
     const pb=universe.callSheet?.playbook;
     const count=withDeck&&pb&&CS.playbookUI?.deckCounts?.(pb,'off');
+    const picture=n=>CS.playbookUI?.photograph?.(n)||'';
     const oppCell=withDeck
-      ?`<div class="cpn-rundown-cell"><span>Deck</span><b>${deckEditsLocked()?'In game':count?count.teamActive+' active cards':'Review cards'}</b><button type="button" class="cpn-link" data-card-dynasty-tab="deckroom">Deck Room</button></div>`
-      :g&&opp?`<div class="cpn-rundown-cell"><span>Opponent</span><b>${g.postseason?escH(g.label):`Week ${g.week} · ${g.home===me.name?'vs':'at'} ${escH(opp.name)}`}</b><button type="button" class="cpn-link" data-coach-cards>Coach with Cards</button></div>`
-      :`<div class="cpn-rundown-cell"><span>Opponent</span><b>Week ${universe.week+1}</b><button type="button" class="cpn-link" data-card-dynasty-tab="gamelab">Game Plan</button></div>`;
-    const visitCell=`<div class="cpn-rundown-cell"><span>Visits</span><b data-rundown-visits>${saturdayVisitsText(me)}</b><button type="button" class="cpn-link" data-card-dynasty-tab="recruiting">Recruiting</button></div>`;
+      ?`<div class="cpn-rundown-cell">${picture(17)}<span>Deck</span><b>${deckEditsLocked()?'In game':count?count.teamActive+' active cards':'Review cards'}</b><button type="button" class="cpn-link" data-card-dynasty-tab="deckroom">Deck Room</button></div>`
+      :g&&opp?`<div class="cpn-rundown-cell">${picture(7)}<span>Opponent</span><b>${g.postseason?escH(g.label):`Week ${g.week} · ${g.home===me.name?'vs':'at'} ${escH(opp.name)}`}</b><button type="button" class="cpn-link" data-coach-cards>Coach with Cards</button></div>`
+      :`<div class="cpn-rundown-cell">${picture(7)}<span>Opponent</span><b>Week ${universe.week+1}</b><button type="button" class="cpn-link" data-card-dynasty-tab="gamelab">Game Plan</button></div>`;
+    const visitCell=`<div class="cpn-rundown-cell">${picture(10)}<span>Visits</span><b data-rundown-visits>${saturdayVisitsText(me)}</b><button type="button" class="cpn-link" data-card-dynasty-tab="recruiting">Recruiting</button></div>`;
     const starters=typeof roleDesignations==='function'?Object.values(roleDesignations(me).off||{}).concat(Object.values(roleDesignations(me).def||{})).filter(Boolean):[];
     const outCount=starters.filter(p=>typeof gameAvailable==='function'&&!gameAvailable(p)).length;
     const limCount=starters.filter(p=>p?.injury?.status==='limited').length;
     const availText=outCount?`${outCount} starter${outCount===1?'':'s'} out${limCount?`, ${limCount} limited`:''}`:limCount?`${limCount} starter${limCount===1?'':'s'} limited`:'Starters clear';
-    const availCell=`<div class="cpn-rundown-cell"><span>Availability</span><b>${availText}</b><button type="button" class="cpn-link" data-card-dynasty-tab="depth">Roles &amp; Depth</button></div>`;
+    const availCell=`<div class="cpn-rundown-cell">${picture(14)}<span>Availability</span><b>${availText}</b><button type="button" class="cpn-link" data-card-dynasty-tab="depth">Roles &amp; Depth</button></div>`;
     const goals=(me.seasonGoals||[]).filter(x=>x.type!=='wager');
     const goalLine=goals[0]&&typeof seasonGoalStatus==='function'?seasonGoalStatus(me,goals[0]).progress:`${me.w||0}–${me.l||0}${me.rank?` · #${me.rank}`:''}`;
-    const stakeCell=`<div class="cpn-rundown-cell"><span>Season goal</span><b>${escH(goalLine)}</b><button type="button" class="cpn-link" data-card-dynasty-tab="program">Program</button></div>`;
+    const stakeCell=`<div class="cpn-rundown-cell">${picture(8)}<span>Season goal</span><b>${escH(goalLine)}</b><button type="button" class="cpn-link" data-card-dynasty-tab="program">Program</button></div>`;
     return `<div class="cpn-rundown" aria-label="Saturday rundown">${oppCell}${visitCell}${availCell}${stakeCell}</div>`;
   }
   function quickWeekSummary(){

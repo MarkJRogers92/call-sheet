@@ -7,7 +7,7 @@ const {loadEngine}=require('../tools/harness');
 const B=require('../forks/call-sheet/core/battle');
 const A=require('../forks/call-sheet/core/adapter');
 const Ro=require('../forks/call-sheet/core/roster');
-const {bundle,signatureArtManifest}=require('../forks/call-sheet/tools/bundle');
+const {bundle,cardArtStyles}=require('../forks/call-sheet/tools/bundle');
 
 async function engine(seed){
   const e=loadEngine({seed,fullRuntime:true});
@@ -154,13 +154,16 @@ test('latest drive film offers existing mastery practice for cards actually in t
   assert.equal(filmHTML(),'');
 });
 
-test('meshy signature art and walkout manifests are wired into bundle',()=>{
-  const manifest=signatureArtManifest({embedded:false});
-  assert.match(manifest,/qb-signature\.webp/);
+test('play photographs are cached by the shell and embedded alongside the walkout in standalone',()=>{
+  const styles=cardArtStyles();
+  assert.match(styles,/assets\/card-art\/game-night\.webp/);
+  assert.match(styles,/assets\/card-art\/trenches\.webp/);
   const root=path.join(__dirname,'..');
   assert.equal(fs.existsSync(path.join(root,'assets/walkout/tunnel-home.mp4')),true);
   const doc=bundle({document:true});
-  assert.match(doc,/cs-signature-art-assets/);
+  assert.match(doc,/--film-a:url\('data:image\/webp;base64,/);
+  assert.match(doc,/--film-b:url\('data:image\/webp;base64,/);
+  assert.doesNotMatch(doc,/\.\.\/assets\/card-art\//);
   assert.match(doc,/cs-walkout-assets/);
 });
 

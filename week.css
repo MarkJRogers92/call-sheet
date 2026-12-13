@@ -2,9 +2,9 @@
 #app.client-shell-ready:has(#dashboard.active) .tabs-shell{display:none}
 html.bi-brand #app .client-rail-nav{align-content:start;gap:12px;padding:4px 6px 16px}
 html.bi-brand #app .client-rail-brand{padding:8px 5px 15px;gap:10px}
-html.bi-brand #app .rail-sub-brand{font:800 24px/1 var(--sport);letter-spacing:.01em}
-html.bi-brand #app .client-rail .client-nav-item{min-height:39px;font:600 14px/1.25 system-ui;border-radius:8px;gap:12px}
-html.bi-brand #app .client-rail .client-nav-item.active{color:#ffdb9b;background:#213147;box-shadow:inset 3px 0 #ffc36c}
+html.bi-brand #app .rail-sub-brand{font:italic 800 26px/1 var(--sport);letter-spacing:-.015em}
+html.bi-brand #app .client-rail .client-nav-item{min-height:39px;font:550 14px/1.25 system-ui;border-radius:5px;gap:12px}
+html.bi-brand #app .client-rail .client-nav-item.active{color:#0f1721;background:#f6cd85;box-shadow:none}
 html.bi-brand #app .client-nav-label{padding:0 10px 7px;letter-spacing:.09em;color:#9bafc5;font:700 12px/1.2 system-ui}
 #clientRail .rail-fold{border:0;border-top:1px solid #233245;padding:0;margin:0;background:none;border-radius:0}
 #clientRail .rail-fold summary{color:#cbd8e6;font:600 14px/1.3 system-ui;padding:12px 9px 5px;cursor:pointer}
@@ -15,12 +15,12 @@ html.bi-brand #app:has(#dashboard.active) #clientStatus [data-client-week]{borde
 html.bi-brand #app #dashboard.active{--desk-line:#2a3b4f}
 html.bi-brand #app #dashboard .program-masthead{
  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0;isolation:isolate;overflow:hidden;
- padding:0;border:1px solid #394658;border-radius:14px;margin:0 0 12px;
+ padding:0;border:1px solid #394658;border-radius:9px;margin:0 0 12px;
  background:linear-gradient(90deg,#071729fa,#0b1a2cbc 35%,#0a142330 80%),url('assets/campus.webp') center 65%/cover}
 html.bi-brand #app #dashboard .program-masthead::before{display:none}
 html.bi-brand #app #dashboard .program-masthead.has-fixture{
  grid-template-columns:1fr 1fr;
- background:linear-gradient(90deg,#071525eb,#0c192abe 30%,#1322314d 50%,#0c192ac4 70%,#071525eb),url('assets/campus.webp') center 65%/cover}
+ background:linear-gradient(90deg,#08131edb,#0b141eca 35%,#08131e61 50%,#0b141eca 65%,#08131edb),url('assets/campus.webp') center 60%/cover}
 #app #dashboard .program-masthead .masthead-status{display:none}
 html.bi-brand #app #dashboard .program-masthead :is(.masthead-identity,.match-away:not([hidden])){
  grid-column:auto;display:flex;align-items:center;min-width:0;gap:clamp(10px,1vw,18px);padding:22px}
@@ -28,7 +28,7 @@ html.bi-brand #app #dashboard .program-masthead :is(.masthead-identity,.match-aw
 #app #dashboard .program-masthead .masthead-copy{min-width:0}
 #app #dashboard .program-masthead.has-fixture .masthead-identity{padding-right:32px}
 #app #dashboard .program-masthead.has-fixture .match-away{padding-left:32px}
-#app #dashboard .program-masthead .match-location{position:absolute;left:0;top:50%;transform:translate(-50%,-50%);padding:6px 10px;font:italic 800 21px/1 var(--sport);text-transform:uppercase;color:var(--paper);background:#081522ea;border:1px solid #ffffff33;border-radius:7px;white-space:nowrap}
+#app #dashboard .program-masthead .match-location{position:absolute;left:0;top:50%;transform:translate(-50%,-50%);padding:6px 10px;font:italic 800 21px/1 var(--sport);text-transform:uppercase;color:var(--paper);background:#081522ea;border:1px solid #ffffff33;border-radius:4px;white-space:nowrap}
 html.bi-brand #app #dashboard .program-masthead .masthead-copy h2{font:800 clamp(25px,2.55vw,40px)/1.03 var(--sport);color:#fff;letter-spacing:0;margin:4px 0 7px;text-wrap:balance;overflow-wrap:anywhere}
 html.bi-brand #app #dashboard .program-masthead .eyebrow{font:700 12px/1.2 system-ui;color:#ffd28b;letter-spacing:.1em}
 #app #dashboard .match-facts{font:600 15px/1.3 system-ui;color:#e2e9f1;font-variant-numeric:tabular-nums}
@@ -38,29 +38,34 @@ html.bi-brand #app #dashboard #programDetails{grid-column:1/-1;min-width:0;backg
 html.bi-brand #app #dashboard #programDetails>summary{min-height:38px;align-content:center;font:600 13px/1.3 system-ui;cursor:pointer;color:#cbd8eb}
 #app #dashboard #programDetails[open]>:not(summary){margin:10px 0 15px}
 #app #dashboard #programDetails .bi-strip-host{max-width:100%}
-html.bi-brand #app #dashboard .dash-views{margin:0 0 14px}
-html.bi-brand #app #dashboard .dash-views button{font:650 14px/1.2 system-ui;border-radius:6px;letter-spacing:0}
+html.bi-brand #app #dashboard .dash-views{margin:0 0 16px;background:none;width:100%;max-width:none;border:0;border-bottom:1px solid var(--desk-line);border-radius:0;padding:0;gap:20px}
+html.bi-brand #app #dashboard .dash-views button{font:610 14px/1.2 system-ui;border-radius:0;letter-spacing:0;padding:10px 1px 12px;box-shadow:none;background:transparent;color:#acbaca}
+html.bi-brand #app #dashboard .dash-views button.active{background:none;color:#f8d69b;box-shadow:inset 0 -2px 0 #edbf79}
+html.bi-brand #app #dashboard .dash-views button:hover{color:#fff}
+html.bi-brand #app #dashboard .dash-views button i{background:#243242;color:#ccdae8}
 html.bi-brand #app #dashboard .command-center{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,38%);padding:0;gap:0;border:0;background:none;box-shadow:none}
 #app #dashboard .command-center>*{grid-column:1/-1;min-width:0}
-html.bi-brand #app #dashboard .command-center>.section-head{grid-area:1/2;position:static;display:flex;align-items:center;justify-content:flex-end;background:#122235;border:1px solid var(--desk-line);border-left:0;border-radius:0 12px 12px 0;padding:16px;gap:8px;flex-wrap:wrap}
+html.bi-brand #app #dashboard .command-center>.section-head{grid-area:1/2;position:static;display:flex;align-items:center;justify-content:flex-end;background:#122235;border:1px solid var(--desk-line);border-left:0;border-radius:0 8px 8px 0;padding:16px;gap:8px;flex-wrap:wrap}
 #app #dashboard .command-center>.section-head>div:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-html.bi-brand #app #dashboard #hubAdvance{font:750 15px/1.25 system-ui;letter-spacing:0;padding:13px 19px;border-radius:8px;white-space:normal;max-width:100%;text-wrap:balance}
-html.bi-brand #app #dashboard #weeklyDeskFocus{grid-area:1/1;align-self:stretch;display:grid;align-content:center;gap:5px;margin:0;padding:18px 20px;border:1px solid var(--desk-line);border-right:0;background:#122235;border-radius:12px 0 0 12px}
-#app #dashboard #weeklyDeskFocus h3{font:800 26px/1.1 var(--sport);margin:0;text-wrap:balance}
+html.bi-brand #app #dashboard #hubAdvance{background:#ffd183;color:#111924;border:0;box-shadow:none;font:750 15px/1.25 system-ui;letter-spacing:0;padding:13px 21px;border-radius:5px;white-space:normal;max-width:100%;text-wrap:balance}
+html.bi-brand #app #dashboard #weeklyDeskFocus{grid-area:1/1;align-self:stretch;display:grid;align-content:center;gap:5px;margin:0;padding:18px 20px;border:1px solid var(--desk-line);border-right:0;background:#122235;border-radius:8px 0 0 8px}
+#app #dashboard #weeklyDeskFocus h3{font:800 29px/1.1 var(--sport);margin:0;text-wrap:balance}
 #app #dashboard #weeklyDeskFocus .weekly-desk-status{font:750 12px/1.2 system-ui;letter-spacing:.08em}
-#app #dashboard #weeklyDeskFocus p{font:14px/1.4 system-ui;color:#c7d5e4;margin:0}
+#app #dashboard #weeklyDeskFocus p{font:14px/1.4 system-ui;color:#bfccdb;margin:0}
 #app #dashboard #weeklyDeskFocus[data-required=true] p{display:none}
 html.bi-brand #app #dashboard #cardDeskLink{border:0;background:none;gap:8px;margin:0;padding:12px 0 4px}
 #app #dashboard .cpn-quick-week{margin:0;flex:auto;justify-content:flex-start}
 #app #dashboard #cardDeskLink button:not(.cpn-link){font:600 14px/1.25 system-ui;min-height:38px;background:#152437;border-radius:8px;border:1px solid #33475f;color:#dfebf8}
 #app #dashboard #cardDeskLink button:not(.cpn-link):hover{background:#253955}
-#app #dashboard #cardDeskLink .cpn-rundown{border:0;margin:6px 0 4px;background:#0f1b2b;border-radius:10px;padding:10px 0;grid-template-columns:repeat(4,minmax(0,1fr))}
-#app #dashboard #cardDeskLink .cpn-rundown-cell{gap:3px;padding:0 14px;border-left:1px solid var(--desk-line)}
-#app #dashboard #cardDeskLink .cpn-rundown-cell:first-child{border:0}
-#app #dashboard .cpn-rundown-cell span{display:none}
-#app #dashboard .cpn-rundown-cell b{font:500 14px/1.3 system-ui;color:#c2d2e3}
-#app #dashboard .cpn-rundown-cell button{order:-1;font:650 14px/1.3 system-ui;padding:0;min-height:30px;color:#ffe0a8}
-#app #dashboard .cpn-rundown-cell button::after{content:' ↗';color:#c3a470}
+#app #dashboard #cardDeskLink .cpn-rundown{border:0;margin:7px 0;background:none;border-radius:0;padding:0;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#app #dashboard #cardDeskLink .cpn-rundown-cell{gap:3px;position:relative;isolation:isolate;justify-content:center;min-width:0;min-height:94px;padding:14px;overflow:hidden;border:1px solid #39434f;border-radius:7px;background:#0e1722}
+#app #dashboard .cpn-rundown-cell>span:not(.cs-film){display:none}
+#app #dashboard .cpn-rundown-cell .cs-film{display:block;z-index:-1;left:25%;opacity:.78;mask-image:linear-gradient(90deg,transparent 0%,#000b 70%)}
+#app #dashboard .cpn-rundown-cell b{font:550 13px/1.3 system-ui;color:#dde5ed;text-shadow:0 1px 4px #050811}
+#app #dashboard .cpn-rundown-cell button{position:static;order:-1;font:800 22px/1.1 var(--sport);padding:0;min-height:28px;color:#fff;text-shadow:0 1px 4px #050811}
+#app #dashboard .cpn-rundown-cell button::after{content:'';position:absolute;inset:0}
+#app #dashboard #cardDeskLink .cpn-rundown-cell:is(:hover,:focus-within){border-color:#ffd48a;background:#172536}
+#app #dashboard .cpn-rundown-cell:is(:hover,:focus-within) button{color:#ffd48a}
 #app #dashboard #adminWager{border:0;border-radius:0;border-top:1px solid var(--desk-line);padding:0;background:none;margin:5px 0;box-shadow:none}
 #app #dashboard #adminWager summary{padding:12px 0;font:650 15px/1.4 system-ui;color:#f1f5fb;cursor:pointer}
 #app #dashboard #adminWager summary span{margin-left:8px;color:#a5b6cb;font:500 13px/1.4 system-ui}
@@ -81,7 +86,7 @@ html.bi-brand #app #dashboard #cardDeskLink{border:0;background:none;gap:8px;mar
  #app #dashboard .match-facts{font-size:13px}
  html.bi-brand #app #dashboard .program-masthead .eyebrow{letter-spacing:.02em}
  html.bi-brand #app #dashboard #programDetails{padding:0 12px}
- html.bi-brand #app #dashboard #programDetails>summary,#app #dashboard .cpn-rundown-cell button,#app #dashboard #cardDeskLink button:not(.cpn-link){min-height:44px}
+ html.bi-brand #app #dashboard #programDetails>summary,#app #dashboard #cardDeskLink button:not(.cpn-link){min-height:44px}
  html.bi-brand #app #dashboard .dash-views button{padding:8px 5px;font-size:13px;gap:4px;min-height:44px}
  #app #dashboard .dash-views button i{display:none}
  html.bi-brand #app #dashboard .command-center{grid-template-columns:minmax(0,1fr)}
@@ -91,8 +96,7 @@ html.bi-brand #app #dashboard #cardDeskLink{border:0;background:none;gap:8px;mar
  html.bi-brand #app #dashboard #hubAdvance{width:100%;min-height:44px;padding:10px 12px}
  #app #dashboard .cpn-quick-week{display:contents}
  #app #dashboard #cardDeskLink .cpn-rundown{grid-template-columns:1fr 1fr;row-gap:8px}
- #app #dashboard #cardDeskLink .cpn-rundown-cell:nth-child(3){border:0}
- #app #dashboard #cardDeskLink .cpn-rundown-cell{padding:0 10px}
+ #app #dashboard #cardDeskLink .cpn-rundown-cell{padding:9px;min-height:74px}
  #app #dashboard #adminWager summary span{display:block;margin:3px 0 0 16px}
 }
 
@@ -108,4 +112,28 @@ html.bi-brand #app #dashboard #cardDeskLink:empty{display:none}
 @media(max-width:380px){
  html.bi-brand #app:has(#dashboard.active) #clientStatus [data-client-week]{font-size:0}
  html.bi-brand #app:has(#dashboard.active) #clientStatus [data-short-week]::after{font-size:16px}
+}
+
+html.bi-brand #app .client-rail .client-nav-item.active .client-nav-icon{color:#182331}
+html.bi-brand #app #clientRail .client-nav-icon{height:17px;width:17px}
+html.bi-brand #app #clientRail{background:#0c131c}
+html.bi-brand #app #clientRail .rail-fold summary{display:flex;align-items:center;justify-content:space-between;font-weight:560;list-style:none}
+#clientRail .rail-fold summary::-webkit-details-marker{display:none}
+#clientRail .rail-fold summary::after{content:"";width:6px;height:6px;border-right:1.5px solid #b0bfd0;border-bottom:1.5px solid #b0bfd0;transform:rotate(45deg);margin-right:3px}
+#clientRail .rail-fold[open] summary::after{transform:rotate(225deg)}
+html.bi-brand #app #dashboard #hubAdvance:hover{background:#ffdda3}
+html.bi-brand #app #dashboard #weeklyDeskFocus{background:linear-gradient(110deg,#142333,#101b29)}
+html.bi-brand #app #dashboard .command-center>.section-head{background:#101b29}
+html.bi-brand #app #dashboard #cardDeskLink .cpn-quick-week{margin:0;padding:0;border:none}
+html.bi-brand #app #dashboard #cardDeskLink .cpn-rundown-cell button{background:transparent;border:none}
+@media(min-width:1000px){
+ html.bi-brand #app #dashboard .program-masthead :is(.masthead-identity,.match-away:not([hidden])){min-height:164px;padding-block:24px}
+ html.bi-brand #app #dashboard .program-masthead .bi-helmet--hero{width:clamp(96px,9vw,132px)}
+}
+@media(max-width:720px){
+ html.bi-brand #app #dashboard .dash-views{gap:12px;margin-bottom:10px;justify-content:space-between}
+ html.bi-brand #app #dashboard .dash-views button{padding:8px 1px}
+ #app #dashboard .cpn-rundown-cell button{font-size:19px}
+ #app #dashboard .cpn-rundown-cell b{font-size:12px}
+ html.bi-brand #app #dashboard .command-center>.section-head{padding-top:12px}
 }

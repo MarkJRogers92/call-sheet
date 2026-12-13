@@ -8,18 +8,11 @@ const sliceDir=path.join(__dirname,'../slice');
 const root=path.resolve(sliceDir,'../../..');
 const cssAssetMimes={woff2:'font/woff2',webp:'image/webp',png:'image/png',jpg:'image/jpeg'};
 
-function signatureArtManifest({embedded=false}={}){
-  const relativeDir='assets/card-art',directory=path.join(root,relativeDir);
-  const files=fs.existsSync(directory)?fs.readdirSync(directory).sort():[];
-  const sources={};
-  const source=file=>embedded?`data:image/webp;base64,${fs.readFileSync(path.join(directory,file)).toString('base64')}`:`${relativeDir}/${file}`;
-  for(const file of files){
-    const match=/^([a-z-]+)-signature\.webp$/.exec(file);
-    if(!match)continue;
-    const mask=`${match[1]}-signature-mask.webp`;
-    sources[match[1]]={src:source(file),mask:files.includes(mask)?source(mask):null};
-  }
-  return `<script type="application/json" id="cs-signature-art-assets">${JSON.stringify(sources)}</script>`;
+// One stylesheet for collection, live game, and standalone match. The latter
+// embeds each atlas once. The dynasty shell caches the same assets offline.
+function cardArtStyles({embedded=false}={}){
+  const css=fs.readFileSync(path.join(sliceDir,'../core/film.css'),'utf8');
+  return embedded?css:css.replaceAll('../../../assets/', 'assets/');
 }
 
 function walkoutManifest(){
@@ -34,7 +27,7 @@ function walkoutManifest(){
 
 function bundle(opts={}){
   const html=fs.readFileSync(path.join(sliceDir,'index.html'),'utf8');
-  let style=html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  let style=html.match(/<style>([\s\S]*?)<\/style>/)[1]+'\n'+cardArtStyles({embedded:true});
   // Local fonts and card artwork need to resolve inside the standalone page and the srcdoc frame.
   style=style.replace(/url\('(\.\.\/\.\.\/\.\.\/assets\/[^']+\.(woff2|webp|png|jpg))'\)/g,(m,rel,ext)=>
     `url('data:${cssAssetMimes[ext]};base64,${fs.readFileSync(path.resolve(sliceDir,rel)).toString('base64')}')`);
@@ -46,7 +39,6 @@ function bundle(opts={}){
   });
   // Images → data URIs.
   body=body.replace(/src="([^"]+\.(webp|png|jpg))"/g,(m,rel,ext)=>`src="data:image/${ext==='jpg'?'jpeg':ext};base64,${fs.readFileSync(path.resolve(sliceDir,rel)).toString('base64')}"`);
-  body=body.replace(/<script type="application\/json" id="cs-signature-art-assets">[^<]*<\/script>/,()=>signatureArtManifest({embedded:true}));
   body=body.replace(/(<script type="application\/json" id="cs-walkout-assets">)[^<]*/,(_,tag)=>tag+JSON.stringify(walkoutManifest()));
   // Content identity is usable in a source ZIP or a dirty worktree. Both
   // entry points embed the same rules, presentation and Dynasty bridge.
@@ -58,7 +50,7 @@ function bundle(opts={}){
   if(opts.document)return`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${head}</head><body>${body}</body></html>`;
   return head+body;
 }
-module.exports={bundle,signatureArtManifest};
+module.exports={bundle,cardArtStyles};
 
 if(require.main===module){
   const out=process.argv[2];if(!out){console.error('Usage: bundle.js <output.html>');process.exit(1)}

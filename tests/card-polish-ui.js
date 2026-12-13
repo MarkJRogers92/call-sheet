@@ -137,7 +137,7 @@ test('quick sheet compares offered calls and keeps the selected call, estimate a
  const view={clue:'<Light box>',choices:[{id:'screen',label:'Screen',detail:'Look for Alex <West>.',aim:'Dependable gain',forecast}]};
  const html=run('quickSheetHTML',{req,b:{},B:{comboRead:()=>null,sidelineOptions:()=>null},callForecastHTML:(compact,estimate)=>{
    assert.equal(compact,true);assert.equal(estimate,forecast);return '<div id="callForecast">Forecast</div>';
- },sel:{play:'screen',tac:[]},selCost:()=>1,selectedTactics:()=>[],blockedSelection:()=>null,assignmentHTML:()=>'',pinnedCallHTML:()=>'<p>Your last call</p>',matchupHTML:()=>'<b>Featured duel</b>',guidedDriveHTML:()=>'<button>Finish guided drive</button>',quickTacticsHTML:()=>'<p>Pair with a tactic</p>',forecastReadHTML:()=>'',redrawButton:()=>'',redrawText:()=>'',esc,err:''},[view],['rangeText','forecastNumbers','forecastObjective','quickEstimateHTML','comboReceiptHTML','equippedComboHTML','quickFeatureHTML']);
+ },sel:{play:'screen',tac:[]},selCost:()=>1,selectedTactics:()=>[],blockedSelection:()=>null,assignmentHTML:()=>'',pinnedCallHTML:()=>'<p>Your last call</p>',matchupHTML:()=>'<b>Featured duel</b>',guidedDriveHTML:()=>'<button>Finish guided drive</button>',quickTacticsHTML:()=>'<p>Pair with a tactic</p>',forecastReadHTML:()=>'',redrawButton:()=>'',redrawText:()=>'',esc,err:''},[view],['rangeText','forecastNumbers','forecastObjective','quickEstimateHTML','comboReceiptHTML','equippedComboHTML','quickFeatureHTML','groupChoices']);
  assert.match(html,/&lt;Light box&gt;/);assert.match(html,/Alex &lt;West&gt;/);assert.match(html,/aria-pressed="true"/);
  assert.match(html,/Dependable gain.*<b>1–6 yd<\/b>.*<b>10–25%<\/b>.*Limited film/);
  assert.match(html,/class="quick-footer">\s*<div class="quick-receipt"><strong>Screen<\/strong>[\s\S]*id="callForecast"[\s\S]*Snap · 1 CMD/);
@@ -265,4 +265,19 @@ test('defensive Quick Calls and the selected forecast show the same opposing odd
  assert.match(quick,/Est\. allowed <b>-2–3 yd.*Opp\. TD <b>20–45%.*Partial film/);
  ctx.req.role='off';ctx.req.options.plays=[{id:'spike',card:{id:'spike'}}];ctx.sel.play='spike';
  assert.match(run('callForecastHTML',ctx),/0 yards.*stop the clock/);
+});
+
+test('the full sheet combines only equivalent copies and preserves the selected tactic slot',()=>{
+ const items=[{id:'route_adjust',cost:1,slot:0},{id:'route_adjust',cost:1,slot:1},
+   {id:'route_adjust',cost:0,slot:2},{id:'route_adjust',cost:1,slot:3,blocked:'not available'}];
+ const before=structuredClone(items),groups=run('groupChoices',{},[items,[1]]);
+ assert.deepEqual(Array.from(groups,g=>[g.item.slot,g.copies]),[[1,2],[2,1],[3,1]]);
+ assert.deepEqual(items,before);
+});
+
+test('live camera keeps the ball on screen in both directions at either goal line',()=>{
+ for(const width of [370,640,1030])for(const dir of [1,-1])for(const x of [5,100,350,600,1100,1195]){
+  const left=run('fieldWindow',{},[{width,dir},x]);
+  assert.ok(left>=0&&left+width<=1200&&left<=x&&x<=left+width);
+ }
 });

@@ -73,18 +73,6 @@ function tacticArt(c){
   const glyph=root.CallSheet.playbookUI?.diagramSVG?.(c.id,c);
   return `<div class="ticon">${glyph||esc(c.icon)}</div>`;
 }
-// Reuse the bundled, team-tinted uniforms. Keep the live route separate from the artwork.
-function callArt(c,colors,route,actor){
-  const pos=c.box?(c.pressure?'EDGE':c.shell===2?'S':c.coverage==='man'?'CB':'LB')
-    :c.quickKick?'':c.id==='power'||c.id==='inside_zone'?'OG':c.pass?(c.family==='deep'?'QB':actor?.pos||({TE:'TE',RB:'RB'}[c.target])||'WR')
-    :c.carrier==='QB'||c.id==='read_option'?'QB':'RB';
-  if(!pos)return route;
-  const ui=root.CallSheet.playbookUI;
-  const art=ui?.signatureIllustrationHTML?.(c.signature||{pos,template:pos==='QB'&&!c.pass?'qb_keeper':null},colors);
-  if(!art)return route;
-  ui.injectFaceCSS();
-  return `<span class="call-art" aria-hidden="true">${art}${route}</span>`;
-}
 function kindOf(id){return D.PLAYS[id]?'play':D.CALLS[id]?'call':'tactic'}
 // opts: {cost, base, blocked, selected, notch, why, small, compact}
 function card(id,opts={}){
@@ -102,27 +90,20 @@ function card(id,opts={}){
   else type=c.info?'info · plays now':'tactic';
   const sg=c.signature,faceUI=root.CallSheet.playbookUI,illustration=sg&&faceUI?.signatureIllustrationHTML?.(sg,opts.teamColors);
   if(illustration){faceUI.injectFaceCSS();el.classList.add('has-signature-illustration')}
-  const art=sg?illustration||signaturePortrait(sg):kind==='tactic'?tacticArt(c):callArt(c,opts.teamColors,diagram(c.evolvedFrom||c.upgradeOf||id,side));
+  const route=sg?'':faceUI?.diagramSVG?.(id,c);
+  const art=sg?illustration||signaturePortrait(sg):faceUI?.callArtHTML?.(c,route)||
+    (kind==='tactic'?tacticArt(c):diagram(c.evolvedFrom||c.upgradeOf||id,side));
   el.innerHTML=`<span class="frame"></span><span class="cost">${opts.cost??c.cost}</span>
     <span class="cname">${esc(c.name)}</span><span class="art">${art}</span><span class="ctype">${esc(type)}</span>
     <span class="ctext">${esc(String(c.text).replace(/^(EVOLVED|COACHING TREE|TRICK|TWO-MINUTE DRILL|OPTION ERA|SINGLE WING|WEST COAST|46|ZONE BLITZ|IRON MAN) · /,'').replace(/^LEGACY of #\S* [^·]*· /,''))}</span>${opts.why?`<span class="cwhy">${esc(opts.why)}</span>`:''}${opts.notch?`<span class="notch">${esc(typeof opts.notch==='string'?opts.notch:'COUNTERS THEIR READ')}</span>`:''}${opts.setupPip?`<span class="setup-pip">${esc(opts.setupPip)}</span>`:''}${opts.synergy?`<span class="tactic-syn">${esc(opts.synergy)}</span>`:''}
     ${origin?`<span class="origin">${esc(origin)}</span>`:''}${fin?`<span class="finish">${fin==='gold'?'GOLD':'FOIL'}</span>`:''}${rarity!=='common'?`<span class="rar">${rarity==='evolved'?'evolved · '+esc(c.branch||''):rarity==='signature'?'signature · '+esc(sg.archetype):rarity}</span>`:''}${opts.mastery?`<span class="mbar ${opts.mastery.reps>=opts.mastery.need?'full':''}" title="Reps toward evolution"><i style="width:${Math.min(100,opts.mastery.reps/opts.mastery.need*100)}%"></i></span>`:''}<span class="shine"></span>`;
   const player=sg&&sg.number!=null&&sg.number!==''?`, ${sg.pos||sg.role} #${sg.number}`:'';
   el.setAttribute('aria-label',`${c.name}${player}, costs ${opts.cost??c.cost}. ${c.text}${opts.why?' '+opts.why:''}`);
-  if(illustration){
-    const img=el.querySelector('.cs-signature-sculpt');
-    const showPortrait=()=>{
-      el.classList.remove('has-signature-illustration');
-      el.querySelector('.art').innerHTML=signaturePortrait(sg);
-      paintPortrait(el.querySelector('.sigface'),sg,opts.teamColors||sg.colors,58);
-    };
-    if(img.complete&&!img.naturalWidth)showPortrait();
-    else img.addEventListener('error',showPortrait,{once:true});
-  }else if(sg)paintPortrait(el.querySelector('.sigface'),sg,opts.teamColors||sg.colors,58);
+  if(sg&&!illustration)paintPortrait(el.querySelector('.sigface'),sg,opts.teamColors||sg.colors,58);
   // 3D tilt and moving shine.
   el.addEventListener('pointermove',e=>{if(root.SliceFX?.reduce||e.pointerType==='touch')return;const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;el.style.setProperty('--rx',`${(.5-y)*14}deg`);el.style.setProperty('--ry',`${(x-.5)*16}deg`);el.style.setProperty('--sx',`${x*100}%`);el.style.setProperty('--sy',`${y*100}%`)});
   el.addEventListener('pointerleave',()=>{el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')});
   return el;
 }
-root.SliceCards={card,callArt,diagram,pairRoutes,routeFor:card=>ROUTES[card.evolvedFrom||card.upgradeOf||card.id],def,kindOf,FAM,esc,paintPortrait,tacticEquipment};
+root.SliceCards={card,diagram,pairRoutes,routeFor:card=>ROUTES[card.evolvedFrom||card.upgradeOf||card.id],def,kindOf,FAM,esc,paintPortrait,tacticEquipment};
 })(window);
