@@ -647,8 +647,10 @@ function normalizeCallSheet(u){
     for(const v of visitorBuzz){
       if(!v?.hits)continue;
       const r=(universe?.recruits||[]).find(x=>String(x.id)===String(v.id)&&!x.committed);if(!r)continue;
-      const gain=Math.round(Math.min(3,v.hits*1.5)*10)/10;
-      r.interest??={};r.interest[me.id]=Math.max(0,Math.min(100,Math.round(((Number(r.interest[me.id])||0)+gain)*10)/10));
+      // Recruit interest is a single score for the controlled program.
+      const before=Number(r.interest)||0;
+      r.interest=clamp(Math.round((before+Math.min(3,v.hits*1.5))*10)/10,0,100);
+      const gain=Math.round((r.interest-before)*10)/10;
       rewardMoment(`${v.name} (${v.stars}★ ${v.pos}) left his Week ${week} visit impressed (+${gain} interest).`);
     }
   }

@@ -38,15 +38,22 @@ test('a card-simulated week stores duel moments in the archive and the game summ
   const html=e.gameSummaryHTML(rec);assert.match(html,/<h3>Card battle<\/h3>/);assert.ok(html.includes(rec.cardMoments[0].replace(/&/g,'&amp;')));
 });
 
-test('a coached game records the moments the battle sends, once',async()=>{
+test('a coached game records duel moments and awards visitor interest once',async()=>{
   const {e,u,me,CS,host}=await setup(963);
   const cfg=host.launch(),pb=u.callSheet.playbook,deck=CS.packs.decksOf(pb),opp=cfg.oppPlaybook?CS.packs.decksOf(cfg.oppPlaybook):null;
   const team=side=>CS.adapter.battleTeam(cfg[side],side===cfg.userSide?deck:opp,cfg.program?.[side]);
   const b=CS.battle.simulate({home:team('home'),away:team('away'),seed:`${cfg.seed}:t`,weather:cfg.weather,conditions:cfg.conditions});
   host.save({activeBattle:{seed:cfg.seed,battle:'{}'}});
   const moments=CS.battle.decidingMoments(b);
-  assert.equal(host.record(JSON.parse(JSON.stringify(b.game)),CS.battle.duelTally(b),moments).ok,true);
-  assert.equal(host.record(JSON.parse(JSON.stringify(b.game)),CS.battle.duelTally(b),['ignored']).ok,true);
+  const guests=u.recruits.filter(r=>!r.committed).slice(0,3);
+  const visitorBuzz=guests.map((r,i)=>{
+    r.interest=[46,99,58][i];
+    return {id:r.id,name:r.name,pos:r.pos,stars:r.stars,hits:[1,2,0][i]};
+  });
+  const record=lines=>host.record(JSON.parse(JSON.stringify(b.game)),CS.battle.duelTally(b),lines,null,null,{visitorBuzz});
+  assert.equal(record(moments).ok,true);
+  assert.equal(record(['ignored']).ok,true);
+  assert.deepEqual(guests.map(r=>r.interest),[47.5,100,58]);
   const rec=(e.universe.gameArchive||[]).filter(r=>r.cardCoached&&(r.home?.id===me.id||r.away?.id===me.id));
   assert.equal(rec.length,1);assert.deepEqual(rec[0].cardMoments,moments.slice(0,3));
 });
