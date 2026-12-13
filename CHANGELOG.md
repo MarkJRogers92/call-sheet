@@ -4,7 +4,7 @@
 
 - Track the season, open completed box scores and find recruiting needs by position. Pin players or prospects to a team’s save. Pins carry into enrollment and begin measuring staff grades instead of recruiting interest.
 - Browse numbered team jerseys, filter the roster by pins or availability, open coaching profiles from the staff cards and set individual training directly from any player file.
-- Use section shortcuts on longer pages. Development holds the camp charts until results arrive.
+- Schedule and Stats open directly even when a game is ready to play. Use section shortcuts on longer pages. Development holds the camp charts until results arrive.
 - Watch the last coached scrimmage play at three speeds. A separate replay field uses the recorded personnel, routes and outcome. Moving the scrubber has no effect on the game.
 
 ## v0.45.0 — Game day cards

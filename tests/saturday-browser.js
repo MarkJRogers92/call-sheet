@@ -22,7 +22,10 @@ async function check(width){
       else{
         const more=page.locator('.client-mobile-nav [data-client-more]');
         if(await more.isVisible())await more.click();
-        await page.locator(`#clientRail [data-client-tab="${key}"]`).click();
+        const item=page.locator(`#clientRail [data-client-tab="${key}"]`);
+        const group=page.locator('#clientRail details:not([open])').filter({has:page.locator(`[data-client-tab="${key}"]`)});
+        if(await group.count())await group.locator('summary').click();
+        await item.click();
       }
       await page.locator(`#${key}.active`).waitFor();
       await page.evaluate(()=>window.scrollTo(0,0));
@@ -78,6 +81,12 @@ async function check(width){
     await go('dashboard');
     const decisions=page.locator('#weeklyDecisions [data-decision]');
     for(let i=0;i<10&&await decisions.count();i++)await decisions.first().click();
+    // A coachable week used to open the battle while routing to the Season group.
+    for(const dest of ['season','stats']){
+      await go(dest);
+      assert.equal(await page.locator('#cardGameDay iframe').count(),0,'an office route must never start a game');
+      await go('dashboard');
+    }
     // Start on a normal down so we can compare the public recommendation to its preview.
     await page.evaluate(()=>{
       const h=window.__callSheetDynasty,launch=h.launch;

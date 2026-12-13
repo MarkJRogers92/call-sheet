@@ -1,7 +1,6 @@
 (function(){
   'use strict';
 
-  const TAB_GROUP={dashboard:'home',newsletter:'home',deckroom:'cards',collection:'cards',program:'program',roster:'program',depth:'program',development:'program',staff:'program',offseason:'program',recruiting:'recruiting',gamelab:'season',season:'season',stats:'season',history:'world',records:'world',legacy:'world'};
   const NAV=[
     {label:'Game week',items:[['dashboard','This Week'],['gamelab','Game Day'],['deckroom','Deck Room'],['recruiting','Recruiting Board']]},
     {label:'My team',items:[['roster','Roster'],['depth','Roles & Depth'],['development','Development'],['staff','Staff'],['collection','Collection']]},
@@ -99,9 +98,8 @@
 
   function go(tab){
     const changed=currentTab()!==tab;
-    const groupId=TAB_GROUP[tab];
-    const group=groupId&&app.querySelector(`.tab-groups button[data-group="${groupId}"]`);
-    if(group&&!group.classList.contains('active'))group.click();
+    // The tab handler syncs its own group. Clicking the group first would also
+    // activate its default page, launching Game Day on the way to Stats or Schedule.
     const target=app.querySelector(`.tabs button[data-tab="${tab}"]`);
     if(target)target.click();
     if(tab==='dashboard')window.DynastyDashboardViews?.show('week');
