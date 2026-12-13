@@ -17,7 +17,10 @@ const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/ch
   assert.match(await page.evaluate(()=>getComputedStyle(document.querySelector('#hubTitle')).fontFamily),/Barlow Condensed/,`[${label}] headlines use the display face`);
 
   // Dashboard: helmet and a strip with every scheduled game, matching the canonical schedule.
+  assert.equal(await page.locator('#programDetails').getAttribute('open'),null,'season controls start folded');
+  await page.click('#programDetails > summary');
   await page.waitForSelector('#dashboard .bi-strip .bi-chip');
+  await page.click('#programDetails > summary');
   const team=await page.evaluate(()=>window.DynastyBrandSnapshot.team());
   assert.equal(await page.locator('#dashboard .bi-strip .bi-chip').count(),team.schedule.length,`[${label}] one chip per scheduled game`);
   assert.equal(await page.locator('#dashboard .bi-chip.is-next').count(),1,`[${label}] exactly one next game`);

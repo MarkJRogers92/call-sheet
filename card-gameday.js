@@ -1484,11 +1484,11 @@ function normalizeCallSheet(u){
     const active=universe.callSheet?.activeBattle?.seed===battleSeed(g);return!g.played||active?{g,active}:null;
   }
   function nextLabel(){
-    const c=coachableGame();if(!c)return null;if(c.active)return'Next: Resume Card Battle';
-    const me=selected(),g=c.g;if(g.postseason)return`Next: Coach the ${g.label}`;
-    const opp=g.home===me.name?g.away:g.home;return`Next: Coach Week ${g.week} ${g.home===me.name?'vs':'at'} ${opp}`;
+    const c=coachableGame();if(!c)return null;if(c.active)return'Resume game';
+    if(c.g.postseason)return`Next: Coach the ${c.g.label}`;
+    return 'Play game';
   }
-  function nextIsAdvance(btn){return btn&&!btn.disabled&&btn.dataset.openingPreseason!=='true'&&/^Next: /.test(btn.textContent||'')}
+  function nextIsAdvance(btn){return btn&&!btn.disabled&&btn.dataset.openingPreseason!=='true'&&/^(?:Next: |Play game$|Resume game$)/.test(btn.textContent||'')}
   function labelNextButton(){
     const btn=document.querySelector('#hubAdvance');if(!btn)return;
     if(!btn.__cardObserver&&typeof MutationObserver==='function'){btn.__cardObserver=new MutationObserver(()=>{try{labelNextButton()}catch(err){}});btn.__cardObserver.observe(btn,{childList:true,characterData:true,subtree:true})}
@@ -2335,10 +2335,14 @@ function normalizeCallSheet(u){
     const visits=document.querySelector('#cardDeskLink [data-rundown-visits]'),me=selected();
     if(visits&&me)visits.textContent=saturdayVisitsText(me);
   });
-  function saturdayRundownHTML(){
+  function saturdayRundownHTML(withDeck){
     const me=selected();if(!me||!['regular','postseason'].includes(universe?.phase))return '';
     const g=currentCardGame(),opp=g?T(g.home===me.name?g.away:g.home):null;
-    const oppCell=g&&opp?`<div class="cpn-rundown-cell"><span>Opponent</span><b>${g.postseason?escH(g.label):`Week ${g.week} · ${g.home===me.name?'vs':'at'} ${escH(opp.name)}`}</b><button type="button" class="cpn-link" data-coach-cards>Coach with Cards</button></div>`
+    const pb=universe.callSheet?.playbook;
+    const count=withDeck&&pb&&CS.playbookUI?.deckCounts?.(pb,'off');
+    const oppCell=withDeck
+      ?`<div class="cpn-rundown-cell"><span>Deck</span><b>${deckEditsLocked()?'In game':count?count.teamActive+' active cards':'Review cards'}</b><button type="button" class="cpn-link" data-card-dynasty-tab="deckroom">Deck Room</button></div>`
+      :g&&opp?`<div class="cpn-rundown-cell"><span>Opponent</span><b>${g.postseason?escH(g.label):`Week ${g.week} · ${g.home===me.name?'vs':'at'} ${escH(opp.name)}`}</b><button type="button" class="cpn-link" data-coach-cards>Coach with Cards</button></div>`
       :`<div class="cpn-rundown-cell"><span>Opponent</span><b>Week ${universe.week+1}</b><button type="button" class="cpn-link" data-card-dynasty-tab="gamelab">Game Plan</button></div>`;
     const visitCell=`<div class="cpn-rundown-cell"><span>Visits</span><b data-rundown-visits>${saturdayVisitsText(me)}</b><button type="button" class="cpn-link" data-card-dynasty-tab="recruiting">Recruiting</button></div>`;
     const starters=typeof roleDesignations==='function'?Object.values(roleDesignations(me).off||{}).concat(Object.values(roleDesignations(me).def||{})).filter(Boolean):[];
@@ -2348,7 +2352,7 @@ function normalizeCallSheet(u){
     const availCell=`<div class="cpn-rundown-cell"><span>Availability</span><b>${availText}</b><button type="button" class="cpn-link" data-card-dynasty-tab="depth">Roles &amp; Depth</button></div>`;
     const goals=(me.seasonGoals||[]).filter(x=>x.type!=='wager');
     const goalLine=goals[0]&&typeof seasonGoalStatus==='function'?seasonGoalStatus(me,goals[0]).progress:`${me.w||0}–${me.l||0}${me.rank?` · #${me.rank}`:''}`;
-    const stakeCell=`<div class="cpn-rundown-cell"><span>Season stake</span><b>${escH(goalLine)}</b><button type="button" class="cpn-link" data-card-dynasty-tab="season">Season</button></div>`;
+    const stakeCell=`<div class="cpn-rundown-cell"><span>Season goal</span><b>${escH(goalLine)}</b><button type="button" class="cpn-link" data-card-dynasty-tab="program">Program</button></div>`;
     return `<div class="cpn-rundown" aria-label="Saturday rundown">${oppCell}${visitCell}${availCell}${stakeCell}</div>`;
   }
   function quickWeekSummary(){
@@ -2364,10 +2368,10 @@ function normalizeCallSheet(u){
   function quickSaturdayBarHTML(){
     if(deckEditsLocked())return '';
     const sum=quickWeekSummary();if(!sum)return '';
-    const decBtn=sum.pendingDecisions?`<button type="button" class="cpn-quick-btn" data-quick-delegate-decisions>Delegate ${sum.pendingDecisions} decision${sum.pendingDecisions===1?"":"s"}</button>`:`<span class="cpn-quick-ok">✓ Decisions clear</span>`;
-    const prepBtn=sum.opponent?(sum.prepCount?`<span class="cpn-quick-ok">✓ Prep set (${sum.prepCount})</span>`:`<button type="button" class="cpn-quick-btn" data-quick-delegate-prep>Apply Staff Prep</button>`):'';
-    const cta=sum.canKick?`<button type="button" class="cpn-btn cpn-quick-go" data-coach-cards>Kickoff vs ${escH(sum.opponent)} →</button>`:sum.canAdvance?`<button type="button" class="cpn-btn cpn-quick-go" data-quick-advance>Next Saturday →</button>`:'';
-    return `<div class="cpn-quick-week" aria-label="Quick Saturday Huddle"><span class="cpn-quick-label">Staff help</span>${decBtn}${prepBtn}${cta}</div>`;
+    const decBtn=sum.pendingDecisions?`<button type="button" class="cpn-quick-btn" data-quick-delegate-decisions>Delegate ${sum.pendingDecisions} decision${sum.pendingDecisions===1?"":"s"}</button>`:``;
+    const prepBtn=sum.opponent&&!currentCardGame()?.played?(sum.prepCount?`<span class="cpn-quick-ok">✓ Prep set (${sum.prepCount})</span>`:`<button type="button" class="cpn-quick-btn" data-quick-delegate-prep>Apply Staff Prep</button>`):'';
+    const cta=cardGameIsDefault()?'':sum.canKick?`<button type="button" class="cpn-btn cpn-quick-go" data-coach-cards>Kickoff vs ${escH(sum.opponent)} →</button>`:sum.canAdvance?`<button type="button" class="cpn-btn cpn-quick-go" data-quick-advance>Next Saturday →</button>`:'';
+    return `<div class="cpn-quick-week" aria-label="Quick Saturday Huddle">${decBtn}${prepBtn}${cta}</div>`;
   }
   function paintCardProgram(){
     if(typeof document==='undefined'||typeof document.getElementById!=='function'||typeof document.createElement!=='function')return;
@@ -2382,10 +2386,12 @@ function normalizeCallSheet(u){
     const won=CS.packs.lastGameCard?.(universe.callSheet.playbook),wonWhere=!won?'':won.status==='upgrade'?`replaced ${escH(won.replaced||'a card')} ${won.inDeck?'in your deck':'in your collection'}.`:won.status==='deck'?'is in your deck for next game.':won.status==='split'?`· ${won.inDeck} in your deck, ${won.inCollection} in your collection.`:'is in your collection, not your deck. Add it in Deck Room.';
     const wonLine=won?`<p class="cpn-last-card" id="lastGameCard"><span>From ${escH(won.source)}:</span> <b>${escH(won.name)}</b> ${wonWhere}</p>`:'';
     let tipLine='';try{const tip=installTip();if(tip?.reason==='finish'&&!universe.callSheet.installFocus)tipLine=`<p class="cpn-last-card" id="installTipWeek"><span>Install:</span> ${escH(tip.text)} Pick it in Deck Room.</p>`}catch(err){console.error(err)}
-    const rundown=saturdayRundownHTML();
+    const withDeck=cardGameIsDefault()&&universe.phase==='regular';
+    const rundown=saturdayRundownHTML(withDeck);
+    const deckLink=withDeck?'':'<button type="button" data-card-dynasty-tab="deckroom">Deck Room</button>';
     const quickBar=quickSaturdayBarHTML();
     const payoffLine=installPayoffHTML();
-    const shortcut=`<div id="cardDeskLink" class="card cpn-shortcut" data-dview="week"><b>Game plan</b><button type="button" data-card-dynasty-tab="deckroom">Deck Room</button>${packs?`<button type="button" data-card-dynasty-tab="collection">${packs} unopened pack${packs===1?'':'s'}</button>`:''}${quickBar}${rundown}${payoffLine}${wonLine}${tipLine}</div>`;
+    const shortcut=`<div id="cardDeskLink" class="card cpn-shortcut" data-dview="week">${deckLink}${packs?`<button type="button" data-card-dynasty-tab="collection">${packs} unopened pack${packs===1?'':'s'}</button>`:''}${quickBar}${rundown}${payoffLine}${wonLine}${tipLine}</div>`;
     if(old)old.outerHTML=shortcut;else dash.insertAdjacentHTML('beforeend',shortcut);
     try{
       if(cardGameIsDefault()){

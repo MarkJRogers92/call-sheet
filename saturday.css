@@ -145,9 +145,6 @@ html.bi-brand #app #cardDeskLink{gap:8px;background:#0d1926;border:1px solid #27
 #cgTerms summary{padding:11px 0;color:#ffe1ac;font-size:14px;cursor:pointer;font-weight:bold}
 @media(min-width:1000px){
  #app:has(#dashboard.active) #clientStatus .client-status-facts [data-client-rank]{display:none}
- #app #dashboard .command-center:has(#weeklyDeskFocus[data-status="blocked"]){display:flex;flex-direction:column}
- #dashboard .command-center:has(#weeklyDeskFocus[data-status="blocked"])>#weeklyDecisions{order:-1}
- #dashboard .command-center:has(#weeklyDeskFocus[data-status="blocked"])>:is(.section-head,#weeklyDeskFocus,#cardDeskLink){order:-2}
 }
 @media(max-width:950px){
  #coachHelp span{display:none}

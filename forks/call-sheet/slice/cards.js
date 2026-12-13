@@ -69,7 +69,21 @@ function tacticEquipment(id){
 }
 function tacticArt(c){
   const equipment=tacticEquipment(c.id);
-  return equipment?`<div class="ticon ticon-equipment">${equipment}</div>`:`<div class="ticon">${esc(c.icon)}</div>`;
+  if(equipment)return `<div class="ticon ticon-equipment">${equipment}</div>`;
+  const glyph=root.CallSheet.playbookUI?.diagramSVG?.(c.id,c);
+  return `<div class="ticon">${glyph||esc(c.icon)}</div>`;
+}
+// Reuse the bundled, team-tinted uniforms. Keep the live route separate from the artwork.
+function callArt(c,colors,route,actor){
+  const pos=c.box?(c.pressure?'EDGE':c.shell===2?'S':c.coverage==='man'?'CB':'LB')
+    :c.quickKick?'':c.id==='power'||c.id==='inside_zone'?'OG':c.pass?(c.family==='deep'?'QB':actor?.pos||({TE:'TE',RB:'RB'}[c.target])||'WR')
+    :c.carrier==='QB'||c.id==='read_option'?'QB':'RB';
+  if(!pos)return route;
+  const ui=root.CallSheet.playbookUI;
+  const art=ui?.signatureIllustrationHTML?.(c.signature||{pos,template:pos==='QB'&&!c.pass?'qb_keeper':null},colors);
+  if(!art)return route;
+  ui.injectFaceCSS();
+  return `<span class="call-art" aria-hidden="true">${art}${route}</span>`;
 }
 function kindOf(id){return D.PLAYS[id]?'play':D.CALLS[id]?'call':'tactic'}
 // opts: {cost, base, blocked, selected, notch, why, small, compact}
@@ -88,7 +102,7 @@ function card(id,opts={}){
   else type=c.info?'info · plays now':'tactic';
   const sg=c.signature,faceUI=root.CallSheet.playbookUI,illustration=sg&&faceUI?.signatureIllustrationHTML?.(sg,opts.teamColors);
   if(illustration){faceUI.injectFaceCSS();el.classList.add('has-signature-illustration')}
-  const art=sg?illustration||signaturePortrait(sg):kind==='tactic'?tacticArt(c):diagram(c.evolvedFrom||c.upgradeOf||id,side);
+  const art=sg?illustration||signaturePortrait(sg):kind==='tactic'?tacticArt(c):callArt(c,opts.teamColors,diagram(c.evolvedFrom||c.upgradeOf||id,side));
   el.innerHTML=`<span class="frame"></span><span class="cost">${opts.cost??c.cost}</span>
     <span class="cname">${esc(c.name)}</span><span class="art">${art}</span><span class="ctype">${esc(type)}</span>
     <span class="ctext">${esc(String(c.text).replace(/^(EVOLVED|COACHING TREE|TRICK|TWO-MINUTE DRILL|OPTION ERA|SINGLE WING|WEST COAST|46|ZONE BLITZ|IRON MAN) · /,'').replace(/^LEGACY of #\S* [^·]*· /,''))}</span>${opts.why?`<span class="cwhy">${esc(opts.why)}</span>`:''}${opts.notch?`<span class="notch">${esc(typeof opts.notch==='string'?opts.notch:'COUNTERS THEIR READ')}</span>`:''}${opts.setupPip?`<span class="setup-pip">${esc(opts.setupPip)}</span>`:''}${opts.synergy?`<span class="tactic-syn">${esc(opts.synergy)}</span>`:''}
@@ -110,5 +124,5 @@ function card(id,opts={}){
   el.addEventListener('pointerleave',()=>{el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')});
   return el;
 }
-root.SliceCards={card,diagram,pairRoutes,routeFor:card=>ROUTES[card.evolvedFrom||card.upgradeOf||card.id],def,kindOf,FAM,esc,paintPortrait,tacticEquipment};
+root.SliceCards={card,callArt,diagram,pairRoutes,routeFor:card=>ROUTES[card.evolvedFrom||card.upgradeOf||card.id],def,kindOf,FAM,esc,paintPortrait,tacticEquipment};
 })(window);

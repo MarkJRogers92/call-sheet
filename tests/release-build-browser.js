@@ -26,7 +26,7 @@ const {playCardBattle}=require('./helpers/play-card-battle');
   await page.waitForFunction(()=>/Week 1$/.test(document.querySelector('#weekLine')?.textContent||''),null,{timeout:30000});
   for(let i=0;i<4;i++){const choice=page.locator('#weeklyDecisions [data-decision][data-choice]').first();if(await choice.count())await choice.click()}
   // The card battle is the game: Next coaches this week's game as a card battle, then Next advances the week.
-  assert.match(await page.locator('#hubAdvance').innerText(),/Next: Coach Week 1/);
+  assert.match(await page.locator('#hubAdvance').innerText(),/^Play game$/);
   await page.click('#hubAdvance');await playCardBattle(page);
   await page.click('#hubAdvance');
   await page.waitForFunction(()=>/Week 2$/.test(document.querySelector('#weekLine')?.textContent||''),null,{timeout:60000});

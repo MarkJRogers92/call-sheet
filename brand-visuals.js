@@ -101,7 +101,22 @@ function paintMasthead(team){
   if(!h||h.dataset.team!==String(team.id)){h?.remove();ident.insertAdjacentHTML('afterbegin',helmetHTML(team.id,'bi-helmet--hero'));h=ident.firstElementChild;h.dataset.team=String(team.id)}
   mast.classList.add('bi-has-helmet');
  }
- let strip=mast.querySelector(':scope > .bi-strip-host');
+ // The current matchup comes from the schedule, never from the first unplayed game on a bye.
+ const opponent=mast.querySelector('.match-away'),facts=mast.querySelector('#homeFacts');
+ const week=globalThis.DynastyBrandSnapshot.week(),phase=globalThis.DynastyBrandSnapshot.phase();
+ const fixture=phase==='regular'?team.schedule.find(g=>g.week===week+1&&!g.post):null;
+ const record=t=>[t.rank&&t.rank<=25?'#'+t.rank:'',t.w+'–'+t.l].filter(Boolean).join('   ·   ');
+ if(facts&&opponent&&!same('fixture',JSON.stringify([team.id,record(team),phase,week,fixture]))){
+  facts.textContent=record(team);
+  opponent.hidden=!fixture;
+  mast.classList.toggle('has-fixture',!!fixture);
+  if(fixture){
+   const o=fixture.opponent;
+   const label=fixture.played?fixture.result+' '+fixture.us+'–'+fixture.them:fixture.home?'vs':'at';
+   opponent.innerHTML=`<span class="match-location">${esc(label)}</span><div class="masthead-copy"><div class="eyebrow">${o.nick?'THE '+esc(o.nick.toUpperCase()):'OPPONENT'}</div><h2>${esc(o.name)}</h2><div class="match-facts">${esc(record(o))}</div></div>${helmetHTML(o.id,'bi-helmet--hero')}`;
+  }else opponent.replaceChildren();
+ }
+ let strip=mast.querySelector('.bi-strip-host');
  const sig=JSON.stringify(team.schedule.map(g=>[g.week,g.post,g.played,g.us,g.them,g.opponent.id,g.opponent.rank]));
  if(!strip){strip=document.createElement('div');strip.className='bi-strip-host';const details=mast.querySelector('#programDetails');details?mast.insertBefore(strip,details):mast.append(strip);sigs.delete('strip')}
  function centerStrip(strip){
@@ -109,6 +124,11 @@ function paintMasthead(team){
   const next=strip.querySelector('.bi-chip.is-next')||[...strip.querySelectorAll('.bi-chip.is-win,.bi-chip.is-loss')].pop();
   const list=strip.querySelector('.bi-strip');
   if(next&&list&&list.scrollWidth>list.clientWidth){const a=next.getBoundingClientRect(),b=list.getBoundingClientRect();list.scrollLeft=Math.max(0,list.scrollLeft+(a.left-b.left)-list.clientWidth/2+a.width/2)}
+ }
+ const details=mast.querySelector('#programDetails');
+ if(details&&!details.dataset.stripBound){
+  details.dataset.stripBound='1';
+  details.addEventListener('toggle',()=>{if(details.open)centerStrip(strip)});
  }
  if(same('strip',team.id+sig)){centerStrip(strip);return}
  strip.innerHTML=stripHTML(team);

@@ -37,8 +37,13 @@
   const blockers=window.DynastyNextAction?.blockingItems(model)||[],next=blockers[0];
   const label=f.key==='none'?'No advance available':statusLabel[f.status]||'Next boundary';
   const title=next?.title||f.title||f.label;
-  const detail=next?`${blockers.length>1?`${blockers.length} decisions needed`:'Needed'} before ${String(f.title||'the next advance').replace(/^Complete /,'')}.`:f.status==='caution'?'You can advance with the current plan. Review open choices in the full briefing if you want to change it.':f.key==='begin-season'?'Opens your first matchup without simulating a game.':f.key==='none'?'Review your program for the next available action.':'Your current plan is ready. The full briefing explains what happens next.';
+  const detail=next?`${blockers.length>1?`${blockers.length} decisions needed`:'Needed'} before ${String(f.title||'the next advance').replace(/^Complete /,'')}.`:f.status==='caution'?'You can advance now or review the remaining options below.':f.key==='begin-season'?'Opens your first matchup without simulating a game.':f.key==='none'?'Review your program for the next available action.':'Your current plan is ready.';
   host.dataset.status=f.status;
+  host.dataset.required=String(!!next);
+  if(!next&&universe?.callSheet?.activeBattle&&f.key==='advance-week'){
+   host.innerHTML='<span class="weekly-desk-status">In progress</span><h3>Return to the field</h3><p>Your place in the game is saved.</p>';
+   return;
+  }
   host.innerHTML=`<span class="weekly-desk-status">${esc(label)}</span><h3>${esc(title)}</h3><p>${esc(detail)}</p>`;
  }
  // Setup reminders stay visible on the weekly desk instead of only inside the full briefing.

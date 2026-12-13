@@ -62,16 +62,56 @@ const svg=$('#field'),locator=$('#fieldLocator'),NS='http://www.w3.org/2000/svg'
 const mk=(tag,attrs={},parent)=>{const e=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);if(parent)parent.appendChild(e);return e};
 let layer={},pos={},cameraSpot=null;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+// Generate one small tile per page. Visual grain never consumes a game random draw.
+let grassTile;
+function drawTurfDetail(defs){
+  if(!grassTile){
+    const tile=document.createElement('canvas');
+    tile.width=tile.height=128;
+    const ctx=tile.getContext('2d');
+    if(!ctx?.createImageData)return;
+    const data=ctx.createImageData(128,128);
+    let noise=479;
+    for(let i=0;i<data.data.length;i+=4){
+      noise=(Math.imul(noise,1664525)+1013904223)>>>0;
+      const v=noise>>>24;
+      data.data.set([v,v,v,255],i);
+    }
+    ctx.putImageData(data,0,0);
+    grassTile=tile.toDataURL();
+  }
+  const grain=mk('pattern',{id:'grassGrain',patternUnits:'userSpaceOnUse',width:100,height:100},defs);
+  mk('image',{width:100,height:100,href:grassTile},grain);
+  const lights=mk('radialGradient',{id:'stadiumLight',cx:'.5',cy:'.44',r:'.68'},defs);
+  for(const [offset,color,opacity] of [[0,'#c3ffb0',.13],[.52,'#338054',.02],[1,'#00121b',.49]]){
+    mk('stop',{offset,'stop-color':color,'stop-opacity':opacity},lights);
+  }
+  mk('rect',{width:1200,height:533,fill:'url(#stadiumLight)'},svg);
+  mk('rect',{width:1200,height:533,fill:'url(#grassGrain)',opacity:.12},svg);
+}
+function drawMidfield(home){
+  const crest=mk('g',{class:'home-crest',transform:'translate(600 266)','aria-hidden':'true',opacity:.75},svg);
+  for(const dir of [1,-1]){
+    const wings=mk('g',{transform:`scale(${dir} 1)`,fill:home.colors[0],stroke:'#ebedd7','stroke-width':2},crest);
+    mk('path',{d:'M48 -25 H117 L100 -8 H48Z M48 -2 H100 L83 14 H48Z M44 20 H80 L64 36 H44Z'},wings);
+  }
+  mk('path',{d:'M0 -71 L60 -43 V18 Q56 50 0 78 Q-56 50 -60 18 V-43Z',fill:home.colors[0],stroke:'#f6f4da','stroke-width':5},crest);
+  mk('path',{d:'M0 -61 L51 -37 V16 Q47 43 0 67 Q-47 43 -51 16 V-37Z',fill:'#081725','fill-opacity':.36,stroke:home.colors[1]||'#fff','stroke-width':3},crest);
+  const name=mk('text',{y:10,'text-anchor':'middle','font-family':'Barlow Condensed, Impact, sans-serif','font-weight':800,'font-size':38,'font-style':'italic',fill:'#faf6df'},crest);
+  name.textContent=home.short;
+  mk('path',{d:'M-19 21 H19 L0 40Z',fill:'#f6f4da'},crest);
+}
 function drawField(){
   svg.innerHTML='';
   wideCamera();
   const defs=mk('defs',{},svg);
-  const g=mk('linearGradient',{id:'turf',x1:0,y1:0,x2:0,y2:1},defs);mk('stop',{offset:0,'stop-color':'#276348'},g);mk('stop',{offset:1,'stop-color':'#154939'},g);
+  const g=mk('linearGradient',{id:'turf',x1:0,y1:0,x2:0,y2:1},defs);mk('stop',{offset:0,'stop-color':'#137449'},g);mk('stop',{offset:1,'stop-color':'#085238'},g);
   {const f=mk('filter',{id:'plglow',x:'-60%',y:'-60%',width:'220%',height:'220%'},defs);mk('feGaussianBlur',{stdDeviation:2.6},f)}
   mk('rect',{x:0,y:0,width:1200,height:533,fill:'url(#turf)',rx:6},svg);
-  for(let i=0;i<10;i++)mk('rect',{x:100+i*100,y:0,width:50,height:533,fill:'rgba(255,255,255,.035)'},svg);
+  for(let i=0;i<10;i++)mk('rect',{x:100+i*100,y:0,width:50,height:533,fill:'rgba(187,242,147,.09)'},svg);
   const hc=teamOf('home').colors[0],ac=teamOf('away').colors[0];
   mk('rect',{x:0,y:0,width:100,height:533,fill:hc,opacity:.85},svg);mk('rect',{x:1100,y:0,width:100,height:533,fill:ac,opacity:.85},svg);
+  drawTurfDetail(defs);
   for(const [x,t,rot] of [[50,teamOf('home').short,-90],[1150,teamOf('away').short,90]]){const tx=mk('text',{x,y:MIDY,'text-anchor':'middle','dominant-baseline':'middle',transform:`rotate(${rot} ${x} ${MIDY})`,fill:'rgba(255,255,255,.85)','font-family':'Barlow Condensed,Impact,sans-serif','font-weight':800,'font-size':64,'letter-spacing':12},svg);tx.textContent=t}
   for(let y=0;y<=100;y+=5){const x=X(y);mk('line',{x1:x,y1:0,x2:x,y2:533,stroke:'rgba(255,255,255,'+(y%10?'.35':'.7')+')','stroke-width':y%50?2:3},svg)}
   for(let y=1;y<100;y++){const x=X(y);for(const yy of [8,206,320,519])mk('line',{x1:x,y1:yy,x2:x,y2:yy+8,stroke:'rgba(255,255,255,.5)','stroke-width':1.5},svg)}
@@ -89,13 +129,24 @@ function drawField(){
     }
   }
   for(const x of [X(0),X(100)])for(const y of [3,523])mk('rect',{x:x-3,y,width:6,height:7,rx:1,fill:'#f6974a'},paint);
+  // Keep the midfield paint above the yard lines, below the live guides.
+  drawMidfield(teamOf('home'));
+  const shell=mk('radialGradient',{id:'shellGloss',cx:'.32',cy:'.22',r:'.82'},defs);
+  for(const [offset,color,opacity] of [[0,'#fff',.78],[.43,'#fff',.05],[1,'#010814',.48]]){
+    mk('stop',{offset,'stop-color':color,'stop-opacity':opacity},shell);
+  }
+  const arrow=mk('marker',{id:'callArrow',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:4,markerHeight:4,orient:'auto'},defs);
+  mk('path',{d:'M0 0 L10 5 L0 10 L2 5Z',fill:'#ffd77a'},arrow);
+  const leather=mk('radialGradient',{id:'leather',cx:'.45',cy:'.25',r:'.78'},defs);
+  mk('stop',{offset:0,'stop-color':'#ef974a'},leather);
+  mk('stop',{offset:1,'stop-color':'#622607'},leather);
   layer.zone=mk('rect',{x:0,y:0,width:0,height:533,fill:'rgba(63,193,255,.08)'},svg);
   layer.los=mk('line',{x1:0,y1:0,x2:0,y2:533,stroke:'#3fc1ff','stroke-width':4,opacity:.9},svg);
   layer.fd=mk('line',{x1:0,y1:0,x2:0,y2:533,stroke:'#ffe066','stroke-width':5,opacity:.95,filter:''},svg);
   layer.trail=mk('g',{class:'play-trail','aria-hidden':'true'},svg);
   layer.players=mk('g',{},svg);
   layer.shadow=mk('ellipse',{cx:0,cy:0,rx:7,ry:4,fill:'rgba(0,0,0,.45)'},svg);
-  layer.ball=mk('ellipse',{cx:0,cy:0,rx:8,ry:5,fill:'#8a4b1c',stroke:'#fff','stroke-width':1.5},svg);
+  layer.ball=mk('ellipse',{cx:0,cy:0,rx:8,ry:5,fill:'url(#leather)',stroke:'#fff','stroke-width':1.5},svg);
   pos={};layer.dots={};
 }
 function wideCamera(){
@@ -104,6 +155,7 @@ function wideCamera(){
   delete svg.dataset.compact;
   svg.setAttribute('viewBox','0 0 1200 533');
   svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+  svg.style.removeProperty('--crest-scale');
   svg.style.removeProperty('--field-card-x');
   svg.style.removeProperty('--field-card-y');
   locator.hidden=true;
@@ -123,13 +175,14 @@ function formationCamera(spot){
   const top=clamp((route?.y??80)-28,0,41);
   const bottom=clamp((route?route.y+route.height:453)+28,492,FIELD_H);
   const height=bottom-top;
-  const compact=viewHeight<230;
+  const compact=viewHeight<330;
   svg.toggleAttribute('data-compact',compact);
   svg.setAttribute('viewBox',`${left} ${top} ${width} ${height}`);
   svg.setAttribute('preserveAspectRatio','none');
   // Keep cards upright when the broadcast crop stretches yard depth on a short screen.
   const sx=viewWidth/width,sy=viewHeight/height,cardScale=Math.min(1.2,Math.max(.6,sx),sy*1.04);
-  const cardWidthScale=compact?Math.min(1.2,sx,sy*1.55):cardScale;
+  const cardWidthScale=compact?Math.min(1.2,sx,sy*1.34):cardScale;
+  svg.style.setProperty('--crest-scale',Math.min(1,1.15*sy/sx));
   svg.style.setProperty('--field-card-x',cardWidthScale/sx);
   svg.style.setProperty('--field-card-y',cardScale/sy);
   locator.hidden=viewHeight<120;
@@ -174,6 +227,35 @@ function signatureIds(){
   const ids=new Set();for(const pb of [save.playbook,DYN?.oppPlaybook])for(const s of pb?.signatures||[])ids.add(String(s.playerId));
   return ids;
 }
+// Overhead uniforms for the live play. Local +X points downfield. The number stays
+// upright while the player turns, and the existing focus/inspection target stays in place.
+function playerUniform(parent){
+  const body=mk('g',{class:'uniform','aria-hidden':'true'},parent);
+  mk('ellipse',{cx:-1,cy:3,rx:14,ry:15,fill:'#020d1b',opacity:.38},body);
+  const turn=mk('g',{},body),feet=[],arms=[];
+  const path=(d,fill,stroke,width,holder=turn)=>mk('path',{d,fill,stroke,'stroke-width':width,'stroke-linejoin':'round','stroke-linecap':'round'},holder);
+  for(const dir of [-1,1]){
+    const side=mk('g',{transform:`scale(1 ${dir})`},turn);
+    const foot=mk('g',{},side);
+    feet.push(foot);
+    path('M-4 3 L-11 6 L-16 5','none','#132336',5.5,foot);
+    path('M-4 3 L-11 6','none','#f3f3e9',4.7,foot);
+    path('M-15 4 L-16 7','none','#071221',3,foot);
+    const arm=mk('g',{},side);
+    arms.push(arm);
+    path('M1 10 L-1 14 L8 14','none','#06101e',5.5,arm);
+    path('M1 10 L-1 14 L8 14','none','#ccc8bb',3.8,arm);
+    path('M6 14 L9 13','none','var(--trim)',4,arm);
+  }
+  path('M-10 -6 Q-4 -8 -6 -13 Q-1 -17 6 -12 L8 -7 V7 L6 12 Q-1 17 -6 13 Q-4 8 -10 6Z','var(--jersey)','#07111c',1.6);
+  path('M-5 -10 L4 -10 M-5 10 L4 10','none','var(--trim)',2);
+  path('M-5 -8 L4 -8 M-5 8 L4 8','none','#ffffffaa',.9);
+  path('M10 -5 Q20 0 10 5 M13 -4 L13 4','none','#cbd3d7',1.4);
+  mk('circle',{cx:7,cy:0,r:7.5,fill:'var(--helmet)',stroke:'#071220','stroke-width':1.1},turn);
+  path('M0 0 L14 0','none','var(--stripe)',2.2);
+  mk('circle',{cx:7,cy:0,r:7.5,fill:'url(#shellGloss)'},turn);
+  return {turn,feet,arms,travel:0};
+}
 function ensureDots(f,e){
   const sigs=signatureIds();
   for(const[k,d]of Object.entries(f.dots)){
@@ -181,10 +263,11 @@ function ensureDots(f,e){
     if(!el){
       el=mk('g',{class:'pl',role:'button',tabindex:k==='o:QB'?'0':'-1'},layer.players);el.dataset.key=k;
       const c=mk('g',{class:'pc'},mk('g',{class:'pc-scale'},el));
-      mk('rect',{class:'glow',x:-CW/2-2,y:-CH/2-2,width:CW+4,height:CH+4,rx:5,filter:'url(#plglow)'},c);
-      mk('rect',{class:'cbody',x:-CW/2,y:-CH/2,width:CW,height:CH,rx:3,'stroke-width':1.5},c);
+      mk('rect',{class:'glow',x:-CW/2-2,y:-CH/2-2,width:CW+4,height:CH+4,rx:10,filter:'url(#plglow)'},c);
+      mk('rect',{class:'cbody',x:-CW/2,y:-CH/2,width:CW,height:CH,rx:7,'stroke-width':1.8},c);
       mk('image',{class:'pface',x:-CW/2+1.5,y:-CH/2+1.5,width:CW-3,height:CH-12,preserveAspectRatio:'xMidYMin slice'},c);
-      mk('rect',{class:'nband',x:-CW/2,y:CH/2-11,width:CW,height:11,rx:2},c);
+      mk('rect',{class:'nband',x:-CW/2,y:CH/2-11,width:CW,height:11,rx:4},c);
+      el.uniform=playerUniform(c);
       mk('text',{class:'num',x:0,y:CH/2-5.2,'text-anchor':'middle','dominant-baseline':'central'},c);
       el.addEventListener('pointerenter',ev=>{if(ev.pointerType==='mouse')showTip(el,ev)});el.addEventListener('pointermove',ev=>{if(ev.pointerType==='mouse')moveTip(ev)});
       el.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse')hideTip()});el.addEventListener('pointerdown',ev=>{if(ev.pointerType!=='mouse'){ev.stopPropagation();tipFor===el?hideTip():showTip(el,ev)}});
@@ -200,6 +283,14 @@ function ensureDots(f,e){
       layer.dots[k]=el;
     }
     const team=teamOf(d.side),p=(e?B.snapLineup(b,e,d.lineup):team.lineup[d.lineup])[d.role],c=el.querySelector('.pc');
+    const away=d.side==='away',uniform=el.uniform;
+    uniform.travel=0;
+    uniform.turn.setAttribute('transform',away?'rotate(180)':'rotate(0)');
+    for(const part of [...uniform.feet,...uniform.arms])part.removeAttribute('transform');
+    c.style.setProperty('--jersey',team.colors[0]);
+    c.style.setProperty('--trim',team.colors[1]||'#fff');
+    c.style.setProperty('--helmet',away?'#f7f9fc':team.colors[0]);
+    c.style.setProperty('--stripe',away?team.colors[0]:team.colors[1]||'#fff');
     el.dataset.side=d.side;el.dataset.lineup=d.lineup;el.dataset.role=d.role;el.dataset.pid=p?p.id:'';
     c.querySelector('.cbody').setAttribute('fill',team.colors[0]);c.querySelector('.nband').setAttribute('fill',team.colors[0]);
     c.querySelector('.cbody').setAttribute('stroke',team.colors[1]||'#fff');
@@ -306,7 +397,25 @@ function moveTip(ev){
 function hideTip(){tipFor=null;$('#ptip')?.classList.remove('on')}
 document.addEventListener('click',switchSameLook);
 document.addEventListener('pointerdown',e=>{if(tipFor&&!e.target.closest?.('.pl'))hideTip()});
-function placeDot(k,x,y){const el=layer.dots[k];if(el)el.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)})`);pos[k]={x,y}}
+function placeDot(k,x,y,running=false){
+  const el=layer.dots[k],prev=pos[k];
+  if(el)el.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)})`);
+  if(running&&el?.uniform&&prev&&!FX.reduce&&!FX.skipping){
+    const dx=x-prev.x,dy=y-prev.y,distance=Math.hypot(dx,dy);
+    if(distance>.01){
+      const rig=el.uniform;
+      rig.travel+=distance;
+      const swing=3.4*Math.sin(rig.travel*.21),angle=Math.atan2(dy,dx)*180/Math.PI;
+      rig.turn.setAttribute('transform',`rotate(${angle})`);
+      for(let i=0;i<2;i++){
+        const stride=i?swing:-swing;
+        rig.feet[i].setAttribute('transform',`translate(${stride} 0)`);
+        rig.arms[i].setAttribute('transform',`translate(${-stride} 0)`);
+      }
+    }
+  }
+  pos[k]={x,y};
+}
 function placeBall(x,y,h=0){layer.ball.setAttribute('cx',x);layer.ball.setAttribute('cy',y-h);layer.ball.setAttribute('rx',8*(1+h/120));layer.ball.setAttribute('ry',5*(1+h/120));layer.shadow.setAttribute('cx',x);layer.shadow.setAttribute('cy',y+6)}
 function setMarkers(st,instant){
   if(!st||st.field==null||!st.possession){layer.los.setAttribute('opacity',0);layer.fd.setAttribute('opacity',0);return}
@@ -396,7 +505,7 @@ async function animatePlay(e){
   await FX.tween(1050,t=>{
     for(const k of Object.keys(f.dots)){
       const a=P0[k],z=T[k],p=tracks[k]?routePosition(tracks[k],t):{x:a.x+(z.x-a.x)*t,y:a.y+(z.y-a.y)*t};
-      placeDot(k,p.x,p.y);
+      placeDot(k,p.x,p.y,true);
     }
     const qbp=pos[qb];
     if(pass&&e.kind!=='sack'&&target&&e.kind!=='scramble'){
@@ -423,7 +532,7 @@ function renderBug(st=sitNow(),score=b.game.score){
   sideline.hidden=!options||(!options.offense&&!options.late&&!options.canCoachDrive&&!b.log.some(e=>e.type==='snap'&&e.offSide===b.game.possession&&e.sit));
   if(options)sideline.textContent=options.coachDrive?'Coaching this drive':options.late?`Clock · ${options.timeouts} TO`:options.keep?'Sideline · 1 held':'Sideline';
   const dd=st.possession&&st.down?`${['','1ST','2ND','3RD','4TH'][st.down]} & ${st.field+st.distance>=100?'GOAL':st.distance} · ${st.field>50?'OPP '+(100-st.field):st.field===50?'50':'OWN '+st.field}`:'';
-  const tm=s=>`<div class="tm ${s}" style="background:${teamOf(s).colors[0]}"><span class="poss ${st.possession===s?'on':''}"></span><div><div class="ab">${esc(teamOf(s).short)}</div>${s===b.user?'<div class="you">YOU</div>':''}</div><div class="sc">${score[s]}</div></div>`;
+  const tm=s=>`<div class="tm ${s}" style="--uniform:${teamOf(s).colors[0]}"><span class="poss ${st.possession===s?'on':''}"></span><div><div class="ab">${esc(teamOf(s).short)}</div>${s===b.user?'<div class="you">YOU</div>':''}</div><div class="sc">${score[s]}</div></div>`;
   $('#bug').innerHTML=`<div class="bug">${tm('home')}<div class="mid"><div class="clk">${b.weather&&b.weather!=='clear'?`<span title="${WX[b.weather].label}">${WX[b.weather].icon}</span> `:''}${clock(st)}</div><div class="dd">${dd}</div></div>${tm('away')}</div>`;
   // v0.40.0 HUD pills: Drive Heat, Coach Drive shortcut, Combo Book, Game Card Goals
   const heatEl=$('#driveHeat'),stage=$('#stage');
@@ -663,7 +772,7 @@ function drawPlayRoute(card){
       if((from.y-MIDY)*(receiver.y-MIDY)<0)across=-6;
       shift=receiver.y-(from.y+34)*across/6;
     }
-    mk('path',{d:part.d,class:'route','vector-effect':'non-scaling-stroke',
+    mk('path',{d:part.d,class:'route','marker-end':'url(#callArrow)','vector-effect':'non-scaling-stroke',
       transform:`matrix(0 ${across} ${-7*f.dir} 0 ${depth} ${shift})`},layer.route);
   }
   svg.insertBefore(layer.route,layer.players);
@@ -1163,9 +1272,13 @@ function quickSheetHTML(view,detailsOpen){
     const pips=(comboPip||visPip||edgeChips||badge)?`<div class="quick-pips">${comboPip}${visPip}${edgeChips}${badge}</div>`:'';
     const actor=c.actor?`<span class="quick-actor">${c.actor.kind==='runner'?'Ball carrier':'Target'} · ${esc(c.actor.name)}</span>`:'';
     const svgArt=diag&&cardDef?diag(c.id,cardDef):'';
+    const team=b?.teams?.[req.side];
+    const player=team?.lineup?.[req.role]?.[c.actor?.role];
+    const art=cardDef&&win.SliceCards?.callArt?win.SliceCards.callArt(cardDef,team?.colors,svgArt,player):svgArt;
     const mBar=req.side===b?.user&&pb&&masteryBar?masteryBar(pb,c.id):'';
+    const badgeArt=c.aim?`<span class="quick-aim">${esc(c.aim)}</span>`:'';
     const tip=c.tradeoff?` title="${esc(c.tradeoff)}"`:'';
-    return `<button type="button" class="quick-choice" data-quick-call="${esc(c.id)}" data-fam="${esc(fam)}" aria-pressed="${c.id===sel.play}"${tip}><span class="quick-choice-title"><b>${esc(c.label)}</b><small>${p.cost} CMD</small></span>${svgArt}${pips}${actor}${c.aim?`<span class="quick-aim">${esc(c.aim)}</span>`:''}${quickEstimateHTML(c.forecast)}${c.forecast?'':`<span class="trade">${esc(detail)}</span>`}${mBar}</button>`;
+    return `<button type="button" class="quick-choice" data-quick-call="${esc(c.id)}" data-fam="${esc(fam)}" aria-pressed="${c.id===sel.play}"${tip}><span class="quick-choice-title"><b>${esc(c.label)}</b><small>${p.cost} CMD</small></span><span class="call-scene">${art}</span>${actor}${badgeArt}${pips}${quickEstimateHTML(c.forecast)}${c.forecast?'':`<span class="trade">${esc(detail)}</span>`}${mBar}</button>`;
   }).join('');
   const opener=opt.plays.find(p=>p.id===opt.openingScript);
   const tactics=selectedTactics().map(id=>typeof D!=='undefined'?D.TACTICS[id]?.name:null).filter(Boolean);
@@ -1206,10 +1319,9 @@ function quickSheetHTML(view,detailsOpen){
     ${req.role==='off'&&req.situation?.down===3&&req.situation.period<=4&&typeof twoDownButton==='function'?twoDownButton():''}
     ${b?.gauntlet?`<p class="challenge-objective">${esc(B.SATURDAY_GAUNTLET.stages[b.gauntlet.stage].name)} · ${b.gauntlet.goal==='stop'?'Keep them out of the end zone.':'Score a touchdown.'}</p>`:''}
     ${b?.challenge?`<p class="challenge-objective">${esc(challengeLabel())}${b.challengeLook?' · '+esc(activeChallenge.alternate?.name||''):''} · ${esc(activeChallenge.objective)}</p>${challengeRunNote()}`:''}
-    ${view.quickBarHTML||''}
     <div class="quick-read-strip"><p id="quickClue">${esc(view.clue)}</p>${chipsHTML}</div>
-    ${notesFold}
     <section class="quick-choices" aria-label="Contrasting calls">${cards||'<p>No available quick call. Open the full sheet or delegate this snap.</p>'}</section>
+    <div class="call-support">${view.quickBarHTML||''}${notesFold}</div>
     ${quickTacticStrip}
     ${b?.coachedSnap&&typeof coachedSnapReviewHTML==='function'?coachedSnapReviewHTML():''}
     <div class="quick-tools">${quickFeatureHTML(selectedView?.actor)}${tacticOptionHTML}${details}${redrawButton()}</div>
@@ -1291,10 +1403,12 @@ function renderQuickHand(h){
   const quickBarHTML=(infoBtns||personnel||payoff)?`<div class="quick-bar">${personnel}${infoBtns}${payoff}</div>`:'';
   const details=h.querySelector('.quick-details'),sameSnap=quickSnap===b.snap;
   const detailsOpen=sameSnap&&details?.open&&details.dataset.play===sel.play;
+  const notesOpen=sameSnap&&h.querySelector('.quick-brief-fold')?.open;
   const previousScroll=sameSnap?h.querySelector('.quick-scroll')?.scrollTop||0:0;
   const view=B.snapDecisions(b,req,{...sel,read:readMode},DYN?.scouting?.confidence);
   h.innerHTML=quickSheetHTML({...view,
     ownDrive:!!B.sidelineOptions(b)?.coachDrive,staffRecap:staffRecapHTML(),setupCue:setupCueHTML(),quickBarHTML,chipsHTML:chips.join('')},detailsOpen);
+  if(notesOpen&&h.querySelector('.quick-brief-fold'))h.querySelector('.quick-brief-fold').open=true;
   quickSnap=b.snap;h.querySelector('.quick-scroll').scrollTop=previousScroll;
   if(!sameSnap&&!FX.reduce&&!FX.skipping){
     [...h.querySelectorAll('[data-quick-call]')].forEach((btn,i)=>{
@@ -1793,7 +1907,7 @@ function duelSumHTML(d,e,uo){
       <div class="dtotal"><b>${total}</b><span>Total</span></div></div>`;
   };
   const fogged=!!fogSpread(),mine=uo?sum.edge:-sum.edge,chance=Math.round((uo?d.p:1-d.p)*100);
-  const verdict=fogged?'Their ability is a range at your film confidence, so the edge is uncertain.':`${n(sum.off.total)} vs ${n(sum.def.total)} · your edge ${mine>0?'+':''}${n(mine)} · ${chance}% to win this duel${Math.abs(d.raw)>=3?' (at the limit)':''}`;
+  const verdict=fogged?'Scouting estimate · Opponent ratings are shown as ranges.':`${n(sum.off.total)} vs ${n(sum.def.total)} · your edge ${mine>0?'+':''}${n(mine)} · ${chance}% to win this duel${Math.abs(d.raw)>=3?' (at the limit)':''}`;
   return`<div class="dsum">${col(sum.off,'o',d.offNames||[],d.offNames?.[0]||'',e.offSide)}<div class="dvs">VS</div>${col(sum.def,'d',d.defNames||[],d.defNames?.[0]||'',e.defSide)}</div><div class="dverdict">${esc(verdict)}</div>`;
 }
 function fogGrade(grade,pid,side){
@@ -1805,7 +1919,11 @@ function fighterHTML(cls,names,roles,lineup,grade,color,side){
   grade=fogGrade(grade,names[0],side).text;
   grade=typeof grade==='number'?Number(grade.toFixed(1)):grade;
   const p=lineup[roles[0]];const hot=p&&b.fire[p.id];
-  return`<div class="fighter ${cls} ${hot?'burn':''}" style="--${cls==='o'?'oc':'dc'}:${color}"><canvas class="face" data-pid="${esc(p?p.id:'')}" data-side="${cls}" width="64" height="64" aria-label="${esc(names[0]||'')}"></canvas><div><div class="nm">${esc(names.join(' & '))}</div><div class="ar">${esc(p?p.archetype:'')}${hot?' · 🔥 ON FIRE':''}</div></div><div class="gr">${grade}</div></div>`;
+  const ui=window.CallSheet.playbookUI;
+  const uniform=p&&ui?.signatureIllustrationHTML?.({pos:p.pos,role:p.role,number:p.number},teamOf(side).colors);
+  if(uniform)ui.injectFaceCSS();
+  const art=uniform||`<canvas class="face" data-pid="${esc(p?p.id:'')}" data-side="${cls}" width="64" height="64" aria-label="${esc(names[0]||'')}"></canvas>`;
+  return`<div class="fighter ${cls} ${hot?'burn':''}" style="--${cls==='o'?'oc':'dc'}:${color}">${art}<div><div class="nm">${esc(names.join(' & '))}</div><div class="ar">${esc(p?p.archetype:'')}${hot?' · 🔥 ON FIRE':''}</div></div><div class="gr">${grade}</div></div>`;
 }
 async function cinematic(e){
   renderBug(e.sit,b._lastScore||e.score);

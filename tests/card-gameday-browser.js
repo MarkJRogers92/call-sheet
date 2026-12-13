@@ -101,6 +101,9 @@ async function checkPauseSave(browser){
     });
     assert.ok(fog.length&&fog.every(r=>r.range.includes('–')&&r.bar===Math.max(0,Math.min(100,Number(r.range.split('–')[0])))),'opponent bars use the displayed range, never the exact hidden trait: '+JSON.stringify(fog));
     assert.equal(await frame.locator('#sheetToggle').getAttribute('aria-expanded'),'false','a fresh Dynasty battle starts in Quick Calls');
+    assert.equal(await frame.locator('#field .uniform').count(),22,'both elevens have on-field uniforms');
+    assert.equal(await frame.locator('#field .home-crest').count(),1,'one home crest in the field paint');
+    assert.ok(await frame.locator('[data-quick-call] .call-art img').count()>0,'the hand pairs player illustrations and play diagrams');
     assert.ok(await frame.locator('#quickClue').isVisible(),'the visible look precedes the quick calls');
     assert.match(await frame.locator('[data-quick-call] .quick-estimate').first().innerText(),/yd.*\d+.*%.*Limited film/s,'available calls show public forecasts before selection');
     for(const [width,height] of [[1280,720],[390,844]]){

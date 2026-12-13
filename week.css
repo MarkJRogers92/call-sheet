@@ -1,0 +1,111 @@
+/* Keep the coaching loop together. The original tab buttons still route keyboard and search commands. */
+#app.client-shell-ready:has(#dashboard.active) .tabs-shell{display:none}
+html.bi-brand #app .client-rail-nav{align-content:start;gap:12px;padding:4px 6px 16px}
+html.bi-brand #app .client-rail-brand{padding:8px 5px 15px;gap:10px}
+html.bi-brand #app .rail-sub-brand{font:800 24px/1 var(--sport);letter-spacing:.01em}
+html.bi-brand #app .client-rail .client-nav-item{min-height:39px;font:600 14px/1.25 system-ui;border-radius:8px;gap:12px}
+html.bi-brand #app .client-rail .client-nav-item.active{color:#ffdb9b;background:#213147;box-shadow:inset 3px 0 #ffc36c}
+html.bi-brand #app .client-nav-label{padding:0 10px 7px;letter-spacing:.09em;color:#9bafc5;font:700 12px/1.2 system-ui}
+#clientRail .rail-fold{border:0;border-top:1px solid #233245;padding:0;margin:0;background:none;border-radius:0}
+#clientRail .rail-fold summary{color:#cbd8e6;font:600 14px/1.3 system-ui;padding:12px 9px 5px;cursor:pointer}
+#clientRail .rail-fold summary::marker{color:#9ab1c7}
+#clientRail .rail-fold button{width:100%}
+#app #clientStatus [data-client-context],#app:has(#dashboard.active) #clientStatus :is([data-client-program],[data-client-record],[data-client-rank],.client-status-program){display:none}
+html.bi-brand #app:has(#dashboard.active) #clientStatus [data-client-week]{border:0;padding:0;font:800 22px/1.1 var(--sport);color:#f9f6ee}
+html.bi-brand #app #dashboard.active{--desk-line:#2a3b4f}
+html.bi-brand #app #dashboard .program-masthead{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0;isolation:isolate;overflow:hidden;
+ padding:0;border:1px solid #394658;border-radius:14px;margin:0 0 12px;
+ background:linear-gradient(90deg,#071729fa,#0b1a2cbc 35%,#0a142330 80%),url('assets/campus.webp') center 65%/cover}
+html.bi-brand #app #dashboard .program-masthead::before{display:none}
+html.bi-brand #app #dashboard .program-masthead.has-fixture{
+ grid-template-columns:1fr 1fr;
+ background:linear-gradient(90deg,#071525eb,#0c192abe 30%,#1322314d 50%,#0c192ac4 70%,#071525eb),url('assets/campus.webp') center 65%/cover}
+#app #dashboard .program-masthead .masthead-status{display:none}
+html.bi-brand #app #dashboard .program-masthead :is(.masthead-identity,.match-away:not([hidden])){
+ grid-column:auto;display:flex;align-items:center;min-width:0;gap:clamp(10px,1vw,18px);padding:22px}
+#app #dashboard .program-masthead .match-away:not([hidden]){justify-content:flex-end;position:relative;text-align:right}
+#app #dashboard .program-masthead .masthead-copy{min-width:0}
+#app #dashboard .program-masthead.has-fixture .masthead-identity{padding-right:32px}
+#app #dashboard .program-masthead.has-fixture .match-away{padding-left:32px}
+#app #dashboard .program-masthead .match-location{position:absolute;left:0;top:50%;transform:translate(-50%,-50%);padding:6px 10px;font:italic 800 21px/1 var(--sport);text-transform:uppercase;color:var(--paper);background:#081522ea;border:1px solid #ffffff33;border-radius:7px;white-space:nowrap}
+html.bi-brand #app #dashboard .program-masthead .masthead-copy h2{font:800 clamp(25px,2.55vw,40px)/1.03 var(--sport);color:#fff;letter-spacing:0;margin:4px 0 7px;text-wrap:balance;overflow-wrap:anywhere}
+html.bi-brand #app #dashboard .program-masthead .eyebrow{font:700 12px/1.2 system-ui;color:#ffd28b;letter-spacing:.1em}
+#app #dashboard .match-facts{font:600 15px/1.3 system-ui;color:#e2e9f1;font-variant-numeric:tabular-nums}
+html.bi-brand #app #dashboard .program-masthead .bi-helmet--hero{width:clamp(76px,8vw,122px);flex:none;filter:drop-shadow(0 8px 5px #03070c77)}
+#app #dashboard .match-away .bi-helmet--hero{transform:scaleX(-1)}
+html.bi-brand #app #dashboard #programDetails{grid-column:1/-1;min-width:0;background:#0a1727e3;border-top:1px solid #ffffff25;border-radius:0;padding:0 20px}
+html.bi-brand #app #dashboard #programDetails>summary{min-height:38px;align-content:center;font:600 13px/1.3 system-ui;cursor:pointer;color:#cbd8eb}
+#app #dashboard #programDetails[open]>:not(summary){margin:10px 0 15px}
+#app #dashboard #programDetails .bi-strip-host{max-width:100%}
+html.bi-brand #app #dashboard .dash-views{margin:0 0 14px}
+html.bi-brand #app #dashboard .dash-views button{font:650 14px/1.2 system-ui;border-radius:6px;letter-spacing:0}
+html.bi-brand #app #dashboard .command-center{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,38%);padding:0;gap:0;border:0;background:none;box-shadow:none}
+#app #dashboard .command-center>*{grid-column:1/-1;min-width:0}
+html.bi-brand #app #dashboard .command-center>.section-head{grid-area:1/2;position:static;display:flex;align-items:center;justify-content:flex-end;background:#122235;border:1px solid var(--desk-line);border-left:0;border-radius:0 12px 12px 0;padding:16px;gap:8px;flex-wrap:wrap}
+#app #dashboard .command-center>.section-head>div:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html.bi-brand #app #dashboard #hubAdvance{font:750 15px/1.25 system-ui;letter-spacing:0;padding:13px 19px;border-radius:8px;white-space:normal;max-width:100%;text-wrap:balance}
+html.bi-brand #app #dashboard #weeklyDeskFocus{grid-area:1/1;align-self:stretch;display:grid;align-content:center;gap:5px;margin:0;padding:18px 20px;border:1px solid var(--desk-line);border-right:0;background:#122235;border-radius:12px 0 0 12px}
+#app #dashboard #weeklyDeskFocus h3{font:800 26px/1.1 var(--sport);margin:0;text-wrap:balance}
+#app #dashboard #weeklyDeskFocus .weekly-desk-status{font:750 12px/1.2 system-ui;letter-spacing:.08em}
+#app #dashboard #weeklyDeskFocus p{font:14px/1.4 system-ui;color:#c7d5e4;margin:0}
+#app #dashboard #weeklyDeskFocus[data-required=true] p{display:none}
+html.bi-brand #app #dashboard #cardDeskLink{border:0;background:none;gap:8px;margin:0;padding:12px 0 4px}
+#app #dashboard .cpn-quick-week{margin:0;flex:auto;justify-content:flex-start}
+#app #dashboard #cardDeskLink button:not(.cpn-link){font:600 14px/1.25 system-ui;min-height:38px;background:#152437;border-radius:8px;border:1px solid #33475f;color:#dfebf8}
+#app #dashboard #cardDeskLink button:not(.cpn-link):hover{background:#253955}
+#app #dashboard #cardDeskLink .cpn-rundown{border:0;margin:6px 0 4px;background:#0f1b2b;border-radius:10px;padding:10px 0;grid-template-columns:repeat(4,minmax(0,1fr))}
+#app #dashboard #cardDeskLink .cpn-rundown-cell{gap:3px;padding:0 14px;border-left:1px solid var(--desk-line)}
+#app #dashboard #cardDeskLink .cpn-rundown-cell:first-child{border:0}
+#app #dashboard .cpn-rundown-cell span{display:none}
+#app #dashboard .cpn-rundown-cell b{font:500 14px/1.3 system-ui;color:#c2d2e3}
+#app #dashboard .cpn-rundown-cell button{order:-1;font:650 14px/1.3 system-ui;padding:0;min-height:30px;color:#ffe0a8}
+#app #dashboard .cpn-rundown-cell button::after{content:' ↗';color:#c3a470}
+#app #dashboard #adminWager{border:0;border-radius:0;border-top:1px solid var(--desk-line);padding:0;background:none;margin:5px 0;box-shadow:none}
+#app #dashboard #adminWager summary{padding:12px 0;font:650 15px/1.4 system-ui;color:#f1f5fb;cursor:pointer}
+#app #dashboard #adminWager summary span{margin-left:8px;color:#a5b6cb;font:500 13px/1.4 system-ui}
+#app #dashboard .command-center:has(#weeklyDeskFocus[data-status=blocked]) #weeklyDecisions{order:-1;margin-top:14px}
+#app #dashboard .command-center:has(#weeklyDeskFocus[data-status=blocked])>:is(.section-head,#weeklyDeskFocus,#cardDeskLink){order:-2}
+@media(max-width:860px){
+ html.bi-brand #app .client-rail .client-nav-item,#clientRail .rail-fold summary{min-height:44px}
+ html.bi-brand #app #dashboard .program-masthead .bi-helmet--hero{width:68px}
+ html.bi-brand #app #dashboard .program-masthead :is(.masthead-identity,.match-away:not([hidden])){padding:15px}
+}
+@media(max-width:720px){
+ html.bi-brand #app:has(#dashboard.active) #clientStatus [data-client-week]{font-size:17px;max-width:120px}
+ html.bi-brand #app #dashboard .program-masthead.has-fixture :is(.masthead-identity,.match-away:not([hidden])){align-self:stretch;flex-direction:column;justify-content:flex-start;gap:5px;padding:12px 14px;text-align:center}
+ #app #dashboard .match-away .bi-helmet--hero{order:-1}
+ html.bi-brand #app #dashboard .program-masthead.has-fixture .bi-helmet--hero{width:56px}
+ html.bi-brand #app #dashboard .program-masthead .masthead-copy h2{font-size:21px;margin:2px 0 4px}
+ #app #dashboard .program-masthead .match-location{top:39px;font-size:16px;padding:5px}
+ #app #dashboard .match-facts{font-size:13px}
+ html.bi-brand #app #dashboard .program-masthead .eyebrow{letter-spacing:.02em}
+ html.bi-brand #app #dashboard #programDetails{padding:0 12px}
+ html.bi-brand #app #dashboard #programDetails>summary,#app #dashboard .cpn-rundown-cell button,#app #dashboard #cardDeskLink button:not(.cpn-link){min-height:44px}
+ html.bi-brand #app #dashboard .dash-views button{padding:8px 5px;font-size:13px;gap:4px;min-height:44px}
+ #app #dashboard .dash-views button i{display:none}
+ html.bi-brand #app #dashboard .command-center{grid-template-columns:minmax(0,1fr)}
+ html.bi-brand #app #dashboard #weeklyDeskFocus{padding:13px 14px 8px;border:1px solid var(--desk-line);border-bottom:0;border-radius:10px 10px 0 0}
+ #app #dashboard #weeklyDeskFocus h3{font-size:22px}
+ html.bi-brand #app #dashboard .command-center>.section-head{grid-area:2/1;border:1px solid var(--desk-line);border-top:0;border-radius:0 0 10px 10px;padding:6px 14px 14px}
+ html.bi-brand #app #dashboard #hubAdvance{width:100%;min-height:44px;padding:10px 12px}
+ #app #dashboard .cpn-quick-week{display:contents}
+ #app #dashboard #cardDeskLink .cpn-rundown{grid-template-columns:1fr 1fr;row-gap:8px}
+ #app #dashboard #cardDeskLink .cpn-rundown-cell:nth-child(3){border:0}
+ #app #dashboard #cardDeskLink .cpn-rundown-cell{padding:0 10px}
+ #app #dashboard #adminWager summary span{display:block;margin:3px 0 0 16px}
+}
+
+#app #dashboard .cpn-quick-week:empty{display:none}
+html.bi-brand #app #dashboard #cardDeskLink:empty{display:none}
+#app #dashboard .cpn-rundown-cell button{justify-self:start}
+#app #dashboard #weeklyDecisions .decision-card{border:1px solid #30445a;background:#0f1c2b;box-shadow:none}
+#app #dashboard #weeklyDecisions .decision-card .eyebrow{color:#eac18a}
+#app #dashboard #weeklyDecisions .decision-card h3{font-size:22px}
+@media(max-width:720px){
+ #app:has(#dashboard.active) #clientStatus .client-status-facts{grid-row:1/-1;align-self:center}
+}
+@media(max-width:380px){
+ html.bi-brand #app:has(#dashboard.active) #clientStatus [data-client-week]{font-size:0}
+ html.bi-brand #app:has(#dashboard.active) #clientStatus [data-short-week]::after{font-size:16px}
+}

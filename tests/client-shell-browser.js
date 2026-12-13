@@ -19,6 +19,11 @@ const startNewDynasty=page=>sharedStartNewDynasty(page);
     check(`[${label}] legacy group nav is visually retired`,await page.$eval('.tab-groups',el=>getComputedStyle(el).display)==='none');
 
     if(label==='desktop'){
+      check('[desktop] secondary sections start folded',await page.locator('#clientRail .rail-fold:not([open])').count()===2);
+      check('[desktop] all 17 routes remain available',await page.locator('#clientRail [data-client-tab]').count()===17);
+      await page.click('#clientRail .rail-fold:first-of-type summary');
+      await page.click('#clientRail [data-client-tab="season"]');
+      await page.waitForSelector('#season.active');
       await page.click('#clientRail [data-client-tab="recruiting"]');
       await page.waitForFunction(()=>document.querySelector('#recruiting')?.classList.contains('active'));
       check('[desktop] rail routes to Recruiting',await page.locator('#recruiting.active').count()===1);

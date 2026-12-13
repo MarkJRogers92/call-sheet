@@ -9,7 +9,7 @@ function brandSnapshotTeam(t){
   const home=g.home===t.name,oppName=home?g.away:g.home,opp=T(oppName);
   const score=Array.isArray(g.score)?g.score:null,us=score?Number(score[home?1:0])||0:null,them=score?Number(score[home?0:1])||0:null;
   return{week:Number(g.week)||0,home,conf:!!g.conf,played:!!g.played,result:g.played?(g.winner===t.name?'W':'L'):null,us,them,
-   opponent:{id:opp?.id??null,name:oppName||'TBD',rank:opp?.rank&&opp.rank<=25?opp.rank:null}};
+   opponent:{id:opp?.id??null,w:opp?.w||0,l:opp?.l||0,nick:opp&&globalThis.DynastyMascots?.nickname?.(opp)||'',name:oppName||'TBD',rank:opp?.rank&&opp.rank<=25?opp.rank:null}};
  });
  // Postseason games are archived rather than scheduled; append this season's to the strip so a
  // title run reads as one story instead of stopping at Week 12.

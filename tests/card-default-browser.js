@@ -29,7 +29,7 @@ const shots=process.env.CARD_SHOTS||'';
     const next=page.locator('#hubAdvance');
     const coach=page.locator('#broadcastFeature [data-coach-cards]');
     const matchup=page.locator('#broadcastFeature .broadcast-kicker');
-    await page.waitForFunction(()=>/^Next: Coach Week 1 (vs|at) /.test(document.querySelector('#hubAdvance')?.textContent||''),null,{timeout:10000});
+    await page.waitForFunction(()=>/^Play game$/.test(document.querySelector('#hubAdvance')?.textContent||''),null,{timeout:10000});
     assert.equal(await coach.isVisible(),true,'the unplayed game can be coached');
     assert.match(await matchup.innerText(),/NEXT MATCHUP/);
     if(shots)await page.screenshot({path:`${shots}/default-week.png`});
@@ -49,7 +49,7 @@ const shots=process.env.CARD_SHOTS||'';
     await frame.waitForFunction(()=>window.__slice.req&&!window.__slice.busy,null,{timeout:30000});
     await page.evaluate(()=>window.__callSheetDynasty.close());
     await page.evaluate(()=>window.DynastyCardGameDay.paint());
-    assert.equal(await next.innerText(),'Next: Resume Card Battle');
+    assert.equal(await next.innerText(),'Resume game');
     // Next resumes it; play it out; then Next advances the week.
     await next.click();await playCardBattle(page);
     const played=await page.evaluate(()=>window.__DL_TEST__.preseasonDebug());

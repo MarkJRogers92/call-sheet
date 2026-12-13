@@ -111,6 +111,7 @@ const shots=process.env.DW_SHOTS;
 
    // --- This Week: the board offers a bet before the first game.
    await open(page,'home','dashboard');
+   await page.click('#adminWager > summary');
    await page.waitForSelector('#adminWager [data-wager]',{timeout:15000});
    assert.equal(await page.locator('#adminWager [data-wager]').count(),3,`[${label}] three promises on the table`);
    assert.ok(await overflow(page)<=1,`[${label}] the bet card fits`);

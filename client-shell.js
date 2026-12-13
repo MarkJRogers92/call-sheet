@@ -3,13 +3,17 @@
 
   const TAB_GROUP={dashboard:'home',newsletter:'home',deckroom:'cards',collection:'cards',program:'program',roster:'program',depth:'program',development:'program',staff:'program',offseason:'program',recruiting:'recruiting',gamelab:'season',season:'season',stats:'season',history:'world',records:'world',legacy:'world'};
   const NAV=[
-    {label:'Home',items:[['dashboard','This Week'],['newsletter','News']]},
-    {label:'Cards &amp; Deck',items:[['deckroom','Deck Room'],['collection','Collection']]},
-    {label:'Program',items:[['program','Overview'],['roster','Roster'],['depth','Roles & Depth'],['development','Player Development'],['staff','Staff'],['offseason','Offseason']]},
-    {label:'Recruiting',items:[['recruiting','Recruiting Board']]},
-    {label:'Season',items:[['gamelab','Game Day'],['season','Schedule'],['stats','Stats']]},
-    {label:'World',items:[['history','History'],['records','Awards & Records'],['legacy','Legacy']]}
+    {label:'Game week',items:[['dashboard','This Week'],['gamelab','Game Day'],['deckroom','Deck Room'],['recruiting','Recruiting Board']]},
+    {label:'My team',items:[['roster','Roster'],['depth','Roles & Depth'],['development','Development'],['staff','Staff'],['collection','Collection']]},
+    {label:'Season & news',fold:true,items:[['season','Schedule'],['stats','Stats'],['newsletter','News'],['program','Overview'],['offseason','Offseason']]},
+    {label:'History & awards',fold:true,items:[['history','History'],['records','Awards & Records'],['legacy','Legacy']]}
   ];
+  function navGroup(group){
+    const buttons=group.items.map(([tab,label])=>navButton(tab,label)).join('');
+    return group.fold
+      ? `<details class="rail-fold"><summary>${group.label}</summary>${buttons}</details>`
+      : `<section class="client-nav-group"><div class="client-nav-label">${group.label}</div>${buttons}</section>`;
+  }
 
   // Outline icons (16x16, stroke = currentColor) so the nav can be scanned, not just read.
   const NAV_ICONS={
@@ -46,10 +50,10 @@
   const rail=document.createElement('aside');
   rail.id='clientRail';
   rail.className='client-rail';
-  rail.setAttribute('aria-label','Dynasty Lab navigation');
+  rail.setAttribute('aria-label','Call Sheet · Front Office navigation');
   rail.innerHTML=`
-    <div class="client-rail-brand"><img class="dynasty-logo dynasty-logo-wide client-rail-logo" src="assets/brand/dynasty-lab-primary-v1.png" alt="Dynasty Lab" width="1774" height="887"><span class="rail-sub-brand">Call Sheet · Front Office</span></div>
-    <nav class="client-rail-nav">${NAV.map(group=>`<section class="client-nav-group"><div class="client-nav-label">${group.label}</div>${group.items.map(([tab,label])=>navButton(tab,label)).join('')}</section>`).join('')}</nav>
+    <div class="client-rail-brand"><img class="dynasty-logo dynasty-logo-wide client-rail-logo" src="assets/brand/dynasty-lab-primary-v1.png" alt="Dynasty Lab" width="1774" height="887"><span class="rail-sub-brand">Call Sheet</span></div>
+    <nav class="client-rail-nav">${NAV.map(navGroup).join('')}</nav>
     <div class="client-rail-footer">
       <details class="client-utilities">
         <summary>Dynasty &amp; Saves</summary>
@@ -82,7 +86,7 @@
   const mobile=document.createElement('nav');
   mobile.className='client-mobile-nav';
   mobile.setAttribute('aria-label','Quick navigation');
-  mobile.innerHTML=`${navButton('dashboard','Home','client-mobile-item')}${navButton('deckroom','Cards','client-mobile-item')}${navButton('program','Program','client-mobile-item')}${navButton('recruiting','Recruit','client-mobile-item')}${navButton('gamelab','Season','client-mobile-item')}<button type="button" class="client-mobile-item" data-client-more>${navIcon('more')}<span>More</span></button>`;
+  mobile.innerHTML=`${navButton('dashboard','Home','client-mobile-item')}${navButton('deckroom','Cards','client-mobile-item')}${navButton('program','Program','client-mobile-item')}${navButton('recruiting','Recruit','client-mobile-item')}${navButton('gamelab','Game','client-mobile-item')}<button type="button" class="client-mobile-item" data-client-more>${navIcon('more')}<span>More</span></button>`;
   app.appendChild(mobile);
 
   function currentTab(){return app.querySelector('.tabs button.active[data-tab]')?.dataset.tab||'dashboard'}
@@ -94,6 +98,7 @@
     if(group&&!group.classList.contains('active'))group.click();
     const target=app.querySelector(`.tabs button[data-tab="${tab}"]`);
     if(target)target.click();
+    if(tab==='dashboard')window.DynastyDashboardViews?.show('week');
     closeRail();
     if(changed)window.scrollTo?.({top:0,left:0,behavior:'instant'});
     setTimeout(sync,0);
@@ -117,6 +122,8 @@
   function sync(){
     const tab=currentTab();
     app.querySelectorAll('[data-client-tab]').forEach(button=>{const active=button.dataset.clientTab===tab||(button.matches('.client-mobile-item[data-client-tab="deckroom"]')&&tab==='collection');button.classList.toggle('active',active);button.setAttribute('aria-current',active?'page':'false')});
+    const activeGroup=rail.querySelector('[aria-current="page"]')?.closest('details');
+    if(activeGroup)activeGroup.open=true;
     syncStatus();
   }
 
@@ -131,6 +138,7 @@
   }
   function openRail(){
     railOpener=document.activeElement;setRail(true);
+    sync();
     (rail.querySelector('[aria-current="page"]')||rail.querySelector('button'))?.focus();
   }
   function closeRail(){

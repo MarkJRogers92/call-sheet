@@ -48,8 +48,8 @@ async function playWeek(page){
   await go(page,'dashboard');
   if(date===week+1)assert.match(await rundown.innerText(),/1 priority guest this week/);
   const deckRoom=rundown.locator('[data-card-dynasty-tab="deckroom"]');
-  assert.ok(await deckRoom.evaluate(button=>button.compareDocumentPosition(button.parentElement.querySelector('.cpn-rundown'))&Node.DOCUMENT_POSITION_FOLLOWING),
-    'Deck Room precedes the Saturday rundown');
+  assert.equal(await rundown.locator('.cpn-rundown-cell').first().locator('[data-card-dynasty-tab="deckroom"]').count(),1,
+    'Deck Room is the first shortcut in the Saturday rundown');
   await deckRoom.click();
   await page.locator('#cardProgram [data-card-deck]').first().click();
   const editor=page.locator('#deckEditor'),cross=editor.locator('[data-owned-card="deep_cross"]');
