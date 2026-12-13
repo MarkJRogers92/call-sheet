@@ -153,6 +153,14 @@ html.bi-brand #app #cardDeskLink{gap:8px;background:#0d1926;border:1px solid #27
  html.bi-brand #app #coachHelp{padding:0 6px;min-width:32px;min-height:36px}
  #app #clientStatus{gap:6px}
 }
+@media(max-width:720px){
+ /* Keep the compact desktop theme from shrinking phone touch targets. */
+ html.bi-brand #app .client-nav-item{min-height:46px}
+ html.bi-brand #app :is(.dash-views,.recruit-class-views,.recruit-mode-buttons) button,
+ #cardDeskLink :is(.cpn-quick-btn,.cpn-rundown-cell button){min-height:44px}
+ html.bi-brand #app #clientStatus button{min-width:40px;min-height:40px}
+ #app .cs-cards .cs-mini .cs-mini-note,#app #recruitWorkspace .rw-conf b{font-size:12px}
+}
 @media(max-width:700px){
  #dynastySetup .setup-welcome-grid,.priority-body{grid-template-columns:1fr;gap:10px}
  #dynastySetup #setupContent:has(.setup-welcome-grid) .setup-screen-head{background-position:60% center;padding:15px;background-image:linear-gradient(90deg,#091a2af5,#091a2a75),url('assets/campus.webp')}
@@ -167,7 +175,6 @@ html.bi-brand #app #cardDeskLink{gap:8px;background:#0d1926;border:1px solid #27
  #app #cardProgram{background:#101c2a}
  #cardDeskLink .cpn-quick-week{justify-content:flex-start}
  #cardDeskLink .cpn-rundown-cell{padding:8px 4px 0}
- #cardDeskLink .cpn-rundown-cell button{min-height:44px}
  #app .cs-cards .cs-mini-row{grid-template-columns:repeat(2,minmax(0,1fr))}
  #app .cs-cards .cs-mini-ovr{font-size:18px}
  /* Recruiting is the only tab in its group. The bottom nav and board heading already identify it. */
@@ -175,15 +182,15 @@ html.bi-brand #app #cardDeskLink{gap:8px;background:#0d1926;border:1px solid #27
  #rwPriorities summary small{font-size:12px;margin-left:6px}
  .priority-body>div{max-height:40vh}
  .cs-roster-tools input{width:100%}
- #app #clientStatus{display:grid;grid-auto-flow:column;grid-template-columns:minmax(0,1fr);grid-template-rows:20px 16px;row-gap:0}
+ #app #clientStatus{display:grid;grid-auto-flow:column;grid-template-columns:minmax(0,1fr);grid-template-rows:22px 18px;row-gap:0}
  #app #clientStatus .client-status-program{grid-area:1 / 1;min-width:0}
  #app #clientStatus .client-status-program strong{font-size:16px;max-width:100%;line-height:19px}
  #app #clientStatus .client-status-facts{grid-area:2 / 1;min-width:0;gap:6px;justify-content:flex-start}
  #app #clientStatus .client-status-facts [data-client-record]{font-size:14px;color:#fbd481}
- #app #clientStatus .client-status-facts [data-client-week]{font-size:11px;max-width:none}
+ #app #clientStatus .client-status-facts [data-client-week]{font-size:12px;max-width:none}
  #app #clientStatus>:not(.client-status-program,.client-status-facts){grid-row:span 2}
  html.bi-brand #app #recruiting #rwSwitch .recruit-mode-buttons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%;gap:2px}
- html.bi-brand #app #rwSwitch .recruit-mode-buttons button{grid-column:span 2;padding:6px 2px;font-size:13px;letter-spacing:.03em;min-height:33px}
+ html.bi-brand #app #rwSwitch .recruit-mode-buttons button{grid-column:span 2;padding:6px 2px;font-size:13px;letter-spacing:.03em}
  html.bi-brand #app #rwSwitch .rw-budget{grid-column:span 3;text-align:center;letter-spacing:.02em;padding:4px 0 5px;font-size:13px}
  #app #rwSwitch .recruit-mode-buttons [hidden]{display:none}
  #app #clientStatus .hud-playbook-trigger{margin-left:auto}
@@ -192,9 +199,9 @@ html.bi-brand #app #cardDeskLink{gap:8px;background:#0d1926;border:1px solid #27
 @media(max-width:380px){
  #app #clientStatus{column-gap:3px}
  #app #clientStatus .client-status-facts [data-client-week]{overflow:hidden;text-overflow:ellipsis;font-size:0}
- #app #clientStatus .client-status-facts [data-short-week]::after{content:attr(data-short-week);font-size:11px}
+ #app #clientStatus .client-status-facts [data-short-week]::after{content:attr(data-short-week);font-size:12px}
  #app #clientStatus .client-status-program strong{font-size:14px}
- #app #clientStatus .hud-playbook-trigger,#app #clientStatus .hud-pause-trigger{min-width:30px;padding:0}
+ #app #clientStatus .hud-playbook-trigger,#app #clientStatus .hud-pause-trigger{padding:0}
  #app #clientStatus .hud-playbook-trigger kbd{display:none}
  #rwPriorities summary small{display:none}
 }
