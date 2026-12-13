@@ -1,10 +1,10 @@
 # Roadmap execution status
 
-Last reconciled: 2026-12-12, source `3520e89` (`v0.44.0`).
+Last reconciled: 2026-12-13, source `60cf424` (`v0.46.0`).
 
 ## Current source and publication
 
-The local v0.44.0 build adds guided practice, specialty calls and recruiting follow-ups on top of the v0.43.2 source above. Publication is separate. [Call Sheet](https://markjrogers92.github.io/call-sheet/) is served from the fork's GitHub Pages branch. Release notes and deployment history are in `agent_docs/latest_session_work.md`.
+The v0.46.0 working build adds Coach’s Notebook, roster and training updates, and snap replay. [GitHub Pages](https://markjrogers92.github.io/call-sheet/) and the [public playtest](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) are on v0.45.0.
 
 ## Next action
 

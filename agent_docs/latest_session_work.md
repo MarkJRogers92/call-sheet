@@ -1,5 +1,11 @@
 # Latest session work
 
+## v0.46.0
+
+Built from the public v0.45.0 game day release at 06913be. Coach’s Notebook uses optional team-local pins with a visible baseline. Device-only news follows remain independent. The enrollment bridge converts the pin before the new player enters the roster. Training changes pass through the existing development controls. The replay reuses live play motion on its own SVG field.
+
+Rebuild with `npm run build`. Check a pre-upgrade save, a new dynasty, player and prospect pins, class needs, training focus, and Quick Battle replay. The model and playback regression tests are in `tests/ui-upgrades.js` and `tests/card-polish-ui.js`.
+
 ## v0.44.0
 
 Local upgrade based on 3520e89. Rebuild with `npm run build`. Run `npm run test:saturday-browser` to exercise the new paths. Quick Battle and the embedded game share the same play definitions and Practice Field. The specialty practice plan uses the existing install slot, with partial progress stored in `callSheet.fieldStudy`.
