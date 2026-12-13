@@ -246,7 +246,7 @@
 
     <section id="roster" class="panel tab stacked-table">
       <div class="section-head has-art"><img class="dl-art dl-art-head" src="assets/awards/roster-jersey.webp" alt="" aria-hidden="true" width="256" height="256">
-        <div><h2>Roster</h2><div class="muted"><span class="roster-classic-note">Grades are your staff&#39;s estimates. The bar shows how sure they are.</span><span class="roster-cards-note">Starters show their game day role. Select a player to see ratings and development.</span></div></div>
+        <div><h2>Roster</h2><div class="muted"><span class="roster-classic-note">Grades are your staff&#39;s estimates. The bar shows how sure they are.</span><span class="roster-cards-note">Open a player to review their ratings or pin them to your notebook.</span></div></div>
         <select id="positionFilter" aria-label="Filter roster by position"><option value="ALL">All positions</option></select>
       </div>
       <div class="table-wrap"><table><thead><tr>
@@ -378,7 +378,7 @@
 
     <section id="development" class="panel tab stacked-table">
       <div class="section-head has-art"><img class="dl-art dl-art-head" src="assets/awards/training-cones.webp" alt="" aria-hidden="true" width="256" height="256">
-        <div><h2>Player Development</h2><div class="muted">Training improves the odds, not the outcome.</div></div>
+        <div><h2>Player Development</h2><div class="muted">Choose individual training now. Compare gains after camp.</div></div>
         <div class="button-row"><button id="runSpringCamp">Run Spring Development</button><button id="runFallCamp">Run Fall Camp</button><button id="applyCampWinners">Use Staff Recommendations</button></div>
       </div>
       <div class="two-col">
@@ -485,6 +485,11 @@
   </main>
 </div>
 
+<dialog id="coachNotebook" aria-labelledby="nbTitle">
+  <div class="nb-top"><div><small id="nbContext"></small><h2 id="nbTitle">Coach’s Notebook</h2></div><form method="dialog"><button aria-label="Close notebook">Close</button></form></div>
+  <div class="nb-nav" role="group" aria-label="Notebook pages"></div>
+  <div class="nb-body"></div>
+</dialog>
 <dialog id="playerDialog" class="player-dialog">
   <form method="dialog" class="dialog-shell">
     <div class="dialog-head">

@@ -593,14 +593,13 @@ function routePosition(frames,t){
   const a=frames[next-1],b=frames[next],u=(t-a.t)/(b.t-a.t);
   return {x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u};
 }
-// Run the play: everyone moves, the key actor carries the result.
-async function animatePlay(e){
-  const f=formation(e.sit,e);if(!f)return;
-  const dir=f.dir,los=f.los,P0={};for(const k of Object.keys(f.dots))P0[k]={...(pos[k]||f.dots[k])};
+// Live action and replay share the same routes, endpoints and ball flight.
+function playMotion(e,f,P0){
+  const {dir,los}=f;
   const yards=e.yards||0,endX=Math.max(5,Math.min(1195,los+yards*YD*dir)),part=e.participants||{},play=D.PLAYS[e.play],pass=play?.pass;
   const carrier=part.carrier?`o:${part.carrier}`:null,target=part.target?`o:${part.target}`:null,qb='o:QB';
   const tracks=conceptTracks(e,play,P0,dir,endX);
-  const endY=tracks[target||carrier]?.at(-1).y??(MIDY+(Math.random()-.5)*160);
+  const endY=tracks[target||carrier]?.at(-1).y??(MIDY+((Math.abs(Math.round(yards))*31+los)%161)-80);
   const T={};
   for(const[k,d]of Object.entries(f.dots)){
     const p=P0[k];let tx=p.x,ty=p.y;
@@ -615,20 +614,36 @@ async function animatePlay(e){
   if(e.kind==='sack'){T[qb]={x:endX,y:MIDY};if(sackerKey)T[sackerKey]={x:endX+8*dir,y:MIDY-10}}
   else if(carrier&&(e.kind==='run'||e.kind==='scramble')){T[carrier]={x:endX,y:endY};if(defKey)T[defKey]={x:endX+10*dir,y:endY+8}}
   else if(target){T[target]={x:endX,y:endY};if(defKey)T[defKey]={x:endX+(e.completed?14:4)*dir,y:endY+12}}
-  S.whistle();
   const concept=play?.evolvedFrom||play?.upgradeOf||play?.id,bubble=concept==='rpo_bubble'&&!!tracks[target];
   const throwAt=bubble ? .24 : tracks[qb] ? .55 : .4;
   const catchAt=bubble&&e.completed?.62:1;
-  await FX.tween(1050,t=>{
+  function frame(t){
+    const positions={};
     for(const k of Object.keys(f.dots)){
-      const a=P0[k],z=T[k],p=tracks[k]?routePosition(tracks[k],t):{x:a.x+(z.x-a.x)*t,y:a.y+(z.y-a.y)*t};
-      placeDot(k,p.x,p.y,true);
+      const a=P0[k],z=T[k];
+      positions[k]=tracks[k]?routePosition(tracks[k],t):{x:a.x+(z.x-a.x)*t,y:a.y+(z.y-a.y)*t};
     }
-    const qbp=pos[qb];
-    if(pass&&e.kind!=='sack'&&target&&e.kind!=='scramble'){
-      if(t<throwAt)placeBall(qbp.x,qbp.y);
-      else{const u=Math.min(1,(t-throwAt)/(catchAt-throwAt)),tp=pos[target],bx=qbp.x+(tp.x-qbp.x)*u,by=qbp.y+(tp.y-qbp.y)*u;placeBall(bx,by,Math.sin(Math.PI*u)*(bubble?18:70))}
-    }else{const c=carrier?pos[carrier]:qbp;if(c)placeBall(c.x,c.y)}
+    const q=positions[qb];
+    let ball={...(positions[carrier]||q),h:0};
+    if(pass&&e.kind!=='sack'&&positions[target]&&e.kind!=='scramble'){
+      const u=Math.max(0,Math.min(1,(t-throwAt)/(catchAt-throwAt))),tp=positions[target];
+      ball={x:q.x+(tp.x-q.x)*u,y:q.y+(tp.y-q.y)*u,h:Math.sin(Math.PI*u)*(bubble?18:70)};
+    }
+    if(t===1&&e.turnover==='interception'&&positions[defKey])ball={...positions[defKey],h:0};
+    return {positions,ball};
+  }
+  return {endX,endY,target,carrier,defKey,frame};
+}
+// Run the play: everyone moves, the key actor carries the result.
+async function animatePlay(e){
+  const f=formation(e.sit,e);if(!f)return;
+  const dir=f.dir,los=f.los,P0={};for(const k of Object.keys(f.dots))P0[k]={...(pos[k]||f.dots[k])};
+  const {endX,endY,target,defKey,frame}=playMotion(e,f,P0);
+  S.whistle();
+  await FX.tween(1050,t=>{
+    const {positions,ball}=frame(t);
+    for(const [k,p] of Object.entries(positions))placeDot(k,p.x,p.y,true);
+    placeBall(ball.x,ball.y,ball.h);
   },FX.ease.inOut);
   if(e.turnover==='interception'&&defKey&&pos[defKey])placeBall(pos[defKey].x,pos[defKey].y);
   else if(e.kind==='inc'&&target){const tp=pos[target];await FX.tween(260,t=>placeBall(tp.x+t*20*dir,tp.y+t*14,(1-t)*10))}
@@ -1032,15 +1047,96 @@ function lastSnapHTML(){
   const outcome=verdict?.result||note.result||(e.penalty?e.penalty.label:e.turnover?e.turnover:e.kind==='inc'?'Incomplete':`${e.yards>0?'+':''}${e.yards} yards`);
   return`<div class="box" id="lastSnap"><h3>Last snap · ${esc(teamOf(e.offSide).short)} offense</h3><div class="mini">${esc(D.PLAYS[e.play]?.name||'')} · ${esc(outcome)}</div><p class="mini">${esc(verdict?.detail||note.duelSummary||note.summary)}</p>${sequenceReceipts(e)}<details><summary>Full breakdown</summary><div class="mini muted">${esc(note.detail)}</div></details></div>`;
 }
+
+// A second, isolated field reconstructs the recorded play. No engine step, sound, or change to the live camera.
+function replayDiagram(e){
+  const f=formation(e.sit,e);if(!f)return null;
+  const motion=playMotion(e,f,f.dots);
+  const players={off:B.snapLineup(b,e,'off'),def:B.snapLineup(b,e,'def')};
+  const min=Math.min(f.los,motion.endX),max=Math.max(f.los,motion.endX);
+  const width=Math.min(FIELD_W,Math.max(600,max-min+350));
+  const left=Math.max(0,Math.min(FIELD_W-width,(min+max-width)/2));
+  const yard=x=>x>50?100-x:x;
+  const lines=Array.from({length:21},(_,i)=>{
+    const x=X(i*5),label=i%2||!i||i===20?'':`<text x="${x}" y="44">${yard(i*5)}</text><text x="${x}" y="508">${yard(i*5)}</text>`;
+    return `<path d="M${x} 0v533" stroke="#ffffff" opacity="${i%2?.12:.34}" stroke-width="2"/>${label}`;
+  }).join('');
+  const keys=Object.keys(f.dots);
+  const primary=e.kind==='sack'?'o:QB':motion.target||motion.carrier||'o:QB';
+  const markers=keys.map(k=>{
+    const d=f.dots[k],p=players[d.lineup]?.[d.role],off=d.lineup==='off',active=k===primary;
+    const color=teamOf(d.side).colors?.[0];
+    return `<g class="film-man"><title>${esc(p?.name||d.role)}</title>
+      ${active?'<circle fill="none" stroke="#ffd880" stroke-width="4" r="21"/>':''}
+      <rect x="-15" y="-16" rx="6" width="30" height="32" stroke-width="2.5" stroke="${off?'#fff':'#ffb093'}" fill="${off?'#14253b':'#532c2e'}"/>
+      <path stroke="${/^#[0-9a-f]{6}$/i.test(color)?color:'#eee'}" stroke-width="4" d="M-11 -11H11"/>
+      <text y="9">${esc(p?.number??d.role.slice(0,2))}</text></g>`;
+  }).join('');
+  const first=f.los+YD*f.dir*Math.min(100-e.sit.field,e.sit.distance);
+  const track=Array.from({length:33},(_,i)=>motion.frame(i/32).positions[primary]).filter(Boolean);
+  const path=track.map(p=>p.x+','+p.y).join(' ');
+  const svg=`<svg viewBox="${left} 0 ${width} ${FIELD_H}" aria-hidden="true"><rect width="1200" height="533" fill="#113c35"/>
+    <rect width="100" height="533" fill="#10243b"/><rect x="1100" width="100" height="533" fill="#19293c"/>
+    <g fill="#fff7" font-size="24">${lines}</g>
+    <path stroke="#83ccfc" stroke-width="4" d="M${f.los} 0v533"/><path stroke="#ffce59" stroke-width="4" d="M${first} 0v533"/>
+    <polyline fill="none" stroke="#ffe091" stroke-dasharray="8 5" stroke-width="4" points="${path}"/>
+    ${markers}<g class="film-ball"><ellipse rx="12" ry="7" fill="#d88748" stroke="#fffbdf" stroke-width="2.5" transform="rotate(-25)"/></g></svg>`;
+  return {svg,keys,frame:motion.frame};
+}
+function openSnapFilm(e,opener){
+  const film=replayDiagram(e),review=B.coachedSnapReview(b);if(!film||!review)return;
+  const dialog=document.createElement('dialog');
+  dialog.className='coaching-dialog snap-film';dialog.setAttribute('aria-labelledby','filmTitle');
+  dialog.innerHTML=`<div class="film-header"><h2 id="filmTitle">${esc(review.call||'Last snap')} · ${esc(review.actual)}</h2>
+    <button type="button" class="tbtn" data-film-close>Close</button></div>
+    <div class="film-stage">${film.svg}</div>
+    <div class="film-controls"><button class="btn go" type="button" data-film-play>Play</button>
+    <input type="range" min="0" max="1000" value="0" aria-label="Replay position">
+    <button class="tbtn" type="button" data-film-speed aria-label="Replay speed">1×</button></div>
+    <p>${esc(teamOf(e.offSide).short)} offense · White borders &nbsp; / &nbsp; ${esc(teamOf(e.defSide).short)} defense · Coral borders</p>
+    ${review.detail?`<p>${esc(review.detail)}</p>`:''}`;
+  const slider=dialog.querySelector('input'),play=dialog.querySelector('[data-film-play]'),rate=dialog.querySelector('[data-film-speed]');
+  const men=[...dialog.querySelectorAll('.film-man')],ball=dialog.querySelector('.film-ball');
+  let raf=0,last=0,t=0,speed=1;
+  const move=(el,p)=>el.setAttribute('transform',`translate(${p.x} ${p.y})`);
+  function paint(time){
+    t=Math.max(0,Math.min(1,time));slider.value=String(Math.round(1000*t));
+    slider.setAttribute('aria-valuetext',Math.round(t*100)+'%');
+    const state=film.frame(t);
+    film.keys.forEach((k,i)=>move(men[i],state.positions[k]));
+    move(ball,{x:state.ball.x,y:state.ball.y-18-state.ball.h*.36});
+  }
+  function pause(){cancelAnimationFrame(raf);raf=0;play.textContent=t===1?'Replay':'Play'}
+  function tick(now){
+    paint(t+Math.min(100,now-last)*speed/3000);last=now;
+    if(t>=1||!dialog.open)pause();else raf=requestAnimationFrame(tick);
+  }
+  play.onclick=()=>{
+    if(raf){pause();return}
+    if(t>=1)paint(0);
+    play.textContent='Pause';last=performance.now();raf=requestAnimationFrame(tick);
+  };
+  rate.onclick=()=>{speed=speed===1?.5:speed===.5?.25:1;rate.textContent=speed+'×'};
+  slider.oninput=()=>{paint(Number(slider.value)/1000);pause()};
+  dialog.querySelector('[data-film-close]').onclick=()=>dialog.close();
+  dialog.onclose=()=>{pause();dialog.remove();if(opener.isConnected)opener.focus({preventScroll:true})};
+  document.body.appendChild(dialog);dialog.showModal();paint(0);
+  if(!FX.instant&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)play.click();
+}
+
 function coachedSnapReviewHTML(){
   const review=B.coachedSnapReview(b);if(!review)return'';
+  const e=b.log[b.coachedSnap.index];
   return `<details class="recent-snaps" data-coached-review><summary>Review your last call</summary>
     ${review.estimate?`<p class="mini"><b>Pre-snap estimate</b> · ${esc(review.estimate)}</p>`:''}
     <p class="mini"><b>${esc(review.call||'Your call')}</b> · ${esc(review.actual)}</p>
     ${review.detail?`<p class="mini">${esc(review.detail)}</p>`:''}
+    ${e.sit?.possession&&!e.penalty&&e.category!=='kick'&&e.kind!=='punt'?'<button type="button" class="tbtn" data-film>Watch replay</button>':''}
     ${review.alternatives.length?'<button type="button" class="tbtn" data-practice-snap>Practice the same look</button>':''}</details>`;
 }
 function bindCoachedSnapReview(root){
+  const film=root.querySelector('[data-film]');
+  if(film)film.onclick=()=>openSnapFilm(b.log[b.coachedSnap.index],film);
   const open=root.querySelector('[data-practice-snap]');if(!open)return;
   open.onclick=()=>{
     const review=B.coachedSnapReview(b);if(!review?.alternatives.length)return;

@@ -8,7 +8,7 @@ function brandSnapshotTeam(t){
  const schedule=(t.schedule||[]).slice().sort((a,b)=>(a.week||0)-(b.week||0)).map(g=>{
   const home=g.home===t.name,oppName=home?g.away:g.home,opp=T(oppName);
   const score=Array.isArray(g.score)?g.score:null,us=score?Number(score[home?1:0])||0:null,them=score?Number(score[home?0:1])||0:null;
-  return{week:Number(g.week)||0,home,conf:!!g.conf,played:!!g.played,result:g.played?(g.winner===t.name?'W':'L'):null,us,them,
+  return{gameId:g.gameId,week:Number(g.week)||0,home,conf:!!g.conf,played:!!g.played,result:g.played?(g.winner===t.name?'W':'L'):null,us,them,
    opponent:{id:opp?.id??null,w:opp?.w||0,l:opp?.l||0,nick:opp&&globalThis.DynastyMascots?.nickname?.(opp)||'',name:oppName||'TBD',rank:opp?.rank&&opp.rank<=25?opp.rank:null}};
  });
  // Postseason games are archived rather than scheduled; append this season's to the strip so a
@@ -17,7 +17,7 @@ function brandSnapshotTeam(t){
   if((r?.season??universe.year)!==universe.year||!r?.label||!(Number(r.week)>12))continue;
   const side=r.home?.name===t.name?'home':r.away?.name===t.name?'away':null;if(!side)continue;
   const oppSide=side==='home'?'away':'home',oppName=r[oppSide]?.name||'TBD',opp=T(oppName),us=Number(r.score?.[side])||0,them=Number(r.score?.[oppSide])||0;
-  schedule.push({week:Number(r.week),home:side==='home',conf:false,played:true,result:us>them?'W':'L',us,them,post:brandPostseasonTag(r.label),postLabel:String(r.label),
+  schedule.push({gameId:r.id,week:Number(r.week),home:side==='home',conf:false,played:true,result:us>them?'W':'L',us,them,post:brandPostseasonTag(r.label),postLabel:String(r.label),
    opponent:{id:opp?.id??r[oppSide]?.id??null,name:oppName,rank:opp?.rank&&opp.rank<=25?opp.rank:null}});
  }
  schedule.sort((a,b)=>a.week-b.week||(a.post==='BOWL')-(b.post==='BOWL'));

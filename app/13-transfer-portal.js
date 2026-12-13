@@ -356,7 +356,10 @@ function renderDevelopment(){runRender('development',renderDevelopmentBoard)}
 function renderStaff(){runRender('staff',renderStaffBoard)}
 const TAB_RENDERERS={dashboard:()=>runRender('dashboard',()=>{}),roster:renderRoster,depth:renderDepth,staff:renderStaff,gamelab:renderGameLab,season:renderSeason,newsletter:renderNewsletter,stats:renderStats,recruiting:renderRecruiting,program:renderProgram,development:renderDevelopment,offseason:renderOffseason,records:renderRecords,history:()=>{renderHistory();if(($('#archiveSearch')?.value||'').length>=2)renderArchiveSearch()}};
 let activeTab='dashboard';
-function renderActiveTab(){(TAB_RENDERERS[activeTab]||(()=>{}))()}
+function renderActiveTab(){
+ (TAB_RENDERERS[activeTab]||(()=>{}))();
+ if(typeof dynastySectionArt==='function')dynastySectionArt(activeTab);
+}
 // One map of the game: the groups drive tab visibility and keyboard group shortcuts.
 const TAB_GROUPS=[
  {id:'home',label:'Home',tabs:['dashboard','newsletter']},

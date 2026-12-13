@@ -1516,13 +1516,30 @@ function normalizeCallSheet(u){
   }
   // Specialists (kickers, punters) have no battle role but still get a card; card OVR does not depend on the role.
   const roleLabel=(role,p)=>role?(ROLE_NAMES[role]||role):({K:'Kicker',P:'Punter',LS:'Long snapper'}[p.pos]||`${p.pos} · special teams`);
+  // Use the program’s actual uniform and jersey number. Portraits stay in the dossier.
+  function uniformArt(p){
+    const group={QB:[2,11,3],RB:[0,3,12],WR:[1,10,14],TE:[10,1,4],K:[7,9],P:[9,7],
+      CB:[5,6,11],S:[6,11,5],LB:[15,6,4],EDGE:[15,13,4]}[p.pos]||[13,4,15];
+    const number=p.jerseyNumber??'';
+    const shot=group[(Number(number)||0)%group.length];
+    return `<span class="nb-uniform">${CS.playbookUI?.photograph?.(shot)||''}
+      <svg viewBox="0 0 110 88" aria-hidden="true">
+        <path fill="var(--tc)" stroke="#ffffff96" d="M40 5Q55 10 70 5L95 12Q101 14 107 44L87 51L80 43L83 84H27L30 43L23 51L3 44Q9 14 15 12Z"/>
+        <path fill="#0006" d="M27 84L30 43L23 51L3 44L5 38L21 41L28 27L34 57L30 84ZM83 84L80 43L87 51L107 44L105 38L89 41L82 27L76 57L80 84Z"/>
+        <path fill="#ffffff23" d="M8 25L16 13L40 6L51 22L31 17ZM102 25L94 13L70 6L59 22L79 17Z"/>
+        <path fill="#09111d" stroke="var(--tc2)" stroke-width="3" d="M41 6Q55 10 69 6Q67 15 55 21Q43 15 41 6Z"/>
+        <path stroke="var(--tc2)" stroke-width="5" d="M6 32L26 39M104 32L84 39"/>
+        <path stroke="#fff9" stroke-width="1.5" d="M5 38L24 45M105 38L86 45"/>
+        <text x="55" y="67" text-anchor="middle" fill="white" stroke="#071220" stroke-width="3" paint-order="stroke" font-weight="800" font-size="47">${escH(number)}</text>
+      </svg></span>`;
+  }
   function miniCardHTML(p,team,{role=null,note='',year=false}={}){
     const r=role?{role}:battleRoleOf(p,team)||{role:null};
     const bp=CS.adapter.toBattlePlayer(p,r.role),sig=cardOf(p,team),stamp=developmentStamp(p,team,bp.ovr);
     const nem=selected()&&String(team.id)!==String(selected().id)&&isNemesis(p,team,selected());
     const badge=nem?'NEMESIS':sig?.legacy?'LEGACY':sig?'SIGNATURE':isWalkOn(p)&&r.role&&battleRoleOf(p,team)?.depth===0?'WALK-ON':'';
     return`<button type="button" class="cs-mini${sig?' sig':''}${nem?' nem':''}" data-card-player="${escH(p.id)}" style="--tc:${escH(team?.primary||'#2a3550')};--tc2:${escH(team?.secondary||'#e8e2d0')}" title="${escH(p.name)} · card OVR ${bp.ovr}">
-      <span class="cs-mini-ovr">${bp.ovr}</span>${portraitTag(p,56,'card')}<b>${escH(p.name)}</b><small>${escH(roleLabel(r.role,p))}</small><small>${escH(bp.archetype||p.pos)}</small>
+      <span class="cs-mini-ovr">${bp.ovr}</span>${uniformArt(p)}<b>${escH(p.name)}</b><small>${escH(roleLabel(r.role,p))}</small><small>${escH(bp.archetype||p.pos)}</small>
       ${year?`<span class="cs-year">${escH(p.year||'')}</span>`:''}${badge?`<em>${badge}</em>`:''}${stamp?`<i class="${stamp.now>stamp.was?'up':'down'}">${stamp.now>stamp.was?'▲':'▼'} ${Math.abs(stamp.now-stamp.was)}</i>`:''}${note?`<small class="cs-mini-note">${escH(note)}</small>`:''}</button>`;
   }
   function prospectMiniHTML(r,u){
@@ -1582,11 +1599,11 @@ function normalizeCallSheet(u){
     const groups=[...new Set([...POS_ORDER,...players.map(p=>p.pos)])].filter(pos=>players.some(p=>p.pos===pos));
     const previous=grid.querySelector('[data-roster-group]')?.value||'all',query=grid.querySelector('[data-roster-search]')?.value||'';
     grid.innerHTML=`<div class="cs-roster-tools"><input type="search" data-roster-search placeholder="Find a player or archetype" aria-label="Find a player or archetype">
-      <select data-roster-group aria-label="Show players"><option value="all">All players</option><option value="starter">Card starters</option><option value="reserve">Backups &amp; specialists</option><option value="senior">Seniors</option><option value="under">Freshmen &amp; sophomores</option></select>
+      <select data-roster-group aria-label="Show players"><option value="all">All players</option><option value="watch">Pinned</option><option value="out">Unavailable</option><option value="starter">Card starters</option><option value="reserve">Backups &amp; specialists</option><option value="senior">Seniors</option><option value="under">Freshmen &amp; sophomores</option></select>
       <span role="status"></span></div>`+groups.map(pos=>{
       const list=players.filter(p=>p.pos===pos).map(p=>{
         const role=starters.get(String(p.id)),bp=CS.adapter.toBattlePlayer(p,role||battleRoleOf(p,me)?.role);
-        const note=role?`Starter · ${role}`:typeof gameAvailable==='function'&&!gameAvailable(p)?'Unavailable':'';
+        const note=role?`Starter · ${role}`:p.injuryWeeks?`Out · ${p.injuryWeeks} wk`:p.redshirtActive?'Redshirt':!gameAvailable(p)?'Unavailable':'';
         return {p,html:miniCardHTML(p,me,{year:true,role,note}),ovr:bp.ovr};
       }).sort((a,b)=>b.ovr-a.ovr);
       return `<section class="cs-roster-group" data-pos="${escH(pos)}"><h4>${escH(pos)} · ${list.length}</h4><div class="cs-mini-row">${list.map(x=>x.html).join('')}</div></section>`;
@@ -1600,8 +1617,10 @@ function normalizeCallSheet(u){
         let visible=0;
         for(const card of section.querySelectorAll('[data-card-player]')){
           const id=card.dataset.cardPlayer,p=byId.get(id);
-          const matches=mode==='all'||mode==='starter'&&starters.has(id)||mode==='reserve'&&!starters.has(id)||mode==='senior'&&p.year==='SR'||mode==='under'&&['FR','SO'].includes(p.year);
-          card.hidden=!matches||!card.textContent.toLowerCase().includes(term);
+          const following=notebookFollowing(me,'player',p);
+          card.classList.toggle('nb-marked',following);
+          const matches=mode==='all'||mode==='watch'&&following||mode==='out'&&!gameAvailable(p)||mode==='starter'&&starters.has(id)||mode==='reserve'&&!starters.has(id)||mode==='senior'&&p.year==='SR'||mode==='under'&&['FR','SO'].includes(p.year);
+          card.hidden=!matches||!(card.textContent+' '+p.pos+' #'+(p.jerseyNumber??'')).toLowerCase().includes(term);
           if(!card.hidden)visible++;
         }
         section.hidden=!visible;section.querySelector('h4').textContent=`${section.dataset.pos} · ${visible}`;
@@ -1641,8 +1660,8 @@ function normalizeCallSheet(u){
     const roleName={HC:'Head coach',OC:'Offensive coordinator',DC:'Defensive coordinator',SC:'Strength coach',RC:'Recruiting coordinator'};
     const cards=['HC','OC','DC','SC','RC'].map(k=>[k,me.staff?.[k]]).filter(([,c])=>c).map(([k,c])=>{
       const lines=[],tree=CS.data.SCHEME_CARDS?.[c.preferredScheme];
-      if(k==='OC')lines.push(cmd.off?'Play calling 80+: +1 Command on offense':'Play calling under 80: no Command bonus');
-      if(k==='DC')lines.push(cmd.def?'Play calling 80+: +1 Command on defense':'Play calling under 80: no Command bonus');
+      if(k==='OC')lines.push(cmd.off?'+1 offensive Command':'Command unlocks at 80');
+      if(k==='DC')lines.push(cmd.def?'+1 defensive Command':'Command unlocks at 80');
       if((k==='OC'||k==='DC')&&tree){
         const holds=universe.callSheet.schemeGrants?.[tree];
         lines.push(holds&&String(holds.coachId)===String(c.id)?`${c.name} supplies one copy of ${cardName(tree)}. That copy leaves when he does.`:`Scheme card: ${cardName(tree)} (${c.preferredScheme})`);
@@ -1657,9 +1676,17 @@ function normalizeCallSheet(u){
       if(k==='HC')lines.push(`Program schemes: ${me.offScheme} / ${me.defScheme}`);
       if(k==='RC')lines.push('Signing Day Pack is built from the class he lands');
       if(k==='SC')lines.push('Development stamps show what his camp work changed');
-      return`<article><small>${escH(roleName[k]||k)}</small><b>${escH(c.name||'Vacant')}</b>${c.preferredScheme?`<small>${escH(c.preferredScheme)}</small>`:''}<ul>${lines.map(x=>`<li>${escH(x)}</li>`).join('')}</ul></article>`});
+      const terms=c.contractYears?`${c.contractYears} yr${c.contractYears===1?'':'s'} left`:'';
+      const key={HC:'adaptability',OC:'playCall',DC:'playCall',SC:'development',RC:'recruiting'}[k];
+      const metric={HC:'Adaptability',OC:'Play calling',DC:'Play calling',SC:'Development',RC:'Recruiting'}[k];
+      const effect=k==='OC'||k==='DC'?lines.shift():(c.preferredScheme||terms);
+      return`<article><small>${escH(roleName[k]||k)}</small>
+        <button type="button" data-nb-coach="${escH(c.id)}">${escH(c.name||'Vacant')}</button>
+        <div class="nb-grade">${metric}<strong>${Number.isFinite(c[key])?escH(grade(c[key])):'—'}</strong></div>
+        <span>${escH(effect)}</span><details><summary>Impact</summary><ul>${lines.map(x=>`<li>${escH(x)}</li>`).join('')}</ul></details></article>`});
     if(!box){const head=host.querySelector('.section-head');(head||host.firstElementChild)?.insertAdjacentHTML('afterend','<div id="staffCards" class="cs-cards card"></div>');box=host.querySelector('#staffCards')}
-    box.innerHTML=`<h3>Coach cards</h3><div class="cs-coach">${cards.join('')}</div>`;injectMiniCardStyles();
+    box.innerHTML=`<div class="cs-coach">${cards.join('')}</div>`;injectMiniCardStyles();
+    box.querySelectorAll('[data-nb-coach]').forEach(b=>b.onclick=()=>showCoachProfile(b.dataset.nbCoach));
   }
   // Development: players whose card OVR moved since the season ended.
   function paintGrowthCards(){
@@ -2392,8 +2419,12 @@ function normalizeCallSheet(u){
     const deckLink=withDeck?'':'<button type="button" data-card-dynasty-tab="deckroom">Deck Room</button>';
     const quickBar=quickSaturdayBarHTML();
     const payoffLine=installPayoffHTML();
-    const shortcut=`<div id="cardDeskLink" class="card cpn-shortcut" data-dview="week">${deckLink}${packs?`<button type="button" data-card-dynasty-tab="collection">${packs} unopened pack${packs===1?'':'s'}</button>`:''}${quickBar}${rundown}${payoffLine}${wonLine}${tipLine}</div>`;
+    const movement=typeof notebookPeople==='function'?notebookHighlight(notebookPeople(selected())):'';
+    const pinned=movement?`<button class="cpn-link nb-week" type="button" data-nb-week>${escH(movement)} ›</button>`:'';
+    const shortcut=`<div id="cardDeskLink" class="card cpn-shortcut" data-dview="week">${deckLink}${packs?`<button type="button" data-card-dynasty-tab="collection">${packs} unopened pack${packs===1?'':'s'}</button>`:''}${quickBar}${rundown}${pinned}${payoffLine}${wonLine}${tipLine}</div>`;
     if(old)old.outerHTML=shortcut;else dash.insertAdjacentHTML('beforeend',shortcut);
+    const weeklyPin=dash.querySelector('[data-nb-week]');
+    if(weeklyPin)weeklyPin.onclick=()=>globalThis.DynastyNotebook?.pinned();
     try{
       if(cardGameIsDefault()){
         const desk=dash.querySelector(':scope > .command-center');

@@ -1279,6 +1279,16 @@ html.motion-reduced .quick-choice.dealt,html.motion-reduced #stage.stage-impact{
  #root .quick-choices .quick-choice .quick-choice-title b{font-size:21px}
  #root .quick-choices .quick-choice .quick-estimate{padding-bottom:5px}
 }
+.coaching-dialog.snap-film{width:min(760px,96vw);max-width:96vw;max-height:94dvh;padding:16px;overflow:auto;background:#0c1522;border:1px solid #455669;border-radius:14px}
+.snap-film .film-header,.snap-film .film-controls{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.snap-film .film-header h2{margin:0;font:800 25px/1.1 var(--cond)}
+.snap-film .film-stage{border-radius:9px;overflow:hidden;margin:12px 0;background:#091b1d}
+.snap-film svg{display:block;width:100%;max-height:53dvh;text-anchor:middle;font-family:var(--cond);font-weight:800}
+.snap-film .film-man text{fill:#fff;font-size:21px}
+.snap-film input{min-width:0;flex:1;width:100%;height:44px;accent-color:#ffcf7f}
+.snap-film button,.recent-snaps [data-film]{min-height:44px;min-width:72px}
+.snap-film p{color:#ccdae7;margin:7px 0 0}
+@media(max-width:600px){.coaching-dialog.snap-film{padding:11px}.snap-film .film-header h2{font-size:21px}}
 </style>
 <link rel="stylesheet" href="../core/film.css">
 </head>

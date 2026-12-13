@@ -5,7 +5,7 @@ ability, role-based depth charts, recruiting with real geography, scouting and
 development, coaching careers, weekly game-day play and permanent program
 history. It ships as a standalone web build and as an Electron desktop alpha.
 
-Current version: **0.45.0** (see `VERSION.txt`). `CHANGELOG.md` has the
+Current version: **0.46.0** (see `VERSION.txt`). `CHANGELOG.md` has the
 version-by-version record.
 
 **Start here.** Open Practice Field for a single snap with feedback. Quick Battle runs an eight-team league. New Dynasty gives you a coaching job and a full recruiting class. In Dynasty, Help or the ? key opens advice for the current screen. Recruiting → Needs & races shows where your next class is thin. Deck Room → Practice lets you work toward one new play over two weekly advances.

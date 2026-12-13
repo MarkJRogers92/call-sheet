@@ -303,3 +303,28 @@ test('player print moves to the open side near either goal and stays off narrow 
  assert.equal(side(200,200,'home',390,220),null);
  assert.equal(side(300,300,'home',1024,130),null);
 });
+
+test('replay uses the logged lineup and field and leaves the live simulation untouched',()=>{
+ const B=require('../forks/call-sheet/core/battle'),D=require('../forks/call-sheet/core/data');
+ const window={CallSheet:{data:D}};
+ vm.runInNewContext(fs.readFileSync(require.resolve('../forks/call-sheet/slice/cards.js'),'utf8'),{window,D});
+ for(const [challenge,play] of [['need_six','vertical_shot'],['goal_line_stand','two_high']]){
+  const b=B.createChallenge(challenge);
+  B.submit(b,{type:'call',play,tactics:[],coachingReview:{estimate:'Shown look'}});
+  const e=b.log[b.coachedSnap.index],saved=B.save(b);
+  const constants=source.slice(source.indexOf('const OFF_SPOTS='),source.indexOf('function formation(st,'));
+  const ctx={b,B,D,esc,window,YD:10,MIDY:266,FIELD_W:1200,FIELD_H:533,
+    teamOf:s=>b.teams[s],X:x=>(10+x)*10,absOf:(x,side)=>side==='home'?x:100-x};
+  const lib=constants+['formation','conceptTracks','routePosition','playMotion','replayDiagram'].map(handlerSource).join('\n');
+  const diagram=vm.runInNewContext(lib+'\nreplayDiagram(e)',{...ctx,e});
+  assert.equal(diagram.keys.length,22);
+  assert.equal((diagram.svg.match(/class="film-man"/g)||[]).length,22);
+  assert.doesNotMatch(diagram.svg,/NaN|undefined/);
+  for(const t of [0,.8,.2,1]){
+   const {positions,ball}=diagram.frame(t);
+   for(const p of [...Object.values(positions),ball])assert.ok(Number.isFinite(p.x)&&Number.isFinite(p.y));
+  }
+  assert.match(run('coachedSnapReviewHTML',{B,b,esc}),/Watch replay/);
+  assert.equal(B.save(b),saved);
+ }
+});

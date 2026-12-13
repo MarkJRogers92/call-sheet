@@ -71,6 +71,12 @@
   navToggle.innerHTML='<span aria-hidden="true">☰</span><span>Menu</span>';
   topbar.insertAdjacentElement('afterbegin',navToggle);
 
+  const book=document.createElement('button');
+  book.type='button';book.className='client-nav-item nb-link';book.setAttribute('aria-haspopup','dialog');
+  book.innerHTML='<svg class="client-nav-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="1.5" width="10.5" height="13" rx="1.5"/><path d="M1.5 5H5M1.5 8H5M1.5 11H5M7 5h4M7 8h2.5"/></svg><span>Coach’s Notebook</span>';
+  rail.querySelector('.client-nav-group')?.appendChild(book);
+  book.onclick=()=>{closeRail();window.DynastyNotebook?.open()};
+
   const actions=topbar.querySelector('.header-actions');
   if(actions){
     actions.classList.add('client-utility-actions');
