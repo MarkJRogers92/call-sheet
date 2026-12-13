@@ -220,12 +220,13 @@ function formationCamera(spot){
     layer.chevron.setAttribute('transform',`scale(${dir} 1)`);
     layer.downText.textContent=['','1ST','2ND','3RD','4TH'][spot.down]+' & '+(spot.field+spot.distance>=100?'GOAL':spot.distance);
   }
-  // Reserve the user's end of the field only when the formation, routes and
-  // down marker all clear the edge of the printed card, including at the goal line.
-  const home=b.user==='home',margin=home?(leftEdge-left)*sx:(left+width-rightEdge)*sx;
-  const clearDown=!hasSpace||spot.possession!==b.user||space>475;
-  layer.roomForCard=viewHeight>=177&&viewWidth>=725&&margin>185&&clearDown;
-  $('#fieldFocus').dataset.side=b.user;
+  // Prefer the coach's own end. Near the goal line, use the opposite margin
+  // if it is free of routes, players, and the down marker.
+  const margins={home:(leftEdge-left)*sx,away:(left+width-rightEdge)*sx};
+  if(hasSpace)margins[spot.possession]=Math.min(margins[spot.possession],space-Math.min(205,space-72)-55);
+  const side=fieldCardSide(b.user,viewWidth,viewHeight,margins);
+  layer.roomForCard=!!side;
+  if(side)$('#fieldFocus').dataset.side=side;
   markSpotlight();
   locator.hidden=viewHeight<120;
   locator.querySelector('b').style.left=f.los/FIELD_W*100+'%';
@@ -268,6 +269,11 @@ function faceURL(p,colors){
 function signatureIds(){
   const ids=new Set();for(const pb of [save.playbook,DYN?.oppPlaybook])for(const s of pb?.signatures||[])ids.add(String(s.playerId));
   return ids;
+}
+function fieldCardSide(user,width,height,margins){
+  if(height<177||width<725)return null;
+  const needed=width*.026+Math.min(142,Math.max(112,width*.103))+25;
+  return [user,user==='home'?'away':'home'].find(side=>margins[side]>needed)||null;
 }
 // Only the coach's own assignments drive the sideline card. Never consult a
 // simulated result or the opponent's hidden call to choose who gets the rim.

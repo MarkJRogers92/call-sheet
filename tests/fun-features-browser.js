@@ -12,14 +12,20 @@ const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/ch
    page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
    await page.goto('file://'+path.join(__dirname,'..','index.html'));await startNewDynasty(page);
 
-   // One map: the page-tab groups are the sidebar sections, in the same order.
-   const rail=await page.$$eval('.client-rail .client-nav-group',gs=>gs.map(g=>[...g.querySelectorAll('[data-client-tab]')].map(b=>b.dataset.clientTab)));
-   for(const tabs of rail){
-    await page.evaluate(t=>document.querySelector(`.tabs button[data-tab="${t}"]`).click(),tabs[0]);
-    const visible=await page.$$eval('.tabs button',els=>els.filter(e=>!e.hidden).map(e=>e.dataset.tab));
-    assert.deepEqual(visible,tabs,`[${label}] page tabs match the sidebar section ${tabs.join(',')}`);
+   // The rail groups weekly work first. The page strip still groups related tabs.
+   const rail=await page.$$eval('#clientRail .client-rail-nav > *',gs=>gs.map(g=>[...g.querySelectorAll('[data-client-tab]')].map(b=>b.dataset.clientTab)));
+   const tabs=await page.$$eval('.tabs button[data-tab]',els=>els.map(e=>e.dataset.tab));
+   assert.deepEqual(rail[0],['dashboard','gamelab','deckroom','recruiting'],`[${label}] game week actions come first`);
+   assert.deepEqual(rail.flat().sort(),tabs.sort(),`[${label}] every page has exactly one sidebar entry`);
+   assert.equal(await page.locator('#clientRail .rail-fold:not([open])').count(),2,`[${label}] season and history start collapsed`);
+   for(const section of rail){
+    const tab=section[0];
+    await page.evaluate(t=>document.querySelector(`.tabs button[data-tab="${t}"]`).click(),tab);
+    await page.waitForSelector(`#clientRail [data-client-tab="${tab}"][aria-current="page"]`,{state:'attached'});
+    assert.ok(await page.locator(`#${tab}.active`).isVisible(),`[${label}] ${tab} opens and updates the sidebar`);
    }
    await page.evaluate(()=>document.querySelector('.tabs button[data-tab="dashboard"]').click());
+   assert.equal(await page.locator('.tabs').isVisible(),false,`[${label}] the briefing has no duplicate navigation row`);
    assert.equal(await page.locator('.tabs').getAttribute('data-section'),'Home',`[${label}] tab strip names its section`);
 
    // Faces on decisions; one news channel; number keys in place.

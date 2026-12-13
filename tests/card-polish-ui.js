@@ -293,3 +293,13 @@ test('field cards follow the selected target, runner or option without assuming 
  for(const [id,role] of [['cover3','FS'],['run_fit','MIKE'],['zone_pressure','RUSH'],['cover1','BCB']])
   assert.equal(run('spotlightRole',{},[false,D.CALLS[id]]),role);
 });
+test('player print moves to the open side near either goal and stays off narrow fields',()=>{
+ const side=(a,b,user='home',w=1280,h=230)=>run('fieldCardSide',{},[user,w,h,{home:a,away:b}]);
+ assert.equal(side(400,410),'home');
+ assert.equal(side(400,410,'away'),'away');
+ assert.equal(side(122,450),'away');
+ assert.equal(side(241,50,'away'),'home');
+ assert.equal(side(125,90),null);
+ assert.equal(side(200,200,'home',390,220),null);
+ assert.equal(side(300,300,'home',1024,130),null);
+});

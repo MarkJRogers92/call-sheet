@@ -31,8 +31,8 @@ const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/ch
   assert.ok(hub&&hub.y+hub.height<=900,`[${label}] the primary action stays in the first viewport: ${JSON.stringify(hub)}`);
 
   // One menu language: the active in-page view is brass in every switcher.
-  const brass=await page.evaluate(()=>getComputedStyle(document.querySelector('.dash-views button.active')).backgroundImage);
-  assert.match(brass,/gradient/,`[${label}] active dashboard view uses the brass track`);
+  const brass=await page.evaluate(()=>getComputedStyle(document.querySelector('.dash-views button.active')).boxShadow);
+  assert.match(brass,/rgb\(237, 191, 121\).*0px -2px.*inset/,`[${label}] active dashboard view uses the brass track`);
 
   // Program Lab: radar values equal the canonical attributes.
   await page.evaluate(()=>document.querySelector('.tabs [data-tab="program"]').click());
