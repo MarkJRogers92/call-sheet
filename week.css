@@ -117,9 +117,9 @@ html.bi-brand #app #dashboard #cardDeskLink:empty{display:none}
 html.bi-brand #app .client-rail .client-nav-item.active .client-nav-icon{color:#182331}
 html.bi-brand #app #clientRail .client-nav-icon{height:17px;width:17px}
 html.bi-brand #app #clientRail{background:#0c131c}
-html.bi-brand #app #clientRail .rail-fold summary{display:flex;align-items:center;justify-content:space-between;font-weight:560;list-style:none}
+html.bi-brand #app #clientRail .rail-fold summary{display:list-item;font-weight:560;list-style:none}
 #clientRail .rail-fold summary::-webkit-details-marker{display:none}
-#clientRail .rail-fold summary::after{content:"";width:6px;height:6px;border-right:1.5px solid #b0bfd0;border-bottom:1.5px solid #b0bfd0;transform:rotate(45deg);margin-right:3px}
+#clientRail .rail-fold summary::after{content:"";float:right;margin-top:.35em;width:6px;height:6px;border-right:1.5px solid #b0bfd0;border-bottom:1.5px solid #b0bfd0;transform:rotate(45deg);margin-right:3px}
 #clientRail .rail-fold[open] summary::after{transform:rotate(225deg)}
 html.bi-brand #app #dashboard #hubAdvance:hover{background:#ffdda3}
 html.bi-brand #app #dashboard #weeklyDeskFocus{background:linear-gradient(110deg,#142333,#101b29)}
@@ -133,7 +133,7 @@ html.bi-brand #app #dashboard #cardDeskLink .cpn-rundown-cell button{background:
 @media(max-width:720px){
  html.bi-brand #app #dashboard .dash-views{gap:12px;margin-bottom:10px;justify-content:space-between}
  html.bi-brand #app #dashboard .dash-views button{padding:8px 1px}
- #app #dashboard .cpn-rundown-cell button{font-size:19px}
+ #app #dashboard .cpn-rundown-cell button{font-size:19px;min-height:44px;min-width:44px;margin-block:-6px;text-align:left}
  #app #dashboard .cpn-rundown-cell b{font-size:12px}
  html.bi-brand #app #dashboard .command-center>.section-head{padding-top:12px}
 }

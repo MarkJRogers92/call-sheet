@@ -104,8 +104,8 @@ async function checkPauseSave(browser){
     assert.equal(await frame.locator('#sheetToggle').getAttribute('aria-expanded'),'false','a fresh Dynasty battle starts in Quick Calls');
     assert.equal(await frame.locator('#field .uniform').count(),22,'both elevens have on-field uniforms');
     assert.equal(await frame.locator('#field .home-crest').count(),1,'one home crest in the field paint');
-    const shots=await frame.locator('[data-quick-call] .cs-film').evaluateAll(nodes=>nodes.map(el=>el.dataset.shot));
-    assert.ok(shots.length>=2&&shots.length===new Set(shots).size,'each quick choice gets a different football photograph');
+    const callPhotos=await frame.locator('[data-quick-call] .cs-film').evaluateAll(nodes=>nodes.map(el=>el.dataset.shot));
+    assert.ok(callPhotos.length>=2&&callPhotos.length===new Set(callPhotos).size,'each quick choice gets a different football photograph');
     assert.ok(await frame.locator('[data-quick-call] .call-art .cs-face-diagram').count()>0,'regular plays have diagrams');
     assert.ok(await frame.locator('#quickClue').isVisible(),'the visible look precedes the quick calls');
     assert.match(await frame.locator('[data-quick-call] .quick-estimate').first().innerText(),/yd.*\d+.*%.*Limited film/s,'available calls show public forecasts before selection');
