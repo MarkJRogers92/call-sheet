@@ -66,12 +66,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #field .pc-scale{transform:scale(var(--field-card-x,1),var(--field-card-y,1));transform-origin:0 0}
 #field .pl .pc{transform-box:fill-box;transform-origin:center}
 #field .pl .cbody{filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
-#field .pl .nband{stroke:rgba(0,0,0,.35);stroke-width:.8}
 #field .pl .num{fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.7);stroke-width:2px;font:800 10.5px 'Barlow Condensed',Impact,system-ui;letter-spacing:.3px}
 #field .pl .glow{fill:none;stroke:transparent;stroke-width:6;opacity:0;transition:opacity .18s}
 #field .pl:hover .glow{stroke:#fff;opacity:.8}
 #field .pl.sig .cbody{stroke:#ffd34d;stroke-width:2.6}
-#field .pl.sig .nband{fill:#c99a12!important}
 #field .pl.hot .cbody{animation:hotp .5s infinite alternate}
 @keyframes hotp{to{stroke:#ff7a1a;stroke-width:3.4}}
 #field .pl.edge .glow{stroke:#3dff86;opacity:1;animation:plpulse .9s ease-in-out infinite alternate}
@@ -84,18 +82,22 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #field .play-route .mesh{stroke:#efe6d2;stroke-width:1.5;stroke-dasharray:3 3}
 @keyframes plpulse{from{opacity:.55}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#field .pl .glow,#field .pl.hot .cbody{animation:none!important}}
-#ptip{position:fixed;z-index:60;pointer-events:none;width:230px;padding:10px 12px;border-radius:12px;background:linear-gradient(160deg,#141b30,#0b0f1c);border:2px solid var(--tc,#3a4677);color:#eef2ff;font:13px/1.35 system-ui;box-shadow:0 14px 34px rgba(0,0,0,.6);opacity:0;transform:translateY(4px) scale(.97);transition:opacity .12s,transform .12s}
+#ptip{position:fixed;z-index:60;pointer-events:none;width:min(274px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;padding:10px 12px;border-radius:10px;background:linear-gradient(160deg,#182535,#0a111d);border:1px solid #93a3b7;color:#eef2ff;font:13px/1.35 system-ui;box-shadow:0 14px 34px rgba(0,0,0,.6);opacity:0;transform:translateY(4px) scale(.97);transition:opacity .12s,transform .12s}
 #ptip.on{opacity:1;transform:none}
 #ptip.sig{border-color:#ffd34d;box-shadow:0 0 0 1px #ffd34d,0 0 22px rgba(255,211,77,.35),0 14px 34px rgba(0,0,0,.6)}
 #ptip .tt-head{display:flex;gap:10px;align-items:center}
-#ptip canvas{width:56px;height:56px;border-radius:8px;background:var(--tc);flex:none}
+#ptip .tt-head img{width:34px;height:34px;border-radius:50%;background:var(--tc);flex:none}
+#ptip .tt-print{height:85px;position:relative;margin:-10px -12px 9px}
+#ptip .tt-print .cs-signature-illustration{position:absolute;inset:0}
+#ptip .tt-head{align-items:center}
+@media(pointer:coarse){#ptip.on{pointer-events:auto;touch-action:pan-y}}
 #ptip .tt-head>div>b{font:800 17px 'Barlow Condensed',Impact,system-ui;letter-spacing:.3px;display:block}
-#ptip .tt-head span{display:block;font-size:11.5px;color:#aab6e8}#ptip .tt-head span b{color:#fff}
+#ptip .tt-head span{display:block;font-size:12px;color:#c7d0da}#ptip .tt-head span b{color:#fff}
 #ptip .tt-traits{margin-top:8px;display:grid;gap:3px}
 #ptip .tt-traits div{display:grid;grid-template-columns:80px 1fr 38px;gap:6px;align-items:center;font-size:11.5px;text-transform:capitalize;color:#c9d2f5}
 #ptip .tt-traits div.key span{color:#ffe066;font-weight:700}
 #ptip .tt-traits i{height:5px;border-radius:3px;background:rgba(255,255,255,.12);position:relative;overflow:hidden}
-#ptip .tt-traits i::after{content:'';position:absolute;inset:0;width:var(--v);background:linear-gradient(90deg,#3fc1ff,#7dffb0)}
+#ptip .tt-traits i::after{content:'';position:absolute;inset:0;width:var(--v);background:#83cebd}
 #ptip .tt-traits b{text-align:right}
 #ptip .tt-cond{margin-top:7px;display:grid;gap:3px}#ptip .tt-cond span{font-size:11.5px;padding:2px 6px;border-radius:5px;background:rgba(255,90,90,.14);color:#ffc4c4}#ptip .tt-cond span.up{background:rgba(61,255,134,.12);color:#b6ffd2}#ptip .tt-cond small{display:block;font-size:10px;opacity:.75}
 #ptip .tt-notes{margin-top:7px;font-size:11.5px;display:grid;gap:2px}
@@ -542,8 +544,6 @@ html.motion-reduced .fan .card{--rx:0deg!important;--ry:0deg!important;--lift:0p
 #fieldLocator i,#fieldLocator b{position:absolute;top:-2px;height:12px;width:2px;background:#ffe066}
 #fieldLocator b{width:6px;transform:translateX(-50%);background:#78ceff;border-radius:2px}
 #field[data-camera="formation"] .pl .num{font-size:15px}
-#field[data-compact] .pl .pface{opacity:.35}
-#field[data-compact] .pl .nband{opacity:0}
 #field[data-compact] .pl .num{font-size:21px;transform:translateY(-11px);stroke-width:3px}
 
 /* Keep the last result below the cropped formation so every player remains visible in Quick Calls. */
@@ -927,9 +927,6 @@ html.motion-reduced .quick-choice.dealt,html.motion-reduced #stage.stage-impact{
 #field .play-route{stroke:#ffd77a;stroke-width:3px;filter:drop-shadow(0 1px 2px #051023)}
 #field .pl .num{font-size:12px}
 #field[data-compact] .pl .num{font-size:22px;stroke-width:2;transform:translateY(-11px)}
-#field[data-compact] .pl .pface{opacity:.12}
-#field[data-compact] .pl .cbody{rx:13px;ry:17px;stroke:#f4f5ee;stroke-width:2px}
-#field[data-compact] .pl.opp .cbody{rx:6px;ry:8px;stroke:#081526;stroke-width:3px}
 #field[data-compact] .pl.sig .cbody{stroke:#ffdc76}
 #field[data-compact] .pl:is(.edge,.risk,.threat) .cbody{stroke-width:3px}
 #field .pl:focus-visible{outline:none}
@@ -1067,7 +1064,7 @@ html.motion-reduced .quick-choice.dealt,html.motion-reduced #stage.stage-impact{
 /* The formation shows jerseys. On the snap, rotate and stride along the play's tracks. */
 #field .uniform{display:none;filter:drop-shadow(0 1.5px 1px #04141b80)}
 #field[data-camera="wide"] .uniform{display:block}
-#field[data-camera="wide"] :is(.cbody,.pface,.nband){display:none}
+#field[data-camera="wide"] :is(.cbody,.pface,.foil){display:none}
 #field[data-camera="wide"] .pl .num{font:800 10px var(--cond);stroke-width:1.5;transform:translateY(-11.8px)}
 #field[data-camera="wide"] .pl[data-side="home"] .num{transform:translate(-5px,-11.8px)}
 #field[data-camera="wide"] .pl[data-side="away"] .num{transform:translate(5px,-11.8px)}
@@ -1157,15 +1154,50 @@ html.motion-reduced .quick-choice.dealt,html.motion-reduced #stage.stage-impact{
 #root #scorebar #driveHeat{border:0;background:none;color:#ffd483;letter-spacing:.06em;font:750 12px/1.15 var(--cond)}
 #field[data-camera=wide] .down-graphic{display:none}
 #field[data-camera=formation] .yard-ink>*{transform-origin:0 0;scale:var(--yard-scale,1) 1}
-#field[data-camera=formation] .pl .pface,#field[data-camera=formation] .pl .nband{opacity:0}
-#field[data-camera=formation] .pl .cbody{rx:14px;ry:17px;stroke-width:1.8;stroke:#fcfcf1}
-#field[data-camera=formation] .pl.opp .cbody{rx:5px;ry:7px;stroke:#101820;stroke-width:2.5}
-#field[data-camera=formation] .pl .num{font:800 21px var(--cond);transform:translateY(-11px);stroke-width:2}
 #field[data-camera=formation] .pl.dim:not(:focus){opacity:.72}
-#field[data-camera=formation] .pl.sig .cbody{stroke:#ffd678}
-#field[data-camera=formation] .pl.edge .cbody{stroke:#57fdb6}
-#field[data-camera=formation] .pl:is(.risk,.threat) .cbody{stroke:#ff9274}
-#field[data-camera=formation] .pl:focus-visible .cbody{stroke:#fff;stroke-width:4}
+/* The formation uses the same jersey numbers as the live uniforms. */
+#field[data-camera=formation] .pl .cbody{rx:4px;ry:4px;fill:color-mix(in srgb,var(--jersey) 83%,#05101b);stroke:#e6eced;stroke-width:1.7}
+#field[data-camera=formation] .pl[data-side=away] .cbody{fill:#f6f5ee;stroke:#0a1824;stroke-width:2}
+#field[data-camera=formation] .pl .num{font:800 23px var(--cond);letter-spacing:0;fill:white;stroke:#071324a6;stroke-width:2;transform:translateY(-11px)}
+#field[data-camera=formation] .pl[data-side=away] .num{fill:#0e192a;stroke:none}
+#field .pl .foil{pointer-events:none}
+#field .pl .pface,#field[data-camera=wide] .pl .foil{display:none}
+#field .pl .foil .trim{stroke:var(--trim);stroke-width:2.2}
+#field .pl[data-side=away] .foil .trim{stroke:var(--jersey)}
+#field[data-camera=formation] .pl.sig .cbody{stroke:#ffd678;stroke-width:3}
+#field[data-camera=formation] .pl.featured:not(:focus){opacity:1}
+#field[data-camera=formation] .pigskin{rx:4.3px;ry:7px}
+#field[data-camera=formation] .ball-shadow{display:none}
+#field[data-camera=formation] .pl.featured .cbody{stroke:#ffda80;stroke-width:3;filter:drop-shadow(0 0 3px #1a0c03)}
+#field .pl .select-tab{display:none}
+#field[data-camera=formation] .pl.featured .select-tab{display:block}
+#field[data-camera=formation] .pl.edge .cbody{stroke:#57fdb6;stroke-width:3}
+#field[data-camera=formation] .pl:is(.risk,.threat) .cbody{stroke:#ff9274;stroke-width:3}
+#field[data-camera=formation] .pl:is(:hover,:focus-visible) .cbody{stroke:#fff;stroke-width:3}
+#fieldFocus{position:absolute;top:50%;transform:translateY(-50%);width:clamp(112px,10.3vw,142px);height:min(76%,176px);overflow:hidden;isolation:isolate;pointer-events:none;color:#fff;background:#0b131c;border-radius:8px;box-shadow:0 5px 15px #00100870;line-height:1}
+#fieldFocus:not([hidden]){display:block}
+#fieldFocus[data-side=home]{left:2.6%}
+#fieldFocus[data-side=away]{right:2.6%}
+#fieldFocus::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px #fff9,inset 0 0 0 3px #081322aa;background:linear-gradient(125deg,#fff1 2%,transparent 23% 60%,#fffcdf17 72%,transparent 79%)}
+#fieldFocus.signature::after{box-shadow:inset 0 0 0 2px #ffdc92,inset 0 0 0 4px #62471b}
+#fieldFocus .cs-signature-illustration{position:absolute;inset:0;isolation:auto;height:auto}
+#fieldFocus .cs-film{inset:0;mask-image:linear-gradient(180deg,#000 37%,transparent 96%)}
+/* The portrait crop keeps each helmet clear of the printed number. */
+#fieldFocus :is([data-shot="0"],[data-shot="4"],[data-shot="10"])::before{left:calc(50% + 27cqh)}
+#fieldFocus [data-shot="1"]::before{left:calc(50% - 32cqh)}
+#fieldFocus :is([data-shot="0"],[data-shot="4"],[data-shot="10"]){transform:scaleX(-1)}
+#fieldFocus .cs-signature-illustration::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(115deg,#020b17b8,transparent 50%),linear-gradient(0deg,#050c17 8%,transparent 64%)}
+#fieldFocus .cs-signature-label{z-index:2;top:7%;left:8%;transform:none;font:800 25px/.95 var(--cond);text-shadow:0 1px 5px #000}
+#fieldFocus .cs-signature-label small{font:700 13px/1 var(--cond);margin-top:3px;color:#ffe0a0}
+.field-player{display:grid;position:absolute;z-index:2;bottom:28px;left:9%;right:7%;font:800 clamp(18px,1.9vw,25px)/1.06 var(--cond);text-shadow:0 1px 4px #000}
+.field-player small,.field-player b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field-player small{font:600 14px/1.2 var(--cond);color:#e5e7ed}
+.field-caption{position:absolute;z-index:2;inset:auto 3px 3px;text-align:center;background:color-mix(in srgb,var(--team) 52%,#0b131d);border-top:2px solid var(--trim);padding:3px 0 4px;border-radius:0 0 5px 5px;text-transform:uppercase;font:700 12px/1 var(--cond);letter-spacing:.1em}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.motion-reduced) #fieldFocus .cs-signature-illustration{animation:deal-player .19s ease-out}
+ @keyframes deal-player{from{opacity:.55;transform:translateY(4px)}}
+}
+
 #field[data-camera=formation] .play-route{stroke:#ffdc83;filter:drop-shadow(0 1px 2px #02110f)}
 #root #hand{background:#0a1018}
 #root .quick-board{gap:10px 16px;padding:12px 5px}
@@ -1256,7 +1288,7 @@ html.motion-reduced .quick-choice.dealt,html.motion-reduced #stage.stage-impact{
   <aside id="side"></aside>
   <main id="stage">
     <div class="rays" id="rays"></div>
-    <div id="fieldWrap"><svg id="field" viewBox="0 0 1200 533" role="group" aria-label="Field players. Use arrow keys to inspect the lineup."></svg><div id="fieldLocator" aria-hidden="true" hidden><span class="field-window"></span><i></i><b></b></div></div>
+    <div id="fieldWrap"><svg id="field" viewBox="0 0 1200 533" role="group" aria-label="Field players. Use arrow keys to inspect the lineup."></svg><div id="fieldFocus" hidden aria-hidden="true"></div><div id="fieldLocator" aria-hidden="true" hidden><span class="field-window"></span><i></i><b></b></div></div>
     <div id="look"></div>
     <div id="ticker" aria-live="polite"></div>
     <div id="drop">DROP TO CALL IT</div>

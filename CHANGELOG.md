@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.45.0 — Game day cards
+
+- The weekly dashboard puts the next matchup, the next decision and any saved drive up front. Team tools and league history have separate navigation groups.
+- Quick calls now pair football photos with route diagrams, expected yards and conversion odds. Identical copies stack on the full sheet.
+- Numbered player cards show the formation. The featured player changes with your call. Hover, tap or use the arrow keys to inspect any player.
+- The camera follows the ball during coached snaps. Staff simulation and reduced motion keep the wide view.
+
 ## v0.44.0 — Saturday school
 
 - New illustrated title, program and game screens, faster weekly navigation and help for the page you are on.

@@ -281,3 +281,15 @@ test('live camera keeps the ball on screen in both directions at either goal lin
   assert.ok(left>=0&&left+width<=1200&&left<=x&&x<=left+width);
  }
 });
+test('field cards follow the selected target, runner or option without assuming the outcome',()=>{
+ const D=require('../forks/call-sheet/core/data');
+ const spot=(call,target)=>run('spotlightRole',{},[true,D.PLAYS[call],target]);
+ assert.equal(spot(null),'QB');
+ assert.equal(spot('pa_boot'),'Z');
+ assert.equal(spot('pa_boot','TE'),'TE');
+ assert.equal(spot('read_option'),'QB');
+ assert.equal(spot('inside_zone','TE'),'RB');
+ assert.equal(spot('quick_kick'),'QB');
+ for(const [id,role] of [['cover3','FS'],['run_fit','MIKE'],['zone_pressure','RUSH'],['cover1','BCB']])
+  assert.equal(run('spotlightRole',{},[false,D.CALLS[id]]),role);
+});

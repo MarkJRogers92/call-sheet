@@ -91,6 +91,7 @@ async function checkPauseSave(browser){
     const field=await frame.evaluate(()=>({cards:document.querySelectorAll('#field .pl').length,faces:[...document.querySelectorAll('#field .pl .pface')].filter(i=>i.getAttribute('href')).length}));
     assert.equal(field.cards,22,'22 player cards on the field');assert.ok(field.faces>=20,'field cards carry portraits');
     await frame.evaluate(()=>{const el=document.querySelector('#field .pl');el.dispatchEvent(new PointerEvent('pointerenter',{pointerType:'mouse',clientX:300,clientY:300,bubbles:false}))});
+    assert.equal(await frame.locator('#ptip .tt-print .cs-film').count(),1,'an inspected player has a photo panel');
     assert.match(await frame.locator('#ptip').innerText(),/THIS GAME|This game/i,'hovering a field card shows the player card');
     await frame.evaluate(()=>document.querySelector('#field .pl').dispatchEvent(new PointerEvent('pointerleave',{pointerType:'mouse'})));
     const fog=await frame.evaluate(()=>{
@@ -134,6 +135,11 @@ async function checkPauseSave(browser){
     const {actor}=featuredCall,namedCall=frame.locator(`[data-quick-call="${featuredCall.id}"]`);
     assert.ok((await namedCall.locator('.quick-actor').innerText()).includes(actor.name),'the call names its player while the forecast is visible');
     await namedCall.click();
+    const marker=frame.locator('#field .pl.featured');
+    assert.equal(await marker.count(),1,'only one player is featured');
+    assert.equal(await marker.getAttribute('data-pid'),String(actor.id),'the selected call highlights its actor');
+    if(await frame.locator('#fieldFocus').isVisible())
+      assert.equal(await frame.locator('#fieldFocus').getAttribute('data-pid'),String(actor.id),'the sideline print follows the selected player');
     const kept=await frame.evaluate(()=>{
       const {b}=window.__slice,B=window.CallSheet.battle,options=B.sidelineOptions(b);
       const keep=options.tactics[0]||null;

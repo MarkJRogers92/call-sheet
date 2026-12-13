@@ -136,6 +136,9 @@ function drawField(){
   for(const x of [X(0),X(100)])for(const y of [3,523])mk('rect',{x:x-3,y,width:6,height:7,rx:1,fill:'#f6974a'},paint);
   // Keep the midfield paint above the yard lines, below the live guides.
   drawMidfield(teamOf('home'));
+  const foil=mk('linearGradient',{id:'cardFoil',x1:0,y1:0,x2:1,y2:1},defs);
+  for(const [offset,opacity] of [[0,.32],[.32,.08],[.34,0],[.75,.02],[1,.15]])
+    mk('stop',{offset,'stop-color':'white','stop-opacity':opacity},foil);
   const shell=mk('radialGradient',{id:'shellGloss',cx:'.32',cy:'.22',r:'.82'},defs);
   for(const [offset,color,opacity] of [[0,'#fff',.78],[.43,'#fff',.05],[1,'#010814',.48]]){
     mk('stop',{offset,'stop-color':color,'stop-opacity':opacity},shell);
@@ -157,8 +160,8 @@ function drawField(){
   mk('circle',{r:22,stroke:'#081b1e','stroke-width':5,fill:'none',opacity:.56},layer.focus);
   mk('circle',{r:22,stroke:'#ffdf8c','stroke-width':2.6,fill:'none'},layer.focus);
   layer.players=mk('g',{},svg);
-  layer.shadow=mk('ellipse',{cx:0,cy:0,rx:7,ry:4,fill:'rgba(0,0,0,.45)'},svg);
-  layer.ball=mk('ellipse',{cx:0,cy:0,rx:8,ry:5,fill:'url(#leather)',stroke:'#fff','stroke-width':1.5},svg);
+  layer.shadow=mk('ellipse',{class:'ball-shadow','pointer-events':'none',cx:0,cy:0,rx:7,ry:4,fill:'rgba(0,0,0,.45)'},svg);
+  layer.ball=mk('ellipse',{class:'pigskin','pointer-events':'none',cx:0,cy:0,rx:8,ry:5,fill:'url(#leather)',stroke:'#fff','stroke-width':1.5},svg);
   pos={};layer.dots={};
 }
 function endLiveShot(){
@@ -169,6 +172,7 @@ function wideCamera(){
   endLiveShot();
   cameraSpot=null;
   svg.dataset.camera='wide';
+  $('#fieldFocus').hidden=true;
   delete svg.dataset.compact;
   svg.setAttribute('viewBox','0 0 1200 533');
   svg.setAttribute('preserveAspectRatio','xMidYMid meet');
@@ -199,8 +203,9 @@ function formationCamera(spot){
   svg.setAttribute('viewBox',`${left} ${top} ${width} ${height}`);
   svg.setAttribute('preserveAspectRatio','none');
   // Keep cards upright when the broadcast crop stretches yard depth on a short screen.
-  const sx=viewWidth/width,sy=viewHeight/height,cardScale=Math.min(1.2,Math.max(.6,sx),sy*1.04);
-  const cardWidthScale=compact?Math.min(1.2,sx,sy*1.34):cardScale;
+  const sx=viewWidth/width,sy=viewHeight/height,cardScale=Math.min(1.2,Math.max(.6,sx),sy*.94);
+  // Number plates can use the space across a row without touching the next row.
+  const cardWidthScale=Math.min(1.22,sx*.81,sy*1.4);
   svg.style.setProperty('--crest-scale',Math.min(1,1.15*sy/sx));
   svg.style.setProperty('--yard-scale',Math.min(1,1.05*sy/sx));
   svg.style.setProperty('--field-card-x',cardWidthScale/sx);
@@ -215,6 +220,13 @@ function formationCamera(spot){
     layer.chevron.setAttribute('transform',`scale(${dir} 1)`);
     layer.downText.textContent=['','1ST','2ND','3RD','4TH'][spot.down]+' & '+(spot.field+spot.distance>=100?'GOAL':spot.distance);
   }
+  // Reserve the user's end of the field only when the formation, routes and
+  // down marker all clear the edge of the printed card, including at the goal line.
+  const home=b.user==='home',margin=home?(leftEdge-left)*sx:(left+width-rightEdge)*sx;
+  const clearDown=!hasSpace||spot.possession!==b.user||space>475;
+  layer.roomForCard=viewHeight>=177&&viewWidth>=725&&margin>185&&clearDown;
+  $('#fieldFocus').dataset.side=b.user;
+  markSpotlight();
   locator.hidden=viewHeight<120;
   locator.querySelector('b').style.left=f.los/FIELD_W*100+'%';
   locator.querySelector('i').style.left=target/FIELD_W*100+'%';
@@ -257,6 +269,50 @@ function signatureIds(){
   const ids=new Set();for(const pb of [save.playbook,DYN?.oppPlaybook])for(const s of pb?.signatures||[])ids.add(String(s.playerId));
   return ids;
 }
+// Only the coach's own assignments drive the sideline card. Never consult a
+// simulated result or the opponent's hidden call to choose who gets the rim.
+function spotlightRole(off,play,target){
+  if(!off){
+    if(play?.id==='corner_blitz')return 'BCB';
+    if(play?.pressure)return 'RUSH';
+    if(play?.box==='loaded')return 'MIKE';
+    return play?.coverage==='zone'?'FS':play?.coverage==='man'?'BCB':'MIKE';
+  }
+  if(!play||play.quickKick||play.id==='spike'||play.id==='read_option')return 'QB';
+  return (play.pass?(target||play.target):play.carrier)||'QB';
+}
+function fieldPrint(p,team){
+  const ui=window.CallSheet.playbookUI;
+  return ui.signatureIllustrationHTML({number:p.number,pos:p.pos,role:p.role},team.colors)
+    ||ui.photograph(11);
+}
+function markSpotlight(){
+  const plaque=$('#fieldFocus');
+  if(!cameraSpot||req?.kind!=='snap'||busy){plaque.hidden=true;return}
+  const off=req.role==='off',play=req.options.plays.find(option=>option.id===sel.play)?.card;
+  const role=spotlightRole(off,play,sel.target),key=(off?'o:':'d:')+role;
+  const el=layer.dots[key],team=teamOf(req.side),p=team.lineup[req.role][role];
+  if(layer.star!==el){
+    layer.star?.classList.remove('featured');
+    layer.star=el;
+    el?.classList.add('featured');
+  }
+  if(!p||!el||!layer.roomForCard){plaque.hidden=true;return}
+  const label=off?(play?.pass&&!play.quickKick&&play.id!=='spike'?'Target':play?.id==='read_option'?'Option':play?.carrier?'Carrier':'Quarterback'):'Defense';
+  const keyId=JSON.stringify([req.side,p.id,p.name,p.number,p.pos,label,role,el.classList.contains('sig')]);
+  if(plaque.dataset.print!==keyId){
+    plaque.dataset.print=keyId;
+    plaque.dataset.pid=p.id;
+    plaque.classList.toggle('signature',el.classList.contains('sig'));
+    plaque.style.setProperty('--team',team.colors[0]);
+    plaque.style.setProperty('--trim',team.colors[1]||'#eee');
+    const names=String(p.name||'').trim().split(/\s+/);
+    const surname=names.pop()||role;
+    plaque.innerHTML=fieldPrint(p,team)+'<span class="field-player"><small>'+esc(names.join(' '))+'</small><b>'+esc(surname)+'</b></span><span class="field-caption">'+esc(label)+'</span>';
+  }
+  plaque.hidden=false;
+}
+
 // Overhead uniforms for the live play. Local +X points downfield. The number stays
 // upright while the player turns, and the existing focus/inspection target stays in place.
 function playerUniform(parent){
@@ -296,7 +352,10 @@ function ensureDots(f,e){
       mk('rect',{class:'glow',x:-CW/2-2,y:-CH/2-2,width:CW+4,height:CH+4,rx:10,filter:'url(#plglow)'},c);
       mk('rect',{class:'cbody',x:-CW/2,y:-CH/2,width:CW,height:CH,rx:7,'stroke-width':1.8},c);
       mk('image',{class:'pface',x:-CW/2+1.5,y:-CH/2+1.5,width:CW-3,height:CH-12,preserveAspectRatio:'xMidYMin slice'},c);
-      mk('rect',{class:'nband',x:-CW/2,y:CH/2-11,width:CW,height:11,rx:4},c);
+      const foil=mk('g',{class:'foil','aria-hidden':'true'},c);
+      mk('rect',{x:-12,y:-16,width:24,height:32,rx:3,fill:'url(#cardFoil)'},foil);
+      mk('path',{class:'trim',d:'M-10 -13H10 M-10 13H10'},foil);
+      mk('path',{class:'select-tab',d:'M-7 -30H7L0 -21Z',stroke:'#24190c','stroke-width':1.5,fill:'#ffd579'},c);
       el.uniform=playerUniform(c);
       mk('text',{class:'num',x:0,y:CH/2-5.2,'text-anchor':'middle','dominant-baseline':'central'},c);
       el.addEventListener('pointerenter',ev=>{if(ev.pointerType==='mouse')showTip(el,ev)});el.addEventListener('pointermove',ev=>{if(ev.pointerType==='mouse')moveTip(ev)});
@@ -322,7 +381,7 @@ function ensureDots(f,e){
     c.style.setProperty('--helmet',away?'#f7f9fc':team.colors[0]);
     c.style.setProperty('--stripe',away?team.colors[0]:team.colors[1]||'#fff');
     el.dataset.side=d.side;el.dataset.lineup=d.lineup;el.dataset.role=d.role;el.dataset.pid=p?p.id:'';
-    c.querySelector('.cbody').setAttribute('fill',team.colors[0]);c.querySelector('.nband').setAttribute('fill',team.colors[0]);
+    c.querySelector('.cbody').setAttribute('fill',team.colors[0]);
     c.querySelector('.cbody').setAttribute('stroke',team.colors[1]||'#fff');
     const face=c.querySelector('.pface'),url=p?faceURL(p,team.colors):'';
     if(face.getAttribute('href')!==url){if(url)face.setAttribute('href',url);else face.removeAttribute('href')}
@@ -332,6 +391,7 @@ function ensureDots(f,e){
     const baseLabel=p?`${p.name}, #${p.number} ${p.role}`:d.role;
     el.dataset.baseAria=baseLabel;el.setAttribute('aria-label',baseLabel);
   }
+  if(cameraSpot)markSpotlight();
 }
 // Matchup glow for the coming snap. duels come from the read (preview), margin > 0 favors the offense.
 let glowNotes={};
@@ -408,7 +468,7 @@ function showTip(el,ev){
   const notes=glowNotes[el.dataset.key]||[];
   tip.className=`${el.classList.contains('sig')?'sig':''} ${opp?'opp':''}`;
   tip.style.setProperty('--tc',team.colors[0]);
-  tip.innerHTML=`<div class="tt-head"><canvas width="56" height="56"></canvas><div><b>${esc(p.name)}</b><span>#${esc(p.number)} · ${esc(p.pos||p.role)} · ${esc(CLASS_YR[p.year]||'')}</span><span>${esc(team.short)} ${esc(p.role)} · ${esc(p.archetype||'')}${p.ovr?` · <b>${g(p.ovr)}</b> OVR`:''}</span></div></div>
+  tip.innerHTML=`<div class="tt-print">${fieldPrint(p,team)}</div><div class="tt-head"><img alt="" src="${esc(el.querySelector('.pface').getAttribute('href')||'')}"><div><b>${esc(p.name)}</b><span>#${esc(p.number)} · ${esc(p.pos||p.role)} · ${esc(CLASS_YR[p.year]||'')}</span><span>${esc(team.short)} ${esc(p.role)} · ${esc(p.archetype||'')}${p.ovr?` · <b>${g(p.ovr)}</b> OVR`:''}</span></div></div>
     <div class="tt-traits">${traits.map(([t,v])=>`<div class="${strong.has(t)?'key':''}"><span>${t==='iq'?'IQ':esc(t)}</span><i style="--v:${Math.max(0,Math.min(100,fog?v-(v%(fog*5+1)):v))}%"></i><b>${g(v)}</b></div>`).join('')}</div>
     ${(p.cond||[]).length?`<div class="tt-cond">${p.cond.map(c=>`<span class="${c.v>0?'up':'down'}">${c.v>0?'+1':'−1'} ${esc(fog?c.src.replace(/ \(health \d+\)/,''):c.src)}<small>${c.when==='late'?'4th quarter':c.when==='money'?'3rd & 4th down':'every snap'}</small></span>`).join('')}</div>`:''}
     ${D.SIGNATURES[p.archetype]?`<div class="tt-notes">${esc(D.SIGNATURES[p.archetype].text)}</div>`:''}
@@ -416,17 +476,17 @@ function showTip(el,ev){
     ${notes.length?`<div class="tt-notes">${notes.map(n=>`<div>${esc(n)}</div>`).join('')}</div>`:''}
     ${b.fire[p.id]?'<div class="tt-fire">ON FIRE</div>':''}${el.classList.contains('sig')?'<div class="tt-sig">SIGNATURE CARD</div>':''}
     <div class="tt-line"><span>This game</span>${gameLine(b.players?.[p.id])}</div>${fog?`<div class="tt-fog">Film confidence ${DYN.scouting.confidence}%: grades are ranges</div>`:''}`;
-  paintPortrait(tip.querySelector('canvas'),p,team.colors,56);
+  tip.scrollTop=0;
   tip.classList.add('on');moveTip(ev);
 }
 function moveTip(ev){
   const tip=$('#ptip');if(!tip||!tipFor)return;
   const w=tip.offsetWidth,h=tip.offsetHeight,x=ev.clientX+16+w>innerWidth?ev.clientX-16-w:ev.clientX+16,y=Math.min(innerHeight-h-8,Math.max(8,ev.clientY-h/2));
-  tip.style.left=`${Math.max(8,x)}px`;tip.style.top=`${y}px`;
+  tip.style.left=`${clamp(x,8,innerWidth-w-8)}px`;tip.style.top=`${Math.max(8,y)}px`;
 }
 function hideTip(){tipFor=null;$('#ptip')?.classList.remove('on')}
 document.addEventListener('click',switchSameLook);
-document.addEventListener('pointerdown',e=>{if(tipFor&&!e.target.closest?.('.pl'))hideTip()});
+document.addEventListener('pointerdown',e=>{if(tipFor&&!e.target.closest?.('.pl,#ptip'))hideTip()});
 function placeDot(k,x,y,running=false){
   const el=layer.dots[k],prev=pos[k];
   if(el)el.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)})`);
@@ -489,7 +549,7 @@ async function setFormation(st,ms=380,e=null){
   if(!close)startLiveShot(f,e);
   ensureDots(f,e);setMarkers(st);
   const from={};for(const k of Object.keys(f.dots))from[k]=pos[k]||{x:f.dots[k].x,y:f.dots[k].y+(k[0]==='o'?40:-40)};
-  await FX.tween(ms,t=>{for(const[k,d]of Object.entries(f.dots))placeDot(k,from[k].x+(d.x-from[k].x)*t,from[k].y+(d.y-from[k].y)*t);placeBall(f.los-1.2*YD*f.dir,MIDY)},FX.ease.out);
+  await FX.tween(ms,t=>{for(const[k,d]of Object.entries(f.dots))placeDot(k,from[k].x+(d.x-from[k].x)*t,from[k].y+(d.y-from[k].y)*t);placeBall(close?f.los:f.los-1.2*YD*f.dir,MIDY)},FX.ease.out);
 }
 // Fit the chalkboard concept to the actual personnel and result. The logged yard line stays authoritative.
 function conceptTracks(e,play,starts,dir,endX){
@@ -1462,6 +1522,7 @@ function renderQuickHand(h){
   const view=B.snapDecisions(b,req,{...sel,read:readMode},DYN?.scouting?.confidence);
   h.innerHTML=quickSheetHTML({...view,
     ownDrive:!!B.sidelineOptions(b)?.coachDrive,staffRecap:staffRecapHTML(),setupCue:setupCueHTML(),quickBarHTML,chipsHTML:chips.join('')},detailsOpen);
+  markSpotlight();
   if(notesOpen&&h.querySelector('.quick-brief-fold'))h.querySelector('.quick-brief-fold').open=true;
   const tacticFold=h.querySelector('.tactic-fold');
   if(tacticsOpen&&tacticFold)tacticFold.open=true;
@@ -1559,6 +1620,7 @@ function renderHand(){
   const toggle=$('#sheetToggle');toggle.hidden=!live;toggle.textContent=fullSheet?'Quick calls':'Full call sheet';toggle.setAttribute('aria-expanded',String(live&&fullSheet));
   if(!live){h.classList.add('away');return}
   if(!fullSheet){renderQuickHand(h);return}
+  markSpotlight();
   const freshDeal=b.seriesKey!==lastHandSeries;lastHandSeries=b.seriesKey;
   const o=req.options,role=req.role;
   const teamColors=teamOf(req.side).colors;
