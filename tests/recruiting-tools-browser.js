@@ -15,7 +15,10 @@ const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/ch
   const rows=await page.locator('#recruitClassViews [data-recruit-class]').evaluateAll(bs=>new Set(bs.map(b=>Math.round(b.getBoundingClientRect().top))).size);
   assert.equal(rows,1,'navigation stays on one row');
   for(const selector of ['#recruitMap','#staffRecruitShortlist','#classSummary','#recruitingHistory'])assert.equal(await page.locator(selector).isVisible(),false,`${selector} is outside the default desk`);
-  assert.match(await page.locator('[data-rw-budget]').innerText(),/\d+\s*\/\s*\d+.*h left/,'shared evaluation hours remain visible on the desk');
+  const scouting=page.locator('[data-rw-budget]'),recruiting=page.locator('[data-rw-rhours]');
+  assert.ok(await scouting.isVisible()&&await recruiting.isVisible(),'both weekly budgets are visible on the desk');
+  assert.match(await scouting.innerText(),/^\d+ \/ \d+h scouting$/);
+  assert.match(await recruiting.innerText(),/^\d+ \/ \d+h recruiting$/);
   if(width===390){const first=await page.locator('.rw-main strong').first().boundingBox();assert.ok(first.y<600,`first prospect at y=${first.y} must remain above 600`)}
   await page.click('[data-rw-more]');const loaded=await page.locator('.recruit-workspace-card').count(),chosen=page.locator('.recruit-workspace-card').nth(40),id=await chosen.getAttribute('data-rwid');
   await chosen.click();if(width===390)await page.click('[data-rw-back]');
@@ -62,9 +65,11 @@ const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/ch
   await page.locator('[data-recruit-class=\"'+'map'+'\"]').click();assert.equal(await page.locator('[data-rm-filter="5"]').getAttribute('aria-pressed'),'true','map filter survives other tools and canonical refresh');
   await page.locator('[data-recruit-class=\"'+'history'+'\"]').click();assert.equal(await page.locator('.recruiting-history-class').evaluate(e=>e.open),false,'history disclosure state survives navigation');
   assert.equal(await page.evaluate(()=>JSON.stringify(window.__DL_TEST__.selected().roster[0].recruitingMemory.scoutingReceipt)),receipt,'navigation leaves the signing receipt immutable');
-  await page.click('[data-recruit-class="current"]');assert.match(await page.locator('[data-rw-budget]').innerText(),/\d+\s*\/\s*\d+.*h left/);
+  await page.click('[data-recruit-class="current"]');
   const hours=await page.evaluate(()=>{const w=window.__DL_TEST__.selected().scoutingWeek;return{left:w.budget-w.spent,budget:w.budget}});
-  assert.equal(await page.locator('[data-rw-budget]').innerText(),`${hours.left} / ${hours.budget}h left`,'compact hours stay in sync after scouting');
+  assert.equal(await scouting.innerText(),`${hours.left} / ${hours.budget}h scouting`,'scouting hours stay in sync after scouting');
+  const contact=await page.evaluate(()=>window.DynastyRecruitingActions.weekInfo(window.__DL_TEST__.selected()));
+  assert.equal(await recruiting.innerText(),`${contact.budget-contact.spent} / ${contact.budget}h recruiting`,'recruiting hours match the separate contact budget');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.deepEqual(errors,[]);
   await page.close();
  }}finally{await browser.close()}
