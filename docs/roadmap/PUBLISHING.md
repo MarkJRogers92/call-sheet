@@ -19,7 +19,7 @@ gh api repos/MarkJRogers92/call-sheet/pages/builds/latest --jq '{status, commit,
 
 ## If the branch updated but the public page stayed behind
 
-A push made with the workflow’s built-in token [does not start a branch-based Pages build](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). If the workflow passed, the expected release is on `gh-pages` and no build for that commit is running, use an authorized GitHub account to [request the Pages build](https://docs.github.com/en/rest/pages/pages#request-a-github-pages-build). This keeps the validated files and the existing site configuration in place.
+For 1.0, GitHub started [the Pages build](https://github.com/MarkJRogers92/call-sheet/actions/runs/49251337796) automatically. Always check the latest build before requesting another one. GitHub documents [limits on deployments triggered by a workflow token](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). If the workflow passed, the expected release is on `gh-pages` and no build for that commit is running, use an authorized GitHub account to [request the Pages build](https://docs.github.com/en/rest/pages/pages#request-a-github-pages-build). This keeps the validated files and the existing site configuration in place.
 
 ```bash
 gh api --method POST repos/MarkJRogers92/call-sheet/pages/builds
@@ -27,7 +27,7 @@ gh api --method POST repos/MarkJRogers92/call-sheet/pages/builds
 
 ## Check what players receive
 
-Wait for the Pages build to succeed. From the same source commit, run one of these read-only checks. The checker creates a temporary copy of the site, requests both game routes and all staged files, and checks the server responses against that copy. It also checks that browsers can use the HTML pages and service worker with the content types Pages returns.
+Wait for the Pages build to succeed. Run a read-only check from the release source. The checker was added in [04c50b8](https://github.com/MarkJRogers92/call-sheet/tree/04c50b8389cf833f571377155c1ce9443692bd72), which produces the same web files as the 1.0 release commit. The checker creates a temporary copy of the site, requests both game routes and all staged files, and checks the server responses against that copy. It also checks that browsers can use the HTML pages and service worker with the content types Pages returns.
 
 ```bash
 node tools/verify-pages.js             # production

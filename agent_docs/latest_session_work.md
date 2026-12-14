@@ -2,7 +2,9 @@
 
 ## v1.0.0 · Call Sheet
 
-Integrated V47 through V53, the measured card adjustments and release tooling. The initial paired study covered 240 seasons per build. All four equal-roster decks finished within four percentage points of even in the last 360-game comparison. The 35-season native and Chromium checkpoints passed on newly generated careers. An earlier browser simulation stopped during 2059 and has not repeated. The desktop builds remain alphas. The public version is unchanged. See [the progress tracker](../docs/roadmap/CODEX-PROGRESS.md) for validation and remaining work.
+Published [Call Sheet 1.0](https://markjrogers92.github.io/call-sheet/) from [source 666811f](https://github.com/MarkJRogers92/call-sheet/tree/666811f75214509e57481d2f519a628ef330bf64) to [Pages f29cf95](https://github.com/MarkJRogers92/call-sheet/commit/f29cf9583af5fa96e9dbaddaa2650878168eca7b). The integrated source branch is `work/dynasty-v1`. [Tooling 04c50b8](https://github.com/MarkJRogers92/call-sheet/tree/04c50b8389cf833f571377155c1ce9443692bd72) reproduces the same web files and includes `node tools/verify-pages.js`. The web checks cover fresh installations and a returning browser. Desktop packages remain unsigned alphas.
+
+See [the tracker](../docs/roadmap/CODEX-PROGRESS.md), [release evidence](../docs/roadmap/RELEASE-EVIDENCE.md) and [Pages instructions](../docs/roadmap/PUBLISHING.md). An early simulated career stopped in 2059. Subsequent long runs passed that point. Use only generated careers for any further investigation.
 
 ## v0.53.0 · Career challenges and League Workshop
 

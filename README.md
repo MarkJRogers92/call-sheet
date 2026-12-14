@@ -8,6 +8,10 @@ optional Electron desktop builds are alphas.
 Current version: **1.0.0** (see `VERSION.txt`). `CHANGELOG.md` has the
 version-by-version record.
 
+[Play Call Sheet](https://markjrogers92.github.io/call-sheet/) · [Quick Battle](https://markjrogers92.github.io/call-sheet/battle/) · [Release results](docs/roadmap/RELEASE-EVIDENCE.md)
+
+For offline play, visit either link while connected and let the first download finish. If you have an earlier version open, close every Call Sheet tab and reopen the game to activate the update.
+
 ## Play locally
 
 Open [index.html](index.html) with its adjacent assets folder. To try both
@@ -65,6 +69,7 @@ npm run longrun               # multi-season (12) stability run
 npm run test:accessibility    # axe-core on every screen, plus the phone touch and text floors
 npm run measure:long-save     # 30 seasons: plain and compressed backup size and write time
 npm run verify:release        # release-source and build-currentness checks
+node tools/verify-pages.js    # compare the public game with a staged copy
 npm run validate:full         # build, verify, unit and browser suites, storage and audit
 npm run stage:web -- ../call-sheet-web  # new directory only, no upload
 ```
@@ -113,10 +118,10 @@ node tools/publish.js --list        # what is published
 node tools/publish.js --remove <name>
 ```
 
-This README does not state which version is currently live; check the publish
-workflow runs and git history. The source branch is canonical; `gh-pages` is
-deployment output only. Previews and production share one origin and therefore
-share browser save storage -- export a JSON backup before switching builds.
+The [Pages guide](docs/roadmap/PUBLISHING.md) explains how to check the
+deployment after publication. Keep source changes on a normal branch. The
+`gh-pages` branch holds deployment output. Previews and production share
+browser storage, so use a separate browser profile for testing previews.
 
 ## Docs
 

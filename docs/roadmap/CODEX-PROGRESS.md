@@ -1,10 +1,23 @@
 # Call Sheet · Road to 1.0
 
-Branch `work/dynasty-v1` · source verified at `f5f0a0b` (0.46.0) · public release at handoff 0.45.0. The owner authorized publication of 1.0 on the existing GitHub Pages site. Check `git status -sb` and `git log -4 --oneline` on resume. Keep screenshots, fixtures and raw measurement logs outside source.
+**Released December 14, 2026** · [Play Dynasty](https://markjrogers92.github.io/call-sheet/) · [Quick Battle](https://markjrogers92.github.io/call-sheet/battle/) · [Test results](RELEASE-EVIDENCE.md)
 
 ## Now
 
-All eight jobs on [release source 666811f](https://github.com/MarkJRogers92/call-sheet/actions/runs/49243508413) passed. The [production workflow](https://github.com/MarkJRogers92/call-sheet/actions/runs/49243549151) runs a separate full check. Follow [the Pages guide](PUBLISHING.md) to check that deployment and test both routes against build `f7dc04cc4ca7`. The prior Pages commit is 393e28e, serving 0.45.0.
+V47–V53 and the 1.0 release are complete on `work/dynasty-v1`. The [release source](https://github.com/MarkJRogers92/call-sheet/tree/666811f75214509e57481d2f519a628ef330bf64) produced [Pages commit f29cf95](https://github.com/MarkJRogers92/call-sheet/commit/f29cf9583af5fa96e9dbaddaa2650878168eca7b) with build `f7dc04cc4ca7`. The [packaging and verification tools](https://github.com/MarkJRogers92/call-sheet/tree/04c50b8389cf833f571377155c1ce9443692bd72) preserve that web output. See [the publishing guide](PUBLISHING.md) for the commands.
+
+## Play the milestones
+
+| Milestone | Where to start | What to try |
+| --- | --- | --- |
+| V47 · Players | This Week → Week 2 | Give a receiver a chance, then check his snaps, targets and trust. |
+| V48 · Recruiting | Recruiting → NIL terms | Commit part of the budget and follow a rival's response through signing day. |
+| V49 · League | This Week → Saturday Desk | Compare a prediction with the result and follow a coach through a job change. |
+| V50 · Cards | Deck Room → Formation decks | Change a play, read the defense and spend Command to audible. |
+| V51 · Presentation | Roster → Player profile | Follow the same player into the lineup, game and replay. |
+| V52 · Program | Program → Home field | Try a uniform, fund a project and open the School museum after a win. |
+| V53 · Replay | New Dynasty → Configure the world | Customize a league or take on one of four challenges. Ironman is optional. |
+| V1 · Release | Quick Battle or New Dynasty | Start online, close the game, then reopen offline. |
 
 ## Milestones
 
@@ -52,7 +65,7 @@ All eight jobs on [release source 666811f](https://github.com/MarkJRogers92/call
 - [x] V1.1 Paired baseline and candidate matrix, long save and full-runtime cards
 - [x] V1.2 Balance, outliers, new-game storage, interruption and offline
 - [x] V1.3 Integrated build, full tests, independent review and audit
-- [ ] V1.4 Release artifacts, instructions, limitations and final verification
+- [x] V1.4 Release artifacts, instructions, limitations and final verification
 
 ## Evidence and decisions
 
@@ -142,8 +155,13 @@ All eight jobs on [release source 666811f](https://github.com/MarkJRogers92/call
 - V1.3 · The final standard replay matched the earlier gameplay results across 12 separate leagues, 240 seasons and 185,089 games. Two independent 35-season browser journeys reached 2062. The clean run on b949817 recovered the ordered IDs of 26,997 games and 80,958 archived players, with no card fallback. The release source is 666811f, with build marker f7dc04cc4ca7 on the web and Mac and f90fb7694fa2 from Windows line endings.
 - V1.4 · Both native jobs at 666811f passed. SHA-256 checks confirmed the GitHub artifact downloads and all 146 packaged runtime files matched the respective builds. Staged 140 files for the web, checked all 105 offline cache entries and played both entry points. A local Chromium installation of the exact prior Pages tree at 393e28e updated to 1.0 after its last tab closed. Both updated modes loaded byte-for-byte offline and the unrelated test cache stayed intact. The interactive guide has 19 screens and 39 width choices, including seven before-and-after pairs at three widths.
 
-- V1.3 · A separate 40-season browser career on seed 307 reached 2067 and reopened with all 30,870 game IDs and 92,430 retired player IDs. The release source passed the core job with 1,238 main tests, 28 storage checks, groups of 138 and 298 and 53 smoke checks. Standard browser, card journeys, simulation audit and both native desktop jobs passed.
+- V1.3 · A separate 40-season browser career on seed 307 reached 2067 and reopened with all 30,870 game IDs and 92,430 retired player IDs. The release source passed the core job with 1,238 main tests, three card groups of 28, 138 and 298 tests, and 53 smoke checks. Standard browser, card journeys, simulation audit and both native desktop jobs passed.
 - V1.4 · The production dependency audit was clear. Updated the build and lint tools and used the native ZIP readers for the desktop launch tests to clear nine development dependency advisories. Independent review caught a potential conflict with Git Bash on Windows, so the test selects System32 directly. The clean install, dependency audit, lint, 45 packaging and release tests, header extraction with node-gyp and a packaged Mac launch passed. All 140 staged web files still matched the release source byte for byte.
 
 - V1.3 · Release validation finished successfully on 666811f, including all 15 standard and 74 extended browser suites. On the staged site, Firefox 155 and WebKit 26.6 each installed both routes on a first Quick Battle visit, verified all 105 cached responses and saved Week 1 with touch input. Both resumed with the web server stopped and resolved a Quick Battle snap. WebKit used a simulated mobile viewport.
 - V1.4 · Added a read-only Pages checker to compare both public game routes and all files against the staged build. Four focused tests passed, including simulated stale content, a missing asset and a worker with the wrong content type. The checker matched the staged server and caught the older production game before publication.
+
+- V1.3 · In a separate 35-season WebKit 26.6 trial, seed 211 reached 2062 after four job changes. After reopening, all 27,022 games and 80,959 player records had the same ordered IDs. The last checkpoint reopened in 366 ms and loaded its deferred history in 1.61 s. The earlier Chromium stop in 2059 did not recur.
+- V1.4 · A touch playthrough on WebKit went from a 21–37 opening loss to a 29–10 win. After a reload, the receiver appeared as number 83 in the slot. His player file and the box score both showed the promise kept, 76 snaps, nine targets and a gain of five trust points. The eight-part walkthrough in the release kit follows this career. Its chapters, image viewer and keyboard controls passed across 320, 390, 768, 1280 and 1536 px.
+- V1.4 · [Full validation](https://github.com/MarkJRogers92/call-sheet/actions/runs/49243508413) and [production publication](https://github.com/MarkJRogers92/call-sheet/actions/runs/49243549151) passed. All eight jobs in the [follow-up run](https://github.com/MarkJRogers92/call-sheet/actions/runs/49248276204) passed, including 1,239 main tests, the new live checker regression and both native smoke tests. Verified both public routes and all 140 files against a clean stage. The installed cache held 105 matching responses. A returning 0.45 browser profile updated over the live site, then opened both 1.0 routes offline after a browser restart.
+- V1.4 · The desktop jobs built and launched the Mac universal and Windows x64 alphas. Both downloads matched GitHub's SHA-256 digests. Each contained all 146 expected runtime files. Verified the launch guide, archive checksums, release results and 39 visual comparisons and feature views at three window widths. Personal saves and migrations were outside the final scope.
