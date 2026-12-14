@@ -58,6 +58,55 @@ async function checkCalls(browser,width){
  }catch(e){await capture(p,width+'-failed').catch(()=>{});console.log(errors.slice(0,4));throw e}
  finally{await p.close()}
 }
+async function checkEntry(browser){
+ const p=await browser.newPage({viewport:{width:320,height:700},reducedMotion:'reduce'});
+ const errors=[];
+ p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(13000);
+ const snapshot=()=>p.evaluate(()=>JSON.stringify(window.__slice.save()));
+ const drive=async id=>{
+  await p.locator('#playOneDrive').press('Enter');
+  await p.waitForSelector('#challengeExit');
+  assert.equal(await p.evaluate(()=>window.__slice.b.challenge),id);
+  assert.equal(await p.locator('[data-pace-mode]').count(),0);
+  assert.equal(await p.locator('#scorebar').evaluate(el=>el.scrollWidth<=el.clientWidth+2),true);
+  const rows=await p.locator('#scorebar button:visible').evaluateAll(els=>new Set(els.map(e=>Math.round(e.getBoundingClientRect().top))).size);
+  assert.equal(rows,1,'a challenge leaves space for the calls on a narrow phone');
+  await capture(p,'drive-'+id);
+  await p.click('#challengeExit');await p.click('#challengeBack');
+ };
+ try{
+  await p.setContent(bundle({document:true}));
+  const fresh=await snapshot();
+  await capture(p,'320-first');
+  await drive('need_six');
+  assert.equal(await snapshot(),fresh,'a drive must never start a league');
+  await p.evaluate(()=>{window.ChallengeAwards.earn('need_six');window.__slice.title()});
+  assert.match(await p.innerText('.qb-feature h2'),/Goal-Line Stand/);
+  await p.locator('[data-team]').last().click();
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'directKick');
+  assert((await p.locator('#directKick').boundingBox()).y<360,'kickoff is visible after picking the last team');
+  await p.locator('.qb-league summary').press('Enter');
+  await p.locator('.stand .scout-program').first().press('Enter');
+  await p.waitForSelector('.pbgrid');
+  await p.click('#back');
+  await p.click('[data-k="mode"][data-v="snap"]');
+  assert.equal(await p.locator('[data-k="mode"][aria-pressed="true"]').getAttribute('data-v'),'snap');
+  await p.locator('#directKick').evaluate(el=>{el.click();el.click()});
+  await p.click('#gotIt');
+  await p.waitForSelector('#skipWalkout,[data-quick-call]');
+  if(await p.locator('#skipWalkout').isVisible())await p.click('#skipWalkout');
+  await p.waitForSelector('[data-quick-call]');
+  await p.evaluate(()=>{const a=window.__slice;a.save().activeBattle={seed:a.b.seed,battle:window.CallSheet.battle.save(a.b)};a.title()});
+  const saved=await snapshot();
+  assert.equal(await p.locator('#directKick').count(),0);
+  await drive('goal_line_stand');
+  assert.equal(await snapshot(),saved,'a challenge cannot replace or edit the season or the game in progress');
+  await p.click('#play');await p.waitForSelector('[data-quick-call]');
+  assert.equal(await p.evaluate(()=>window.__slice.b.seed),JSON.parse(saved).activeBattle.seed);
+  assert.deepEqual(errors,[]);console.log('One drive, featured rotation, keyboard scouting, direct kickoff and a safe return to a saved game passed');
+ }catch(e){await capture(p,'entry-failed').catch(()=>{});console.log(errors.slice(0,4));throw e}
+ finally{await p.close()}
+}
 async function checkHandoff(browser){
  const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(12000);
@@ -122,6 +171,7 @@ async function checkPack(browser,method){
 (async()=>{
  const browser=await chromium.launch({executablePath:chromiumPath(),args:['--no-sandbox']});
  try{
+  await checkEntry(browser);
   await checkHandoff(browser);
   for(const method of ['before','during'])await checkPack(browser,method);
   for(const width of [390,320,1280])await checkCalls(browser,width);

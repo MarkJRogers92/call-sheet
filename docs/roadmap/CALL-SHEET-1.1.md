@@ -15,7 +15,7 @@ Let a new coach enjoy Saturday quickly. Let returning coaches handle every decis
 - [x] **Key Moments.** Make the pace and takeover choices visible, explain why play paused and summarize staff possessions. Check resume and full-game control.
 - [x] **Player stories.** Show opportunities, turning points and individual achievements grounded in the current school and season. Keep the details optional.
 - [x] **Rewards.** Offer quick opening, meaningful choices and earned card distinctions. Preserve reward ownership, capacity and once-only claims.
-- [ ] **Learning and polish.** Contextual and skippable tips, phone and desktop checks, keyboard and motion preferences. Keep an expert path.
+- [x] **Learning and polish.** Contextual and skippable tips, phone and desktop checks, keyboard and motion preferences. Keep an expert path.
 - [ ] **Validation and publication.** Run targeted tests during development, broad validation once stable, review each integrated diff, verify the committed build, publish both addresses and verify in fresh browser profiles.
 
 ## Integration notes
@@ -33,3 +33,5 @@ The integration owner handles the weekly desk, play calls, onboarding, build fil
 - **Coaching.** Added Head Coach, Play Caller and Total Control, plus four independent duties. A preview never spends a choice. Explicit staff prep respects a coach’s existing plan. Passed 34 focused checks and the coaching browser path through a real game, pack, next week, standalone prep refresh and another kickoff with manual prep intact. An idle Mac audio endpoint also failed on a blank WebAudio page. Local Chrome used its silent audio driver, which kept the clock running. Standard CI browser checks remain enabled.
 
 - **Weekly home.** Connected the current player, game, recruiting priority and staff handoff to the existing week. Confirmed desktop and narrow phone layouts, profile entry, review, autosave and reload. Weekly desk, personnel, default card mode and coaching browser tests passed.
+
+- **Learning and polish.** Quick Battle opens with the next unearned drive. Pick a school and kick off or scout. One-drive links work offline and return to the normal season URL on exit. Verified the guide, reduced motion, keyboard menu, saved-game isolation, optional standings, card explanations, instant packs and pace at 320, 390 and 1280px. A second row of challenge controls now fits on one line. Lint, build/version and offline browser checks passed.

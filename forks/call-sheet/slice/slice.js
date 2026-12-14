@@ -2925,7 +2925,7 @@ function standingsHTML(compact){
   if(!save.world)return'';
   const all=W.standings(save.world,save.playbook,specOf(save.team).name);
   const rows=compact?all.filter((r,i)=>i<4||r.you):all;
-  return`<table class="stand"><tr><th></th><th>Program</th><th>W-L</th><th>Notable</th></tr>${rows.map(r=>`<tr class="${r.you?'you':''}" ${r.you?'':`data-prog="${r.id}"`}><td>${all.indexOf(r)+1}</td><td><b>${esc(r.name)}</b>${r.you?' <span class="mini">(you)</span>':''}</td><td>${r.w}-${r.l}</td><td class="mini">${r.legendaries.map(id=>`<span class="leg">★ ${esc(P.cardDef(id).name)}</span>`).join(' ')} ${r.evolved.length?`${r.evolved.length} evolved`:''}</td></tr>`).join('')}</table>`;
+  return`<table class="stand"><tr><th></th><th>Program</th><th>W-L</th><th>Notable</th></tr>${rows.map(r=>`<tr class="${r.you?'you':''}" ${r.you?'':`data-prog="${r.id}"`}><td>${all.indexOf(r)+1}</td><td>${r.you?`<b>${esc(r.name)}</b> <span class="mini">(you)</span>`:`<button class="scout-program" aria-label="Scout ${esc(r.name)}">${esc(r.name)}</button>`}</td><td>${r.w}-${r.l}</td><td class="mini">${r.legendaries.map(id=>`<span class="leg">★ ${esc(P.cardDef(id).name)}</span>`).join(' ')} ${r.evolved.length?`${r.evolved.length} evolved`:''}</td></tr>`).join('')}</table>`;
 }
 function challengeSticker(award){
   return `<span class="challenge-sticker" data-sticker="${esc(award.id)}" data-challenge-earned>${esc(award.name)}</span>`;
@@ -2949,12 +2949,15 @@ function challengeRunNote(){
   return `<details class="challenge-brief"><summary>${esc(playbook.name)} playbook${active.length?' · '+cards(active):''}${extra}</summary>
     <p>${esc(route.brief)}</p>${waiting.length?`<p>Held for the other unit · ${cards(waiting)}</p>`:''}</details>`;
 }
-function challengeMenu(){
-  if(busy)return;
+function enterChallengeSession(){
   if(!campaignSave){
     campaignSave=save;
     save={team:null,world:null,playbook:P.newPlaybook(),settings:JSON.parse(JSON.stringify(save.settings)),combos:[],games:0,seenHelp:true};
   }
+}
+function challengeMenu(){
+  if(busy)return;
+  enterChallengeSession();
   activeChallenge=null;challengeRun=null;b=null;req=null;
   $('#challengeExit')?.remove();
   const m=$('#modal'),awards=window.ChallengeAwards;
@@ -2978,6 +2981,14 @@ function challengeMenu(){
   };
   $('#challengeBack').onclick=()=>{
     if(challengeFrame){window.frameElement.dispatchEvent(new Event('closechallenge'));return}
+    // Once the coach leaves the featured drive, reload should offer their season.
+    if(launchMode==='drive'){
+      try{
+        const url=new URL(location.href);
+        url.searchParams.delete('mode');
+        history.replaceState(history.state,'',url);
+      }catch{ /* A sandboxed or local document may not allow URL edits. */ }
+    }
     save=campaignSave;campaignSave=null;readMode=save.settings.readMode==='primary'?'primary':'auto';fullSheet=save.settings.sheetView==='full';
     FX.speed=save.settings.fast?.45:1;S.on=save.settings.sound!==false;FX.setMotion(save.settings.motion||'system');
     title();
@@ -3010,7 +3021,7 @@ function startChallenge(id,look=null,run=null){
   b._lastScore={...b.game.score};setWeather(b.weather);drawField();setMarkers(null);
   $('#ticker').replaceChildren();const story=$('#matchupStory');if(story)story.hidden=true;
   const exit=$('#challengeExit')||document.createElement('button');
-  exit.type='button';exit.id='challengeExit';exit.className='tbtn';exit.textContent='Challenges';exit.title='Return to Drive Challenges';exit.onclick=challengeMenu;
+  exit.type='button';exit.id='challengeExit';exit.className='tbtn';exit.textContent='All drives';exit.title='Return to Drive Challenges';exit.onclick=challengeMenu;
   $('#scorebar').appendChild(exit);
   $('#modal').classList.remove('on');decide();
 }
@@ -3119,7 +3130,7 @@ function startGauntletStage(){
   b._lastScore={...b.game.score};setWeather(b.weather);drawField();setMarkers(null);
   $('#ticker').replaceChildren();const story=$('#matchupStory');if(story)story.hidden=true;
   const exit=$('#challengeExit')||document.createElement('button');
-  exit.type='button';exit.id='challengeExit';exit.className='tbtn';exit.textContent='Challenges';exit.onclick=()=>{gauntletRun=null;challengeMenu()};
+  exit.type='button';exit.id='challengeExit';exit.className='tbtn';exit.textContent='All drives';exit.title='Return to Drive Challenges';exit.onclick=()=>{gauntletRun=null;challengeMenu()};
   $('#scorebar').appendChild(exit);
   $('#modal').classList.remove('on');decide();
 }
@@ -3170,29 +3181,79 @@ function practiceField(){
     $('#practiceField').focus();
   });
 }
-function title(){
-  const m=$('#modal'),pb=save.playbook,st=save.settings;
-  const opt=(k,v,l)=>`<button class="opt ${st[k]===v?'on':''}" data-k="${k}" data-v="${v}">${l}</button>`;
-  const picker=!save.team;
-  const photos={ground:12,tempo:9,aerial:10,control:11,lakeshore:6,granite:4,sunbelt:2,prairie:3};
-  m.innerHTML=`<div class="mwrap qb-menu"><p class="big gold">${quickBattleFrame?'QUICK BATTLE':'CALL SHEET'}</p><button class="tbtn" id="practiceField">Practice Field</button> <button class="tbtn" id="driveChallenges">Drive Challenges</button><p class="statline">${picker?'CHOOSE YOUR PROGRAM':`${esc(specOf(save.team).name)} · SEASON <b>${save.world.season}</b> · WEEK <b>${save.world.week%save.world.order.length+1}</b> · RECORD <b>${pb.record.w}-${pb.record.l}</b> · PACKS <b>${pb.packsOpened}</b>`}</p>
-    ${picker?`<div class="teams">${Object.entries(W.SPECS).map(([k,p])=>`<button class="tcard" data-team="${k}" style="--uniform:${p.colors[0]};--stripe:${p.colors[1]}">
-      ${window.CallSheet.playbookUI.photograph(photos[k]??16)}<div class="tn">${esc(p.name)}</div>
-      <div class="mini">${esc(identity(p))}<br>Coach ${esc(p.coach)}</div></button>`).join('')}</div>`
-      :`<div class="box" style="text-align:left;margin:14px auto;max-width:720px"><h3>The league</h3>${standingsHTML()}<div class="mini" style="margin-top:6px">Tap a program to scout its playbook. AI programs open packs, cut cards and evolve plays every week too.</div></div>`}
-    <div class="opts" aria-label="Game pace">${opt('mode','key','Key moments')}${opt('mode','snap','Every snap')}</div>
-    <p class="mini pace-explainer"><b>Key Moments</b> lets the staff play routine snaps and brings you in for key decisions. Change pace on your turn. You still call the current play.</p>
-    <div class="opts">${opt('control','offense','Coach offense')}${opt('control','both','Coach both sides')}</div>
+function featuredDrive(){
+  return B.DRIVE_CHALLENGES.find(c=>!window.ChallengeAwards.get(c.id))||B.DRIVE_CHALLENGES[0];
+}
+function playOneDrive(){
+  if(busy||campaignSave||DYN)return;
+  enterChallengeSession();
+  startChallenge(featuredDrive().id);
+}
+function kickoffQuickBattle(event){
+  const m=$('#modal');
+  if(busy||!save.team||save.activeBattle||save.world?.offseason||!m.classList.contains('on')||!event.currentTarget.isConnected)return;
+  S.init();m.classList.remove('on');S.whistle();
+  if(!save.seenHelp)howToPlay(startGame);else startGame();
+}
+function programMenu(photos){
+  const drive=featuredDrive();
+  return `<section class="qb-feature">
+    ${window.CallSheet.playbookUI.photograph(drive.role==='off'?1:7)}
+    <div class="qb-kicker">Drive challenge · ${drive.role==='off'?'Offense':'Defense'}</div>
+    <h2>${esc(drive.name)}</h2>
+    <p class="qb-situation">${esc(drive.situation)}</p>
+    <p>${esc(drive.objective)}</p>
+    <div class="qb-actions"><button class="btn go" id="playOneDrive">Play one drive</button></div>
+  </section>
+  <div class="qb-training"><button class="tbtn" id="driveChallenges">Drive Challenges</button><button class="tbtn" id="practiceField">Practice Field</button></div>
+  <h2 class="statline">START A SEASON · CHOOSE YOUR PROGRAM</h2>
+  <div class="teams">${Object.entries(W.SPECS).map(([k,p])=>`<button class="tcard" data-team="${k}" style="--uniform:${p.colors[0]};--stripe:${p.colors[1]}">
+    ${window.CallSheet.playbookUI.photograph(photos[k]??16)}<div class="tn">${esc(p.name)}</div>
+    <div class="mini">${esc(identity(p))}<br>Coach ${esc(p.coach)}</div></button>`).join('')}</div>`;
+}
+function seasonMenu(photos){
+  const {world,settings:st,playbook:pb}=save;
+  const ready=!save.activeBattle&&!world.offseason;
+  const id=ready?oppId():save.team,spec=specOf(id);
+  const opt=(k,v,l)=>`<button class="opt ${st[k]===v?'on':''}" aria-pressed="${st[k]===v}" data-k="${k}" data-v="${v}">${l}</button>`;
+  return `<section class="qb-feature" style="--stripe:${spec.colors[1]}">
+    ${window.CallSheet.playbookUI.photograph(photos[id]??16)}
+    <div class="qb-kicker">${esc(specOf(save.team).name)} · ${pb.record.w}–${pb.record.l}</div>
+    <h2>${ready?`vs ${esc(spec.name)}`:save.activeBattle?'Pick up where you left off':'Season finale'}</h2>
+    <p class="qb-situation">Season ${world.season}${world.offseason?'':` · Week ${world.week%world.order.length+1}`}${ready&&W.isRivalry(world)?' · Rivalry game':''}</p>
+    ${ready?`<p>${esc(identity(spec))} · ${esc(WX[weatherFor()].label)}</p>
+      <div class="qb-actions"><button class="btn go" id="directKick">Kickoff</button><button class="btn" id="play">Scout &amp; play</button></div>`:
+      `<div class="qb-actions"><button class="btn go" id="play">${save.activeBattle?'RESUME GAME':world.offseason?.stage==='signing'?'SIGNING DAY':'SEASON FINALE →'}</button></div>`}
+  </section>
+  ${ready?`<section class="qb-options" aria-label="Coaching options">
+    <div class="opts" role="group" aria-label="Game pace">${opt('mode','key','Key moments')}${opt('mode','snap','Every snap')}</div>
+    <p class="mini pace-explainer">${st.mode==='key'?'Staff handle routine plays. Take over on big downs or switch to every snap.':'Call every snap on your side. Switch to Key Moments on your turn.'}</p>
+    <div class="opts" role="group" aria-label="What to coach">${opt('control','offense','Coach offense')}${opt('control','both','Coach both sides')}</div>
     ${st.mode==='key'?`<details class="headset-options"><summary>Key Moments headset</summary>${headsetInputs()}</details>`:''}
-    <div>${save.team?`<button class="btn go" id="play">${save.activeBattle?'RESUME GAME':save.world?.offseason?'SEASON FINALE →':`PLAY · vs ${esc(specOf(oppId()).name)}`}</button><button class="btn" id="rost">ROSTER</button><button class="btn" id="pbv" ${save.activeBattle?'disabled title="Finish the current game before editing"':''}>BUILD DECK</button><button class="btn" id="reset">NEW DYNASTY</button>`:''}</div>
-    ${err?`<p class="mini" role="status" style="color:var(--lose);margin-top:10px">${esc(err)}</p>`:''}
-    <p class="mini" style="margin-top:14px">${st.mode==='key'?'Staff play between the moments you coach.':'You call every snap on the side you control.'} Progress saves in this browser.</p></div>`;
-  m.classList.add('on');
+  </section>`:''}
+  <div class="qb-training"><button class="tbtn" id="rost">Roster</button><button class="tbtn" id="pbv" ${save.activeBattle?'disabled title="Finish the current game before editing"':''}>Build deck</button><span class="mini">${pb.packsOpened} packs opened</span></div>
+  <details class="qb-league"><summary>League standings &amp; scouting</summary>
+    ${standingsHTML()}<div class="mini">Select a rival to see their playbook. Teams add cards and evolve plays every week.</div>
+  </details>
+  <div class="qb-training"><button class="tbtn" id="playOneDrive">Play one drive</button><button class="tbtn" id="driveChallenges">Challenges</button><button class="tbtn" id="practiceField">Practice Field</button></div>
+  <button class="tbtn" id="reset">Start over with a new team</button>`;
+}
+function title(){
+  const m=$('#modal'),st=save.settings;
+  const photos={ground:12,tempo:9,aerial:10,control:11,lakeshore:6,granite:4,sunbelt:2,prairie:3};
+  m.innerHTML=`<div class="mwrap qb-menu">
+    <h1 class="big gold">${quickBattleFrame?'QUICK BATTLE':'CALL SHEET'}</h1>
+    ${err?`<p class="mini" role="status" style="color:var(--lose)">${esc(err)}</p>`:''}
+    ${save.team?seasonMenu(photos):programMenu(photos)}
+    <p class="mini">Progress saves in this browser.</p></div>`;
+  m.classList.add('on');m.scrollTop=0;
+  $('#playOneDrive').onclick=playOneDrive;
+  const direct=$('#directKick');if(direct)direct.onclick=kickoffQuickBattle;
   $('#practiceField').onclick=practiceField;
   $('#driveChallenges').onclick=challengeMenu;
-  m.querySelectorAll('[data-team]').forEach(el=>el.onclick=()=>{S.init();save.team=el.dataset.team;save.playbook=P.newPlaybook();save.combos=[];save.games=0;save.world=W.newWorld(save.team,`w${Date.now()%1e6}`);writeSave();S.chime();title()});
+  m.querySelectorAll('[data-team]').forEach(el=>el.onclick=()=>{S.init();save.team=el.dataset.team;save.playbook=P.newPlaybook();save.combos=[];save.games=0;save.world=W.newWorld(save.team,`w${Date.now()%1e6}`);writeSave();S.chime();title();$('#directKick')?.focus({preventScroll:true})});
   m.querySelectorAll('[data-prog]').forEach(el=>el.onclick=()=>{S.tick(6);playbookView(save.world.programs[el.dataset.prog].playbook,specOf(el.dataset.prog).name,el.dataset.prog)});
-  m.querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{st[el.dataset.k]=el.dataset.v;writeSave();S.tick(5);title()});
+  m.querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{st[el.dataset.k]=el.dataset.v;const scroll=m.scrollTop;writeSave();S.tick(5);title();m.scrollTop=scroll;m.querySelector(`[data-k="${el.dataset.k}"][data-v="${el.dataset.v}"]`)?.focus({preventScroll:true})});
   m.querySelectorAll('[data-headset]').forEach(input=>input.onchange=()=>updateHeadset(input));
   const p=$('#play');if(p)p.onclick=()=>{S.init();if(save.activeBattle){resumeBattle();return}if(save.world.offseason?.stage==='signing')signingDayScreen();else if(save.world.offseason)seasonEndScreen();else scoutingReport()};
   const ro=$('#rost');if(ro)ro.onclick=rosterView;
@@ -3224,13 +3285,13 @@ function scoutingReport(){
     <p class="statline">${esc(identity(spec))} · coordinator <b>${esc(spec.coach)}</b> · record <b>${prog.record.w}-${prog.record.l}</b> · ${pb.packsOpened} packs opened</p>
     ${W.isRivalry(save.world)?`<div class="rivalry"><div class="rivTag">RIVALRY WEEK</div>${trophyImg()}<p class="statline"><b>${esc(trophyName())}</b> · held by <b>${esc(save.world.trophy.holder==='user'?'YOU':specOf(save.world.trophy.holder).name)}</b> · win it for a 5-card rivalry pack</p></div>`:''}
     <p class="statline">FORECAST: <b>${WX[weatherFor()].icon} ${WX[weatherFor()].label}</b> · ${WX[weatherFor()].note}</p>
-    <p class="statline" style="margin-top:14px">${uniq.length?'WATCH FOR':'A STOCK PLAYBOOK. THEY HAVEN\'T BUILT ANYTHING YET.'}</p>
+    <p class="statline" style="margin-top:14px">${uniq.length?'WATCH FOR':'STANDARD PLAYBOOK · NO NEW CARDS TO SCOUT'}</p>
     <div class="pbgrid" id="watch"></div>
     <button class="btn go" id="kick">KICKOFF</button><button class="btn" id="back">BACK</button></div>`;
   const g=$('#watch');
   for(const id of uniq){const w=document.createElement('div');w.appendChild(card(id,{small:true}));g.appendChild(w);FX.anim(w,[{opacity:0,transform:'translateY(30px) scale(.8)'},{opacity:1,transform:'none'}],{duration:350,delay:120*g.children.length,easing:'cubic-bezier(.2,1.4,.4,1)'})}
   m.classList.add('on');
-  $('#kick').onclick=()=>{m.classList.remove('on');S.whistle();if(!save.seenHelp)howToPlay(startGame);else startGame()};
+  m.scrollTop=0;$('#kick').onclick=kickoffQuickBattle;
   $('#back').onclick=title;
 }
 // A card has enough reps: pick its future.
@@ -3379,6 +3440,7 @@ PT.mount($('#fx'));
 window.__slice={resumeBattle,seasonEndScreen,signingDayScreen,rosterView,howToPlay,get b(){return b},get req(){return req},get busy(){return busy},save:()=>save,go,startGame,title,evolutionScreen,leagueScreen,breakoutScreen,setWeather,scoutingReport};
 const launchMode=!DYN&&new URLSearchParams(window.location?.search||'').get('mode');
 if(challengeFrame||launchMode==='challenges')challengeMenu();
+else if(launchMode==='drive')playOneDrive();
 else if(launchMode==='practice'||(quickBattleFrame&&frameData.practice==='true'))practiceField();
 else if(DYN)dynastyStart();else title();
 })();

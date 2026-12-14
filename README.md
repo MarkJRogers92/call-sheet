@@ -8,9 +8,9 @@ optional Electron desktop builds are alphas.
 Current version: **1.1.0** (see `VERSION.txt`). `CHANGELOG.md` has the
 version-by-version record.
 
-[Play Call Sheet](https://markjrogers92.github.io/call-sheet/) · [Quick Battle](https://markjrogers92.github.io/call-sheet/battle/) · [Release results](docs/roadmap/RELEASE-EVIDENCE.md)
+[Play Call Sheet](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) · [One drive](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/battle/?mode=drive) · [Dynasty on GitHub Pages](https://markjrogers92.github.io/call-sheet/) · [Quick Battle on GitHub Pages](https://markjrogers92.github.io/call-sheet/battle/) · [Release results](docs/roadmap/RELEASE-EVIDENCE.md)
 
-For offline play, visit either link while connected and let the first download finish. If you have an earlier version open, close every Call Sheet tab and reopen the game to activate the update.
+For offline play, open Dynasty or either GitHub Pages link while connected and let the first download finish. Keep using the same site, browser and profile for a career. Each site has separate storage. If you have an earlier version open, close every Call Sheet tab and reopen the game to activate the update.
 
 ## Play locally
 
@@ -22,15 +22,18 @@ each time to continue a career.
 
 ## Your first Saturday
 
+- **Play one drive** starts with 72 seconds to go. You’re down four at the other team’s 38. Pick a play and tap Snap. A touchdown earns a helmet sticker.
+- **Quick Battle** puts you in an eight-team league. Kick off immediately or scout your opponent. In Key Moments, the staff handles routine plays. You can switch to Every Snap on your turn.
+- **New Dynasty** puts you in charge of a college program. On This Week, choose Play Caller to hand off weekly work or Total Control to handle it yourself. Head Coach splits the duties. Change any duty whenever you like.
 - **Practice Field** gives you a single snap with feedback. Watch who wins protection, whether the route opens and how the play finishes.
-- **Quick Battle** puts you in an eight-team league. Read the box and safeties, choose a play and try a tactic when you need an edge.
-- **New Dynasty** puts you in charge of a college program. Start with the decisions on This Week. You can hand routine choices to your staff, play the big downs or call every snap.
+
+If you’re unsure what to call, tap Hint to preview the coach’s pick. You can change your mind until you snap. For formations, audibles and tactics, open Full Call Sheet.
 
 Try an underused receiver in a new role, then check his actual snaps in the notebook. In Recruiting, open Needs & races to see which prospects are slipping away. In Deck Room, pick a formation, practice a play or build an upgrade. Open Program to manage campus construction, negotiate a contract or revisit your trophies.
 
 For a different start, choose a challenge or customize the league in New Dynasty. Ironman is optional. It follows a single local timeline and requires confirmation before replacement. Standard careers keep their own slots. The desktop and browser versions use separate storage.
 
-See the [milestone tracker](docs/roadmap/CODEX-PROGRESS.md) for the rollout, tests and known limitations.
+See the [1.1 tracker](docs/roadmap/CALL-SHEET-1.1.md) for this release and the [1.0 tracker](docs/roadmap/CODEX-PROGRESS.md) for the original roadmap.
 
 ## Source layout
 
