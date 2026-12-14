@@ -4,7 +4,7 @@ Branch `work/dynasty-v1` · source verified at `f5f0a0b` (0.46.0) · last public
 
 ## Now
 
-V47 playable checkpoint `efdee0a` passed release verification. A follow-up strengthens mixed-era game, box score and notebook behavior. V48 offers, scouting and pipelines are in progress. Continue the paired matrix, then V49. No publishing.
+V47 review checkpoint `cf39bd2` and V48 integrated. Verify the V48 committed build, then integrate the league and its optional weekly show. Baseline simulations continue. No publication.
 
 ## Milestones
 
@@ -15,10 +15,10 @@ V47 playable checkpoint `efdee0a` passed release verification. A follow-up stren
 - [x] V47.4 Integrated playtest, review and regression checks
 
 ### V48 · Recruiting
-- [ ] V48.1 Evolving territories, rival responses, flips and counterpitches
-- [ ] V48.2 Younger prospects, dated scouting and enrollment
-- [ ] V48.3 Shared NIL ledger, rival budgets, policies and recruiting styles
-- [ ] V48.4 Skippable signing day, class recap, review and tests
+- [x] V48.1 Evolving territories, rival responses, flips and counterpitches
+- [x] V48.2 Younger prospects, dated scouting and enrollment
+- [x] V48.3 Shared NIL ledger, rival budgets, policies and recruiting styles
+- [x] V48.4 Skippable signing day, class recap, review and tests
 
 ### V49 · League
 - [ ] V49.1 Power movement and realignment history
@@ -64,3 +64,6 @@ V47 playable checkpoint `efdee0a` passed release verification. A follow-up stren
 
 - V47 follow-up · 54 player and relationship checks passed. Independent review raised five issues. Mixed-era games keep pregame starters, absent snap counts remain unknown, limited plans excuse lost opportunity, repeated empty routes cannot build a friendship and the pin list hydrates missing archived careers. The eight story tests and nine attribution checks passed including two targeted reruns. Deferred archive rendering still needs a browser spot-check during storage verification.
 - V1 measurement · Excluded early seed 7 and 19 reports from title concentration. Their first draft read the oldest history row repeatedly. Match the champion by season and rerun both. This affects the measurement script only.
+
+- V48 · Recruiting → choose a prospect → NIL terms. Hold 1–5 units, change the amount or release it, and discuss eight first-year appearances or another role. The staff control is explicit. The portal approach saves half the budget and seeks three fits during delegated rebuilding. Regional outcomes can earn up to four points before enrollment. Three junior reports use a separate seeded stream and public grades. Signing outcomes are fixed before reveal.
+- V48 · 103 NIL, staff and rising-class checks passed. Six integration cases include the original pin and projection, a rival loss and flip, duplicate pressure, class caps, skip parity and a legacy transfer offer. Five targeted portal, pitch and pin tests passed. Browser checks passed on phone for negotiations, role, reload and refund, and on phone and desktop for scouting tools. First prospect moved from y=608 to y=578 at 390×844. The review fixed legacy portal refunds and simultaneous recruiter departures. Original saved deals remain honored. A NIL priority label alone adds no money or pitch advantage.

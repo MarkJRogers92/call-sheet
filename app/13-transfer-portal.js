@@ -7,6 +7,11 @@ function portalCandidateId(entry){return `portal-${entry.enteredSeason??universe
 function ensurePortalEntry(entry){
  if(!entry||!entry.p)return entry;
  entry.candidateId??=portalCandidateId(entry);
+ // Before offer receipts existed, the payer on the deal was the only marker.
+ // A home-school retention deal is not a portal offer and must not be refunded.
+ const oldDeal=entry.p.nilDeal;
+ if(entry.nilOfferSchoolId==null&&oldDeal?.year===universe.year&&oldDeal.schoolId!=null&&entry.fromSchoolId!=null&&String(oldDeal.schoolId)!==String(entry.fromSchoolId))
+  entry.nilOfferSchoolId=oldDeal.schoolId;
  entry.finalists??=[];entry.interest??={};entry.exposure??=0;entry.decision??=null;
  entry.promiseOffer??=null;entry.placed??=false;
  return entry;
@@ -121,16 +126,24 @@ function offerPortalNil(candidateId){
  // signNilDeal owns the budget rule, so the portal can never overspend it.
  const res=signNilDeal(u,entry.p,false);
  if(!res.ok)return res.reason;
+ entry.nilOfferSchoolId=u.id;
  if(!entry.finalists.includes(u.id)&&portalFit(entry,u))entry.finalists.push(u.id);
  portalSetInterest(entry,u.id,(entry.interest[u.id]??0)+PORTAL_NIL_INTEREST);
  portalLog(`Offered ${entry.p.name} a ${res.cost}-unit NIL deal.`);
  return null;
 }
+function refundLostPortalOffer(entry,dest){
+ const id=entry.nilOfferSchoolId;
+ if(id==null||id===dest?.id)return;
+ const payer=teamById(id);
+ if(payer&&nilDealActive(entry.p,payer))cancelNilDeal(payer,entry.p);
+ delete entry.nilOfferSchoolId;
+}
 function withdrawPortalNil(candidateId){
  const entry=portalEntry(candidateId),blocked=portalRequireOpen(entry);
  if(blocked)return blocked;
  const u=portalUserTeam();if(!u)return 'No program selected.';
- const res=cancelNilDeal(u,entry.p);
+ const res=cancelNilDeal(u,entry.p);if(res.ok)delete entry.nilOfferSchoolId;
  if(!res.ok)return res.reason;
  portalSetInterest(entry,u.id,(entry.interest[u.id]??0)-PORTAL_NIL_INTEREST);
  return null;
@@ -273,6 +286,7 @@ function placeTransfer(entry,forced=null){
  const match=forced&&forced.id!==from.id?{t:forced,...transferFit(p,forced,from,reason)}:chooseTransferDestination(p,from,reason);
  if(!match)return null;
  const dest=match.t;
+ refundLostPortalOffer(entry,dest);
  releasePlayerPromises(p,from,'Player left through the transfer portal; remaining obligation released.');
  const history={season:universe.year,fromSchoolId:from.id,toSchoolId:dest.id,fromSchool:from.name,toSchool:dest.name,reason,priorRelationship:match.relationship,coachId:match.coachId,recruiterCoachId:p.recruitingMemory?.recruiterCoachId||null,wasStarter:entry.wasStarter||false};
  delete p.storyForm;delete p.competition;delete p.trial;delete p.timing;delete p.mentor;delete p.friend;delete p.friends;

@@ -1,5 +1,9 @@
 # Latest session work
 
+## v0.48.0 · Signing Day
+
+Open Recruiting, pick a player and select NIL terms. Staff can focus on national stars, upside, regional ties or a portal rebuild. Delegation keeps a reserve for player support. Junior film and the signing-day class recap use public projections. Compatible saves start with no offers and coach-only spending. See [the progress tracker](../docs/roadmap/CODEX-PROGRESS.md) for validation and remaining work.
+
 ## v0.47.0 · An opening in the slot
 
 A one-week slot change restores the previous order unless the coach edited it. Pair timing follows stable player IDs. Upgrade fields are optional. The card recorder reads dressed personnel and rolls back the trial with the game. See [the progress tracker](../docs/roadmap/CODEX-PROGRESS.md) for validation and remaining work.

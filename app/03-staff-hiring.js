@@ -344,7 +344,10 @@ function recruitSchemePriority(t,r){return clamp((recruitSchemeFit(t,r)-60)*.3,-
 // The simulation and profile use the same ordered contributions. Keep this order stable:
 // changing floating-point addition order can change seeded recruiting outcomes.
 function recruitPitchBreakdown(t,r){
- const items=[['Program prestige',t.prestige*.42],['NIL resources',t.nil*.16],['Development',t.development*.15],['Academics',t.academics*.06],['Facilities',t.facilities*.07],['Recruiting staff',t.staff.RC.recruiting*.10],['Head coach',t.staff.HC.recruiting*.05],['Season record',(t.w-t.l)*.7],['Pipeline',pipelineStrength(t,r.homeRegion)*.10],['Distance',distancePitch(t,r)],['Coach relationship',recruitCoachRelationshipBoost(t,r)],['NIL deal',nilDealActive(r,t)?nilDealActive(r,t).amount*3:0]];
+ const items=[['Program prestige',t.prestige*.42],['NIL resources',t.nil*.16],['Development',t.development*.15],['Academics',t.academics*.06],['Facilities',t.facilities*.07],['Recruiting staff',t.staff.RC.recruiting*.10],['Head coach',t.staff.HC.recruiting*.05],['Season record',(t.w-t.l)*.7],['Pipeline',pipelineStrength(t,r.homeRegion)*.10],['Distance',distancePitch(t,r)],['Coach relationship',recruitCoachRelationshipBoost(t,r)],['NIL deal',(nilDealActive(r,t)?.amount||currentBid(r,t)?.amount||0)*3]];
+ const move=recruitDeparture(r,t.id);
+ if(move?.season===universe.year&&move.fromSchoolId===t.id)
+  items.push(['Recruiter departure',-clamp(Math.round(move.strength/12),1,5)]);
  let priority=0;
  switch(r.priority){
   case'Prestige':priority=t.prestige*.22;break;

@@ -364,7 +364,11 @@ function adminHubItems(t){
 // The point is that it is finite: holding the disgruntled starter and signing the blue-chip are the
 // same pool of money, so the allocation is the decision.
 function nilBudgetFor(t){return t?clamp(Math.round(((t.nil??60)*.7+(t.resources??60)*.3)/8),3,14):0}
-function nilRemaining(t){return Math.max(0,nilBudgetFor(t)-(t?.nilSpent||0))}
+// Signed and reserved deals share one seasonal pool. Reservations matter for recruiting, where
+// a school needs to make a credible offer before the prospect signs. Legacy nilSpent stays the
+// source for already signed deals in older saves.
+function nilReserved(t){return Math.max(0,Number(t?.nilReserved)||0)}
+function nilRemaining(t){return Math.max(0,nilBudgetFor(t)-(t?.nilSpent||0)-nilReserved(t))}
 function nilDealCost(x,isRecruit){return isRecruit?clamp((x.stars||2)-1,1,4):clamp(Math.round(((x.perceived||60)-50)/10),1,5)}
 function nilDealActive(x,t){const d=x?.nilDeal;if(!d||d.year!==universe.year)return null;return (!t||d.schoolId==null||d.schoolId===t.id)?d:null}
 // Retention pressure is the whole point of a player deal: it pushes back on everything transferRisk sums.
@@ -373,6 +377,7 @@ function signNilDeal(t,x,isRecruit){
  if(!t||!x)return {ok:false,reason:'No target.'};
  ensureNilState(t);
  if(nilDealActive(x,t))return {ok:false,reason:'A deal is already in place this year.'};
+ if(isRecruit&&x.nilOffers?.[t.id]?.year===universe.year&&x.nilOffers[t.id].status==='reserved')return{ok:false,reason:'A NIL offer is already reserved for this recruit.'};
  const cost=nilDealCost(x,isRecruit);
  if(cost>nilRemaining(t))return {ok:false,reason:`Not enough NIL left — ${nilRemaining(t)} of ${nilBudgetFor(t)} available, this costs ${cost}.`};
  x.nilDeal={amount:cost,year:universe.year,schoolId:t.id};
@@ -384,15 +389,38 @@ function signNilDeal(t,x,isRecruit){
   summary:`${x.name} signed a ${cost}-unit NIL deal with ${t.name}.`,metadata:{amount:cost,isRecruit:!!isRecruit}});
  return {ok:true,cost};
 }
+function reserveRecruitNil(t,r,amount){
+ if(!t||!r||!Number.isInteger(amount)||amount<1||amount>5)return{ok:false,reason:'Choose a NIL offer from 1 to 5 units.'};
+ if(r.committed)return{ok:false,reason:'NIL offers close when a recruit commits.'};
+ if((t===selected()&&r.funnel?.cut)||recruitBlocked(t,r)||!canTakeCommit(t.name))return{ok:false,reason:'No scholarship available for this offer.'};
+ if(nilDealActive(r,t))return{ok:false,reason:'A deal is already signed this year.'};
+ ensureNilState(t);r.nilOffers??={};const prior=r.nilOffers[t.id];
+ if(prior?.year===universe.year&&prior.status==='reserved')return{ok:false,reason:'A NIL offer is already reserved.'};
+ if(amount>nilRemaining(t))return{ok:false,reason:`Not enough NIL left — ${nilRemaining(t)} of ${nilBudgetFor(t)} available.`};
+ r.nilOffers[t.id]={year:universe.year,schoolId:t.id,amount,status:'reserved'};
+ t.nilReserved=nilReserved(t)+amount;
+ return{ok:true,amount,status:r.nilOffers[t.id].status,remaining:nilRemaining(t)};
+}
+function settleRecruitNil(r,t){
+ const offer=r?.nilOffers?.[t?.id];if(!offer||offer.year!==universe.year||offer.status!=='reserved'||r.committed!==t.name)return{ok:false,reason:'No current reserved offer to settle.'};
+ const amount=Math.max(0,Number(offer.amount)||0);t.nilReserved=Math.max(0,nilReserved(t)-amount);t.nilSpent=(t.nilSpent||0)+amount;offer.status='signed';r.nilDeal={amount,year:universe.year,schoolId:t.id};
+ universe.nextEventId??=1;universe.events??=[];const order=universe.nextEventId++;
+ universe.events.push({id:`EVT_${order}`,season:universe.year,week:universe.week,timestampOrder:order,type:'NIL_DEAL',importance:44,schoolIds:[t.id],playerIds:[],coachIds:[],recruitIds:[r.id],gameIds:[],summary:`${r.name} signed a ${amount}-unit NIL deal with ${t.name}.`,metadata:{amount,isRecruit:true}});
+ return{ok:true,amount};
+}
+function releaseRecruitNil(r,t){
+ const offer=r?.nilOffers?.[t?.id];if(!offer||offer.year!==universe.year||offer.status!=='reserved')return{ok:false,reason:'No reserved offer to release.'};
+ t.nilReserved=Math.max(0,nilReserved(t)-offer.amount);offer.status='released';return{ok:true,amount:offer.amount,status:'released'};
+}
 // Reversible while it is still the season it was signed in, so a misallocation is not permanent.
 function cancelNilDeal(t,x){
  const d=nilDealActive(x,t);if(!d)return {ok:false,reason:'No active deal.'};
  t.nilSpent=Math.max(0,(t.nilSpent||0)-d.amount);x.nilDeal=null;
  return {ok:true,refund:d.amount};
 }
-function ensureNilState(t){if(!t)return null;t.nilSpent??=0;return t}
+function ensureNilState(t){if(!t)return null;t.nilSpent??=0;if(!Number.isFinite(t.nilReserved)){t.nilReserved=(universe.recruits||[]).reduce((sum,r)=>{const o=r?.nilOffers?.[t.id];return sum+(o?.year===universe.year&&o.status==='reserved'?Math.max(0,Number(o.amount)||0):0)},0)}return t}
 function resetNilSeason(){
- for(const t of universe.teams){t.nilSpent=0;for(const p of t.roster)if(p.nilDeal&&p.nilDeal.year<universe.year)p.nilDeal=null}
+ for(const t of universe.teams){t.nilSpent=0;t.nilReserved=0;for(const p of t.roster)if(p.nilDeal&&p.nilDeal.year<universe.year)p.nilDeal=null}
  for(const r of universe.recruits||[])if(r.nilDeal&&r.nilDeal.year<universe.year)r.nilDeal=null;
 }
 function nilSummaryText(t){return `${nilRemaining(t)} of ${nilBudgetFor(t)} available`}
@@ -409,8 +437,8 @@ function toggleNilPlayer(id){
 }
 function toggleNilRecruit(id){
  const t=selected(),r=universe.recruits.find(x=>x.id===id);if(!r)return;
- const res=nilDealActive(r,t)?cancelNilDeal(t,r):signNilDeal(t,r,true);
- setStatus(res.ok?(res.refund!=null?`Pulled the NIL offer to ${r.name} — ${res.refund} back. ${nilSummaryText(t)}.`:`${r.name} offered ${res.cost} in NIL. ${nilSummaryText(t)}.`):res.reason);
+ const res=r.nilOffers?.[t.id]?.status==='reserved'?releaseRecruitNil(r,t):reserveRecruitNil(t,r,nilDealCost(r,true));
+ setStatus(res.ok?(res.status==='released'?`Released ${r.name}'s NIL offer (${res.amount} units). ${nilSummaryText(t)}.`:`Reserved ${res.amount} NIL units for ${r.name}. ${nilSummaryText(t)}.`):res.reason);
  renderRecruiting();
 }
 // The career arc. v0.9.21 gave the hot seat an ending and nowhere to go; a dynasty that can only

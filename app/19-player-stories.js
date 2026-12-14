@@ -175,6 +175,7 @@ function recordPositionRoom(t,game,lines){
 }
 function playerStoryHTML(p,t){
   const h=gameEscape,lines=[],moments=Array.isArray(p.moments)?p.moments:[];
+  if(juniorRead(p.recruitingMemory))lines.push('Junior film · '+juniorRead(p.recruitingMemory));
   const onTeam=id=>t?.roster?.some(x=>x.id===id);
   if(p.trial&&t?.id===p.trial.teamId)lines.push(p.trial.choice==='trial'?'This week · promised 12 snaps':p.trial.rotate?'Staff trial in the slot':'No change to the rotation');
   if(p.storyForm?.season===universe.year&&p.storyForm.edge)lines.push(p.storyForm.edge>0?'In form · +1 on money downs':'Slump · −1 on money downs');

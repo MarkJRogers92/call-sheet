@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.48.0 — Signing Day
+
+- Set the staff’s recruiting focus and decide who can reserve NIL. Renegotiate from a prospect’s dossier and see how a rival responds. A shared pool pays for recruiting, retention and transfers.
+- Follow three dated junior reports through enrollment. Pipeline gains reward playing time, graduating contributors and a continuing staff. Watch contested commitments or skip to the recap.
+
 ## v0.47.0 — An opening in the slot
 
 - In Week 2, decide whether a reserve receiver has earned 12 snaps. Trust follows the actual rotation. See snaps, targets and your quarterback’s timing in the player file and pin the player for later.

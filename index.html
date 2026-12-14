@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta name="call-sheet-build" content="d8b129f45eb5"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="assets/call-sheet-icon-192.png"><link rel="apple-touch-icon" href="assets/call-sheet-icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a1212"><title>Call Sheet v0.47.0</title><style>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a1212"><title>Call Sheet v0.48.0</title><style>
 :root{
   --bg:#0e1116;--panel:#151a22;--panel2:#1b2230;--line:#2a3444;--text:#edf1f7;--muted:#96a3b7;
   --accent:#d6e2ff;--accent2:#8fb1ff;--good:#77d6a3;--warn:#f3ca78;--bad:#ef8f92;
@@ -1031,6 +1031,7 @@ tr[hidden]{display:none!important}
 #recruiting.rw-mode>#raStrip{display:none}
 #raStrip:empty{display:none}
 .ra-staff{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+.ra-policy{display:flex;align-items:center;gap:6px;font-size:.82rem;color:#d4dde4}.ra-policy select{max-width:190px;min-height:38px;background:#182532;color:#f4ead2;border:1px solid #6d603e;border-radius:7px;padding:.35rem .55rem}
 .ra-nav .ra-staff{margin-left:0}
 .ra-auto{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;cursor:pointer}
 .ra-auto input{margin:0;accent-color:var(--accent)}
@@ -1080,6 +1081,28 @@ tr[hidden]{display:none!important}
 .ra-followup-choices{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(152px,100%),1fr))}
 .ra-followup-choices button{min-height:48px;padding:8px 10px;text-align:start;white-space:normal;font-size:.82rem}
 .ra-followup-choices button small{color:inherit;margin-top:2px;letter-spacing:normal;text-transform:none}
+.recruit-nil-offer{display:grid;gap:.5rem;padding:.8rem;margin:.75rem 0;border:1px solid #80672f;border-radius:10px;background:linear-gradient(120deg,#172432,#202a32);color:#f2ead8}.recruit-nil-offer>span{color:#d6b764;font-size:.86rem}.recruit-nil-offer p{margin:0;color:#b8c2c9;font-size:.82rem}.recruit-nil-offer>div{display:flex;flex-wrap:wrap;gap:.4rem}.recruit-nil-offer button{min-height:40px}
+.recruit-nil-offer .bid-choices {display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1}
+.recruit-nil-offer .bid-choices button {min-width:44px;min-height:44px;flex:1 0 auto}
+.recruit-nil-offer .bid-choices [aria-pressed=true] {background:var(--gold,#e3bc71);color:#0e1826;opacity:1}
+.recruit-nil-offer small,.recruit-nil-offer p {grid-column:1/-1;line-height:1.45}
+.ra-policy {display:grid;gap:4px;min-width:0;max-width:100%;font-size:.84rem}
+.ra-policy select {min-width:0;max-width:100%;min-height:44px}
+/* Keep the first prospects visible while the full board guide is folded. */
+@media(max-width:700px) {
+ html.bi-brand #app #recruiting>.section-head.has-art {
+   display:grid!important;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;gap:6px;padding:8px 10px;margin:0 0 6px;
+ }
+ html.bi-brand #app #recruiting>.section-head h2 {font-size:clamp(18px,5.7vw,24px);line-height:1.05}
+ html.bi-brand #app #recruiting>.section-head #autoTarget {font-size:14px;padding:6px 10px}
+ html.bi-brand #app #recruiting>.section-head .bi-legend:not([open])>summary {
+   display:flex;justify-content:center;gap:0;width:44px;min-height:44px;font-size:0;letter-spacing:0;
+ }
+ html.bi-brand #app #recruiting>.section-head .bi-legend>summary::before {width:22px;height:22px;font-size:15px}
+ html.bi-brand #app #recruiting>.section-head .bi-legend[open] {grid-column:1/-1}
+}
+.recruit-nil-offer label {display:grid;gap:4px;padding-top:10px;border-top:1px solid #41505f}
+.recruit-nil-offer select {width:100%;min-width:0;min-height:44px}
 
 .portal-desk{display:grid;gap:10px;margin:12px 0}
 .portal-desk .section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
@@ -4774,7 +4797,7 @@ article.cs-face .cs-face-type{letter-spacing:.05em;text-transform:uppercase;font
       </section>
     </div>
 
-    <footer class="title-footer"><span id="titleStatus" role="status">Checking save slots…</span><b data-title-version>v0.47.0</b></footer>
+    <footer class="title-footer"><span id="titleStatus" role="status">Checking save slots…</span><b data-title-version>v0.48.0</b></footer>
   </div>
 </section>
 
@@ -4801,7 +4824,7 @@ article.cs-face .cs-face-type{letter-spacing:.05em;text-transform:uppercase;font
   <header class="topbar">
     <div>
       <div class="eyebrow">COLLEGE FOOTBALL UNIVERSE</div>
-      <h1>Dynasty Lab <span data-app-version>v0.47.0</span></h1>
+      <h1>Dynasty Lab <span data-app-version>v0.48.0</span></h1>
     </div>
     <div class="header-actions">
       <select id="userTeam" aria-label="Controlled program"></select>
@@ -15798,7 +15821,7 @@ var esc=(typeof globalThis!=='undefined'&&globalThis.DynastyEscape)||function(x)
 'use strict';
 const EMBEDDED_SCHOOLS=globalThis.DynastySchools;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APP_VERSION='0.47.0';
+const APP_VERSION='0.48.0';
 const POS=['QB','RB','WR','TE','OT','OG','C','EDGE','DT','LB','CB','S','K','P'];
 const POS_COUNTS={QB:4,RB:5,WR:10,TE:5,OT:7,OG:6,C:3,EDGE:7,DT:7,LB:8,CB:8,S:7,K:2,P:2};
 const FIRST=['Marcus','Darius','Eli','Jordan','Devin','Trevor','Mason','Jamal','Evan','Aaron','Tyler','Carter','Malik','Isaiah','Noah','Caleb','Andre','Micah','Dante','Logan','Xavier','Bryce','Miles','Cole','Jaylen','Cam','Roman','Nico','Zion','Trey','Dominic','Rashad','Gavin','Khalil','Luke','Jalen','Emmett','Malachi','Aiden','Alex','Amari','Andrew','Anthony','Antonio','Armani','Ashton','Austin','Avery','Bennett','Blake','Brady','Brandon','Brayden','Brennan','Brock','Bryson','Cade','Caden','Calvin','Cameron','Carson','Cedric','Chase','Christian','Cody','Colby','Collin','Connor','Corey','Damian','Damon','Daniel','Davion','Dawson','Deandre','Demarcus','Derek','Desmond','Dillon','Drew','Dylan','Elijah','Ethan','Ezra','Garrett','Grady','Graham','Grant','Hayden','Hunter','Ian','Isaac','Jabari','Jace','Jackson','Jacob','Jaden','Jake','Jamar','Jameson','Jared','Jarrett','Javon','Jaxon','Jay','Jermaine','Jesse','Joel','Jonah','Josiah','Julian','Justin','Kaden','Kai','Kamari','Keegan','Keenan','Kendall','Kendrick','Kevin','Kobe','Kyle','Kyler','Lamar','Landon','Lane','Lawrence','Leon','Levi','Lincoln','Lucas','Marco','Mario','Mateo','Matthew','Maurice','Max','Myles','Nate','Nathan','Nolan','Omar','Owen','Parker','Patrick','Preston','Quentin','Quincy','Reggie','Riley','Ryan','Sam','Sean','Seth','Shane','Silas','Solomon','Spencer','Sterling','Terrell','Theo','Tobias','Travis','Tristan','Troy','Tucker','Tyrese','Victor','Wade','Walker','Wes','Wyatt','Zach','Zane','Andres','Diego','Rafael','Tevita','Sione','Manu','Keoni','Kenji','Darnell'];
@@ -16160,7 +16183,7 @@ function setRecruitPromise(r,label,t=selected()){
  r.promise=label;
  r.promiseOffer=label==='None'?null:{type:PROMISE_TYPES[label],schoolId:t.id,coachId:t.staff.RC.id,coachName:t.staff.RC.name,seasonMade:universe.year,madeWeek:universe.week,targetPosition:r.pos,expectedGames:8,expectedFocus:'Technique'};
 }
-function recruitPromiseBoost(r,t){const q=r.promiseOffer;return q?.schoolId===t.id?(r.priority===r.promise?8:4):0}
+function recruitPromiseBoost(r,t){const q=r.promiseOffer;if(q?.type==='NIL_PRIORITY')return 0;return q?.schoolId===t.id?(r.priority===r.promise?8:4):0}
 function signPlayerPromise(p,r,t){
  p.promises=[];p.currentSchoolId=t.id;p.staffTrust=70;
  const offer=r.signedPromise;if(!offer||offer.schoolId!==t.id){p.promise=null;return}
@@ -16232,7 +16255,7 @@ function applyCoachRelationshipChange(c,from,to=null,reason='Coach departure'){
  promiseState();if(!c||!from)return{recruitsAffected:0,playersAffected:0,strongestRelationship:0};
  const key=`${c.id}|${universe.year}|${from.id}|${to?.id??'none'}`,existing=(universe.events||[]).find(e=>e.type==='COACH_RELATIONSHIP_FALLOUT'&&e.metadata?.key===key);if(existing)return existing.metadata;
  let recruitsAffected=0,playersAffected=0,strongestRelationship=0,maxPressure=0;
- for(const r of universe.recruits||[]){ensureRecruitRelationships(r);if(r.committed&&r.committed!==from.name)continue;const primary=r.primaryRecruiterCoachId===c.id;let rel=coachRelationshipValue(r,c.id,0);if(primary)rel=Math.max(rel,50);if(!primary&&rel<55)continue;const strength=clamp(Math.round(Math.max(0,rel-20)*coachRelationshipPortability(c,r)),0,70);if(!strength)continue;strongestRelationship=Math.max(strongestRelationship,rel);maxPressure=Math.max(maxPressure,strength);if(to){r.coachMovePressure??={};r.coachMovePressure[to.id]=Math.max(r.coachMovePressure[to.id]||0,strength)}if(r.committed===from.name)r.coachDeparturePressure={coachId:c.id,coachName:c.name,fromSchoolId:from.id,fromSchoolName:from.name,toSchoolId:to?.id??null,toSchoolName:to?.name??null,season:universe.year,strength,reason};recruitsAffected++}
+ for(const r of universe.recruits||[]){ensureRecruitRelationships(r);if(r.committed&&r.committed!==from.name)continue;const primary=r.primaryRecruiterCoachId===c.id;let rel=coachRelationshipValue(r,c.id,0);if(primary)rel=Math.max(rel,50);if(!primary&&rel<55)continue;const strength=clamp(Math.round(Math.max(0,rel-20)*coachRelationshipPortability(c,r)),0,70);if(!strength)continue;strongestRelationship=Math.max(strongestRelationship,rel);maxPressure=Math.max(maxPressure,strength);if(to){r.coachMovePressure??={};r.coachMovePressure[to.id]=Math.max(r.coachMovePressure[to.id]||0,strength)}noteRecruitDeparture(r,{coachId:c.id,coachName:c.name,fromSchoolId:from.id,fromSchoolName:from.name,toSchoolId:to?.id??null,toSchoolName:to?.name??null,season:universe.year,strength,reason});recruitsAffected++}
  for(const p of from.roster||[]){p.coachRelationships??={};const primary=p.primaryRecruiterCoachId===c.id||p.recruitingMemory?.recruiterCoachId===c.id;let rel=coachRelationshipValue(p,c.id,0);if(primary)rel=Math.max(rel,p.recruitingMemory?.relationship||50);if(!primary&&rel<50)continue;const strength=clamp(Math.round(Math.max(0,rel-20)*coachRelationshipPortability(c,p)),0,70);if(!strength)continue;strongestRelationship=Math.max(strongestRelationship,rel);maxPressure=Math.max(maxPressure,strength);if(!p.coachDeparturePressure||strength>=(p.coachDeparturePressure.strength||0))p.coachDeparturePressure={coachId:c.id,coachName:c.name,fromSchoolId:from.id,fromSchoolName:from.name,toSchoolId:to?.id??null,toSchoolName:to?.name??null,season:universe.year,strength,reason};playersAffected++}
  const order=universe.nextEventId++,metadata={key,coachId:c.id,coachName:c.name,fromSchoolId:from.id,fromSchoolName:from.name,toSchoolId:to?.id??null,toSchoolName:to?.name??null,recruitsAffected,playersAffected,strongestRelationship,maxPressure,reason};
  universe.events.push({id:`EVT_${order}`,season:universe.year,week:universe.week,timestampOrder:order,type:'COACH_RELATIONSHIP_FALLOUT',importance:Math.min(80,45+recruitsAffected*2+playersAffected),schoolIds:[...new Set([from.id,to?.id].filter(x=>x!=null))],playerIds:[],coachIds:[c.id],recruitIds:[],gameIds:[],summary:`${c.name} relationship fallout after leaving ${from.name}${to?` for ${to.name}`:''}.`,metadata});return metadata
@@ -16611,7 +16634,10 @@ function recruitSchemePriority(t,r){return clamp((recruitSchemeFit(t,r)-60)*.3,-
 // The simulation and profile use the same ordered contributions. Keep this order stable:
 // changing floating-point addition order can change seeded recruiting outcomes.
 function recruitPitchBreakdown(t,r){
- const items=[['Program prestige',t.prestige*.42],['NIL resources',t.nil*.16],['Development',t.development*.15],['Academics',t.academics*.06],['Facilities',t.facilities*.07],['Recruiting staff',t.staff.RC.recruiting*.10],['Head coach',t.staff.HC.recruiting*.05],['Season record',(t.w-t.l)*.7],['Pipeline',pipelineStrength(t,r.homeRegion)*.10],['Distance',distancePitch(t,r)],['Coach relationship',recruitCoachRelationshipBoost(t,r)],['NIL deal',nilDealActive(r,t)?nilDealActive(r,t).amount*3:0]];
+ const items=[['Program prestige',t.prestige*.42],['NIL resources',t.nil*.16],['Development',t.development*.15],['Academics',t.academics*.06],['Facilities',t.facilities*.07],['Recruiting staff',t.staff.RC.recruiting*.10],['Head coach',t.staff.HC.recruiting*.05],['Season record',(t.w-t.l)*.7],['Pipeline',pipelineStrength(t,r.homeRegion)*.10],['Distance',distancePitch(t,r)],['Coach relationship',recruitCoachRelationshipBoost(t,r)],['NIL deal',(nilDealActive(r,t)?.amount||currentBid(r,t)?.amount||0)*3]];
+ const move=recruitDeparture(r,t.id);
+ if(move?.season===universe.year&&move.fromSchoolId===t.id)
+  items.push(['Recruiter departure',-clamp(Math.round(move.strength/12),1,5)]);
  let priority=0;
  switch(r.priority){
   case'Prestige':priority=t.prestige*.22;break;
@@ -17950,7 +17976,11 @@ function adminHubItems(t){
 // The point is that it is finite: holding the disgruntled starter and signing the blue-chip are the
 // same pool of money, so the allocation is the decision.
 function nilBudgetFor(t){return t?clamp(Math.round(((t.nil??60)*.7+(t.resources??60)*.3)/8),3,14):0}
-function nilRemaining(t){return Math.max(0,nilBudgetFor(t)-(t?.nilSpent||0))}
+// Signed and reserved deals share one seasonal pool. Reservations matter for recruiting, where
+// a school needs to make a credible offer before the prospect signs. Legacy nilSpent stays the
+// source for already signed deals in older saves.
+function nilReserved(t){return Math.max(0,Number(t?.nilReserved)||0)}
+function nilRemaining(t){return Math.max(0,nilBudgetFor(t)-(t?.nilSpent||0)-nilReserved(t))}
 function nilDealCost(x,isRecruit){return isRecruit?clamp((x.stars||2)-1,1,4):clamp(Math.round(((x.perceived||60)-50)/10),1,5)}
 function nilDealActive(x,t){const d=x?.nilDeal;if(!d||d.year!==universe.year)return null;return (!t||d.schoolId==null||d.schoolId===t.id)?d:null}
 // Retention pressure is the whole point of a player deal: it pushes back on everything transferRisk sums.
@@ -17959,6 +17989,7 @@ function signNilDeal(t,x,isRecruit){
  if(!t||!x)return {ok:false,reason:'No target.'};
  ensureNilState(t);
  if(nilDealActive(x,t))return {ok:false,reason:'A deal is already in place this year.'};
+ if(isRecruit&&x.nilOffers?.[t.id]?.year===universe.year&&x.nilOffers[t.id].status==='reserved')return{ok:false,reason:'A NIL offer is already reserved for this recruit.'};
  const cost=nilDealCost(x,isRecruit);
  if(cost>nilRemaining(t))return {ok:false,reason:`Not enough NIL left — ${nilRemaining(t)} of ${nilBudgetFor(t)} available, this costs ${cost}.`};
  x.nilDeal={amount:cost,year:universe.year,schoolId:t.id};
@@ -17970,15 +18001,38 @@ function signNilDeal(t,x,isRecruit){
   summary:`${x.name} signed a ${cost}-unit NIL deal with ${t.name}.`,metadata:{amount:cost,isRecruit:!!isRecruit}});
  return {ok:true,cost};
 }
+function reserveRecruitNil(t,r,amount){
+ if(!t||!r||!Number.isInteger(amount)||amount<1||amount>5)return{ok:false,reason:'Choose a NIL offer from 1 to 5 units.'};
+ if(r.committed)return{ok:false,reason:'NIL offers close when a recruit commits.'};
+ if((t===selected()&&r.funnel?.cut)||recruitBlocked(t,r)||!canTakeCommit(t.name))return{ok:false,reason:'No scholarship available for this offer.'};
+ if(nilDealActive(r,t))return{ok:false,reason:'A deal is already signed this year.'};
+ ensureNilState(t);r.nilOffers??={};const prior=r.nilOffers[t.id];
+ if(prior?.year===universe.year&&prior.status==='reserved')return{ok:false,reason:'A NIL offer is already reserved.'};
+ if(amount>nilRemaining(t))return{ok:false,reason:`Not enough NIL left — ${nilRemaining(t)} of ${nilBudgetFor(t)} available.`};
+ r.nilOffers[t.id]={year:universe.year,schoolId:t.id,amount,status:'reserved'};
+ t.nilReserved=nilReserved(t)+amount;
+ return{ok:true,amount,status:r.nilOffers[t.id].status,remaining:nilRemaining(t)};
+}
+function settleRecruitNil(r,t){
+ const offer=r?.nilOffers?.[t?.id];if(!offer||offer.year!==universe.year||offer.status!=='reserved'||r.committed!==t.name)return{ok:false,reason:'No current reserved offer to settle.'};
+ const amount=Math.max(0,Number(offer.amount)||0);t.nilReserved=Math.max(0,nilReserved(t)-amount);t.nilSpent=(t.nilSpent||0)+amount;offer.status='signed';r.nilDeal={amount,year:universe.year,schoolId:t.id};
+ universe.nextEventId??=1;universe.events??=[];const order=universe.nextEventId++;
+ universe.events.push({id:`EVT_${order}`,season:universe.year,week:universe.week,timestampOrder:order,type:'NIL_DEAL',importance:44,schoolIds:[t.id],playerIds:[],coachIds:[],recruitIds:[r.id],gameIds:[],summary:`${r.name} signed a ${amount}-unit NIL deal with ${t.name}.`,metadata:{amount,isRecruit:true}});
+ return{ok:true,amount};
+}
+function releaseRecruitNil(r,t){
+ const offer=r?.nilOffers?.[t?.id];if(!offer||offer.year!==universe.year||offer.status!=='reserved')return{ok:false,reason:'No reserved offer to release.'};
+ t.nilReserved=Math.max(0,nilReserved(t)-offer.amount);offer.status='released';return{ok:true,amount:offer.amount,status:'released'};
+}
 // Reversible while it is still the season it was signed in, so a misallocation is not permanent.
 function cancelNilDeal(t,x){
  const d=nilDealActive(x,t);if(!d)return {ok:false,reason:'No active deal.'};
  t.nilSpent=Math.max(0,(t.nilSpent||0)-d.amount);x.nilDeal=null;
  return {ok:true,refund:d.amount};
 }
-function ensureNilState(t){if(!t)return null;t.nilSpent??=0;return t}
+function ensureNilState(t){if(!t)return null;t.nilSpent??=0;if(!Number.isFinite(t.nilReserved)){t.nilReserved=(universe.recruits||[]).reduce((sum,r)=>{const o=r?.nilOffers?.[t.id];return sum+(o?.year===universe.year&&o.status==='reserved'?Math.max(0,Number(o.amount)||0):0)},0)}return t}
 function resetNilSeason(){
- for(const t of universe.teams){t.nilSpent=0;for(const p of t.roster)if(p.nilDeal&&p.nilDeal.year<universe.year)p.nilDeal=null}
+ for(const t of universe.teams){t.nilSpent=0;t.nilReserved=0;for(const p of t.roster)if(p.nilDeal&&p.nilDeal.year<universe.year)p.nilDeal=null}
  for(const r of universe.recruits||[])if(r.nilDeal&&r.nilDeal.year<universe.year)r.nilDeal=null;
 }
 function nilSummaryText(t){return `${nilRemaining(t)} of ${nilBudgetFor(t)} available`}
@@ -17995,8 +18049,8 @@ function toggleNilPlayer(id){
 }
 function toggleNilRecruit(id){
  const t=selected(),r=universe.recruits.find(x=>x.id===id);if(!r)return;
- const res=nilDealActive(r,t)?cancelNilDeal(t,r):signNilDeal(t,r,true);
- setStatus(res.ok?(res.refund!=null?`Pulled the NIL offer to ${r.name} — ${res.refund} back. ${nilSummaryText(t)}.`:`${r.name} offered ${res.cost} in NIL. ${nilSummaryText(t)}.`):res.reason);
+ const res=r.nilOffers?.[t.id]?.status==='reserved'?releaseRecruitNil(r,t):reserveRecruitNil(t,r,nilDealCost(r,true));
+ setStatus(res.ok?(res.status==='released'?`Released ${r.name}'s NIL offer (${res.amount} units). ${nilSummaryText(t)}.`:`Reserved ${res.amount} NIL units for ${r.name}. ${nilSummaryText(t)}.`):res.reason);
  renderRecruiting();
 }
 // The career arc. v0.9.21 gave the hot seat an ending and nowhere to go; a dynasty that can only
@@ -18288,7 +18342,8 @@ function revealNextSigning(){
 function revealAllSigning(){const s=universe.signingDay;if(!s)return[];const rest=s.board.slice(s.revealed);s.revealed=s.board.length;return rest}
 function signingDayHTML(){
  const s=universe.signingDay,u=selected();
- if(!s||s.year!==universe.year||!s.board.length)return '';
+ if(!s||s.year!==universe.year||!u)return '';
+ if(!s.board.length)return universe.recruitCycle?.signeesByTeam?classRecap(u):'';
  const mine=x=>x.from===u?.name||x.challenger===u?.name;
  const rows=s.board.slice(0,s.revealed).map(x=>{
   const good=(x.flipped&&x.challenger===u?.name)||(!x.flipped&&x.from===u?.name);
@@ -18302,14 +18357,14 @@ function signingDayHTML(){
   <div class="decision-title">${s.board.length} contested commitment${s.board.length===1?'':'s'}</div>
   <div class="decision-summary">${left?`${left} still to announce.`:`All ${s.board.length} announced — ${s.board.filter(x=>x.flipped).length} flipped.`}</div>
   <div class="signing-board">${rows||'<div class="muted">Nothing announced yet.</div>'}</div>
-  ${left?`<div class="decision-options"><button class="decision-option" data-signing="next"><strong>Announce the next name</strong></button><button class="decision-option" data-signing="all"><strong>Announce the rest</strong></button></div>`:''}</div>`;
+  ${left?`<div class="decision-options"><button class="decision-option" data-signing="next"><strong>Announce the next name</strong></button><button class="decision-option" data-signing="all"><strong>Announce the rest</strong></button></div>`:classRecap(u)}</div>`;
 }
 function renderSigningDay(){
  const el=$('#signingDay');if(!el)return;
  el.innerHTML=signingDayHTML();
  $$('[data-signing]').forEach(b=>b.onclick=()=>{
   if(b.dataset.signing==='all')revealAllSigning();else revealNextSigning();
-  renderSigningDay();
+  autosaveAfter('management');renderSigningDay();
  });
 }
 function signingDayHubItems(){
@@ -18985,7 +19040,7 @@ function scheduleVisit(r,week){
 function scheduledVisitPitch(r,t,game){
  return game?.played?(game.winner===t.name?13:5):7;
 }
-function decommitRecruit(r,reason){if(!r.committed)return false;let from=r.committed,t=T(from);r.committed=null;r.commitWeek=null;r.flippedFrom=from;universe.recruitClassCounts[from]=Math.max(0,classCommitCount(from)-1);if(t?.commits)t.commits=t.commits.filter(x=>x.id!==r.id);universe.decommitLog??=[];universe.decommitLog.push({year:universe.year,week:universe.week,id:r.id,name:r.name,pos:r.pos,stars:r.stars,from,to:null,reason});if(universe.decommitLog.length>300)universe.decommitLog.splice(0,universe.decommitLog.length-300);return true}
+function decommitRecruit(r,reason){if(!r.committed)return false;let from=r.committed,t=T(from);unwindRecruitDeal(r,t);r.committed=null;r.commitWeek=null;r.flippedFrom=from;universe.recruitClassCounts[from]=Math.max(0,classCommitCount(from)-1);if(t?.commits)t.commits=t.commits.filter(x=>x.id!==r.id);universe.decommitLog??=[];universe.decommitLog.push({year:universe.year,week:universe.week,id:r.id,name:r.name,pos:r.pos,stars:r.stars,from,to:null,reason});if(universe.decommitLog.length>300)universe.decommitLog.splice(0,universe.decommitLog.length-300);return true}
 function pressureCommit(r,u){if(universe.week<6||(r.commitWeek??0)+2>universe.week)return;let home=T(r.committed);if(!home)return;let mine=r.committed===u.name,boost=(r.targeted?10:0)+r.relationship*.12+recruitPromiseBoost(r,u)+(r.visitWeek===universe.week?7:0)+(mine?recruitKeepBoost(r,u):0);if(r.visitWeek===universe.week)r.visit=false;let hold=recruitPitch(home,r)+(mine?boost:0)+6;let best=null,bestPitch=-1e9;for(const t of sample(universe.teams,12)){if(t.name===r.committed||!canTakeCommit(t.name))continue;let v=recruitPitch(t,r)+(t.name===u.name?(r.targeted&&userMayCommit(r,u)?boost:-1e9):0);if(v>bestPitch){bestPitch=v;best=t}}if(!best)return;let gap=bestPitch-hold;r.pressure=Math.round(gap);r.challenger=gap>-14?best.name:null;if(gap<-30)return;if(gameplayRandom()<.07/(1+Math.exp(-(gap+11)/4))){let from=r.committed;decommitRecruit(r,'flip');r.interest=clamp(Math.round(best.name===u.name?Math.max(r.interest,70):40+gauss()*8),1,100);if(commitRecruit(r,best.name)){let e=universe.decommitLog[universe.decommitLog.length-1];if(e&&e.id===r.id)e.to=best.name}r.trend=0}}
 // --- v0.9.11: scholarship scarcity ------------------------------------------
 // A class is bounded by the room the roster actually leaves, so every offer
@@ -19078,7 +19133,7 @@ function oversignAppetite(t){
 // eligibility cannot change inside one pass, so the pass remembers each program's limit; outside it nothing is cached.
 let passCapacity=null;
 function canTakeCommit(name){const t=T(name);if(!t)return false;let cap=passCapacity?.get(t.id);if(cap===undefined){cap=scholarshipCapacity(t)+oversignAppetite(t);passCapacity?.set(t.id,cap)}return classCommitCount(name)<cap}
-function commitRecruit(r,name){if(r.committed||!canTakeCommit(name))return false;let t=T(name);if(recruitBlocked(t,r))return false;assignPrimaryRecruiter(r,t,t.name===selected()?.name?r.relationship:null);r.committed=name;r.commitWeek=universe.week;r.challenger=null;r.pressure=0;r.signedPromise=r.promiseOffer?.schoolId===t.id?{...r.promiseOffer}:null;universe.recruitClassCounts??={};universe.recruitClassCounts[name]=classCommitCount(name)+1;t.commits??=[];t.commits.push(r);r.recruitingMemory=captureRecruitment(r,t);return true}
+function commitRecruit(r,name){if(r.committed||!canTakeCommit(name))return false;let t=T(name);if(recruitBlocked(t,r))return false;assignPrimaryRecruiter(r,t,t.name===selected()?.name?r.relationship:null);r.committed=name;r.commitWeek=universe.week;r.challenger=null;r.pressure=0;r.signedPromise=r.promiseOffer?.schoolId===t.id?{...r.promiseOffer}:null;universe.recruitClassCounts??={};universe.recruitClassCounts[name]=classCommitCount(name)+1;t.commits??=[];t.commits.push(r);closeRecruitBids(r,t);r.recruitingMemory=captureRecruitment(r,t);return true}
 // v0.15.0: recruiting-actions.js reassigns both of these. The defaults keep the engine standalone:
 // no effort model (targets drift for free) and no scholarship-offer gate on commitments.
 function recruitEffort(r,t){return null}
@@ -19088,7 +19143,7 @@ function userMayCommit(r,t){return true}
 function recruitHolds(r,u){return false}
 function recruitKeepBoost(r,u){return 0}
 function advanceRecruiting(){passCapacity=new Map();try{return advanceRecruitingPass()}finally{passCapacity=null}}
-function advanceRecruitingPass(){const u=selected();clearUnitCache();universe.recruits.forEach(r=>{ensureRecruitRelationships(r);if(r.committed){pressureCommit(r,u);return}r.prevInterest=r.interest;let pool=recruitConsideration(r).map(t=>({t,pitch:recruitPitch(t,r)})).sort((a,b)=>b.pitch-a.pitch).map(x=>x.t),top=pool.find(t=>canTakeCommit(t.name)&&aiWantsRecruit(t,r))||pool.find(t=>canTakeCommit(t.name))||pool[0];r.leader=top.name;let promiseBoost=recruitPromiseBoost(r,u),visitBoost=0;if(r.visitWeek===universe.week){let g=u.schedule.find(g=>g.week===universe.week&&g.home===u.name);visitBoost=scheduledVisitPitch(r,u,g);r.visit=false}let us=recruitPitch(u,r)+(r.targeted?10:0)+r.relationship*.12+visitBoost+promiseBoost,ais=recruitPitch(top,r);if(r.targeted){firstRecruitEvaluation(r,u);refreshScoutingIntel(r,u,2+(visitBoost?4:0),'RECRUITING',true);
+function advanceRecruitingPass(){const u=selected();clearUnitCache();developRisingClass();routeRecruitingBudget(u,universe.recruits);universe.recruits.forEach(r=>{ensureRecruitRelationships(r);if(r.committed){pressureCommit(r,u);return}r.prevInterest=r.interest;let pool=recruitConsideration(r).map(t=>({t,pitch:recruitPitch(t,r)})).sort((a,b)=>b.pitch-a.pitch).map(x=>x.t),top=pool.find(t=>canTakeCommit(t.name)&&aiWantsRecruit(t,r))||pool.find(t=>canTakeCommit(t.name))||pool[0];r.leader=top.name;let promiseBoost=recruitPromiseBoost(r,u),visitBoost=0;if(r.visitWeek===universe.week){let g=u.schedule.find(g=>g.week===universe.week&&g.home===u.name);visitBoost=scheduledVisitPitch(r,u,g);r.visit=false}let us=recruitPitch(u,r)+(r.targeted?10:0)+r.relationship*.12+visitBoost+promiseBoost,ais=recruitPitch(top,r);if(r.targeted){firstRecruitEvaluation(r,u);refreshScoutingIntel(r,u,2+(visitBoost?4:0),'RECRUITING',true);
  // Draw order is part of the seeded contract: gain, bump, noise. recruitEffort() only scales what was drawn.
  let gain=gi(2,6),bump=gi(1,5),noise=gauss()*2,drift=(us-ais)*.065,cool=0;const eff=recruitEffort(r,u);
  if(eff){gain=Math.round(gain*eff.relScale);bump*=eff.bumpScale;noise*=eff.noiseScale;if(eff.freeze)drift=Math.min(0,drift);cool=eff.cool}
@@ -19137,17 +19192,17 @@ function placeUnsignedElites(){
 }
 // A prospect commits to the controlled program only if it recruited him (the targeted path); on signing day a
 // program that did not recruit fills its room last, and only with late additions (two stars or fewer) nobody else took.
-function finalizeRecruiting(){const u=selected();clearUnitCache();buildSigningDay();universe.recruitCycle={year:universe.year,seasonCommits:universe.recruits.filter(r=>r.commitWeek).length,decommits:(universe.decommitLog||[]).filter(e=>e.year===universe.year).length,flips:(universe.decommitLog||[]).filter(e=>e.year===universe.year&&e.to).length};Object.assign(universe.recruitCycle,{elites:placeUnsignedElites()});let remaining=universe.recruits.filter(r=>!r.committed);while(remaining.length){let needy=universe.teams.filter(t=>t.name!==u.name&&scholarshipRoom(t)>0&&classCommitCount(t.name)<15);if(!needy.length)break;let r=remaining.shift();if(r.targeted&&r.interest>=68&&canTakeCommit(u.name)&&classCommitCount(u.name)<15&&userMayCommit(r,u)){commitRecruit(r,u.name);continue}let top=sample(needy,16).sort((a,b)=>recruitPitch(b,r)-recruitPitch(a,r))[0]||needy[0];commitRecruit(r,top.name)}for(const r of remaining){if(r.committed)continue;if(r.targeted&&r.interest>=68&&canTakeCommit(u.name)&&userMayCommit(r,u)){let available=universe.teams.filter(t=>canTakeCommit(t.name)),top=sample(available,24).sort((a,b)=>recruitPitch(b,r)-recruitPitch(a,r))[0];if(!top||recruitPitch(u,r)+10+r.relationship*.12>=recruitPitch(top,r)-3){commitRecruit(r,u.name);continue}}let available=universe.teams.filter(t=>canTakeCommit(t.name)&&(t.name!==u.name||((r.stars||1)<=2&&!r.targeted)));if(!available.length)continue;let top=sample(available,28).sort((a,b)=>recruitPitch(b,r)-recruitPitch(a,r))[0]||available[0];commitRecruit(r,top.name)}enforceScholarshipLimits(new Set(universe.signingDay?.board?.map(b=>b.recruitId)||[]));universe.recruitCycle.signeesByTeam=Object.fromEntries(universe.teams.map(t=>[t.name,universe.recruits.filter(r=>r.committed===t.name).length]));}
+function finalizeRecruiting(){const u=selected();clearUnitCache();buildSigningDay();universe.recruitCycle={year:universe.year,seasonCommits:universe.recruits.filter(r=>r.commitWeek).length,decommits:(universe.decommitLog||[]).filter(e=>e.year===universe.year).length,flips:(universe.decommitLog||[]).filter(e=>e.year===universe.year&&e.to).length};Object.assign(universe.recruitCycle,{elites:placeUnsignedElites()});let remaining=universe.recruits.filter(r=>!r.committed);while(remaining.length){let needy=universe.teams.filter(t=>t.name!==u.name&&scholarshipRoom(t)>0&&classCommitCount(t.name)<15);if(!needy.length)break;let r=remaining.shift();if(r.targeted&&r.interest>=68&&canTakeCommit(u.name)&&classCommitCount(u.name)<15&&userMayCommit(r,u)){commitRecruit(r,u.name);continue}let top=sample(needy,16).sort((a,b)=>recruitPitch(b,r)-recruitPitch(a,r))[0]||needy[0];commitRecruit(r,top.name)}for(const r of remaining){if(r.committed)continue;if(r.targeted&&r.interest>=68&&canTakeCommit(u.name)&&userMayCommit(r,u)){let available=universe.teams.filter(t=>canTakeCommit(t.name)),top=sample(available,24).sort((a,b)=>recruitPitch(b,r)-recruitPitch(a,r))[0];if(!top||recruitPitch(u,r)+10+r.relationship*.12>=recruitPitch(top,r)-3){commitRecruit(r,u.name);continue}}let available=universe.teams.filter(t=>canTakeCommit(t.name)&&(t.name!==u.name||((r.stars||1)<=2&&!r.targeted)));if(!available.length)continue;let top=sample(available,28).sort((a,b)=>recruitPitch(b,r)-recruitPitch(a,r))[0]||available[0];commitRecruit(r,top.name)}enforceScholarshipLimits(new Set(universe.signingDay?.board?.map(b=>b.recruitId)||[]));for(const r of universe.recruits)if(!r.committed&&(r.nilOffers||r.nilDeal))closeRecruitBids(r,null);universe.recruitCycle.signeesByTeam=Object.fromEntries(universe.teams.map(t=>[t.name,universe.recruits.filter(r=>r.committed===t.name).length]));}
 // When the staff run recruiting (the auto option, or Sim Season), they also keep the board stocked: up to 1.3 times
 // the open scholarships, with prospects for whom this program would be one of their real options (its pitch at least
 // matches the sixth-best program on his list). Staff weigh how likely he is to sign as much as how good he is, so a
 // delegated class is about what a peer program signs, and a coach who builds his own board can do better. A coach who recruits
 // nobody and delegates nothing signs only late additions.
 function staffBuildBoard(t=selected()){
- if(!t)return 0;const room=scholarshipRoom(t),onBoard=universe.recruits.filter(r=>r.targeted&&!r.committed).length,want=Math.min(24,Math.round(room*1.3))-onBoard;
+ if(!t)return 0;const room=scholarshipRoom(t),onBoard=universe.recruits.filter(r=>r.targeted&&!r.committed).length,want=Math.min(24,Math.round(room*(t.recruitingPolicy==='portal'?.65:1.3)))-onBoard;
  if(want<=0)return 0;
  const needs={};POS.forEach(p=>needs[p]=(POS_COUNTS[p]||4)-t.roster.filter(x=>x.pos===p&&x.year!=='SR').length*.55);
- const picks=universe.recruits.filter(r=>!r.committed&&!r.targeted&&!recruitBlocked(t,r)).map(r=>{const list=recruitAiList(r),bar=list.length?recruitPitch(list[list.length-1],r):-1e9;const mine=recruitPitch(t,r);return{r,ok:mine>=bar,score:((r.scoutUp||0)+(r.scout||0)*.55)*.5+(mine-bar)*2+(needs[r.pos]||0)*5}}).filter(x=>x.ok).sort((a,b)=>b.score-a.score).slice(0,want);
+ const picks=universe.recruits.filter(r=>!r.committed&&!r.targeted&&!recruitBlocked(t,r)).map(r=>{const list=recruitAiList(r),bar=list.length?recruitPitch(list[list.length-1],r):-1e9;const mine=recruitPitch(t,r);return{r,ok:mine>=bar,score:((r.scoutUp||0)+(r.scout||0)*.55)*.5+(mine-bar)*2+(needs[r.pos]||0)*5+staffRecruitingScore(t,r)}}).filter(x=>x.ok).sort((a,b)=>b.score-a.score).slice(0,want);
  for(const {r} of picks){r.targeted=true;firstRecruitEvaluation(r,t)}
  return picks.length;
 }
@@ -19261,6 +19316,7 @@ function offseasonDepartures(){
  const controlled=$('#userTeam').value,portal=[...(universe.transferPortal||[])],draftPool=[],teams={};
  universe.transferPortal=[];
  for(const t of universe.teams){
+  pipelineOutcomes(t);
   const exits=[],succession=t.name===controlled?successionStarters(t):null;
   for(const p of t.roster){
    if(t.name===controlled&&eligibilityBase(p)===0)snapshotScouting(p,t,'FRESHMAN_YEAR_END','SEASON');
@@ -19318,18 +19374,25 @@ function offseasonEnrollment(){
  const controlled=$('#userTeam').value,teams={};
  for(const t of universe.teams){
   const signed=universe.recruits.filter(r=>r.committed===t.name).slice(0,Math.max(0,105-t.roster.length));
+  const signingGains=new Map();
   signed.forEach(r=>{
    if(t.name===controlled){firstRecruitEvaluation(r,t);snapshotScouting(r,t,'SIGNING_DAY','RECRUITING',true)}
    const p=playerFromRecruit(r,t);
    signPlayerPromise(p,r,t);const developmentPromise=(p.promises||[]).find(q=>q.type==='DEVELOPMENT_PLAN'&&q.status==='ACTIVE');if(developmentPromise)p.trainingFocus=developmentPromise.expectedFocus;
    const pursuit=recruitingPursuit(r,t);
    p.recruitingMemory=pursuit.length?{recruitId:r.id,season:universe.year,schoolId:t.id,...r.recruitingMemory,pursuit}:r.recruitingMemory;
-   p.primaryRecruiterCoachId=r.primaryRecruiterCoachId||r.recruitingMemory?.primaryRecruiterCoachId||r.recruitingMemory?.recruiterCoachId||null;p.coachRelationships={...(r.coachRelationships||r.recruitingMemory?.coachRelationships||{})};p.coachDeparturePressure=r.coachDeparturePressure?{...r.coachDeparturePressure}:null;p.transferHistory=[];ensurePlayerDevelopment(p,t);delete p.jerseyNumber;t.roster.push(p);
+   p.primaryRecruiterCoachId=r.primaryRecruiterCoachId||r.recruitingMemory?.primaryRecruiterCoachId||r.recruitingMemory?.recruiterCoachId||null;p.coachRelationships={...(r.coachRelationships||r.recruitingMemory?.coachRelationships||{})};p.coachDeparturePressure=recruitDeparture(r,t.id)?{...recruitDeparture(r,t.id)}:null;p.transferHistory=[];ensurePlayerDevelopment(p,t);delete p.jerseyNumber;t.roster.push(p);
    recordRosterMove(t,p,'signees');
    const hs=(universe.highSchools||[]).find(h=>h.id===r.highSchoolId);if(hs)hs.d1Signees=(hs.d1Signees||0)+1;
-   t.pipelines[r.homeRegion]=clamp(pipelineStrength(t,r.homeRegion)+gi(1,3),0,100);
+   const region=r.homeRegion,strength=pipelineStrength(t,region);
+   // One class cannot buy a national footprint. Reaching a new region is easier than
+   // holding every stronghold. Persisting there depends on how players actually fare.
+   const used=signingGains.get(region)||0;
+   const gain=Math.min(gi(1,3),Math.max(0,(strength>=75?2:4)-used));
+   signingGains.set(region,used+gain);
+   t.pipelines[region]=clamp(strength+gain,0,100);
   });
-  for(const c of Object.keys(t.pipelines))if(!signed.some(r=>r.homeRegion===c))t.pipelines[c]=clamp(t.pipelines[c]-1,5,100);
+  for(const c of Object.keys(t.pipelines))if(!signingGains.has(c))t.pipelines[c]=clamp(t.pipelines[c]-(t.pipelines[c]>=60?3:1),5,100);
   if(signed.length)assignTeamJerseys(t);
   teams[t.id]={signed:signed.length};
  }
@@ -19373,6 +19436,7 @@ function offseasonPortal(){
  if(offseasonPhaseDone('portal')){if(os.phase==='portal')os.phase='spring';return true}
  // v0.26: every portal outcome that touches the coach's program is kept so the offseason stop can announce them in turn.
  universe.portalDay={year:universe.year,board:[],revealed:0,collecting:true};
+ portalRebuild(selected());
  // Place announced decisions before the draft or any fallback draws, exactly as the Finalize button does.
  if((universe.transferPortal||[]).some(x=>x.decision)){
   const {blocked}=resolvePortalCommitments();
@@ -19386,6 +19450,7 @@ function offseasonPortal(){
   if(dest){placedCount++;portalDayNote(x,dest.name);if(x.from===controlled||dest.name===controlled)movement.push(`${x.p.pos} ${x.p.name}: ${x.from} → ${dest.name} (${transferReasonLabel(x.reason)})`);return}
   const outcome=resolveUnplacedPortal(x);
   if(!outcome){universe.transferPortal.push(x);return}
+  refundLostPortalOffer(x,null);
   portalDayNote(x,null,outcome.outcome);
   if(outcome.outcome==='returned'){returnedCount++;if(x.from===controlled)movement.push(`${x.p.pos} ${x.p.name}: no landing spot, returned to ${x.from}`)}
   else{exitedCount++;if(x.from===controlled)movement.push(`${x.p.pos} ${x.p.name}: no landing spot, left the program`)}
@@ -19572,7 +19637,7 @@ function captureRecruitment(r,t){
  const finalistIds=published.map(name=>universe.teams.find(team=>team.name===name)?.id).filter(id=>id!=null);
  const topFive=finalistIds.length?[...new Set(finalistIds)].slice(0,5):universe.teams.map(team=>({id:team.id,score:recruitPitch(team,r)})).sort((a,b)=>b.score-a.score).slice(0,5).map(x=>x.id);
  const actualOffers=universe.teams.filter(team=>{const rec=r.recruitingActions?.[team.id];return rec?.offered&&rec.season===universe.year}).map(team=>team.id);
- const recruiter=assignPrimaryRecruiter(r,t,r.coachRelationships?.[r.primaryRecruiterCoachId]),recruiterId=recruiter?.id||t.staff.RC.id;return {recruitId:r.id,season:universe.year,schoolId:t.id,topFiveSchoolIds:topFive,offerSchoolIds:[...new Set([t.id,r.promiseOffer?.schoolId,...actualOffers].filter(x=>x!=null))],recruiterCoachId:recruiterId,primaryRecruiterCoachId:recruiterId,relationship:coachRelationshipValue(r,recruiterId,50),coachRelationships:{...(r.coachRelationships||{})},stars:r.stars,homeRegion:r.homeRegion,lat:r.lat,lon:r.lon};
+ const recruiter=assignPrimaryRecruiter(r,t,r.coachRelationships?.[r.primaryRecruiterCoachId]),recruiterId=recruiter?.id||t.staff.RC.id;return {recruitId:r.id,season:universe.year,schoolId:t.id,...(r.juniorReport?{juniorReport:r.juniorReport}:{}),topFiveSchoolIds:topFive,offerSchoolIds:[...new Set([t.id,r.promiseOffer?.schoolId,...actualOffers].filter(x=>x!=null))],recruiterCoachId:recruiterId,primaryRecruiterCoachId:recruiterId,relationship:coachRelationshipValue(r,recruiterId,50),coachRelationships:{...(r.coachRelationships||{})},stars:r.stars,homeRegion:r.homeRegion,lat:r.lat,lon:r.lon};
 }
 function transferReason(p){return promisePenalty(p)>0?'BROKEN_PROMISE':(p.stats?.starts||0)<4?'PLAYING_TIME':'FRESH_START'}
 function transferReasonLabel(reason){return {BROKEN_PROMISE:'Broken promise',PLAYING_TIME:'Playing opportunity',FRESH_START:'Fresh start',ROSTER_RELEASE:'Roster release'}[reason]||reason}
@@ -19585,6 +19650,11 @@ function portalCandidateId(entry){return `portal-${entry.enteredSeason??universe
 function ensurePortalEntry(entry){
  if(!entry||!entry.p)return entry;
  entry.candidateId??=portalCandidateId(entry);
+ // Before offer receipts existed, the payer on the deal was the only marker.
+ // A home-school retention deal is not a portal offer and must not be refunded.
+ const oldDeal=entry.p.nilDeal;
+ if(entry.nilOfferSchoolId==null&&oldDeal?.year===universe.year&&oldDeal.schoolId!=null&&entry.fromSchoolId!=null&&String(oldDeal.schoolId)!==String(entry.fromSchoolId))
+  entry.nilOfferSchoolId=oldDeal.schoolId;
  entry.finalists??=[];entry.interest??={};entry.exposure??=0;entry.decision??=null;
  entry.promiseOffer??=null;entry.placed??=false;
  return entry;
@@ -19699,16 +19769,24 @@ function offerPortalNil(candidateId){
  // signNilDeal owns the budget rule, so the portal can never overspend it.
  const res=signNilDeal(u,entry.p,false);
  if(!res.ok)return res.reason;
+ entry.nilOfferSchoolId=u.id;
  if(!entry.finalists.includes(u.id)&&portalFit(entry,u))entry.finalists.push(u.id);
  portalSetInterest(entry,u.id,(entry.interest[u.id]??0)+PORTAL_NIL_INTEREST);
  portalLog(`Offered ${entry.p.name} a ${res.cost}-unit NIL deal.`);
  return null;
 }
+function refundLostPortalOffer(entry,dest){
+ const id=entry.nilOfferSchoolId;
+ if(id==null||id===dest?.id)return;
+ const payer=teamById(id);
+ if(payer&&nilDealActive(entry.p,payer))cancelNilDeal(payer,entry.p);
+ delete entry.nilOfferSchoolId;
+}
 function withdrawPortalNil(candidateId){
  const entry=portalEntry(candidateId),blocked=portalRequireOpen(entry);
  if(blocked)return blocked;
  const u=portalUserTeam();if(!u)return 'No program selected.';
- const res=cancelNilDeal(u,entry.p);
+ const res=cancelNilDeal(u,entry.p);if(res.ok)delete entry.nilOfferSchoolId;
  if(!res.ok)return res.reason;
  portalSetInterest(entry,u.id,(entry.interest[u.id]??0)-PORTAL_NIL_INTEREST);
  return null;
@@ -19851,6 +19929,7 @@ function placeTransfer(entry,forced=null){
  const match=forced&&forced.id!==from.id?{t:forced,...transferFit(p,forced,from,reason)}:chooseTransferDestination(p,from,reason);
  if(!match)return null;
  const dest=match.t;
+ refundLostPortalOffer(entry,dest);
  releasePlayerPromises(p,from,'Player left through the transfer portal; remaining obligation released.');
  const history={season:universe.year,fromSchoolId:from.id,toSchoolId:dest.id,fromSchool:from.name,toSchool:dest.name,reason,priorRelationship:match.relationship,coachId:match.coachId,recruiterCoachId:p.recruitingMemory?.recruiterCoachId||null,wasStarter:entry.wasStarter||false};
  delete p.storyForm;delete p.competition;delete p.trial;delete p.timing;delete p.mentor;delete p.friend;delete p.friends;
@@ -20380,7 +20459,11 @@ function recruitingClassRank(t){if(classCommitCount(t.name)===0)return null;let 
 function renderRecruitBattles(){const u=selected(),targets=universe.recruits.filter(r=>r.targeted&&!r.committed).sort((a,b)=>b.interest-a.interest).slice(0,6);$('#recruitBattleBoard').innerHTML=targets.map(r=>{let top=recruitTopSchools(r,3);return `<div class="battle-card"><div><button class="player-button" data-recruit="${r.id}">${r.name}</button> · ${r.pos} · #${r.nationalRank} · ${'★'.repeat(r.stars)}</div><div class="small muted">${r.highSchool} · ${r.homeCity}, ${r.homeState} · ${recruitDistance(u,r)} mi · priority: ${r.priority}</div><div class="battle-schools">${top.map((x,i)=>`<span class="battle-school">${i+1}. ${x.t.name}</span>`).join('')}</div></div>`}).join('')||'<span class="muted">Target recruits to create active battles.</span>';attachRecruitLinks();attachRecruitSort()}
 function attachRecruitLinks(){$$('[data-recruit]').forEach(b=>b.onclick=()=>showRecruitProfile(b.dataset.recruit))}
 function showRecruitProfile(id){let r=universe.recruits.find(x=>x.id===id);if(!r)return;const u=selected(),top=recruitTopSchools(r,5),primary=coachById(r.primaryRecruiterCoachId)?.coach;ensureScoutingIntel(r,u,true);if(typeof notebookProfile==='function')notebookProfile('recruit',r);
- $('#recruitDialogName').textContent=r.name;$('#recruitDialogMeta').textContent=`${r.pos} · ${'★'.repeat(r.stars)} · #${r.nationalRank} national / #${r.positionRank} ${r.pos} / #${r.stateRank} ${r.homeState}`;let reasons=recruitPitchBreakdown(u,r).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,8);const maxTop=Math.max(1,...top.map(x=>x.score));const pitchGrade=v=>v>=14?'A+':v>=9?'A':v>=5?'B+':v>=1?'B':v>=-3?'C':'D';$('#recruitDialogBody').innerHTML=`${scoutingPanelHTML(r,u,true)}<div class="profile-grid"><div class="profile-stat"><div class="small muted">Hometown</div><div class="v">${r.homeCity}, ${r.homeState}</div></div><div class="profile-stat"><div class="small muted">High School</div><div class="v">${r.highSchool}</div></div><div class="profile-stat"><div class="small muted">Distance</div><div class="v">${recruitDistance(u,r)} mi</div></div><div class="profile-stat"><div class="small muted">Interest</div><div class="v">${r.interest}%</div></div></div><div class="profile-sections"><section class="profile-section rc-fallback-race"><h3>Recruiting Race</h3>${top.map((x,i)=>`<div class="rc-race-row${x.t.id===u.id?' is-you':''}"><span class="rc-race-name">${i+1}. ${typeof teamLogoHTML==='function'?teamLogoHTML(x.t.id,18,'team-logo--inline'):''}${x.t.name}</span><div class="rc-bar"><i style="width:${Math.max(8,Math.round(x.score*100/maxTop))}%;background:${x.t.primary||'#5d94de'}"></i></div><strong>${Math.round(x.score)}</strong></div>`).join('')}</section><section class="profile-section"><h3>Your Pitch</h3>${reasons.map(x=>{const v=Math.round(x[1]),cls=v>5?'pitch-positive':v<0?'pitch-negative':'pitch-neutral',w=Math.min(100,Math.max(6,Math.abs(v)*5));return `<div class="rc-pitch-row"><div class="rc-pitch-head"><span>${x[0]}</span><span class="rc-pitch-pill ${cls}">${pitchGrade(v)} · ${v>=0?'+':''}${v}</span></div><div class="rc-pitch-track"><i class="${cls}" style="width:${w}%"></i></div></div>`}).join('')}</section><section class="profile-section profile-section--wide"><h3>Recruitment</h3><div class="lineitem"><span>Distance preference</span><strong>${r.distanceImportance}/100 · comfort about ${r.distanceTolerance} mi</strong></div><div class="lineitem"><span>Primary recruiter</span><strong>${primary?coachEscape(primary.name):'Not established'}</strong></div><div class="lineitem"><span>Current promise</span><strong>${r.promise||'None'}</strong></div>${scoutingHistoryHTML(r)}</section></div>`;$('#recruitDialog').showModal()}
+ $('#recruitDialogName').textContent=r.name;$('#recruitDialogMeta').textContent=`${r.pos} · ${'★'.repeat(r.stars)} · #${r.nationalRank} national / #${r.positionRank} ${r.pos} / #${r.stateRank} ${r.homeState}`;let reasons=recruitPitchBreakdown(u,r).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,8);const maxTop=Math.max(1,...top.map(x=>x.score));const pitchGrade=v=>v>=14?'A+':v>=9?'A':v>=5?'B+':v>=1?'B':v>=-3?'C':'D';$('#recruitDialogBody').innerHTML=`${scoutingPanelHTML(r,u,true)}<div class="profile-grid"><div class="profile-stat"><div class="small muted">Hometown</div><div class="v">${r.homeCity}, ${r.homeState}</div></div><div class="profile-stat"><div class="small muted">High School</div><div class="v">${r.highSchool}</div></div><div class="profile-stat"><div class="small muted">Distance</div><div class="v">${recruitDistance(u,r)} mi</div></div><div class="profile-stat"><div class="small muted">Interest</div><div class="v">${r.interest}%</div></div></div><div class="profile-sections"><section class="profile-section rc-fallback-race"><h3>Recruiting Race</h3>${top.map((x,i)=>`<div class="rc-race-row${x.t.id===u.id?' is-you':''}"><span class="rc-race-name">${i+1}. ${typeof teamLogoHTML==='function'?teamLogoHTML(x.t.id,18,'team-logo--inline'):''}${x.t.name}</span><div class="rc-bar"><i style="width:${Math.max(8,Math.round(x.score*100/maxTop))}%;background:${x.t.primary||'#5d94de'}"></i></div><strong>${Math.round(x.score)}</strong></div>`).join('')}</section><section class="profile-section"><h3>Your Pitch</h3>${reasons.map(x=>{const v=Math.round(x[1]),cls=v>5?'pitch-positive':v<0?'pitch-negative':'pitch-neutral',w=Math.min(100,Math.max(6,Math.abs(v)*5));return `<div class="rc-pitch-row"><div class="rc-pitch-head"><span>${x[0]}</span><span class="rc-pitch-pill ${cls}">${pitchGrade(v)} · ${v>=0?'+':''}${v}</span></div><div class="rc-pitch-track"><i class="${cls}" style="width:${w}%"></i></div></div>`}).join('')}</section><section class="profile-section profile-section--wide"><h3>Recruitment</h3><div class="lineitem"><span>Distance preference</span><strong>${r.distanceImportance}/100 · comfort about ${r.distanceTolerance} mi</strong></div><div class="lineitem"><span>Primary recruiter</span><strong>${primary?coachEscape(primary.name):'Not established'}</strong></div><div class="lineitem"><span>Current promise</span><strong>${r.promise||'None'}</strong></div>${scoutingHistoryHTML(r)}</section></div>`;
+ const body=$('#recruitDialogBody');
+ body.insertAdjacentHTML('afterbegin',recruitNilOfferHTML(r,u));
+ bindRecruitNilOffer(body);
+ if(!$('#recruitDialog').open)$('#recruitDialog').showModal()}
 
 function renderRosterBoard(){const u=selected(),f=$('#positionFilter').value||'ALL';let rows=u.roster.filter(p=>f==='ALL'||p.pos===f).sort((a,b)=>POS.indexOf(a.pos)-POS.indexOf(b.pos)||b.perceived-a.perceived);$('#rosterBody').innerHTML=rows.map(p=>`<tr><td data-label="Player"><div class="player-cell">${portraitTag(p,64,'list')}<div class="player-cell-text"><button class="player-button" data-player="${p.id}">${p.name}</button><div class="small muted">#${p.jerseyNumber??0} · ${p.origin}</div></div></div></td><td data-label="Pos">${p.pos}</td><td data-label="Elig">${eligibilityLabel(p)}</td><td data-label="Redshirt">${p.redshirtUsed?'<span class="pill rs-used">Used</span>':`<button class="rs-button ${p.redshirtActive?'rs-active':''}" data-redshirt="${p.id}" ${canRedshirt(p)?'':'disabled'}>${p.redshirtActive?'Protecting':'Available'}</button>`}</td><td data-label="Ht/Wt">${heightStr(p.height)} / ${p.weight}</td><td data-label="Style">${archetypeChipHTML(p.style)}</td><td data-label="Current">${scoutRangeText(p,u,false)}</td><td data-label="Upside">${scoutRangeText(p,u,true)}</td><td data-label="Scheme Fit">${grade(playerSchemeFit(p,u))}</td><td data-label="Health" class="${p.injuryWeeks?'health-out':p.health<78?'health-warn':'health-ok'}">${healthText(p)}</td><td data-label="Morale">${p.morale}</td><td data-label="NIL">${nilCellHTML(p,u)}</td><td data-label="Academics" class="${academicallyIneligible(p)?'health-out':academicRisk(p)?'health-warn':'health-ok'}">${academicStatusText(p)}</td></tr>`).join('');$$('[data-redshirt]').forEach(b=>b.onclick=()=>toggleRedshirt(b.dataset.redshirt));$$('[data-nil-player]').forEach(b=>b.onclick=()=>toggleNilPlayer(b.dataset.nilPlayer));attachPlayerLinks()}
 function renderDepth(){const u=selected();ensureRoleDepth(u);const off=OFF_SCHEMES[u.offScheme],def=DEF_SCHEMES[u.defScheme];$('#offPackages').innerHTML=`<div class="scheme-badge">${u.offScheme}</div><div class="lineitem"><span>Base pass rate</span><strong>${Math.round(off.pass*100)}%</strong></div><div class="lineitem"><span>Primary skill package</span><strong>${off.pass>.60?'X / Z / Slot':off.pass<.42?'Lead back / TE / Power':'Multiple personnel'}</strong></div><div class="lineitem"><span>Protected redshirts</span><strong>${u.roster.filter(p=>p.redshirtActive).length}</strong></div>`;$('#defPackages').innerHTML=`<div class="scheme-badge">${u.defScheme}</div><div class="lineitem"><span>Pressure</span><strong>${def.pressure}</strong></div><div class="lineitem"><span>Coverage</span><strong>${def.coverage}</strong></div><div class="lineitem"><span>Sub package</span><strong>Nickel / Slot / Rush roles</strong></div>`;$('#depthGrid').innerHTML=ROLE_DEFS.map(role=>{let a=rolePlayers(u,role.id),top=a.slice(0,4),active=roleStarter(u,role.id);return `<div class="depth-card role-card"><div class="role-side">${role.side}</div><div class="strong">${role.label}</div><select data-role="${role.id}" aria-label="${gameEscape(role.label)}">${a.map(p=>`<option value="${p.id}" ${a[0]?.id===p.id?'selected':''}>${p.name} · ${grade(p.perceived)} · ${grade(roleFit(p,u,role,true))}${p.injuryWeeks?' · OUT':p.redshirtActive?' · RS':''}</option>`).join('')}</select><div class="role-note">Role fit uses traits + scheme, not universal OVR.</div><div class="depth-list">${top.map((p,i)=>`<div>${i+1}. <button class="player-button" data-player="${p.id}">${p.name}</button> · ${grade(roleFit(p,u,role,true))} fit ${p===active?'<span class="good">• active</span>':''}${p.injuryWeeks?` · <span class="health-out">${p.injuryWeeks} wk</span>`:p.redshirtActive?' · <span class="warn">RS protected</span>':''}</div>`).join('')}</div></div>`}).join('');$$('[data-role]').forEach(s=>s.onchange=()=>{let id=s.dataset.role,pid=s.value,arr=u.roleDepth[id]||[];u.roleDepth[id]=[pid,...arr.filter(x=>x!==pid)];render()});attachPlayerLinks()}
@@ -21606,6 +21689,7 @@ function recordPositionRoom(t,game,lines){
 }
 function playerStoryHTML(p,t){
   const h=gameEscape,lines=[],moments=Array.isArray(p.moments)?p.moments:[];
+  if(juniorRead(p.recruitingMemory))lines.push('Junior film · '+juniorRead(p.recruitingMemory));
   const onTeam=id=>t?.roster?.some(x=>x.id===id);
   if(p.trial&&t?.id===p.trial.teamId)lines.push(p.trial.choice==='trial'?'This week · promised 12 snaps':p.trial.rotate?'Staff trial in the slot':'No change to the rotation');
   if(p.storyForm?.season===universe.year&&p.storyForm.edge)lines.push(p.storyForm.edge>0?'In form · +1 on money downs':'Slump · −1 on money downs');
@@ -21623,6 +21707,226 @@ function playerStoryHTML(p,t){
   if(!lines.length&&!moments.length)return '';
   return '<section class="story-file"><span class="eyebrow">Player story</span>'+lines.map(x=>'<p>'+h(x)+'</p>').join('')+
     (moments.length?'<details><summary>'+h(moments.at(-1).text)+'</summary>'+moments.slice().reverse().map((x,i)=>'<div><small>'+h(x.season)+(x.week?' · W'+h(x.week):' · Camp')+'</small>'+(i?'<p>'+h(x.text)+'</p>':'')+(x.gameId?gameLink(x.gameId,'Box score','Box Score'):'')+'</div>').join('')+'</details>':'')+'</section>';
+}
+// Negotiation uses the same program budget regardless of who makes the call.
+function recruitDeparture(r,schoolId){
+  const latest=r.coachDeparturePressure;
+  const row=r.departuresBySchool?.[schoolId]||(latest?.fromSchoolId===schoolId?latest:null);
+  return row?.season===universe.year?row:null;
+}
+function noteRecruitDeparture(r,row){
+  const old=recruitDeparture(r,row.fromSchoolId);
+  if(old&&old.strength>=row.strength)return;
+  const prior=r.coachDeparturePressure;
+  if(prior?.season===row.season&&prior.fromSchoolId!==row.fromSchoolId){
+    r.departuresBySchool??={};
+    r.departuresBySchool[prior.fromSchoolId]=prior;
+  }
+  if(r.departuresBySchool)r.departuresBySchool[row.fromSchoolId]=row;
+  r.coachDeparturePressure=row;
+}
+function currentBid(r,t){
+  const bid=r?.nilOffers?.[t?.id];
+  return bid?.year===universe.year&&bid.status==='reserved'?bid:null;
+}
+function updateRecruitBid(t,r,amount){
+  if(t)ensureNilState(t);
+  const old=currentBid(r,t);
+  if(!old)return reserveRecruitNil(t,r,amount);
+  if(r.committed||t===selected()&&r.funnel?.cut||recruitBlocked(t,r)||!canTakeCommit(t.name)||!Number.isInteger(amount)||amount<1||amount>5||amount>nilRemaining(t)+old.amount)
+    return {ok:false,reason:'That change would exceed this year’s available funds.'};
+  const delta=amount-old.amount;
+  t.nilReserved=nilReserved(t)+delta;
+  old.amount=amount;
+  return {ok:true,status:'reserved',amount};
+}
+function closeRecruitBids(r,winner){
+  // Prior versions recorded an immediate charge for a recruit. Return it on a loss.
+  const legacy=nilDealActive(r);
+  if(legacy?.schoolId!=null&&legacy.schoolId!==winner?.id){
+    const old=teamById(legacy.schoolId);
+    if(old)cancelNilDeal(old,r);
+  }
+  if(!r.nilOffers)return;
+  for(const offer of Object.values(r.nilOffers)){
+    const school=teamById(offer.schoolId);
+    if(!school||!currentBid(r,school))continue;
+    if(school===winner)settleRecruitNil(r,school);else releaseRecruitNil(r,school);
+  }
+}
+function unwindRecruitDeal(r,t){
+  if(!t)return;
+  const offer=r.nilOffers?.[t.id];
+  if(!nilDealActive(r,t))return;
+  cancelNilDeal(t,r);
+  if(offer?.year===universe.year)offer.status='released';
+}
+function routeRecruitingBudget(t,rows){
+  if(!t)return;
+  const floor=t.recruitingPolicy==='portal'?Math.ceil(nilBudgetFor(t)/2):2;
+  const staff=t.nilAllocation==='recruits'&&universe.recruitingActions?.auto;
+  const candidates=rows.filter(r=>!r.committed&&(r.targeted||r.nilOffers?.[t.id]?.status==='reserved')).sort((a,b)=>a.nationalRank-b.nationalRank);
+  for(const r of candidates){
+    if(recruitBlocked(t,r)||r.funnel?.cut){releaseRecruitNil(r,t);continue}
+    const bid=currentBid(r,t),wanted=nilDealCost(r,true);
+    const activity=r.recruitingActions?.[t.id];
+    const visited=r.visitWeek===universe.week;
+    const promised=r.promiseOffer?.schoolId===t.id;
+    if(staff&&!bid&&!r.nilOffers?.[t.id]&&activity?.offered&&r.interest>=55&&nilRemaining(t)>=floor+wanted)
+      reserveRecruitNil(t,r,wanted);
+    // A rival needs a real opening or a reason to respond. Never outbid itself weekly.
+    const amount=currentBid(r,t)?.amount||0;
+    if(!amount&&!promised&&!visited&&!activity?.offered&&r.stars<4)continue;
+    const offers=recruitAiList(r).filter(s=>s.id!==t.id&&canTakeCommit(s.name)&&!recruitBlocked(s,r));
+    const limit=visited||promised||amount>0?2:1;
+    for(const school of offers.slice(0,limit)){
+      const prior=currentBid(r,school);
+      const opening=school.roster.filter(p=>p.pos===r.pos&&p.year!=='SR').length<(POS_COUNTS[r.pos]||4)-1;
+      const signal=amount>0||promised||visited||opening||r.priority==='NIL'||(activity?.offered&&r.stars>=4);
+      if(!signal||(!prior&&r.nilOffers?.[school.id]))continue;
+      const ask=clamp(Math.max(wanted,amount)+(opening||r.priority==='NIL'?1:0),1,5);
+      const available=nilRemaining(school)+(prior?.amount||0)-1;
+      const next=Math.min(ask,available);
+      if(next<1||prior&&next<=prior.amount)continue;
+      if(updateRecruitBid(school,r,next).ok){
+        const reason=opening?'open depth chart':visited?'campus visit':promised?'role discussion':amount||activity?.offered?'competing offer':'NIL priority';
+        const item={week:universe.week,year:universe.year,schoolId:school.id,amount:next,reason};
+        r.bidNews=[...(r.bidNews||[]).slice(-2),item];
+      }
+    }
+  }
+}
+function staffRecruitingScore(t,r){
+  if(t.recruitingPolicy==='stars')return ((r.stars||2)-3)*15;
+  if(t.recruitingPolicy==='regional')return pipelineStrength(t,r.homeRegion)*.5+(recruitDistance(t,r)<=250?20:0);
+  if(t.recruitingPolicy==='upside')return Math.max(0,r.scoutUp-r.scout)*1.6;
+  return 0;
+}
+function portalRebuild(t){
+  if(!t||t.recruitingPolicy!=='portal'||!universe.recruitingActions?.auto)return;
+  const cycle=ensurePortalCycle();
+  if(cycle.status==='idle')openPortalCycle();
+  if(cycle.status!=='open'||cycle.targets.length)return;
+  const score=p=>p.perceived+Math.max(0,(POS_COUNTS[p.pos]||3)-t.roster.filter(x=>x.pos===p.pos).length)*6;
+  const targets=portalCandidates().filter(x=>!x.decision&&x.fromSchoolId!==t.id&&portalFit(x,t)&&
+    (typeof dynastyRecruitAllowed!=='function'||dynastyRecruitAllowed(t,x.p))).sort((a,b)=>score(b.p)-score(a.p));
+  for(const x of targets.slice(0,3)){
+    const amount=Math.min(4,portalAttentionLeft());
+    if(!amount)break;
+    if(!targetPortalCandidate(x.candidateId,amount)&&t.nilAllocation==='recruits'&&nilRemaining(t)>=nilDealCost(x.p,false))offerPortalNil(x.candidateId);
+  }
+  for(let i=0;i<PORTAL_ROUNDS&&cycle.status==='open';i++)advancePortalRound();
+}
+function pipelineOutcomes(t){
+  if(t.pipelineReport?.season===universe.year)return;
+  const groups={};
+  for(const p of t.roster){
+    const m=p.recruitingMemory;
+    if(!m?.homeRegion||m.schoolId!==t.id||!t.pipelines)continue;
+    const g=groups[m.homeRegion]??={starters:0,graduates:0,staff:0};
+    if((p.stats?.starts||0)>=4||(p.stats?.snaps||0)>=120)g.starters++;
+    if(eligibilityBase(p)>=3&&p.stats?.games>=6)g.graduates++;
+    if(m.recruiterCoachId&&Object.values(t.staff).some(c=>c?.id===m.recruiterCoachId))g.staff++;
+  }
+  const rows=[];
+  for(const [region,g] of Object.entries(groups)){
+    const before=pipelineStrength(t,region);
+    const gain=(g.starters?1:0)+(g.graduates?1:0)+(g.staff&&g.starters?1:0)+(before<50&&g.starters?1:0);
+    if(!gain)continue;
+    t.pipelines[region]=Math.min(100,before+gain);
+    rows.push({region,...g,delta:t.pipelines[region]-before});
+  }
+  t.pipelineReport={season:universe.year,rows:rows.sort((a,b)=>b.delta-a.delta).slice(0,6)};
+}
+function developRisingClass(){
+  // Use a separate seeded stream so opening film or watching a player never alters his growth.
+  if(!universe.risingClass?.length||![4,8,12].includes(universe.week))return;
+  for(const r of universe.risingClass){
+    const stamp=universe.year*100+universe.week;
+    if((r.juniorReport?.stamp||0)>=stamp)continue;
+    const roll=globalThis.DynastyRng.create('junior:'+universe.year+':'+universe.week+':'+r.portraitSeed+':'+r.name);
+    const jump=roll.next(),step=jump<.13?-1:jump<.55?0:jump<.9?1:2;
+    const projection=r.juniorReport?.projection??Math.round(r.scout);
+    const initialStars=r.juniorReport?.stars??r.stars;
+    const change=clamp(r.trueNow+step,35,Math.max(35,r.upside))-r.trueNow;
+    r.trueNow+=change;
+    if(change)r.stars=recruitStars(r.trueNow);
+    const signal=clamp(Math.round(change+(roll.next()-.5)*3),-2,3);
+    r.scout=clamp(r.scout+signal,30,99);
+    r.scoutUp=clamp(Math.max(r.scout,r.scoutUp+Math.sign(signal)),r.scout,99);
+    const report={season:universe.year,week:universe.week,grade:Math.round(r.scout),note:signal>=2?'Camp riser':signal<0?'Film cooled':'Holding steady'};
+    r.juniorReport={stamp,projection,stars:initialStars,reads:[...(r.juniorReport?.reads||[]),report].slice(-3)};
+  }
+}
+function juniorRead(r){
+  const j=r?.juniorReport,last=j?.reads?.at(-1);
+  return last?last.note+' · W'+last.week+' · staff projection '+j.projection+' → '+last.grade:'';
+}
+function classRecap(t){
+  const signed=universe.recruits.filter(r=>r.committed===t.name);
+  const stars=signed.filter(r=>r.stars>=4).length,holds=signed.filter(r=>r.flippedFrom&&r.flippedFrom!==t.name).length;
+  const newFaces=signed.slice().sort((a,b)=>a.nationalRank-b.nationalRank).slice(0,3);
+  return '<section class="story-file signing-class"><span class="eyebrow">'+gameEscape(t.name)+' · Class of '+(universe.year+1)+'</span><h3>'+
+    signed.length+' signed · '+stars+' blue chips · '+holds+' flips in</h3><p>'+newFaces.map(r=>gameEscape(r.pos+' '+r.name)).join(' · ')+'</p><small>'+
+    (nilBudgetFor(t)-nilRemaining(t)-nilReserved(t))+' spent · '+nilReserved(t)+' reserved · '+nilRemaining(t)+' left in the program pool</small></section>';
+}
+
+function recruitNilOfferHTML(r,t){
+  const h=gameEscape,held=currentBid(r,t),left=nilRemaining(t),cap=left+(held?.amount||0);
+  const rival=(r.bidNews||[]).filter(x=>x.year===universe.year&&currentBid(r,teamById(x.schoolId))).at(-1);
+  const notes=[];
+  if(rival)notes.push(teamById(rival.schoolId).name+' put up '+rival.amount+' · '+rival.reason+' in Week '+rival.week);
+  const exit=recruitDeparture(r,t.id);
+  if(exit?.season===universe.year&&exit.fromSchoolId===t.id)
+    notes.push(exit.coachName+' left. Your pitch lost '+clamp(Math.round(exit.strength/12),1,5)+' points.');
+  const local=t.pipelineReport?.rows?.find(x=>x.region===r.homeRegion);
+  if(local?.delta)notes.push(local.region+' +'+local.delta+' from last season · '+local.starters+' regulars, '+local.graduates+' graduating contributors');
+  if(juniorRead(r))notes.push(juniorRead(r));
+  const evidence=notes.map(note=>'<p>'+h(note)+'</p>').join('');
+  const signed=nilDealActive(r,t);
+  if(r.committed||signed)return '<section class="recruit-nil-offer"><strong>'+h(signed?'Signed · '+signed.amount+' NIL units':'Committed to '+r.committed)+'</strong>'+evidence+'</section>';
+  const closed=recruitBlocked(t,r)||!!r.funnel?.cut||!canTakeCommit(t.name);
+  const explanation=held?'Held for this prospect. Choose a new amount or release the offer.':
+    closed?'No offer available at this point in the race.':'A scholarship offer is separate. You get these units back if he signs elsewhere.';
+  const choices=[1,2,3,4,5].map(n=>'<button type="button" data-recruit-nil="'+h(r.id)+'" data-amount="'+n+'" aria-label="Offer '+n+' NIL units" aria-pressed="'+(n===held?.amount)+'" '+(n>cap||n===held?.amount||closed?'disabled':'')+'>'+n+'</button>').join('');
+  const release=held?'<button type="button" data-recruit-nil-release="'+h(r.id)+'">Release '+held.amount+'</button>':'';
+  const chosen=r.promiseOffer?.schoolId===t.id?r.promise:'None';
+  const descriptions={'None':'Make no commitment beyond the scholarship.','Early Role':'Eight appearances in year one, adjusted for injuries.','Position Lock':'Keep him at '+r.pos+' unless he asks to switch.','Development Plan':'Follow his training plan in both camps.','No Redshirt':'Play him this year unless injury qualifies him for an exception.','NIL Priority':'Only a funded NIL offer improves this pitch.'};
+  const role='<label>First-year commitment<select data-bid-role="'+h(r.id)+'" '+(closed?'disabled':'')+'>'+PROMISES.map(label=>'<option'+(label===chosen?' selected':'')+'>'+h(label)+'</option>').join('')+'</select></label><small data-bid-rules>'+h(descriptions[chosen])+'</small>';
+  return '<section class="recruit-nil-offer"><strong>NIL · '+(held?held.amount+' reserved for '+h(r.name):'Make an offer')+'</strong>'+
+    '<span>'+left+' of '+nilBudgetFor(t)+' available · '+nilReserved(t)+' reserved · '+(t.nilSpent||0)+' signed</span>'+evidence+
+    '<div class="bid-choices">'+choices+release+'</div><small>'+explanation+'</small>'+role+'</section>';
+}
+function bindRecruitNilOffer(root){
+  const choice=root.querySelector('[data-bid-role]');
+  if(choice)choice.onchange=()=>{
+    const t=selected(),r=universe.recruits.find(x=>String(x.id)===choice.dataset.bidRole);
+    if(!t||!r||r.committed||!PROMISES.includes(choice.value)||recruitBlocked(t,r)||r.funnel?.cut)return;
+    setRecruitPromise(r,choice.value,t);
+    document.querySelectorAll('[data-promise]').forEach(control=>{if(control.dataset.promise===String(r.id))control.value=choice.value});
+    autosaveAfter('management');
+    const card=root.querySelector('.recruit-nil-offer');
+    card.outerHTML=recruitNilOfferHTML(r,t);
+    bindRecruitNilOffer(root);
+    root.querySelector('[data-bid-role]')?.focus({preventScroll:true});
+  };
+  root.querySelectorAll('[data-recruit-nil],[data-recruit-nil-release]').forEach(b=>b.onclick=()=>{
+    const t=selected(),r=universe.recruits.find(x=>String(x.id)===String(b.dataset.recruitNil||b.dataset.recruitNilRelease));
+    if(!t||!r)return;
+    const release=b.hasAttribute('data-recruit-nil-release');
+    const out=release?releaseRecruitNil(r,t):updateRecruitBid(t,r,Number(b.dataset.amount));
+    if(!out.ok){setStatus(out.reason);return}
+    setStatus((release?'Released ':'Reserved ')+out.amount+' NIL units for '+r.name+'. '+nilSummaryText(t)+'.');
+    autosaveAfter('management');
+    document.querySelectorAll('[data-ra-terms]').forEach(control=>{
+      const prospect=universe.recruits.find(x=>String(x.id)===control.dataset.raTerms);
+      if(prospect)control.textContent='NIL terms · '+(currentBid(prospect,t)?currentBid(prospect,t).amount+' held':nilRemaining(t)+' left');
+    });
+    const dialog=$('#recruitDialog'),top=dialog.scrollTop;
+    showRecruitProfile(r.id);
+    const card=root.querySelector('.recruit-nil-offer');
+    card.tabIndex=-1;card.focus({preventScroll:true});dialog.scrollTop=top;
+  });
 }
 // v0.23: test hooks exist only under browser automation (Playwright sets navigator.webdriver) or the Node harness.
 // A player's browser and the desktop app never get them, including the ones that change the dynasty.
@@ -21991,7 +22295,7 @@ if(typeof module==='object'&&module.exports){
  function scoutingBlock(r,t){
   const v=recruitStaffVerdict(r,t),rec=recruitScoutingRecord(r,t,false),tag=rec.full?'Full evaluation':rec.quick?'Film reviewed':'Preliminary';
   const st=standingFor(r),standingHTML=st?`<span class="rising-standing ${st.holding?'is-holding':'is-trailing'}">${st.holding?'Holding':'Trailing'} · leading rival ${esc(st.rival)} (${st.gap>=0?'you lead by '+st.gap:'you trail by '+Math.abs(st.gap)})</span>`:'';
-  return `<div class="rising-extra"><span class="rising-verdict"><strong>${esc(v.label)}</strong> · ${esc(tag)} · ${v.confidence}% confidence</span>${standingHTML}${scoutingActionButtonsHTML(r,t)}</div>`;
+  return `<div class="rising-extra"><span class="rising-verdict"><strong>${esc(v.label)}</strong> · ${esc(tag)} · ${v.confidence}% confidence</span>${typeof juniorRead==='function'&&juniorRead(r)?'<small>'+esc(juniorRead(r))+'</small>':''}${standingHTML}${scoutingActionButtonsHTML(r,t)}</div>`;
  }
  function rowHTML(r){
   const grade=Math.round((r.scout||0)/5)*5,where=[r.highSchool,r.homeState].filter(Boolean).join(', ');
@@ -23011,7 +23315,7 @@ function makeRecruitingActionSystem(env){
   if(!r||!t)return{ok:false,reason:'No recruit selected.'};
   if(r.committed)return{ok:false,reason:`${r.name} has already committed.`};
   const rec=record(r,t,false);if(!rec.offered)return{ok:false,reason:'There is no offer to withdraw.'};
-  rec.offered=false;rec.offerWeek=null;rec.withdrawn=true;
+  rec.offered=false;rec.offerWeek=null;rec.withdrawn=true;env.releaseBid?.(r,t);
   r.interest=clamp(Math.round((r.interest||0)+WITHDRAW.interest),1,100);r.relationship=clamp((r.relationship||0)+WITHDRAW.relationship,0,100);
   pushHistory(rec,{week:universe().week,kind:'withdraw',cost:0,topic:null,dI:WITHDRAW.interest,dR:WITHDRAW.relationship});
   return{ok:true,dI:WITHDRAW.interest,dR:WITHDRAW.relationship};
@@ -23375,7 +23679,9 @@ function makeRecruitingActionSystem(env){
  // then spend what is left on the best-fitting pitches. It never books visits or in-homes; those are
  // yours to call. Fully deterministic, so it consumes no gameplay randomness.
  function staffPlan(recruits,t,{maxOffers=4,maxPitches=3}={}){
-  const targets=(recruits||[]).filter(r=>r?.targeted&&!r.committed&&!funnelState(r)?.cut).sort((a,b)=>(a.nationalRank||1e9)-(b.nationalRank||1e9));
+  const policy=['balanced','stars','upside','regional'].includes(t?.recruitingPolicy)?t.recruitingPolicy:'balanced';
+  const score=r=>policy==='stars'?(r.stars||0)*100-(r.nationalRank||1e9)*.01:policy==='upside'?(r.scoutUp||r.scout||0)-(r.stars||0)*5:policy==='regional'?((t.pipelines?.[r.homeRegion]||0)*.15+(env.territoryBonus?.(r,t)||0)*5)-(r.nationalRank||1e9)*.01:-(r.nationalRank||1e9);
+  const targets=(recruits||[]).filter(r=>r?.targeted&&!r.committed&&!funnelState(r)?.cut).sort((a,b)=>score(b)-score(a));
   const done={calls:0,pitches:0,offers:0,keeps:0,hours:0};
   const run=(r,kind,opts)=>{const out=perform(r,t,kind,opts);if(out.ok){done.hours+=out.cost;if(kind==='call')done.calls++;else if(kind==='keep')done.keeps++;else if(kind==='pitch')done.pitches++;else if(kind==='offer')done.offers++}return out.ok};
   // A commitment with a rival circling is the first thing worth two hours.
@@ -23401,6 +23707,7 @@ function makeRecruitingActionSystem(env){
  // "Staff handle recruiting": every week, before it plays, the staff spend whatever hours the coach
  // left unspent using the staff plan. The coach can still act first and the staff fill in around it.
  function isAuto(u){return!!u?.recruitingActions?.auto}
+ function setPolicy(t,policy){if(!t||!['balanced','stars','upside','regional','portal'].includes(policy))return false;t.recruitingPolicy=policy;return policy}
  function setAuto(u,on){
   if(!u)return false;
   u.recruitingActions??={version:1,year:u.year,week:u.week};
@@ -23424,7 +23731,7 @@ function makeRecruitingActionSystem(env){
  return{COSTS,LABELS,INHOME,OFFER,WEEKEND_CAP,VISIT_FOCUSES,visitFocusFit,syncScheduledVisit,visitWeekend,visitWeekendOwner:weekendOwner,visitDates,prepareWeekend,weekendPitch,finishWeekend,cancelWeekend,
   hoursBudgetFor,weekInfo,ensureWeek,hoursLeft,isActive,record,weekState,workedThisWeek,followUp,
   offerLimit,offersOut,hasOffer,topicStrength,motivesFor,dealbreakerUnmet,intel,knownBlock,pitchProjection,pitchOptions,narrowingAdvice,availability,perform,withdrawOffer,
-  effort,previewEffort,effortFromSince,weeksSinceWorked,mayCommit,pitchBoost,status,workload,staffPlan,isAuto,setAuto,funnelOn,funnelState,funnelStatus,narrowingWithoutYou,runFunnel,holds,decisionsDue,keepBoost,noteWeek,newsItems,deskSummary,rivalHeat,rivalPressure,addRivalEvent,generateRivals,answerRivals,rivalMoves,liveMoves,unansweredMoves,grandfather};
+  effort,previewEffort,effortFromSince,weeksSinceWorked,mayCommit,pitchBoost,status,workload,staffPlan,isAuto,setAuto,setPolicy,funnelOn,funnelState,funnelStatus,narrowingWithoutYou,runFunnel,holds,decisionsDue,keepBoost,noteWeek,newsItems,deskSummary,rivalHeat,rivalPressure,addRivalEvent,generateRivals,answerRivals,rivalMoves,liveMoves,unansweredMoves,grandfather};
 }
 
 if(typeof module==='object'&&module.exports){
@@ -23434,6 +23741,7 @@ if(typeof module==='object'&&module.exports){
   getUniverse:()=>universe,clamp,priorities:PRIORITIES,
   hoursBonus:t=>globalThis.DynastyFacilities&&t&&t.name===$('#userTeam')?.value?globalThis.DynastyFacilities.hoursBonus(t):0,
   scholarshipCapacity:t=>scholarshipCapacity(t),
+  releaseBid:(r,t)=>releaseRecruitNil(r,t),
   unitStrength:(t,pos)=>unitCached(t,pos),
   schemeFit:(t,r)=>recruitSchemeFit(t,r),
   distance:(t,r)=>recruitDistance(t,r),
@@ -23537,6 +23845,7 @@ if(typeof module==='object'&&module.exports){
   let funnel,rivalMoves=0;passCapacity=new Map();
   try{funnel=recruitingActions.runFunnel(universe.recruits,t);if(t)rivalMoves=recruitingActions.generateRivals(universe.recruits,t).length}finally{passCapacity=null}
   if(t){
+   for(const r of funnel.cut)releaseRecruitNil(r,t);
    // The hours ledger still describes the week just played, because the counter has already moved on.
    const w=t.recruitingWeek&&t.recruitingWeek.year===universe.year&&t.recruitingWeek.week===playedWeek?t.recruitingWeek:null;
    const visits=recruitingActions.finishWeekend(weekend);
@@ -23735,7 +24044,7 @@ if(typeof module==='object'&&module.exports){
   const rec=recruitingActions.record(r,t,false);
   const withdraw=rec.offered&&!r.committed?`<button type="button" class="ra-quiet" data-ra-action="withdraw" data-ra-recruit="${raEsc(r.id)}" title="Takes the offer back. He cools toward you.">Withdraw offer</button>`:'';
   const hist=recruitingActions.status(r,t).history.map(h=>`<span>W${h.week}: ${raEsc(h.kind==='withdraw'?'Offer withdrawn':recruitingActions.LABELS[h.kind]+(h.topic?' · '+h.topic:''))}${h.dI?` · ${h.dI>0?'+':''}${h.dI} interest`:''}</span>`).join('');
-  return`<section class="recruiting-desk" data-recruiting-desk="${raEsc(r.id)}"><div class="ra-head"><div><span class="eyebrow">RECRUITING DESK</span><strong>${left} / ${w.budget} hours left this week</strong></div><div class="ra-chips">${chipsHTML(r,t)}</div></div>${motivesHTML(r,t)}${funnelHTML(r,t)}${rivalHTML(r)}<div class="ra-actions">${btn('call','Call')}<span class="ra-pitch">${select}${btn('pitch','Pitch')}</span>${btn('offer','Offer')}${btn('visit','Visit')}${btn('inhome','In-Home')}${withdraw}</div>
+  return`<section class="recruiting-desk" data-recruiting-desk="${raEsc(r.id)}"><div class="ra-head"><div><span class="eyebrow">RECRUITING DESK</span><strong>${left} / ${w.budget} hours left this week</strong></div><div class="ra-chips">${chipsHTML(r,t)}</div></div>${motivesHTML(r,t)}${funnelHTML(r,t)}${rivalHTML(r)}<div class="ra-actions">${btn('call','Call')}<span class="ra-pitch">${select}${btn('pitch','Pitch')}</span>${btn('offer','Offer')}${btn('visit','Visit')}${btn('inhome','In-Home')}${withdraw}<button type="button" data-ra-terms="${raEsc(r.id)}">NIL terms · ${currentBid(r,t)?currentBid(r,t).amount+' held':nilRemaining(t)+' left'}</button></div>
    ${followUpHTML(r,t,rec)}${weekendPlannerHTML(r,t)}${hist?`<div class="ra-history">${hist}</div>`:''}<small class="muted">A weak pitch can cost interest. He needs a scholarship offer to commit.</small><div class="ra-desk-staff">${staffControlsHTML(recruitingActions.workload(universe.recruits,t))}</div></section>`;
  }
  function announce(res,r){
@@ -23747,6 +24056,11 @@ if(typeof module==='object'&&module.exports){
   setStatus(`${res.label||'Offer withdrawn'}: ${r.name}.${d?` ${d}.`:''} ${res.note||''} ${hoursText(recruitingActions.hoursLeft(t))} left this week.`.replace(/\s+/g,' ').trim());
  }
  function bindDesk(root=document){
+  root.querySelectorAll?.('[data-ra-terms]').forEach(b=>b.onclick=()=>{
+   if(!b.closest('#recruitDialog'))showRecruitProfile(b.dataset.raTerms);
+   const panel=document.querySelector('#recruitDialog .recruit-nil-offer');
+   if(panel){panel.tabIndex=-1;panel.focus({preventScroll:true});panel.scrollIntoView({block:'center'})}
+  });
   root.querySelectorAll?.('[data-ra-action]').forEach(b=>{
    if(b.dataset.raBound)return;b.dataset.raBound='1';
    b.onclick=e=>{
@@ -23792,7 +24106,8 @@ if(typeof module==='object'&&module.exports){
  // Staff controls: a one-off "work the board now" and the standing hand-over.
  function staffControlsHTML(work){
   const auto=recruitingActions.isAuto(universe);
-  return`<div class="ra-staff"><label class="ra-auto" title="Each week, before it plays, the staff spend any recruiting hours you left unused."><input type="checkbox" data-ra-auto ${auto?'checked':''}><span>Staff handle recruiting</span></label><button type="button" data-ra-staff ${work.left&&work.targets?'':'disabled'}>Work the board now</button></div>`;
+  const policy=selected()?.recruitingPolicy||'balanced';
+  return`<div class="ra-staff"><label class="ra-auto" title="Each week, before it plays, the staff spend any recruiting hours you left unused."><input type="checkbox" data-ra-auto ${auto?'checked':''}><span>Staff handle recruiting</span></label><label class="ra-policy">Staff focus <select data-ra-policy aria-label="Staff recruiting focus"><option value="balanced" ${policy==='balanced'?'selected':''}>Balanced board</option><option value="stars" ${policy==='stars'?'selected':''}>National stars</option><option value="upside" ${policy==='upside'?'selected':''}>Development upside</option><option value="regional" ${policy==='regional'?'selected':''}>Regional pipeline</option><option value="portal" ${policy==='portal'?'selected':''}>Portal rebuild</option></select></label><label class="ra-policy">NIL authority <select data-ra-nil aria-label="Staff NIL authority"><option value="coach">Coach only</option><option value="recruits" ${selected()?.nilAllocation==='recruits'?'selected':''}>Staff may offer</option></select></label><button type="button" data-ra-staff ${work.left&&work.targets?'':'disabled'}>Work the board now</button></div>`;
  }
  // Up to four recruits with a live rival move, each one a button that opens his card.
  function rivalListHTML(){
@@ -23809,7 +24124,7 @@ if(typeof module==='object'&&module.exports){
   if(!universe?.teams)return'';
   const t=selected();if(!t||!recruitingActions.isActive())return'';
   const work=recruitingActions.workload(universe.recruits,t),auto=recruitingActions.isAuto(universe);
-  return`<div class="ra-nav"><span class="eyebrow">RECRUITING HOURS</span><strong>${work.left} / ${work.budget} left</strong><small>${work.targets} on the board · ${work.worked} worked · ${auto?'staff cover the rest':`${work.cooling} cooling`} · ${work.ready} ready for an offer · ${work.offersOut}/${work.offerLimit} offers out</small>${weekendRecapHTML(t)}${decisionListHTML()}${rivalListHTML()}${staffControlsHTML(work)}${auto?'<small>Each week the staff spend what you leave: calls for everyone, ripe offers, a few pitches. They never book visits or in-homes.</small>':''}</div>`;
+  return`<div class="ra-nav"><span class="eyebrow">RECRUITING HOURS</span><strong>${work.left} / ${work.budget} left</strong><small>${work.targets} on the board · ${work.worked} worked · ${auto?'staff cover the rest':`${work.cooling} cooling`} · ${work.ready} ready for an offer · ${work.offersOut}/${work.offerLimit} offers out</small>${weekendRecapHTML(t)}${decisionListHTML()}${rivalListHTML()}${staffControlsHTML(work)}${auto?'<small>Staff use your remaining hours. You still book visits.'+(selected()?.nilAllocation==='recruits'?' They can offer NIL and hold back '+(selected().recruitingPolicy==='portal'?'half the pool for transfers.':'two units for retention.'):'')+'</small>':''}</div>`;
  }
  // A short line for a prospect card when a rival has made a move he has not been answered on.
  function badgeHTML(id){
@@ -23853,6 +24168,12 @@ if(typeof module==='object'&&module.exports){
  function bindStaff(root){
   root.querySelectorAll?.('[data-ra-staff]').forEach(b=>{if(b.dataset.raBound)return;b.dataset.raBound='1';b.onclick=e=>{e.preventDefault();staffWorkBoard()}});
   root.querySelectorAll?.('[data-ra-auto]').forEach(b=>{if(b.dataset.raBound)return;b.dataset.raBound='1';b.onchange=()=>toggleAuto(b.checked)});
+  root.querySelectorAll?.('[data-ra-nil]').forEach(b=>{if(b.dataset.raBound)return;b.dataset.raBound='1';b.onchange=()=>{
+   selected().nilAllocation=b.value==='recruits'?'recruits':'coach';
+   document.querySelectorAll('[data-ra-nil]').forEach(other=>other.value=b.value);
+   autosaveAfter('management');setStatus(b.value==='recruits'?'Delegated staff can reserve NIL and keep room for retention.':'Only you can reserve new NIL offers.');
+  }});
+  root.querySelectorAll?.('[data-ra-policy]').forEach(b=>{if(b.dataset.raBound)return;b.dataset.raBound='1';b.onchange=()=>{recruitingActions.setPolicy(selected(),b.value);document.querySelectorAll('[data-ra-policy]').forEach(other=>other.value=b.value);autosaveAfter('management');setStatus(`Staff focus set to ${b.options[b.selectedIndex]?.text||'Balanced board'}.`)}});
  }
  // The summary card is hidden, so the strip gets its own host under the mode switch. Workspace mode
  // shows the same numbers in its sidebar, so the strip only appears in Table mode.
@@ -29120,7 +29441,7 @@ function signingDayMineFirst(t){
 function signingRevealHTML(t){
  const s=universe.signingDay,shown=s.board.slice(0,s.revealed).filter(x=>x.from===t.name||x.challenger===t.name),left=mySigningDayLeft(t).length;
  const row=x=>{const good=(x.flipped&&x.challenger===t.name)||(!x.flipped&&x.from===t.name);return`<li class="signing-${good?'good':'bad'}"><span>${'★'.repeat(x.stars)} ${gameEscape(x.pos)} ${gameEscape(x.name)}</span><strong>${x.flipped?`flips to ${gameEscape(x.challenger)}`:`stays with ${gameEscape(x.from)}`}</strong></li>`};
- return`<ol class="offseason-signing" aria-live="polite">${shown.map(row).join('')}</ol>${left?`<div class="button-row"><button type="button" class="bi-primary" data-offseason-sign="next">Announce the next name</button><button type="button" data-offseason-sign="all">Announce the rest</button></div>`:''}`;
+ return`<ol class="offseason-signing" aria-live="polite">${shown.map(row).join('')}</ol>${left?`<div class="button-row"><button type="button" class="bi-primary" data-offseason-sign="next">Announce the next name</button><button type="button" data-offseason-sign="all">Announce the rest</button></div>`:classRecap(t)}`;
 }
 // v0.28 — the stops used to describe a decision and send the coach to another screen to make it. Each now carries the
 // decision itself: NIL deals for the players closest to leaving, releasing commitments when the class is over the
@@ -29293,7 +29614,7 @@ function renderOffseasonStop(){
   autosaveAfter('management');renderOffseasonStop();refocus('data-stop-att',id);
  });
  card.querySelectorAll('[data-offseason-sign]').forEach(b=>b.onclick=()=>{
-  if(b.dataset.offseasonSign==='all'){for(let i=0;i<40&&mySigningDayLeft(t).length;i++)revealNextSigning()}else revealNextSigning();
+  if(b.dataset.offseasonSign==='all'){signingDayMineFirst(t);const count=mySigningDayLeft(t).length;for(let i=0;i<count;i++)revealNextSigning()}else revealNextSigning();
   autosaveAfter('management');renderOffseasonStop();if(typeof renderSigningDay==='function')renderSigningDay();
   card.querySelector('[data-offseason-sign="next"]')?.focus();
  });

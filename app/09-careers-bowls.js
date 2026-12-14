@@ -222,7 +222,8 @@ function revealNextSigning(){
 function revealAllSigning(){const s=universe.signingDay;if(!s)return[];const rest=s.board.slice(s.revealed);s.revealed=s.board.length;return rest}
 function signingDayHTML(){
  const s=universe.signingDay,u=selected();
- if(!s||s.year!==universe.year||!s.board.length)return '';
+ if(!s||s.year!==universe.year||!u)return '';
+ if(!s.board.length)return universe.recruitCycle?.signeesByTeam?classRecap(u):'';
  const mine=x=>x.from===u?.name||x.challenger===u?.name;
  const rows=s.board.slice(0,s.revealed).map(x=>{
   const good=(x.flipped&&x.challenger===u?.name)||(!x.flipped&&x.from===u?.name);
@@ -236,14 +237,14 @@ function signingDayHTML(){
   <div class="decision-title">${s.board.length} contested commitment${s.board.length===1?'':'s'}</div>
   <div class="decision-summary">${left?`${left} still to announce.`:`All ${s.board.length} announced — ${s.board.filter(x=>x.flipped).length} flipped.`}</div>
   <div class="signing-board">${rows||'<div class="muted">Nothing announced yet.</div>'}</div>
-  ${left?`<div class="decision-options"><button class="decision-option" data-signing="next"><strong>Announce the next name</strong></button><button class="decision-option" data-signing="all"><strong>Announce the rest</strong></button></div>`:''}</div>`;
+  ${left?`<div class="decision-options"><button class="decision-option" data-signing="next"><strong>Announce the next name</strong></button><button class="decision-option" data-signing="all"><strong>Announce the rest</strong></button></div>`:classRecap(u)}</div>`;
 }
 function renderSigningDay(){
  const el=$('#signingDay');if(!el)return;
  el.innerHTML=signingDayHTML();
  $$('[data-signing]').forEach(b=>b.onclick=()=>{
   if(b.dataset.signing==='all')revealAllSigning();else revealNextSigning();
-  renderSigningDay();
+  autosaveAfter('management');renderSigningDay();
  });
 }
 function signingDayHubItems(){

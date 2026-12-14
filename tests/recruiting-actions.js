@@ -30,6 +30,14 @@ function fixture(over={}){
 const team=(over={})=>({id:1,name:'Chicago Metropolitan',prestige:70,nil:60,development:65,academics:55,facilities:60,fan_support:58,w:3,l:1,resources:70,staff:{RC:{recruiting:80},HC:{recruiting:70,loyalty:65}},...over});
 const recruit=(id='R1',over={})=>({id,name:`Recruit ${id}`,pos:'WR',stars:3,priority:'Prestige',interest:30,relationship:10,committed:null,targeted:false,nationalRank:50,...over});
 
+test('staff-managed recruiting focus accepts only durable, supported strategies',()=>{
+ const {api}=fixture(),t=team();
+ for(const focus of ['balanced','stars','upside','regional'])assert.equal(api.setPolicy(t,focus),focus);
+ assert.equal(t.recruitingPolicy,'regional');
+ assert.equal(api.setPolicy(t,'portal-heavy'),false);
+ assert.equal(t.recruitingPolicy,'regional','invalid choices preserve the saved strategy');
+});
+
 test('priority weekends book only actual open home dates, cap guests and allow free rebooking',()=>{
  const {universe,api}=fixture(),t=team(),home=t.name;
  t.schedule=[

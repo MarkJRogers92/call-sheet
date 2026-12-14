@@ -35,7 +35,7 @@ function signingDayMineFirst(t){
 function signingRevealHTML(t){
  const s=universe.signingDay,shown=s.board.slice(0,s.revealed).filter(x=>x.from===t.name||x.challenger===t.name),left=mySigningDayLeft(t).length;
  const row=x=>{const good=(x.flipped&&x.challenger===t.name)||(!x.flipped&&x.from===t.name);return`<li class="signing-${good?'good':'bad'}"><span>${'★'.repeat(x.stars)} ${gameEscape(x.pos)} ${gameEscape(x.name)}</span><strong>${x.flipped?`flips to ${gameEscape(x.challenger)}`:`stays with ${gameEscape(x.from)}`}</strong></li>`};
- return`<ol class="offseason-signing" aria-live="polite">${shown.map(row).join('')}</ol>${left?`<div class="button-row"><button type="button" class="bi-primary" data-offseason-sign="next">Announce the next name</button><button type="button" data-offseason-sign="all">Announce the rest</button></div>`:''}`;
+ return`<ol class="offseason-signing" aria-live="polite">${shown.map(row).join('')}</ol>${left?`<div class="button-row"><button type="button" class="bi-primary" data-offseason-sign="next">Announce the next name</button><button type="button" data-offseason-sign="all">Announce the rest</button></div>`:classRecap(t)}`;
 }
 // v0.28 — the stops used to describe a decision and send the coach to another screen to make it. Each now carries the
 // decision itself: NIL deals for the players closest to leaving, releasing commitments when the class is over the
@@ -208,7 +208,7 @@ function renderOffseasonStop(){
   autosaveAfter('management');renderOffseasonStop();refocus('data-stop-att',id);
  });
  card.querySelectorAll('[data-offseason-sign]').forEach(b=>b.onclick=()=>{
-  if(b.dataset.offseasonSign==='all'){for(let i=0;i<40&&mySigningDayLeft(t).length;i++)revealNextSigning()}else revealNextSigning();
+  if(b.dataset.offseasonSign==='all'){signingDayMineFirst(t);const count=mySigningDayLeft(t).length;for(let i=0;i<count;i++)revealNextSigning()}else revealNextSigning();
   autosaveAfter('management');renderOffseasonStop();if(typeof renderSigningDay==='function')renderSigningDay();
   card.querySelector('[data-offseason-sign="next"]')?.focus();
  });

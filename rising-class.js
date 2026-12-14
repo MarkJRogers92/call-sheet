@@ -29,7 +29,7 @@
  function scoutingBlock(r,t){
   const v=recruitStaffVerdict(r,t),rec=recruitScoutingRecord(r,t,false),tag=rec.full?'Full evaluation':rec.quick?'Film reviewed':'Preliminary';
   const st=standingFor(r),standingHTML=st?`<span class="rising-standing ${st.holding?'is-holding':'is-trailing'}">${st.holding?'Holding':'Trailing'} · leading rival ${esc(st.rival)} (${st.gap>=0?'you lead by '+st.gap:'you trail by '+Math.abs(st.gap)})</span>`:'';
-  return `<div class="rising-extra"><span class="rising-verdict"><strong>${esc(v.label)}</strong> · ${esc(tag)} · ${v.confidence}% confidence</span>${standingHTML}${scoutingActionButtonsHTML(r,t)}</div>`;
+  return `<div class="rising-extra"><span class="rising-verdict"><strong>${esc(v.label)}</strong> · ${esc(tag)} · ${v.confidence}% confidence</span>${typeof juniorRead==='function'&&juniorRead(r)?'<small>'+esc(juniorRead(r))+'</small>':''}${standingHTML}${scoutingActionButtonsHTML(r,t)}</div>`;
  }
  function rowHTML(r){
   const grade=Math.round((r.scout||0)/5)*5,where=[r.highSchool,r.homeState].filter(Boolean).join(', ');
