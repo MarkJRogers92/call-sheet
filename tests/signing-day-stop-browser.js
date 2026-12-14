@@ -38,6 +38,7 @@ const {startNewDynasty}=require('./helpers/start-new-dynasty');
    await page.click('[data-offseason-sign="all"]');
    assert.equal(await stop.locator('.offseason-signing li').count(),4,'only decisions involving the coach are listed');
    assert.match(await stop.locator('h3').innerText(),/^Signing day: you kept or won 3 of 4$/);
+   assert.match(await stop.locator('.signing-class h4').innerText(),/signed.*blue chips.*flips in/,'the class recap has a subordinate heading');
    assert.equal(await stop.locator('[data-offseason-sign]').count(),0,'nothing left to announce');
    const left=await page.evaluate(()=>{const s=window.__DL_TEST__.offseasonStops();return s});
    assert.equal(left.open,'signing','the stop stays up with the results');

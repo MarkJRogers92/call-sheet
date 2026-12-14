@@ -207,6 +207,9 @@ function activateSessionSlot(slot){
  cancelQueuedAutosave();activeSaveSlot=slot;browserStore=store;sessionViewRestoredFor=null;emitSessionSaveStatus();
  if($('#saveSlot'))$('#saveSlot').value=slot;if($('#titleSaveSlot'))$('#titleSaveSlot').value=slot;
  titleBrowserSave=loadableSlotMeta();
- renderTitleState();return slot;
+ // A slot change still has to read its metadata. Repainting here would
+ // re-enable Load while storageOperation is still rejecting new actions.
+ if(!storageBusy)renderTitleState();
+ return slot;
 }
 function archiveIsDeferred(){const s=currentArchiveState();return !!s&&!s.loaded}

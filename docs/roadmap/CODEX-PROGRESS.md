@@ -4,7 +4,7 @@ Branch `work/dynasty-v1` · source verified at `f5f0a0b` (0.46.0) · public rele
 
 ## Now
 
-Publish the validated source through the existing Pages publisher. Record the public build ID and production commit after checking the live game, finish the release report and verify downloads.
+Verify the corrected build on the native Windows and Mac runners and complete both full validation and the 12-league replay. Re-run the Pages publisher on the corrected source, then compare the production bytes, saves and offline routes.
 
 ## Milestones
 
@@ -129,3 +129,7 @@ Publish the validated source through the existing Pages publisher. Record the pu
 - V1.2 · Local commit a6cf409 passed release verification and the four lint checks. Desktop review tightened the exact version and shipped paths. Existing user careers were excluded by request. The evidence uses newly generated careers.
 
 - V1.3 · The packaged Mac app failed to create a window. A new dependency test caught the missing root storage module used by the desktop adapter. After restoring it, all six packaging and release tests passed. The real universal ZIP verified all 146 files and both architectures, opened a disposable profile, saved normal and Ironman careers, replaced the application and restored both timelines. Local web staging installed 105 matching cache entries and reopened the first regular-season week offline.
+
+- V1.3 · The first release run at dd3078c passed 1,236 Node tests, the simulation audit, the card browser job and the macOS ZIP smoke. Stopped publication while testing a direct Quick Battle visit. That link now registers the parent worker in a clean profile. Direct entry, both offline routes and the original Dynasty install path passed in Chromium. The publisher rechecks the source after validation.
+- V1.3 · A second-slot career could ignore Load during the metadata read. Reproduced with a new Week 8 takeover, then held the read open to prove the button stayed disabled through the repair. The real takeover and signing day browser journeys pass, including a separate heading for the class recap. The Windows archive checker now uses native names when reading files. An emulated Windows listing reproduced the earlier failure and all seven packaging tests passed after correction.
+- V1.3 · A long simulation surfaced a card-engine fallback on an Out-and-Up without a boundary corner. The double-move duel now requires both players, with no invented credit for an empty role. Reproduced the exception and ran full matches, single snaps and saved replays without the receiver and without the corner. The career probe now treats a fallback as a failure. The expanded Quick Out checks cover a press, a route adjustment, the new hand on first down and the same-formation double move. Need Six checks both an intercepted crossing route and a winning deep shot on the same third down, together with the original opening fumble.

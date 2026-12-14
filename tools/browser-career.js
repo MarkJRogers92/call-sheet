@@ -104,7 +104,11 @@ function installProbe(){
   async function open(){
    const p=await context.newPage();
    p.on('pageerror',e=>{console.error(e.stack);errors.push(e.message)});
-   p.on('console',msg=>{if(msg.type()==='error')console.error(msg.text().slice(0,2000))});
+   p.on('console',msg=>{
+    if(msg.type()!=='error')return;
+    const detail=msg.text().slice(0,2000);
+    console.error(detail);errors.push(detail);
+   });
    await p.route('**/index.html',r=>r.fulfill({contentType:'text/html',body:patched}));
    await p.goto(testPageURL());
    await p.waitForFunction(()=>document.querySelector('#titleTeam')?.options.length===120,null,{timeout:90000});
@@ -114,6 +118,7 @@ function installProbe(){
   const first=await page.evaluate(seed=>window.careerProbe.start(seed),seed);
   for(let i=1;i<=seasons;i++){
    const season=await page.evaluate(()=>window.careerProbe.season());
+   assert.deepEqual(errors,[],`browser errors during season ${season.year} · ${season.team}`);
    assert.equal(season.year,first+i-1);jobs+=season.jobs;console.log(JSON.stringify(season));
    if(i!==1&&i%every&&i!==seasons)continue;
    const saved=await page.evaluate(()=>window.careerProbe.save());

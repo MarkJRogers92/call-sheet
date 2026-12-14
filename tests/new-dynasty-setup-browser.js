@@ -198,10 +198,40 @@ const {chromiumPath}=require('./helpers/chromium-path');
     await page.reload();
     await page.locator('#titleContinue:enabled:visible').waitFor({timeout: 60000});
     await page.click('#titleLoad');
+    // Hold the real list read long enough to exercise a quick click on a slow device.
+    await page.evaluate(() => {
+      const storage = globalThis.DynastyStorage, create = storage.create;
+      storage.create = function(options) {
+        const store = create.call(storage, options);
+        if (options?.slot !== 'dynasty-2') return store;
+        const list = store.listSlots;
+        store.listSlots = async (...args) => {
+          await new Promise(resolve => { window.finishSlotRefresh = resolve; });
+          storage.create = create;
+          store.listSlots = list;
+          return list.apply(store, args);
+        };
+        return store;
+      };
+    });
     await page.selectOption('#titleSaveSlot', 'dynasty-2');
+    await page.waitForFunction(() => !!window.finishSlotRefresh);
+    assert.equal(await page.locator('#titleLoadBrowser').isDisabled(), true,
+      'loading stays locked while the destination slot is being checked');
+    await page.evaluate(() => { window.finishSlotRefresh(); delete window.finishSlotRefresh; });
     await page.locator('#titleLoadMeta').filter({hasText: 'Vermont State'}).waitFor();
     await page.click('#titleLoadBrowser');
-    await page.locator('#app').waitFor({state: 'visible'});
+    try {
+      await page.locator('#app').waitFor({state: 'visible'});
+    } catch (error) {
+      const status = await page.evaluate(() => ({
+        slot: document.querySelector('#titleSaveSlot')?.value,
+        title: document.querySelector('#titleStatus')?.textContent,
+        save: document.querySelector('#saveStatus')?.textContent,
+        load: document.querySelector('#titleLoadMeta')?.textContent,
+      }));
+      throw new Error(`Takeover did not reopen. ${JSON.stringify({status, errors})}`, {cause:error});
+    }
     assert.deepEqual(await takeoverState(), preview, 'resuming the inherited dynasty retains the actual archive and schedule');
     assert.match(await page.locator('#seasonGoalsDashboard').innerText(), /Win 3 of the final 5 regular-season games/);
     assert.deepEqual(errors, [], `setup emits no console or page errors: ${errors.join(' | ')}`);

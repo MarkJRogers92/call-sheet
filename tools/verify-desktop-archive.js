@@ -32,15 +32,19 @@ function windowsBundle(extracted) {
   assert.equal(candidates.length,1,'expected exactly one Windows bundle');
   return candidates[0];
 }
-function verifyArchive(file) {
+function verifyArchive(file, reader=asar) {
   const expected=runtimeFiles();
-  const names=asar.listPackage(file).map(p=>p.replaceAll('\\','/').replace(/^\//,''));
-  const actual=names.filter(name=>!asar.statFile(file,name,false).files).sort();
+  // ASAR looks up directories by splitting on the host's path separator.
+  // Preserve the listed names for reads. Normalize only for source comparisons.
+  const entries=reader.listPackage(file).map(entry=>entry.replace(/^[\\/]/,''))
+    .filter(entry=>!reader.statFile(file,entry,false).files)
+    .map(entry=>({entry,name:entry.replaceAll('\\','/')}));
+  const actual=entries.map(({name})=>name).sort();
   assert.deepEqual(actual,expected,'packaged files must match the runtime list exactly');
-  for (const name of expected) {
-    const info=asar.statFile(file,name,false);
+  for (const {entry,name} of entries) {
+    const info=reader.statFile(file,entry,false);
     assert.ok(!info.link && !info.unpacked,'external archive entry: '+name);
-    const bytes=asar.extractFile(file,name,false);
+    const bytes=reader.extractFile(file,entry,false);
     if(name==='package.json'){
       const metadata=JSON.parse(bytes.toString('utf8')),source=require('../package.json');
       for(const key of ['name','productName','version','main'])assert.equal(metadata[key],source[key],key);
@@ -49,8 +53,8 @@ function verifyArchive(file) {
     }
   }
   const version=require('../package.json').version;
-  assert.equal(asar.extractFile(file,'VERSION.txt').toString('utf8').trim(),version);
-  assert.ok(asar.extractFile(file,'index.html').includes(`<title>Call Sheet v${version}</title>`),'stale game version in ASAR');
+  assert.equal(reader.extractFile(file,'VERSION.txt').toString('utf8').trim(),version);
+  assert.ok(reader.extractFile(file,'index.html').includes(`<title>Call Sheet v${version}</title>`),'stale game version in ASAR');
   return {version,files:actual.length};
 }
 module.exports={runtimeFiles,desktopFilter,windowsBundle,verifyArchive};

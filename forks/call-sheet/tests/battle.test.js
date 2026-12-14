@@ -104,7 +104,12 @@ test('each drive challenge deals the same isolated opening state on a retry',()=
 });
 
 test('Need Six accepts a touchdown and ends immediately on a lost fumble',()=>{
-  const win=playChallenge('need_six',['quick_slant','outside_zone','deep_cross']);
+  // The coordinator now saves Disguise for third down. Test both reads
+  // from the same position, including the original crossing route.
+  const pick=playChallenge('need_six',['quick_slant','outside_zone','deep_cross']);
+  assert.equal(pick.result.won,false);assert.equal(pick.b.log.at(-1).turnover,'interception');
+  const win=playChallenge('need_six',['quick_slant','outside_zone','vertical_shot']);
+  assert.deepEqual(win.b.log.slice(0,2),pick.b.log.slice(0,2));
   assert.ok(win.result.won);assert.match(win.result.recap,/touchdown/);
   const loss=playChallenge('need_six',['deep_cross']);
   assert.equal(loss.result.won,false);assert.equal(loss.b.log.at(-1).turnover,'fumble');

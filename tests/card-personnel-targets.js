@@ -323,6 +323,38 @@ test('Quick Calls never recommend holding a grouping that cannot be fielded',()=
   assert.equal(B.setupLook(b,side).elsewhere,null);
 });
 
+test('an Out-and-Up finishes in the card engine without assigning a double move to a missing player',()=>{
+  for(const role of ['BCB','X']){
+    const home=Ro.preset('aerial'),away=Ro.preset('tempo');
+    const line=role==='X'?home.lineup.off:away.lineup.def,missing=line[role];
+    delete line[role];
+    home.decks={...D.DEFAULT_DECKS,off:{base:['out_and_up'],wrinkles:[],tactics:[]}};
+    const config={home,away,user:'home',mode:'snap',control:'offense',seed:'personnel-final'};
+    const b=B.create(config);
+    const q=B.advance(b);
+    assert.equal(q.role,'off');
+    assert.equal(q.options.plays.find(p=>p.id==='out_and_up').blocked,null);
+    assert.match(B.sameLookPair(b,q,'out_and_up').setup,/both need to be on the field/);
+    const action={type:'call',play:'out_and_up',tactics:[],read:'primary'};
+    const resumed=B.load(B.save(b));
+    B.submit(b,action);
+    B.submit(resumed,action);
+    const snaps=b.log.filter(e=>e.userCalled&&e.play==='out_and_up');
+    assert.equal(snaps.length,1,role);
+    assert.equal(snaps[0].lineups[role==='X'?'off':'def'][role],undefined);
+    assert.equal(snaps[0].cornerStep,undefined);
+    assert.doesNotMatch(snaps[0].text,/undefined|drove on the out|stayed over the top/);
+    assert.equal(b.players[missing.id],undefined);
+    assert.deepEqual(resumed.log,b.log);
+    const game=B.simulate({home,away,seed:'depleted-out-and-up'});
+    assert.equal(game.game.status,'final');
+    assert.equal(game.final.engineError,undefined);
+    const routes=game.log.filter(e=>e.play==='out_and_up'&&!e.penalty&&e.offSide==='home');
+    assert.ok(routes.length);
+    for(const route of routes)assert.equal(route.cornerStep,undefined,role);
+  }
+});
+
 test('card simulation keeps team passing and sack totals when no quarterback is available',()=>{
   const home=Ro.preset('aerial'),away=Ro.preset('ground');
   const unavailable=home.lineup.off.QB.id;

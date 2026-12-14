@@ -2413,10 +2413,14 @@ function sameLookPair(b,req,id){
       mate:{id:option?.id||mate,name,cost:option?.cost,reason:option?reason:missing}};
   }
   if(base==='quick_out'||base==='out_and_up'){
-    const receiver=line.X?.name||'X',corner=def.BCB?.name||'the boundary corner',look=setupLook(b,side),away=look.elsewhere;
+    if(!line.X||!def.BCB)return {title:'Quick Out / Out-and-Up',diagrams:['quick_out','out_and_up'],
+      read:'The double move still goes deep. Read the safety help before calling it.',
+      setup:'A receiver and a boundary corner both need to be on the field to set up the double move.',
+      mate:{id:option?.id||mate,name,cost:option?.cost,reason}};
+    const receiver=line.X.name,corner=def.BCB.name,look=setupLook(b,side),away=look.elsewhere;
     const canHold=!!away&&b.pending===req&&!b.snap?.off;
     const setup=away?`${corner} saw ${away.outs}/2 quick outs from ${away.name}. ${look.outs?`He has seen ${look.outs}/2 from your current ${look.name}.`:`This down you are in ${look.name}, so his read of the out starts over.`}`
-      :`Quick outs completed against ${corner} from ${look.name} in your last eight snaps: ${look.outs}/2. ${look.outs===2?'He has seen it twice and may jump it.':'Counts are separate for each grouping. Quick Out keeps the double move in hand.'}`;
+      :`Quick outs completed against ${corner} from ${look.name} in your last eight snaps: ${look.outs}/2. ${look.outs===2?'He has seen it twice and may jump it.':'Each grouping counts separately. Quick Out is free. A first down deals a new hand.'}`;
     return {title:'Quick Out / Out-and-Up',read:`${receiver} breaks toward the sideline on both calls. On the double move he plants and goes deep. Watch whether ${corner} drives on his break.`,
       setup,diagrams:['quick_out','out_and_up'],mate:{id:option?.id||mate,name,cost:option?.cost,reason},
       ...(canHold?{hold:{grouping:away.grouping,name:away.name,outs:away.outs}}:{})};

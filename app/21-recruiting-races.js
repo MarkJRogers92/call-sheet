@@ -152,12 +152,13 @@ function juniorRead(r){
   const j=r?.juniorReport,last=j?.reads?.at(-1);
   return last?last.note+' · W'+last.week+' · staff projection '+j.projection+' → '+last.grade:'';
 }
-function classRecap(t){
+function classRecap(t,nested=false){
+  const heading=nested?'h4':'h3';
   const signed=universe.recruits.filter(r=>r.committed===t.name);
   const stars=signed.filter(r=>r.stars>=4).length,holds=signed.filter(r=>r.flippedFrom&&r.flippedFrom!==t.name).length;
   const newFaces=signed.slice().sort((a,b)=>a.nationalRank-b.nationalRank).slice(0,3);
-  return '<section class="story-file signing-class"><span class="eyebrow">'+gameEscape(t.name)+' · Class of '+(universe.year+1)+'</span><h3>'+
-    signed.length+' signed · '+stars+' blue chips · '+holds+' flips in</h3><p>'+newFaces.map(r=>gameEscape(r.pos+' '+r.name)).join(' · ')+'</p><small>'+
+  return '<section class="story-file signing-class"><span class="eyebrow">'+gameEscape(t.name)+' · Class of '+(universe.year+1)+'</span><'+heading+'>'+
+    signed.length+' signed · '+stars+' blue chips · '+holds+' flips in</'+heading+'><p>'+newFaces.map(r=>gameEscape(r.pos+' '+r.name)).join(' · ')+'</p><small>'+
     (nilBudgetFor(t)-nilRemaining(t)-nilReserved(t))+' spent · '+nilReserved(t)+' reserved · '+nilRemaining(t)+' left in the program pool</small></section>';
 }
 

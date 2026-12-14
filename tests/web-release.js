@@ -20,6 +20,7 @@ test('web staging includes both builds, licensed assets and the exact offline re
   const buildId=html=>html.match(/name="call-sheet-build" content="([a-f0-9]{12})"/)?.[1];
   assert.ok(home.includes(`<title>Call Sheet v${version}</title>`));
   assert.ok(buildId(home));assert.equal(buildId(home),buildId(battle));
+  assert.ok(battle.includes('href="../manifest.webmanifest"'),'direct Quick Battle links install the shared game');
   assert.ok(worker.includes(`const VERSION='${version}'`));
   const precache=JSON.parse(worker.match(/const ASSETS=(\[.*?\]);/)[1]);
   assert.ok(precache.length>0);

@@ -5,12 +5,32 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const path=require('node:path');
 const core=f=>require(path.join(__dirname,'../forks/call-sheet/core',f));
 const B=core('battle.js'),D=core('data.js'),Ro=core('roster.js'),P=core('packs.js'),E=require('../game-engine-v2');
-const play=(b,id)=>{const start=b.log.length;B.submit(b,{type:'call',play:id,read:'primary',tactics:[]});return b.log.slice(start).find(e=>e.type==='snap'&&e.play===id)};
-function routeGame(){
+const play=(b,id,tactics=[])=>{const start=b.log.length;B.submit(b,{type:'call',play:id,read:'primary',tactics});return b.log.slice(start).find(e=>e.type==='snap'&&e.play===id)};
+function routeGame({backedUp=true}={}){
   const book=P.newPlaybook();P.setOpeningScript(book,'out_and_up');
   const b=B.create({home:{...Ro.preset('aerial'),decks:P.decksOf(book)},away:Ro.preset('tempo'),user:'home',control:'both',mode:'snap',seed:'route-57'});
+  // First and fifteen allows two short completions without redealing
+  // the hand. The corner's memory crosses first downs, the hand does not.
+  if(backedUp){
+    E.startGame(b.game);
+    E.applyScrimmage(b.game,{penalty:{kind:'false_start'},clock:0});
+    assert.equal(b.game.distance,15);
+  }
   B.advance(b);B.setGrouping(b,'home','11');return b;
 }
+
+test('a free Quick Out can be pressed and adjusting the release can earn a fresh hand',()=>{
+  const b=routeGame({backedUp:false});
+  assert.ok(play(b,'quick_out').completed);
+  const straight=B.load(B.save(b));
+  assert.equal(play(straight,'quick_out').completed,false);
+  const second=play(b,'quick_out',['route_adjust']);
+  assert.ok(second.completed);
+  assert.ok(second.duels.some(duel=>duel.mods.some(mod=>mod.src==='Route adjustment')));
+  assert.equal(b.game.down,1);
+  assert.equal(B.setupLook(b,'home').outs,2);
+  assert.ok(!b.hands.home.wrinkles.includes('out_and_up'));
+});
 
 test('quick calls keep the quick out in reach until the corner has seen two, then lead with the double move',()=>{
   const b=routeGame();

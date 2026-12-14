@@ -65,6 +65,27 @@ test('every local module required by the packaged desktop runtime ships in the a
   }
 });
 
+test('archive verification keeps native Windows separators when opening nested files',()=>{
+  const {verifyArchive,runtimeFiles}=require('../tools/verify-desktop-archive');
+  const fs=require('node:fs'),path=require('node:path');
+  const files=runtimeFiles();
+  const nativeNames=new Set(files.map(file=>path.win32.normalize(file)));
+  const reader={
+    listPackage:()=>['\\assets','\\assets\\awards',...Array.from(nativeNames,name=>'\\'+name)],
+    statFile(_,name){
+      assert.ok(!name.includes('/'),'ASAR directory lookup must use the native separator for '+name);
+      if(name==='assets'||name==='assets\\awards')return {files:{}};
+      assert.ok(nativeNames.has(name),name);
+      return {};
+    },
+    extractFile(_,name){
+      assert.ok(nativeNames.has(name),name);
+      return fs.readFileSync(path.resolve(__dirname,'..',...name.split('\\')));
+    },
+  };
+  assert.equal(verifyArchive('app.asar',reader).files,files.length);
+});
+
 test('Windows smoke accepts both ZIP layouts and rejects an ambiguous executable',t=>{
   const {windowsBundle}=require('../tools/verify-desktop-archive');
   const fs=require('node:fs'),path=require('node:path');

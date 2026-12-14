@@ -48,7 +48,13 @@ function bundle(opts={}){
   body=body.replace('<small data-battle-build hidden></small>',`<small data-battle-build>Battle build ${id}</small>`);
   const icon=fs.readFileSync(path.join(root,'assets/call-sheet-icon-192.png')).toString('base64');
   const head=`<meta name="call-sheet-build" content="${id}"><title>Call Sheet</title><link rel="icon" type="image/png" href="data:image/png;base64,${icon}">\n<meta name="description" content="A college football card battler: call plays, win duels, open packs, evolve your playbook.">\n<style>${style}</style>\n`;
-  if(opts.document)return`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${head}</head><body>${body}</body></html>`;
+  // Only the standalone /battle/ web route installs the parent release.
+  // The embedded game and an exported single file must remain self-contained.
+  const install=opts.webEntry?`<link rel="manifest" href="../manifest.webmanifest">
+<script>if(window.top===window && location.protocol.startsWith('http') && 'serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));
+}</script>`:'';
+  if(opts.document)return`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${head}${install}</head><body>${body}</body></html>`;
   return head+body;
 }
 module.exports={bundle,cardArtStyles};

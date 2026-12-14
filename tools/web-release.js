@@ -33,7 +33,7 @@ function writeSite(target) {
   });
   const battle = path.join(target, 'battle');
   fs.mkdirSync(battle, {recursive:true});
-  fs.writeFileSync(path.join(battle,'index.html'), bundle({document:true}));
+  fs.writeFileSync(path.join(battle,'index.html'), bundle({document:true,webEntry:true}));
 }
 
 // Local staging always gets a new directory. The Pages publisher owns its

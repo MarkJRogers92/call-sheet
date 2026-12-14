@@ -23,6 +23,20 @@ const root=path.join(__dirname,'..');
   await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
   const base=`http://127.0.0.1:${server.address().port}/`;
   browser=await chromium.launch({executablePath:chromiumPath(),args:['--no-sandbox']});
+  // A shared Quick Battle link may be someone's first visit to the site.
+  const first=await browser.newContext(),battle=await first.newPage();
+  await battle.goto(base+'battle/');
+  await battle.waitForSelector('#driveChallenges');
+  await battle.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:30000});
+  assert.equal(await battle.evaluate(async()=>(await navigator.serviceWorker.ready).scope),base,
+    'a direct Quick Battle visit installs both games at the parent scope');
+  await first.setOffline(true);
+  await battle.goto(base+'battle/index.html?offline');
+  assert.equal(await battle.locator('#driveChallenges').isVisible(),true);
+  await battle.goto(base);
+  await battle.waitForSelector('#titleNew');
+  assert.equal(await battle.title(),`Call Sheet v${version}`);
+  await first.close();
   const context=await browser.newContext({viewport:{width:1280,height:900}}),page=await context.newPage(),problems=[];
   page.on('pageerror',error=>problems.push(String(error)));
   page.on('console',message=>{if(message.type()==='error'||/Content Security Policy/i.test(message.text()))problems.push(`${message.text()} (${message.location().url})`)});

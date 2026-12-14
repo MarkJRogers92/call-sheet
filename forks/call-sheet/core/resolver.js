@@ -153,7 +153,9 @@ function buildSnap(ctx){
   const flags={},origin=rootPlay(play),abilityContext={play:{...play,id:origin},call,offTactics:[...ot],defTactics:[...dt],situation:sit};
   // The defender's first step precedes the receiver's separate attempt to win leverage.
   let jumpChance=0;
-  if(origin==='out_and_up'){
+  // The ordinary route still resolves with a short-handed lineup. A
+  // personal double move needs the same two players in preview and play.
+  if(origin==='out_and_up'&&off.X&&def.BCB){
     const corner=def.BCB,outs=clamp(ctx.boundaryOuts||0,0,2);
     const discipline=playerAvg(corner,['iq','composure']),sell=playerAvg(off.X,['technique','iq']);
     jumpChance=clamp(.16+.22*outs+(sell-discipline)/180+(corner?.archetype==='Ball Hunter'?.12:0)

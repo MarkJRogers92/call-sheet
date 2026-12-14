@@ -125,6 +125,8 @@ function validatePublishCandidate() {
   }
   console.log('running full release validation...');
   execFileSync('npm', ['run', 'validate:full'], { cwd: ROOT, stdio: 'inherit' });
+  // Long-running checks must not leave uncommitted inputs for the publisher.
+  validateSourceArtifact();
 }
 
 // Regenerated on every publish so the list always matches the folders on disk.
