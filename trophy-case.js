@@ -104,6 +104,34 @@ function makeTrophyCase(env){
   return {summary,rows};
  }
  function read(t){return t?collect(t).summary:null}
+ // One high per category from saved box scores. Keep the original school
+ // identity and game ID even if a commissioner later renames either team.
+ function gameRecords(t,games,year){
+  const categories=[['passYds','Passing yards'],['rushYds','Rushing yards'],['recYds','Receiving yards'],['sacks','Sacks']];
+  const best=new Map(),seen=new Set();
+  for(const [season,finals] of games){
+   if(!validYear(season)||year&&season>year)continue;
+   for(const g of finals){
+    const side=same(g.home?.id,t.id)?'home':same(g.away?.id,t.id)?'away':null;
+    const opp=side&&g[side==='home'?'away':'home'];
+    if(!side||opp?.id==null||same(opp.id,t.id)||seen.has(String(g.id))||g.score.home<0||g.score.away<0)continue;
+    const rows=g.playerStats?.[side];if(!Array.isArray(rows))continue;
+    seen.add(String(g.id));
+    for(const row of rows){
+     if(row?.id==null||!row.name||!row.stats)continue;
+     for(const [key,label] of categories){
+      const value=row.stats[key],prior=best.get(key);
+      if(!Number.isFinite(value)||value<=0||prior&&value<prior.value)continue;
+      const tied=prior&&value===prior.value;
+      if(tied&&(prior.year<season||prior.year===season&&prior.week<=(g.week||0))){prior.ties++;continue}
+      best.set(key,{key,label,value,playerId:row.id,player:row.name,pos:row.pos,year:season,week:g.week||0,
+        gameId:g.id,school:g[side].name,opponent:opp.name,ties:tied?prior.ties+1:0});
+     }
+    }
+   }
+  }
+  return categories.map(([key])=>best.get(key)).filter(Boolean);
+ }
  function museum(t){
   if(!t)return null;
   const u=env.getUniverse(),{summary,rows}=collect(t);
@@ -148,7 +176,7 @@ function makeTrophyCase(env){
    if(s.rivalry)result('rivalry',summary.rivalry.trophy,s.rivalry.gameId,s.rivalry.won);
    seasons.push({year:s.year,school:s.school,record:s.record,coach:s.coach,keys,awards,hall:s.hall,games:results});
   }
-  return {summary,seasons,gamesDeferred};
+  return {summary,seasons,gamesDeferred,records:gameRecords(t,games,u.year)};
  }
  return {read,museum};
 }
@@ -170,7 +198,7 @@ if(typeof module==='object'&&module.exports){
    if(anchor?.insertAdjacentElement){host=document.createElement('div');host.id='trophyCase';host.className='card trophy-case-card';anchor.insertAdjacentElement('afterend',host)}
   }
   if(!host)return;
-  const {summary:c,seasons,gamesDeferred}=trophies.museum(t),r=c.rivalry;
+  const {summary:c,seasons,gamesDeferred,records}=trophies.museum(t),r=c.rivalry;
   if(tcView?.world!==world||tcView.team!==t)tcView={world,team:t,key:null,year:null};
   const view=tcView;
   const current=()=>universe===world&&selected()===t&&tcView===view&&host.isConnected;
@@ -213,13 +241,27 @@ if(typeof module==='object'&&module.exports){
     ${s.games.length?`<ul>${s.games.map(game).join('')}</ul>${gamesDeferred?'<button type="button" class="tc-game" data-tc-load>Load archived games</button>':''}`:''}
     ${honors.length?`<ul>${honors.join('')}</ul>`:''}`;
   }
+  function recordBook(){
+   if(!gamesDeferred&&!records.length)return '';
+   const color=(v,d)=>/^#[\da-f]{6}$/i.test(v)?v:d;
+   const badges=records.map((x,i)=>`<button type="button" data-tc-record="${i}" class="tc-record-card">
+     <span>${esc(x.label)}</span><strong>${x.value}</strong><b>${esc(x.player)}</b>
+     <small>${esc(x.school||t.name)} · ${x.year}${x.week?' · W'+esc(x.week):''}</small>
+     <small>${x.opponent?'vs '+esc(x.opponent):'View game'}${x.ties?' · tied '+x.ties+'×':''} ↗</small>
+    </button>`).join('');
+   return `<details class="tc-book" ${view.book?'open':''}>
+    <summary>Single-game records <small>${gamesDeferred?'Saved box scores':'Select a record to revisit the game'}</small></summary>
+    ${gamesDeferred?'<button type="button" class="tc-game" data-tc-load-records>Load saved records</button>':
+      `<div class="tc-records" style="--record-team:${color(t.primary,'#294362')};--record-trim:${color(t.secondary,'#f4d18b')}">${badges}</div>`}
+    </details>`;
+  }
   function draw(focus){
    const list=matching(view.key),s=list.find(x=>x.year===view.year)||list[0];
    const title=shelves.find(([key])=>key===view.key)?.[1]||'All honors';
    host.innerHTML=`<div class="tc-heading">${globalThis.DynastyArt?.img('championship-ring','dl-art dl-art-head')||''}
     <div><div class="eyebrow">TROPHY CASE</div><h3>School museum</h3></div>
     <div class="tc-program">${teamLink(t,'team')}<small>${total?total+(total===1?' honor':' honors'):'No honors yet'}</small></div></div>
-    <div class="tc-shelves">${shelves.map(shelf).join('')}</div>
+    <div class="tc-shelves">${shelves.map(shelf).join('')}</div>${recordBook()}
     <div class="tc-panel"><div class="tc-tools"><b>${esc(title)}</b>
     ${view.key?'<button type="button" class="tc-link" data-tc-all>All honors</button>':''}
     ${s?`<label>Season <select data-tc-season>${list.map(x=>`<option${x===s?' selected':''}>${x.year}</option>`).join('')}</select></label>`:''}</div>
@@ -241,8 +283,15 @@ if(typeof module==='object'&&module.exports){
     const g=s.games.find(x=>x.id!=null&&String(x.id)===b.dataset.tcGame);
     if(current()&&g)showGameCenter(g.id);
    };
-   const load=host.querySelector('[data-tc-load]');
-   if(load)load.onclick=async()=>{
+   const book=host.querySelector('.tc-book');
+   if(book)book.ontoggle=()=>{if(current()&&book.isConnected)view.book=book.open};
+   for(const button of host.querySelectorAll('[data-tc-record]'))button.onclick=()=>{
+    const row=records[Number(button.dataset.tcRecord)];
+    if(current()&&button.isConnected&&row)showGameCenter(row.gameId);
+   };
+   for(const load of [host.querySelector('[data-tc-load]'),host.querySelector('[data-tc-load-records]')])if(load)load.onclick=async()=>{
+    if(!current())return;
+    if(book?.open)view.book=true;
     if(!current())return;
     load.disabled=true;status.textContent='Loading games…';
     try{await ensureGamesLoaded();if(current())renderTrophyCase()}

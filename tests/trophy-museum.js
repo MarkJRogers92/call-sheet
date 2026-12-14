@@ -160,3 +160,17 @@ test('the school opens its Program overview and opponents use the read-only team
  home.onclick();away.onclick();
  assert.deepEqual(calls,[['team',0,'Coast'],'programHeritage',['team',2,'Valley']]);
 });
+
+test('school records use the correct side of completed games, original names and earliest ties',()=>{
+ const u=dynasty(),stats={passYds:310,recYds:0,sacks:1.5};
+ const lines={home:[{id:1,name:'Other',stats:{passYds:999}}],away:[{id:0,name:'Name <unsafe>',pos:'QB',stats}]};
+ u.gameArchive=[game('second','Final',{week:6,playerStats:lines}),game('first','Week 4',{week:4,playerStats:lines}),
+  game('pending','Pending',{week:8,final:false,playerStats:{away:[{id:1,name:'Z',stats:{rushYds:350}}]}}),
+  game('spoof','Other',{week:9,away:{id:4,name:'Valley'},playerStats:{away:[{id:3,name:'Z',stats:{recYds:999}}]}})];
+ const before=JSON.stringify(u),records=museum(u).records;
+ assert.equal(records.length,2);
+ assert.deepEqual(records.map(x=>[x.key,x.value,x.gameId,x.ties]),[['passYds',310,'first',1],['sacks',1.5,'first',1]]);
+ assert.equal(records[0].school,'Valley');assert.equal(records[0].playerId,0);
+ assert.deepEqual(makeTrophyCase({getUniverse:()=>u,gamesDeferred:()=>true}).museum(u.teams[0]).records,[]);
+ assert.equal(JSON.stringify(u),before);
+});

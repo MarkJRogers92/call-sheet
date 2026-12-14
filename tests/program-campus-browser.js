@@ -118,6 +118,15 @@ const {clickShellUtility}=require('./helpers/client-shell');
   }
   assert.ok(await details.locator('[data-tc-game]').count(),await details.innerText());
   assert.equal(await details.locator('[data-tc-game]').first().getAttribute('data-tc-game'),final.game);
+  const book=museum.locator('.tc-book');
+  await book.locator('summary').tap();
+  const record=book.locator('[data-tc-record]').first();
+  assert((await record.innerText()).includes(final.school));
+  await pin('#trophyCase .tc-book');await snap('records');
+  await record.tap();await page.waitForSelector('#gameDialog[open]');
+  assert((await page.locator('#gameDialog').innerText()).includes(final.school));
+  await page.keyboard.press('Escape');await page.waitForSelector('#gameDialog[open]',{state:'detached'});
+  await book.locator('summary').tap();
   await pin('#trophyCase');await snap('museum');
   for(const [link,dialog,name] of [['coach','#coachDialog',final.coach],['opponent','#programPeek',final.other],['player','#playerDialog',final.player],['game','#gameDialog',final.school]]){
    console.log('Checking museum link',link);await details.locator('[data-tc-'+link+']').first().tap({timeout:8000});

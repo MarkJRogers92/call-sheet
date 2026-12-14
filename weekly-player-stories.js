@@ -3,8 +3,30 @@ const v0102StoryApi=globalThis.DynastyPlayerStories;
 function v0102StoryPlayerInput(t,p){
   const promise=(p.promises||[]).find(q=>q.status==='ACTIVE');return{id:p.id,name:p.name,pos:p.pos,year:p.year,grade:p.perceived??p.trueNow??60,upside:p.perceivedUpside??p.upside??60,role:p.role||'Development',morale:p.morale??70,transferRisk:transferRisk(p),health:p.health??100,injuryWeeks:p.injuryWeeks||0,redshirtActive:!!p.redshirtActive,promiseLabel:promise?.type?String(promise.type).replaceAll('_',' '):(p.promise&&p.promise!=='None'?p.promise:null),stats:{...(p.stats||{})}}
 }
+function weeklyStoryInputs(t){
+  const players=(t.roster||[]).map(p=>({...v0102StoryPlayerInput(t,p),lastTrial:p.lastTrial,moments:p.moments,transferHistory:p.transferHistory}));
+  const last=momentsLastFinal(t),upcoming=momentsNextGame(t);
+  // Loaded archives are chronological. Limit repeated weekly reads to this
+  // season and never hydrate old game files from a dashboard render.
+  const games=[],archive=universe.gameArchive||[];
+  if(last&&!last.scheduleOnly){
+    for(let i=archive.length-1;i>=0;i--){
+      const g=archive[i];if(g?.season<universe.year)break;
+      if(g?.season===universe.year&&g.week<=last.week&&momentsGameSide(g,t))games.push(g);
+    }
+  }
+  const recentPerformances=v0102StoryApi.recentPlayerPerformances(players,games,t.id,universe.year,last?.id);
+  return {players,context:{teamId:t.id,season:universe.year,last,upcoming,challenge:v0102StarterChallenge(t),recentPerformances}};
+}
 function v0102PlayerStories(t=selected()){
-  if(!t||!v0102StoryApi)return[];const players=(t.roster||[]).map(p=>v0102StoryPlayerInput(t,p)),challenge=v0102StarterChallenge(t);return v0102StoryApi.buildPlayerStories(players,{challenge,limit:5})
+  if(!t||!v0102StoryApi)return [];
+  const {players,context}=weeklyStoryInputs(t);
+  return v0102StoryApi.buildPlayerStories(players,{...context,limit:5});
+}
+function oneMorePlayerStory(t=selected()){
+  if(!t||!v0102StoryApi)return null;
+  const {players,context}=weeklyStoryInputs(t);
+  return v0102StoryApi.oneMorePlayerStory(players,context);
 }
 function ensureV0102PlayerStoriesHost(){let host=document.querySelector('#v0102PlayerStories');if(host)return host;const command=document.querySelector('#dashboard .command-center');if(!command)return null;host=document.createElement('div');host.id='v0102PlayerStories';host.className='card v0102-player-stories';command.insertAdjacentElement('afterend',host);return host}
 function v0102LatestRecordedPlayerMilestone(id,events=universe?.events||[]){return orderPlayerStoryEvents(events).find(e=>Array.isArray(e?.playerIds)&&e.playerIds.some(x=>String(x)===String(id)))||null}
@@ -16,6 +38,7 @@ function renderV0102PlayerStories(){
 extendRender('dashboard',renderV0102PlayerStories);
 if(globalThis.__DL_TEST__){
   globalThis.__DL_TEST__.weeklyPlayerStoriesDebug=()=>v0102PlayerStories().map(x=>({...x}));
+  globalThis.__DL_TEST__.oneMorePlayerStory=()=>{const story=oneMorePlayerStory();return story?{...story}:null};
   globalThis.__DL_TEST__.weeklyPlayerStoryMilestone=(id,events)=>v0102LatestRecordedPlayerMilestone(id,events??universe?.events??[]);
   globalThis.__DL_TEST__.weeklyPlayerStoryMilestoneLabel=(id,events)=>v0102PlayerMilestoneLabel(v0102LatestRecordedPlayerMilestone(id,events??universe?.events??[]));
   globalThis.__DL_TEST__.weeklyPlayerStoriesForceFixture=()=>{const t=selected();if(!t||!t.roster?.length)return null;const p=t.roster[0];p.injuryWeeks=2;p.health=63;p.morale=42;renderV0102PlayerStories();return{id:p.id,name:p.name}}
