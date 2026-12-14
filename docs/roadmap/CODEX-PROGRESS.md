@@ -4,7 +4,7 @@ Branch `work/dynasty-v1` · source verified at `f5f0a0b` (0.46.0) · last public
 
 ## Now
 
-Finish the 35-year Chromium retry and deep-pass change, run seeded release comparisons, then stage and verify the public files. The desktop shell remains an alpha. Neither an external upload nor a push is authorized.
+Complete the deep-pass rule and independent comparisons. A fresh 35-season Chromium run passed. Continue checking rare postseason failures using deterministic full-runtime runs and test the packaged builds.
 
 ## Milestones
 
@@ -110,3 +110,6 @@ Finish the 35-year Chromium retry and deep-pass change, run seeded release compa
 
 - V1 publication prep · The inherited desktop shell still used the separate Football project’s updater, app identity and release paths. Switched to Call Sheet with a distinct bundle ID, desktop profile, Call Sheet issue and release links, the existing game icon in ICO and ICNS formats, matching download names and updated workflows. Kept distribution marked desktop alpha. All four workflow files parsed locally. No workflow was triggered. Tested 25 desktop-feed and storage checks, actual macOS desktop save, close and restart, plus fresh Chromium offline, preview upgrade and title tests. The browser also has a dedicated CallSheetDB, separate local preferences and independent cache names. A cross-game test proves the neighboring database stays untouched. Existing device careers will not appear in this fresh profile.
 - V1 verification · The 0.46 comparison disk career finished year 35 with 27,001 games and 80,750 players. The first Chromium run passed all checks through season 30 and completed the 32nd season, then the year did not change after the 2059 postseason. Logged it as incomplete and added checks after each stage, including the in-game reason and console errors, for the next run. The browser uses generated IDs so a matching seed does not guarantee an identical career. The full lint command identified undeclared references in the browser test drivers. Qualified the injected window APIs and declared the game-closure bindings. Lint passed.
+
+- V1 browsers · The second Chromium 158 career (seed 211) reached 2062 over four job changes, with all 27,005 game IDs and 80,937 retired-player IDs matching after a cold tab restart, immediate save and deferred history load. Final checkpoint 3.546 s, load 508 ms, deferred resave 1.381 s and hydration 2.374 s without painting. Browser-generated IDs led to a different coaching history. Retain the first incomplete run separately.
+- V1 staging · Added npm run play on loopback and npm run stage:web for a new target directory. The publisher and local staging use the same file list. The verifier compares both generated files to the committed copies. The local staging test checked both game build IDs, all artwork, offline references and isolation from source. The Chromium PWA test now runs from a staged copy and passed online, offline and on /battle/.

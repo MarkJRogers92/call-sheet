@@ -1,12 +1,20 @@
 # Call Sheet
 
-A fictional college-football dynasty simulator: 120 D-I programs, hidden player
-ability, role-based depth charts, recruiting with real geography, scouting and
-development, coaching careers, weekly game-day play and permanent program
-history. It ships as a standalone web build and as an Electron desktop alpha.
+Call plays with a deck of cards or coach one of 120 fictional college football
+programs. Recruit players, develop a roster and follow your coaching rivals
+across seasons. The web game also runs offline after installation. The
+optional Electron desktop builds are alphas.
 
 Current version: **0.53.0** (see `VERSION.txt`). `CHANGELOG.md` has the
 version-by-version record.
+
+## Play locally
+
+Open [index.html](index.html) with its adjacent assets folder. To try both
+web routes and offline installation, run `npm run play` with Node 24. Open
+[Call Sheet](http://127.0.0.1:4610/) or [Quick Battle](http://127.0.0.1:4610/battle/).
+Press Ctrl+C to stop the preview. Use the same address and browser profile
+each time to continue a career.
 
 **Start here.** Open Practice Field for a single snap with feedback. Quick Battle runs an eight-team league. New Dynasty gives you a coaching job and a full recruiting class. In Dynasty, Help or the ? key opens advice for the current screen. Recruiting → Needs & races shows where your next class is thin. Deck Room → Practice lets you work toward one new play over two weekly advances.
 
@@ -40,7 +48,7 @@ version bump or a change under `assets/`.
 
 ```bash
 npm ci
-npm run build                 # generate index.html
+npm run build                 # generate index.html and sw.js
 npm test                      # version check, smoke, and Node unit suites
 npm run test:one-more-saturday # payoff, personal history and real persistence regressions
 npm run test:one-more-saturday-browser # real weekly loop and cold re-entry at desktop/phone widths
@@ -51,7 +59,8 @@ npm run longrun               # multi-season (12) stability run
 npm run test:accessibility    # axe-core on every screen, plus the phone touch and text floors
 npm run measure:long-save     # 30 seasons: plain and compressed backup size and write time
 npm run verify:release        # release-source and build-currentness checks
-npm run validate:full         # build + verify + all of the above
+npm run validate:full         # build, verify, unit and browser suites, storage and audit
+npm run stage:web -- ../call-sheet-web  # new directory only, no upload
 ```
 
 Browser tests locate Chromium through `tests/helpers/chromium-path.js`; set

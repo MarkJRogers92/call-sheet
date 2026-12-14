@@ -3,38 +3,26 @@
 // v0.22: the web build installs and plays offline, and its security policy blocks nothing the game needs.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const http=require('node:http');
+const os=require('node:os');
 const path=require('node:path');
 const {chromium}=require('playwright-core');
 const {chromiumPath}=require('./helpers/chromium-path');
 const {startNewDynasty}=require('./helpers/start-new-dynasty');
-const {bundle}=require('../forks/call-sheet/tools/bundle');
+const {stage,preview}=require('../tools/web-release');
 
 const root=path.join(__dirname,'..');
-const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webmanifest':'application/manifest+json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2'};
-function serve(){
- const battleHTML=bundle({document:true});
- const server=http.createServer((req,res)=>{
-  const url=decodeURIComponent(new URL(req.url,'http://x').pathname);
-  if(url==='/battle/'||url==='/battle/index.html'){
-   res.writeHead(200,{'Content-Type':TYPES['.html']});res.end(battleHTML);return;
-  }
-  if(url==='/favicon.ico'){res.writeHead(204);res.end();return}
-  const rel=url==='/'?'index.html':url.slice(1),file=path.join(root,rel);
-  if(!file.startsWith(root)||!/^(index\.html|sw\.js|manifest\.webmanifest|assets\/)/.test(rel)||!fs.existsSync(file)){res.writeHead(404);res.end();return}
-  res.writeHead(200,{'Content-Type':TYPES[path.extname(file)]||'application/octet-stream'});fs.createReadStream(file).pipe(res);
- });
- return new Promise(resolve=>server.listen(0,'127.0.0.1',()=>resolve(server)));
-}
-
 (async()=>{
  const version=fs.readFileSync(path.join(root,'VERSION.txt'),'utf8').trim();
  assert.ok(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes(`const VERSION='${version}'`),'sw.js is generated for the current version (run npm run build)');
  const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'),'utf8'));
  for(const icon of manifest.icons)assert.ok(fs.existsSync(path.join(root,icon.src)),`manifest icon ${icon.src} exists`);
- const server=await serve(),base=`http://127.0.0.1:${server.address().port}/`;
- const browser=await chromium.launch({executablePath:chromiumPath(),args:['--no-sandbox']});
+ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'call-sheet-pwa-'));
+ let server,browser;
  try{
+  server=preview(stage(path.join(tmp,'site')));
+  await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
+  const base=`http://127.0.0.1:${server.address().port}/`;
+  browser=await chromium.launch({executablePath:chromiumPath(),args:['--no-sandbox']});
   const context=await browser.newContext({viewport:{width:1280,height:900}}),page=await context.newPage(),problems=[];
   page.on('pageerror',error=>problems.push(String(error)));
   page.on('console',message=>{if(message.type()==='error'||/Content Security Policy/i.test(message.text()))problems.push(`${message.text()} (${message.location().url})`)});
@@ -75,5 +63,5 @@ function serve(){
   assert.equal(await page.locator('#driveChallenges').isVisible(),true,'Quick Battle renders offline');
   assert.deepEqual(problems,[],'nothing failed offline');
   console.log(`PWA browser test passed (v${version}: installs, policy clean, plays offline, route-separated / and /battle/)`);
- }finally{await browser.close();server.close()}
+ }finally{await browser?.close();server?.close();fs.rmSync(tmp,{recursive:true,force:true})}
 })().catch(error=>{console.error(error);process.exit(1)});
