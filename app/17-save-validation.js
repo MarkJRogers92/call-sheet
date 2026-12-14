@@ -84,7 +84,9 @@ function installSave(d,state=null){
     syncGameplayRng(previous);universe=candidate;ensureGameplayRng();if(!universe.mode)universe.mode=legacyControlMode(d,universe);
     if(state)browserArchives.set(activeSaveSlot,{...state,slot:activeSaveSlot,universe:candidate,loading:null,gamesLoading:null,gamesDirty:false});
     else browserArchives.delete(activeSaveSlot);
-    normalizeUniverse();normalizeGuidanceState();normalizeOffseasonState();refreshTeamOptions(d.userTeam||universe.teams[0].name);guidancePrepareReturn(d.savedAt);sessionViewRestoredFor=null;setSessionSaveStatus(state?'saved':'unsaved',state?'Saved checkpoint loaded.':'Imported dynasty is open. Use Save to preserve it in this slot.');render();
+    normalizeUniverse();normalizeGuidanceState();normalizeOffseasonState();refreshTeamOptions(d.userTeam||universe.teams[0].name);
+    if(universe.callSheet)universe.callSheet.schoolId=selected()?.id;
+    guidancePrepareReturn(d.savedAt);sessionViewRestoredFor=null;setSessionSaveStatus(state?'saved':'unsaved',state?'Saved checkpoint loaded.':'Imported dynasty is open. Use Save to preserve it in this slot.');render();
   }catch(e){
     universe=previous;guidanceReturnState=previousGuidanceReturn;sessionSaveRecord=previousSessionSave;ensureGameplayRng();if(previousArchive)browserArchives.set(activeSaveSlot,previousArchive);else browserArchives.delete(activeSaveSlot);rebuildIndexes();refreshTeamOptions(previousTeam);throw e;
   }

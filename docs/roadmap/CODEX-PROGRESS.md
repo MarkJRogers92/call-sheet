@@ -4,7 +4,7 @@ Branch `work/dynasty-v1` · source verified at `f5f0a0b` (0.46.0) · last public
 
 ## Now
 
-V51 is ready for its local checkpoint. Next integrate V52 project costs, coordinator retention, school identity, a linked museum and job changes. Continue the baseline simulation alongside feature work. No publication.
+The 0.52.0 build is ready for its local checkpoint. Next integrate V53 career challenges and the custom league builder, then protect new Ironman runs and exercise each scenario in the browser. The baseline matrix is complete. No publication.
 
 ## Milestones
 
@@ -38,9 +38,9 @@ V51 is ready for its local checkpoint. Next integrate V52 project costs, coordin
 - [x] V51.3 Phone and desktop comparisons, keyboard, motion, accessibility and performance
 
 ### V52 · Program
-- [ ] V52.1 School projects, operating costs, allocation, staff and boosters
-- [ ] V52.2 Uniforms, traditions and linked museum
-- [ ] V52.3 Coach contracts, job changes, ownership and migration checks
+- [x] V52.1 School projects, operating costs, allocation, staff and boosters
+- [x] V52.2 Uniforms, traditions and linked museum
+- [x] V52.3 Coach contracts, job changes and program ownership
 
 ### V53 · Replay
 - [ ] V53.1 Fallen Giant, Death Penalty, Mercenary and Underdog
@@ -50,7 +50,7 @@ V51 is ready for its local checkpoint. Next integrate V52 project costs, coordin
 
 ### V1 · Release
 - [ ] V1.1 Paired baseline and candidate matrix, long save and full-runtime cards
-- [ ] V1.2 Balance, outliers, storage, upgrades, interruption and offline
+- [ ] V1.2 Balance, outliers, new-game storage, interruption and offline
 - [ ] V1.3 Integrated build, full tests, independent review and audit
 - [ ] V1.4 Release artifacts, instructions, limitations and final verification
 
@@ -81,3 +81,14 @@ V51 is ready for its local checkpoint. Next integrate V52 project costs, coordin
 
 - V51 review · The announcement link restored the same four decisions after saving two reveals, then skipped the remaining two correctly. Five widths, bright colors, large text, keyboard, touch, reduced motion, 28 profile checks, 16 accessibility screens at two widths, and the phone floor passed. The classic table check now waits for the actual folding control. The review prompted escaped legacy fields, separated stadium references, spoken trophy titles, focus restoration and a working skip through queued celebrations. Escape no longer opens Pause. Twelve focused ceremony and venue checks passed.
 - V51 field · Measured the real score, hand, staff and snap controls, then tracked the ball during a staff snap. The first 320px transition briefly measured 4.27px. Priming the camera before the first frame kept it 13.8px or wider on phones in the repeat at 320/390/1280. All sampled ball centers stayed on the field, with 44px primary actions. Story, card and roster photos are stored outside the repository. The hand slides in at a new decision. Measure the settled layout after this transition.
+
+### V52 · Program
+
+- Added funded projects with timelines, upkeep and alternatives for annual spending. Compared the same coordinator's counteroffer on matched budgets. Fixed duplicate rollover, succession, signing-report and year attribution defects found in review. The combined campus, school, board and trophy run passed 63 tests.
+- Program → Home field previews and saves a school nameplate, scoreboard code, colors, helmet, sleeve and crowd treatment. Program → School museum connects each dated honor to its record, coach, athlete, opponent and decisive game when history supports the link.
+- A disposable browser dynasty funded and reloaded a stadium and booster promise at 390, 320 and 1280 px. The actual game displayed the changed kit. A dated eight-year title fixture survived a commissioner rename, save and reload. Loading the deferred game archive opened the right box score. Coach, player and opponent links passed.
+- Baseline measurement completed 240 seasons across 12 seeds, 185,129 games. Champion attribution was corrected to look up the completed year, then seeds 7 and 19 were repeated. Paired candidate analysis remains open.
+
+- V52.3 · Program → Your contract offers a four-year guarantee or a two-year exit clause. An early move quotes the hiring board’s cost up front. The coach keeps the record and specializations. Playbooks, unopened packs, loans, earnings, offers, branded facilities and ongoing projects belong to the school. Decisions survived real browser save and reload at 390 and 1280 px.
+- Review confirmed that an automatic renewal incorrectly charged an exiting coach and found a way to swap out an unexpired guarantee. Both now have regressions. The ownership check also guards renewal, and a promoted interim receives all three years. After the fixes, 28 career, goal and ownership checks passed, with 15 reward checks and the desktop and phone deck journey. A combined run hit a timeout on reopening the final. Instrumented and standalone reruns passed, including the unclaimed pack and exactly-once game result.
+- Scope update · Existing user saves and migration or recovery of old dynasties are outside the requested release work. Keep existing automated coverage intact. Use disposable new careers for continue, reload, crash recovery, archive and isolation checks.

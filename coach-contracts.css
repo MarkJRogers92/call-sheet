@@ -1,0 +1,10 @@
+#careerContract[hidden]{display:none}
+#careerContract p{max-width:74ch;line-height:1.5;margin:6px 0 10px;color:var(--muted,#b8c5d6)}
+#careerContract summary{cursor:pointer;color:var(--accent,#f1ce82);font-size:.92rem;font-weight:650;padding:12px 0}
+.cc-negotiation{border-block:1px solid var(--line,#394451);padding:16px 0;margin:14px 0 4px}
+.cc-terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.cc-terms button{display:flex;flex-direction:column;justify-content:flex-start;gap:6px;padding:14px;text-align:left;white-space:normal;line-height:1.4;font-weight:500;align-items:flex-start;background:linear-gradient(120deg,#1d3346,#111d2c);color:#e0eaf5;border:1px solid #486178}
+.cc-terms button:hover,.cc-terms button:focus-visible{border-color:var(--accent,#f1ce82)}
+.cc-terms button strong{color:#f3d18e;font-size:1.04rem}
+.cc-terms button span{font-size:.9rem}
+#careerPost [data-post] small:last-child{color:#eac784;display:block;margin-top:6px}

@@ -248,6 +248,7 @@ if(typeof module==='object'&&module.exports){
  const resetNilSeasonBeforeNfl=resetNilSeason;
  resetNilSeason=function resetNilSeasonWithAlumni(){
   const out=resetNilSeasonBeforeNfl.apply(this,arguments),F=globalThis.DynastyFacilities;
+  if(out?.duplicate)return out;
   if(F)try{for(const t of universe.teams||[]){const n=nfl.alumniGift(t);if(!n)continue;const p=F.state(t);p.fund=Math.min(F.FUND_CAP,p.fund+n);if(t===selected())universe.nflPipeline={...(universe.nflPipeline||{}),lastGift:{year:universe.year,units:n}}}}catch(err){console.error(err)}
   return out;
  };

@@ -78,3 +78,8 @@ article.cs-face .cs-face-type{letter-spacing:.05em;text-transform:uppercase;font
 #modal #rv .slot .back{background:linear-gradient(48deg,transparent 23%,#ffefbf14 36%,transparent 45%),repeating-linear-gradient(120deg,#ffffff0c 0 1px,transparent 1px 6px),linear-gradient(150deg,color-mix(in srgb,var(--tb1,#143453) 65%,#0a1724),#07111e);border:2px solid #dbb974;box-shadow:inset 0 0 0 4px #09131d,inset 0 0 0 5px #e5c37991,0 12px 25px #02091166}
 #modal #rv .slot .why[data-pack-fit]{font-weight:800;color:#ffe1a7}
 #modal #rv .slot.flipped.pickable:hover .front{filter:brightness(1.07)}
+#field .pl[data-side=away] .foil .trim{stroke:var(--trim)}
+#field .pc[data-stripe=clean] :is(.kit-stripe,.kit-piping,.foil .trim){display:none}
+#field .pc[data-stripe=double] .kit-piping{stroke-width:2;stroke:#fff}
+#field .pc[data-stripe=double] .foil .trim{stroke-width:3.5}
+#field[data-camera=wide] .pl[data-side=away] .num{fill:#091729;stroke:#f5f6f1}

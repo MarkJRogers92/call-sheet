@@ -133,7 +133,10 @@ function battleTeam(team,decks,info){
   coach.commandBonus=programOn?staffCommand(team):{off:0,def:0};
   const staff=Object.fromEntries(['HC','OC','DC'].filter(role=>team.staff?.[role]?.id!=null)
     .map(role=>[role,{id:team.staff[role].id,name:team.staff[role].name}]));
-  return{id:team.id,name:team.name,short:String(team.name).slice(0,3).toUpperCase(),colors:[team.primary||'#2a3550',team.secondary||'#e8e2d0'],
+  const kit=team.identity,short=/^[A-Z0-9]{2,4}$/.test(kit?.code||'')?kit.code:String(team.name).slice(0,3).toUpperCase();
+  const ink=(v,fallback)=>/^#[a-f\d]{6}$/i.test(v)?v:fallback;
+  return{id:team.id,name:team.name,short,colors:[ink(team.primary,'#2a3550'),ink(team.secondary,'#e8e2d0')],
+    ...(kit?{uniform:{helmet:['white','trim'].includes(kit.helmet)?kit.helmet:'school',stripe:['double','clean'].includes(kit.stripe)?kit.stripe:'classic'}}:{}),
     ...(info?.rivalryBracketId?{rivalryBracketId:String(info.rivalryBracketId)}:{}),lineup,bench,backfield,packageDepth,coach,staff,specialists,decks:decks||undefined,missing,edges:programOn?programEdges(team,info||{}):{off:[],def:[]}};
 }
 return{ROLE_MAP,POS_FALLBACK,toBattlePlayer,conditionsOf,lineupFromTeam,coachFromTeam,programEdges,staffCommand,battleTeam};

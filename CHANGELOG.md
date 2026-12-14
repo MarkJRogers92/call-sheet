@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.52.0 — Build the program
+
+- Fund a stadium, training facilities or football operations. Choose staff retention, recruiting time or player support from the same campus budget, and decide which booster pledges you can keep.
+- Design school colors, helmet, sleeves and crowd treatments. Open the school museum to revisit a season, opponent, coach, star or archived championship game.
+- Earn better offers, negotiate guarantees and exit clauses, and see the cost of a move. Coach specialties travel with you. School collections, facilities and accounts stay behind.
+
 ## v0.51.0 — Saturday in the stands
 
 - Carry familiar illustrated faces from the roster into a player’s dossier. Home venues reflect the school, light and weather.

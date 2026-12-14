@@ -133,7 +133,9 @@ function hexToRgb(hex){
  return `${parseInt(value.slice(0,2),16)},${parseInt(value.slice(2,4),16)},${parseInt(value.slice(4,6),16)}`;
 }
 function brandFor(teamId){
- const id=Number(teamId),colors=Number.isInteger(id)&&id>=1&&id<=120?PROGRAM_COLORS[id]:FALLBACK;
+ const id=Number(teamId),base=Number.isInteger(id)&&id>=1&&id<=120?PROGRAM_COLORS[id]:FALLBACK;
+ const custom=globalThis.DynastyHeritage?.colorsFor?.(id);
+ const colors=custom?base.map((v,i)=>/^#[a-f\d]{6}$/i.test(custom[i])?custom[i]:v):base;
  return {teamId:Number.isInteger(id)&&id>=1&&id<=120?id:0,primary:colors[0],secondary:colors[1],accent:colors[2],primaryRgb:hexToRgb(colors[0]),secondaryRgb:hexToRgb(colors[1]),accentRgb:hexToRgb(colors[2])};
 }
 function setVars(el,teamId,prefix='program'){

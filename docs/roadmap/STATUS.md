@@ -1,10 +1,10 @@
 # Roadmap execution status
 
-Last reconciled: 2026-12-13, source `a792036` (`v0.51.0`).
+Last reconciled: 2026-12-13, source `669f188` (`v0.52.0`).
 
 ## Current source and publication
 
-The local working build is v0.51.0 · Saturday in the stands. The last public release at handoff was v0.45.0. Changes on this branch are local.
+The local working build is v0.52.0 · Build the program. The last public release at handoff was v0.45.0. Changes on this branch are local.
 
 ## Next action
 

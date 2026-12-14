@@ -38,8 +38,8 @@ function detailedGame(home,away,neutral=false,confOverride=null,context={}){
 }
 function seasonScore(p,t){let s=p.stats||{},teamBonus=(t?.w||0)*1.5,base=p.perceived*.12;if(p.pos==='QB')return base+s.passYds*.010+s.passTD*2.4-s.int*1.4+(s.passAtt?((s.passComp/s.passAtt)-.58)*35:0)+(s.rushYds||0)*.018+(s.rushTD||0)*2-(s.fumbles||0)*.8+teamBonus;if(p.pos==='RB')return base+s.rushYds*.026+s.rushTD*3+(s.receptions||0)*.12+(s.recYds||0)*.012+(s.recTD||0)*1.6-(s.fumbles||0)*.8+teamBonus;if(['WR','TE'].includes(p.pos))return base+s.recYds*.028+s.recTD*3.1+(s.receptions||0)*.28-(s.drops||0)*.8+teamBonus;if(['EDGE','DT','LB','CB','S'].includes(p.pos))return base+s.tackles*.30+s.tfl*.65+s.sacks*4.7+s.pressures*.22+s.intDef*6.2+s.passBreakups*.45+teamBonus;if(['OT','OG','C'].includes(p.pos))return base+(s.snaps||0)*.012-(s.sacksAllowed||0)*2.8-(s.pressuresAllowed||0)*.32+playerSchemeFit(p,t)*.22+teamBonus;if(p.pos==='K')return base+(s.fgMade||0)*1.5-Math.max(0,(s.fgAtt||0)-(s.fgMade||0))*.8+teamBonus;if(p.pos==='P')return base+(s.punts||0)*.12+(s.punts?(s.puntYds/s.punts-40)*1.4:0)+teamBonus;return base+playerSchemeFit(p,t)*.25+teamBonus}
 function allActivePlayers(){let a=[];for(const t of universe.teams)for(const p of t.roster)a.push({p,t});return a}
-function awardOne(name,list,scoreFn=x=>seasonScore(x.p,x.t)){let w=list.slice().sort((a,b)=>scoreFn(b)-scoreFn(a))[0];if(!w)return null;return {name,playerId:w.p.id,playerName:w.p.name,team:w.t.name,pos:w.p.pos}}
-function projectedAwards(){let all=allActivePlayers(),off=all.filter(x=>OFF_POS.has(x.p.pos)&&!['K','P'].includes(x.p.pos)),def=all.filter(x=>!OFF_POS.has(x.p.pos));let awards=[];for(const x of [awardOne('National Player of the Year',all),awardOne('Offensive Player of the Year',off),awardOne('Defensive Player of the Year',def),awardOne('Quarterback of the Year',all.filter(x=>x.p.pos==='QB')),awardOne('Running Back of the Year',all.filter(x=>x.p.pos==='RB')),awardOne('Receiver of the Year',all.filter(x=>['WR','TE'].includes(x.p.pos))),awardOne('Lineman of the Year',all.filter(x=>['OT','OG','C'].includes(x.p.pos))),awardOne('Freshman of the Year',all.filter(x=>eligibilityBase(x.p)===0&&!x.p.redshirtActive))])if(x)awards.push(x);const coachScore=t=>coachSeasonRecord(t).w*7-t.prestige*.3;let coach=universe.teams.slice().sort((a,b)=>coachScore(b)-coachScore(a))[0];if(coach)awards.push({name:'Coach of the Year',playerId:null,playerName:coach.staff.HC.name,team:coach.name,pos:'HC'});return awards}
+function awardOne(name,list,scoreFn=x=>seasonScore(x.p,x.t)){let w=list.slice().sort((a,b)=>scoreFn(b)-scoreFn(a))[0];if(!w)return null;return {name,playerId:w.p.id,playerName:w.p.name,team:w.t.name,schoolId:w.t.id,pos:w.p.pos}}
+function projectedAwards(){let all=allActivePlayers(),off=all.filter(x=>OFF_POS.has(x.p.pos)&&!['K','P'].includes(x.p.pos)),def=all.filter(x=>!OFF_POS.has(x.p.pos));let awards=[];for(const x of [awardOne('National Player of the Year',all),awardOne('Offensive Player of the Year',off),awardOne('Defensive Player of the Year',def),awardOne('Quarterback of the Year',all.filter(x=>x.p.pos==='QB')),awardOne('Running Back of the Year',all.filter(x=>x.p.pos==='RB')),awardOne('Receiver of the Year',all.filter(x=>['WR','TE'].includes(x.p.pos))),awardOne('Lineman of the Year',all.filter(x=>['OT','OG','C'].includes(x.p.pos))),awardOne('Freshman of the Year',all.filter(x=>eligibilityBase(x.p)===0&&!x.p.redshirtActive))])if(x)awards.push(x);const coachScore=t=>coachSeasonRecord(t).w*7-t.prestige*.3;let coach=universe.teams.slice().sort((a,b)=>coachScore(b)-coachScore(a))[0];if(coach)awards.push({name:'Coach of the Year',playerId:null,playerName:coach.staff.HC.name,team:coach.name,schoolId:coach.id,coachId:coach.staff.HC.id,pos:'HC'});return awards}
 function finalizeSeasonHonors(){if(universe.awards[universe.year])return universe.awards[universe.year];let awards=projectedAwards();for(const a of awards){if(!a.playerId)continue;let f=findPlayer(a.playerId);if(f?.p){f.p.awards??=[];if(!f.p.awards.some(x=>x.year===universe.year&&x.name===a.name))f.p.awards.push({year:universe.year,name:a.name})}}universe.awards[universe.year]=awards;updateSeasonRecords();return awards}
 function updateSeasonRecords(){universe.records??={nationalSeason:{},nationalCareer:{}};universe.records.nationalSeason??={};for(const t of universe.teams){t.records??={};for(const p of t.roster){for(const [k,label] of Object.entries(RECORD_CATS)){let v=p.stats?.[k]||0;if(v>(universe.records.nationalSeason[k]?.value||0))universe.records.nationalSeason[k]={label,value:v,playerId:p.id,playerName:p.name,team:t.name,year:universe.year};if(v>(t.records[k]?.value||0))t.records[k]={label,value:v,playerId:p.id,playerName:p.name,year:universe.year}}}}}
 function updateCareerRecords(){universe.records??={nationalSeason:{},nationalCareer:{}};universe.records.nationalCareer??={};let all=[];for(const t of universe.teams)for(const p of t.roster)all.push({p,t:t.name});for(const p of universe.playerArchive||[])all.push({p,t:p.lastTeam||'—'});for(const x of all)for(const [k,label] of Object.entries(RECORD_CATS)){let v=x.p.career?.[k]||0;if(v>(universe.records.nationalCareer[k]?.value||0))universe.records.nationalCareer[k]={label,value:v,playerId:x.p.id,playerName:x.p.name,team:x.t,year:universe.year}}}
@@ -201,6 +201,16 @@ function coachSeasonRecord(t,coach=t.staff?.HC){
   prior?.year===universe.year&&prior.schoolId===t.id?prior:null;
  return {w:Math.max(0,(t.w||0)-(inherited?.w||0)),l:Math.max(0,(t.l||0)-(inherited?.l||0))};
 }
+// Conference games mark t.champ. The national final records a separate winner.
+// A few legacy files only carry a winner flag and no conference result.
+function wonNationalTitle(t,year=universe.year){
+ if(!t)return false;
+ const row=(universe.history||[]).find(x=>x.type==='season'&&x.year===year);
+ if(row?.championId!=null)return String(row.championId)===String(t.id);
+ const winner=row?.champion||universe.champion;
+ if(winner)return winner===t.name;
+ return !!t.champ&&!conferenceChampionIdsFor().includes(t.id);
+}
 function regularSeasonExpectation(t){return clamp(Math.round(((t?.prestige??60)-30)/8),4,10)}
 function seasonExpectation(t){const takeover=takeoverSeason(t);return takeover?takeover.inherited.w+takeover.targetWins:regularSeasonExpectation(t)}
 function ensureAdminState(t){
@@ -252,7 +262,7 @@ function seasonGoalStatus(t,g,final=false){
  if(g.type==='bluechips'){const n=(universe.recruits||[]).filter(r=>r.committed===t.name&&(r.stars||0)>=4).length,done=n>=g.target;return{state:done?'complete':final?'failed':late&&n<Math.ceil(g.target/2)?'at_risk':'on_track',progress:`${n}/${g.target} blue chips`}}
  if(g.type==='classSize'){const n=(universe.recruits||[]).filter(r=>r.committed===t.name).length,done=n>=g.target;return{state:done?'complete':final?'failed':late&&n<Math.ceil(g.target*.55)?'at_risk':'on_track',progress:`${n}/${g.target} signees`}}
  if(g.type==='conferenceTitle'){const done=conferenceChampionIdsFor().includes(t.id);return{state:done?'complete':final?'failed':'on_track',progress:done?'Conference champion':final?'Missed':'Still alive'}}
- if(g.type==='nationalTitle'){const done=universe.champion===t.name||!!t.champ;return{state:done?'complete':final?'failed':'on_track',progress:done?'National champion':final?'Missed':'Still alive'}}
+ if(g.type==='nationalTitle'){const done=wonNationalTitle(t);return{state:done?'complete':final?'failed':'on_track',progress:done?'National champion':final?'Missed':'Still alive'}}
  if(g.type==='rank'){const rank=t.rank||999,done=rank<=g.target,atRisk=late&&rank>g.target+12;return{state:done?'complete':final?'failed':atRisk?'at_risk':'on_track',progress:rank<999?`#${rank} nationally`:'Unranked'}}
  if(g.type==='bowl'){const done=(t.w||0)>=6||t.bowlResult?.year===universe.year,impossible=(t.w||0)+remaining<6;return{state:done?'complete':final?'failed':impossible?'at_risk':'on_track',progress:`${t.w||0}/6 wins`}}
  return{state:final?'failed':'on_track',progress:'—'};
@@ -281,13 +291,12 @@ function adminSeasonReview(t){
  ensureAdminState(t);
  const takeover=takeoverSeason(t),record=takeover?takeoverRegularRecord(t,takeover):{w:t.w||0,l:t.l||0};
  const exp=takeover?.targetWins??seasonExpectation(t),diff=record.w-exp,
-  swing=clamp(1.6-((t.admin_patience??60)/100),.7,1.5),
   goalReview=evaluateSeasonGoals(t,true),
-  titleBonus=(t.champ?14:0)+(conferenceChampionIdsFor().includes(t.id)?6:0),
-  pull=diff*6*swing,delta=Math.round((pull<0?pull/gameSetting('boardPatience'):pull)+titleBonus+goalReview.adjustment);
+  titleBonus=(wonNationalTitle(t)?14:0)+(conferenceChampionIdsFor().includes(t.id)?6:0),
+  {delta,contractAdjustment}=reviewChange(t,diff,titleBonus,goalReview.adjustment);
  const before=t.adminConfidence;
  t.adminConfidence=clamp(before+delta,0,100);
- const review={year:universe.year,...record,...(takeover?{takeover:true}:{}),champ:!!t.champ,confChamp:conferenceChampionIdsFor().includes(t.id),expected:exp,delta,before,after:t.adminConfidence,
+ const review={year:universe.year,...record,...(takeover?{takeover:true}:{}),champ:wonNationalTitle(t),confChamp:conferenceChampionIdsFor().includes(t.id),expected:exp,delta,contractAdjustment,before,after:t.adminConfidence,
   goalAdjustment:goalReview.adjustment,goals:goalReview.results,label:adminConfidenceLabel(t.adminConfidence)};
  const nextTarget=regularSeasonExpectation(t);
  t.mandate=t.adminConfidence<40?{year:universe.year+1,wins:nextTarget,
@@ -299,7 +308,7 @@ function adminSeasonReview(t){
 function adminReviewSummary(t,review){
  const winPart=review.w===review.expected?`met the ${review.expected}-win target`:review.w>review.expected?`beat the ${review.expected}-win target by ${review.w-review.expected}`:`fell ${review.expected-review.w} short of the ${review.expected}-win target`;
  const missed=(review.goals||[]).filter(g=>g&&g.weight!=='Critical'&&g.state!=='complete').length,goalPart=review.goalAdjustment?`; season goals ${review.goalAdjustment>0?'added':'cost'} ${Math.abs(review.goalAdjustment)}${review.goalAdjustment<0&&missed?` (${missed} missed)`:''}`:'';
- const contract=review.appointment==='permanent'?' The board awarded a permanent three-year contract.':review.appointment==='ended'?' The interim contract ended. Choose a new job.':'';
+ const contract=review.contractAdjustment?' Contract protection added '+review.contractAdjustment+' confidence.':review.appointment==='permanent'?' The board awarded a permanent three-year contract.':review.appointment==='ended'?' The interim contract ended. Choose a new job.':'';
  return `${t.name} review: ${review.w}-${review.l}${review.takeover?' since the takeover':''} ${winPart}${goalPart}. Confidence ${review.before} to ${review.after} (${review.label}).${contract}`;
 }
 // Applied to the controlled program only, and recorded so the tenure has a history.
@@ -318,6 +327,7 @@ function reviewControlledProgram(t){
   takeover.appointment=review.appointment=review.w>=review.expected?'permanent':'ended';
   if(review.appointment==='permanent'){coach.interim=false;coach.contractYears=3}
  }
+ renewCoachAgreement(t,review);
  universe.tenure.seasons.push(review.takeover?{...review,...coachedRecord,boardRecord:{w:review.w,l:review.l}}:review);
  const order=universe.nextEventId++;
  universe.events??=[];
@@ -422,6 +432,10 @@ function cancelNilDeal(t,x){
 }
 function ensureNilState(t){if(!t)return null;t.nilSpent??=0;if(!Number.isFinite(t.nilReserved)){t.nilReserved=(universe.recruits||[]).reduce((sum,r)=>{const o=r?.nilOffers?.[t.id];return sum+(o?.year===universe.year&&o.status==='reserved'?Math.max(0,Number(o.amount)||0):0)},0)}return t}
 function resetNilSeason(){
+ // Every extension wraps this boundary. A retry may already have new-season
+ // reservations, salaries and gifts in place and must preserve them together.
+ if(universe.nilResetYear===universe.year)return{duplicate:true};
+ universe.nilResetYear=universe.year;
  for(const t of universe.teams){t.nilSpent=0;t.nilReserved=0;for(const p of t.roster)if(p.nilDeal&&p.nilDeal.year<universe.year)p.nilDeal=null}
  for(const r of universe.recruits||[])if(r.nilDeal&&r.nilDeal.year<universe.year)r.nilDeal=null;
 }
@@ -479,7 +493,7 @@ function careerWinPct(){const c=careerTotals(),g=c.w+c.l;return g?c.w/g:0}
 function hiringCeiling(){
  const c=careerTotals(),pct=careerWinPct(),
   best=Math.max(0,...(universe.careerHistory||[]).map(x=>x.prestige||0),(universe.tenure?T(universe.tenure.school)?.prestige:0)||0);
- return clamp(Math.round(best*.72+pct*46+Math.min(10,c.seasons)),18,96);
+ return clamp(Math.round(best*.72+pct*46+Math.min(10,c.seasons)+coachStanding().marketBonus),18,96);
 }
 function hiringMarket({above=0,limit=3}={}){
  const ceiling=hiringCeiling(),current=universe.tenure?.school;
@@ -501,7 +515,7 @@ function closeTenure(reason,seekPost=true){
  const tn=universe.tenure;if(!tn||tn.closed)return null;
  const rec=tenureRecord(),school=T(tn.school);
  universe.careerHistory??=[];
- universe.careerHistory.push({school:tn.school,prestige:school?.prestige??null,
+ universe.careerHistory.push({school:tn.school,schoolId:school?.id,prestige:school?.prestige??null,
   startYear:tn.startYear,endYear:universe.year,seasons:tn.seasons.length,w:rec.w,l:rec.l,reason,...tenureDigest(tn.seasons)});
  tn.closed=true;
  universe.careerInvitations=null;

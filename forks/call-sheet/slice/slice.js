@@ -102,7 +102,7 @@ function drawMidfield(home){
   mk('path',{d:'M-19 21 H19 L0 40Z',fill:'#f6f4da'},crest);
 }
 function drawField(){
-  const venue=document.getElementById('venueBackdrop');
+  const venue=$('#venueBackdrop');
   if(venue&&window.DynastyVenue){
     const snapshot=DYN?.venue||window.DynastyVenue.snapshot(teamOf('home'),{weather:b.weather,conditions:b.conditions,rivalry:b.rivalry,week:save.world?.week||1});
     venue.innerHTML=window.DynastyVenue.render({...snapshot,prefix:'fieldVenue'});
@@ -345,11 +345,11 @@ function playerUniform(parent){
     path('M6 14 L9 13','none','var(--trim)',4,arm);
   }
   path('M-10 -6 Q-4 -8 -6 -13 Q-1 -17 6 -12 L8 -7 V7 L6 12 Q-1 17 -6 13 Q-4 8 -10 6Z','var(--jersey)','#07111c',1.6);
-  path('M-5 -10 L4 -10 M-5 10 L4 10','none','var(--trim)',2);
-  path('M-5 -8 L4 -8 M-5 8 L4 8','none','#ffffffaa',.9);
+  path('M-5 -10 L4 -10 M-5 10 L4 10','none','var(--trim)',2).classList.add('kit-stripe');
+  path('M-5 -8 L4 -8 M-5 8 L4 8','none','#ffffffaa',.9).classList.add('kit-piping');
   path('M10 -5 Q20 0 10 5 M13 -4 L13 4','none','#cbd3d7',1.4);
   mk('circle',{cx:7,cy:0,r:7.5,fill:'var(--helmet)',stroke:'#071220','stroke-width':1.1},turn);
-  path('M0 0 L14 0','none','var(--stripe)',2.2);
+  path('M0 0 L14 0','none','var(--stripe)',2.2).classList.add('kit-stripe');
   mk('circle',{cx:7,cy:0,r:7.5,fill:'url(#shellGloss)'},turn);
   return {turn,feet,arms,travel:0};
 }
@@ -387,10 +387,16 @@ function ensureDots(f,e){
     uniform.travel=0;
     uniform.turn.setAttribute('transform',away?'rotate(180)':'rotate(0)');
     for(const part of [...uniform.feet,...uniform.arms])part.removeAttribute('transform');
-    c.style.setProperty('--jersey',team.colors[0]);
-    c.style.setProperty('--trim',team.colors[1]||'#fff');
-    c.style.setProperty('--helmet',away?'#f7f9fc':team.colors[0]);
-    c.style.setProperty('--stripe',away?team.colors[0]:team.colors[1]||'#fff');
+    // Keep road and home kits distinct even with a pair of very light custom colors.
+    const [base,contrast='#fff']=team.colors,kit=team.uniform;
+    const rgb=parseInt(base.slice(1),16),isLight=(rgb>>16)*.299+((rgb>>8)&255)*.587+(rgb&255)*.114>165;
+    const jersey=away?'#f5f6f1':isLight?`rgb(${(rgb>>16)>>1},${(rgb>>9)&127},${(rgb>>1)&127})`:base;
+    const helmet=kit?.helmet==='trim'?contrast:kit?.helmet==='white'?'#f7f9fc':kit?base:away?'#f7f9fc':base;
+    c.dataset.stripe=kit?.stripe||'classic';
+    c.style.setProperty('--jersey',jersey);
+    c.style.setProperty('--trim',away?base:contrast);
+    c.style.setProperty('--helmet',helmet);
+    c.style.setProperty('--stripe',helmet===base?contrast:base);
     el.dataset.side=d.side;el.dataset.lineup=d.lineup;el.dataset.role=d.role;el.dataset.pid=p?p.id:'';
     c.querySelector('.cbody').setAttribute('fill',team.colors[0]);
     c.querySelector('.cbody').setAttribute('stroke',team.colors[1]||'#fff');

@@ -117,6 +117,12 @@ function openCoordinatorRetention(t,slot,destination){
  offers.push(offer);
  return offer;
 }
+// School-funded continuity helps a counter without changing an outside offer,
+ // the current salary floor, the staff cap, the term or play-calling authority.
+function coordinatorStayPrice(t,o,c){
+ const continuity=globalThis.DynastyFacilities?.operation(t)?.id==='retention'?.3:0;
+ return Math.max(c.salary??1.2,Math.round((o.askSalary-continuity)*10)/10);
+}
 function settleCoordinatorRetention(o,counter=null){
  const t=teamById(o.fromId),to=teamById(o.toId),c=t?.staff[o.slot];
  if(o.status!=='pending')return{ok:false,reason:'This offer has already been resolved.'};
@@ -131,7 +137,7 @@ function settleCoordinatorRetention(o,counter=null){
   if(salary>staffSalaryRoom(t,o.slot))return{ok:false,reason:'That salary exceeds the athletic department budget.'};
   const termSavings=Math.max(0,years-o.outside.years)*.1;
   const authoritySavings=o.slot!=='RC'&&authority==='full'&&o.outside.authority==='shared'?.2:0;
-  const requiredSalary=Math.max(currentSalary,Math.round((o.askSalary-termSavings-authoritySavings)*10)/10);
+  const requiredSalary=Math.max(currentSalary,Math.round((coordinatorStayPrice(t,o,c)-termSavings-authoritySavings)*10)/10);
   if(salary>=requiredSalary&&years>=o.outside.years&&(o.outside.authority!=='full'||authority==='full')){
    Object.assign(c,{salary,contractYears:years});
    if(o.slot!=='RC')c.playCallAuthority=authority;
@@ -163,13 +169,14 @@ function coordinatorRetentionHTML(t){
   const c=t.staff[o.slot],to=teamById(o.toId),terms=o.outside;
   if(c?.id!==o.coachId||!to)return'';
   const currentSalary=c.salary??1.2,room=Math.min(9.9,staffSalaryRoom(t,o.slot)),hasAuthority=o.slot!=='RC',full=terms.authority==='full';
+  const price=coordinatorStayPrice(t,o,c);
   const authority=hasAuthority?` · ${full?'Full play-calling':'Shared authority'}`:'';
   return `<article class="coach-card"><h4>${coachEscape(c.name)} · ${coachEscape(c.role)}</h4>
    <p>${coachEscape(to.name)} offered $${terms.salary.toFixed(1)}M per year · ${terms.years} years${authority}.</p>
    <p class="small muted">Current salary $${currentSalary.toFixed(1)}M · Maximum affordable $${room.toFixed(1)}M per year.</p>
-   <p class="small">${coachEscape(c.name)} will stay for $${o.askSalary.toFixed(1)}M per year and at least ${terms.years} years${full?' with full play-calling':''}. Each extra year offsets $0.1M per year${hasAuthority&&!full?'. Full play-calling offsets another $0.2M per year':''}. One counter allowed.</p>
+   <p class="small">${coachEscape(c.name)} will stay for $${price.toFixed(1)}M per year and at least ${terms.years} years${full?' with full play-calling':''}. ${price<o.askSalary?`Coordinator continuity saves $${(o.askSalary-price).toFixed(1)}M per year. `:''}Each extra year offsets $0.1M per year${hasAuthority&&!full?'. Full play-calling offsets another $0.2M per year':''}. One counter allowed.</p>
    <form class="offer-form" data-coordinator-counter="${coachEscape(o.id)}" aria-label="Counter for ${coachEscape(c.name)}">
-    <label>Salary ($M per year)<input name="salary" type="number" step="0.1" min="${currentSalary}" max="${room}" value="${o.askSalary}" required></label>
+    <label>Salary ($M per year)<input name="salary" type="number" step="0.1" min="${currentSalary}" max="${room}" value="${price}" required></label>
     <label>Years<input name="years" type="number" step="1" min="1" max="6" value="${terms.years}" required></label>
     ${hasAuthority?`<label>Authority<select name="authority"><option value="shared">Shared</option><option value="full"${full?' selected':''}>Full play-calling</option></select></label>`:''}
     <div class="offer-actions"><button type="submit" ${room<currentSalary?'disabled':''}>Send Counter</button> <button type="button" data-coordinator-release="${coachEscape(o.id)}">Let Coach Leave</button></div>

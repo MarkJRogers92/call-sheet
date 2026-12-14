@@ -43,12 +43,13 @@ function render(options={}){
   const lampX=214+school%45,lampY=39+school%13;
 
   // Offset patches of shirts and highlights keep the seating rows visible at banner size.
-  const shirts=[main,white,main,accent,'#bbcdd5',main,ink,main,accent];
-  const crowd=pattern('crowd',76,24,rect(0,0,76,24,main)+rect(0,0,76,24,ink,.47)+
+  const whiteout=options.crowd==='whiteout',sections=options.crowd==='sections';
+  const shirts=whiteout?[white,white,'#c5d3de',white,main,white,white]:[main,white,main,accent,'#bbcdd5',main,ink,main,accent];
+  const crowd=pattern('crowd',76,24,rect(0,0,76,24,whiteout?'#bbcdd5':main)+(sections?rect(0,0,38,24,accent):'')+rect(0,0,76,24,ink,whiteout?.19:.47)+
     repeat(6,row=>line(`M0 ${row*4+3.5}h76`,ink,1.2,.6)+
       repeat(19,col=>{
         const i=(row*19+col+school)%113;
-        const tint=shirts[((i*i+11*i)%113)%shirts.length];
+        const tint=sections&&i%4?col<10?accent:main:shirts[((i*i+11*i)%113)%shirts.length];
         return rect(col*4+i%2,row*4+i%3*.4,2+i%2,1.4+i%3*.5,tint);
       })));
   const defs=[
@@ -142,13 +143,17 @@ function render(options={}){
   defs.push(`<g id="${name}tower" transform="translate(${lampX} ${lampY})">${lights}</g>`);
   const boardWidth=92+Math.floor(level)*6+(big?21:0)+school%18;
   const boardY=back-27-(elite?6:0);
+  const code=/^[A-Z0-9]{2,4}$/.test(options.code||'')?options.code:null;
+  const mark=code?`<text y="7" text-anchor="middle" fill="#fff" stroke="#0d172a" stroke-width="3" paint-order="stroke" font-size="19" font-weight="900" font-family="system-ui">${code}</text>`:use('ball','scale(1.13)');
+  const banners=(count,direction,tint)=>repeat(Math.floor(bounded(count,6)),i=>
+    path(`M${round(direction*(boardWidth/2+17+i*19)-8)} 28h16v29l-8-5-8 5Z`,tint,'stroke="#0b192e" stroke-width="1.3"'));
   const board=`<g transform="translate(450 ${boardY})">`+
     rect(-boardWidth/2+7,-19,boardWidth-14,47,ink)+rect(-boardWidth/2,-23,boardWidth,46,ink)+
     rect(-boardWidth/2+3,-20,boardWidth-6,40,main)+rect(-boardWidth/2+3,-20,boardWidth-6,3,trim)+
     [1,-1].map(sign=>`<g transform="scale(${sign} 1)">`+
       repeat(3,i=>path(`M${boardWidth/2-4-10*i} -14l-11 15 11 15h-7l-11-15 11-15Z`,trim,`opacity="${.95-i*.22}"`))+
       (dome?'':use('flag',`translate(${boardWidth/2-9} -23) scale(${sign} 1)`))+'</g>').join('')+
-    use('ball','scale(1.13)')+'</g>';
+    mark+banners(options.pennants,-1,'#ffcf62')+banners(options.traditions,1,accent)+'</g>';
 
   // Project the field markings onto the ground plane. Equally spaced yards contract toward the posts.
   const project=(yard,across=0)=>{
@@ -203,8 +208,9 @@ function snapshot(home={},options={}){
  const id=home.id??home.name??0;
  const venueId=neutral?'bowl-'+String(options.stage||week):id;
  const numeric=String(venueId).split('').reduce((n,ch)=>(Math.imul(n,31)+ch.charCodeAt(0))>>>0,0);
- return {id:venueId,colors:neutral?['#273855','#d6a559']:[home.primary||home.colors?.[0],home.secondary||home.colors?.[1]],
-  capacity:options.capacity??home.stadiumCapacity??0,level:options.level??0,rivalry:!!rivalry,postseason:!!postseason,
+ const extras=neutral?{}:{...globalThis.DynastyHeritage?.venue?.(home),...options};
+ return {id:venueId,crowd:extras.crowd,code:extras.code,pennants:extras.pennants,traditions:extras.traditions,colors:neutral?['#273855','#d6a559']:[home.primary||home.colors?.[0],home.secondary||home.colors?.[1]],
+  capacity:neutral?80000:options.capacity??home.stadiumCapacity??0,level:neutral?3:options.level??0,rivalry:!!rivalry,postseason:!!postseason,
   weather:conditions?.sky||options.weather||'clear',night:!!(rivalry||postseason||(numeric+Number(week))%3===0)};
 }
 return {render,snapshot};

@@ -14,11 +14,10 @@ function adminOutlookModel(t=selected()){
   text:`The board expects ${exp} wins ${takeover?`in your ${games} remaining regular-season games`:'this season'}.`};
  const settled=universe.phase==='complete';
  const projectedWins=settled||universe.phase!=='regular'?w:clamp(Math.round(w/Math.max(1,played)*games),w,w+left);
- const swing=clamp(1.6-((t.admin_patience??60)/100),.7,1.5);
- const titleBonus=(t.champ?14:0)+(conferenceChampionIdsFor().includes(t.id)?6:0);
+ const titleBonus=(wonNationalTitle(t)?14:0)+(conferenceChampionIdsFor().includes(t.id)?6:0);
  // Goal adjustments only count once goals are decided, so the in-season projection leaves them out.
  const goalAdjustment=settled?evaluateSeasonGoals(t,true).adjustment:0;
- const delta=Math.round((projectedWins-exp)*6*swing+titleBonus+goalAdjustment),projected=clamp(conf+delta,0,100);
+ const {delta}=reviewChange(t,projectedWins-exp,titleBonus,goalAdjustment),projected=clamp(conf+delta,0,100);
  const pace=settled||universe.phase!=='regular'?`Finished ${w}–${l}`:`On pace for ${projectedWins} wins`;
  return{mode:settled?'final':'pace',conf,label:adminConfidenceLabel(conf),exp,projectedWins,projected,projectedLabel:adminConfidenceLabel(projected),delta,
   text:`${pace} · the board expects ${exp}. ${settled?'Review':'At this pace the review'} would move confidence ${delta>=0?'+':''}${delta} to ${projected} (${adminConfidenceLabel(projected)}).`};

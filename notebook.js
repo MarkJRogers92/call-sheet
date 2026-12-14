@@ -73,7 +73,7 @@ const notebookSections={
   depth:{offPackages:'Schemes',depthFormationBoard:'Field assignments',depthCards:'Card lineup',depthGrid:'Depth chart'},
   staff:{staffCards:'Game bonuses',staffOrganizationBoard:'Organization',staffList:'Coaches',schemeCard:'Schemes',coachMarket:'Open jobs',coachingTree:'Coaching tree',coachHistoryList:'Staff history'},
   development:{developmentVisualLab:'Player files',teamTrainingFocus:'Team training',positionChangePlayer:'Position changes',trainingBody:'Individual plans',developmentResults:'Development results',campReport:'Camp report'},
-  program:{programAttributes:'Program ratings',facilitiesBoosters:'Facilities & boosters',programTrends:'Trends',careerMilestones:'Milestones',gameSettings:'Game settings',programGoals:'Season goals',careerHistory:'Career',programHistory:'Program history',programDNA:'Identity'},
+  program:{programHeritage:'Home field & uniforms',trophyCase:'Trophy museum',careerContract:'Your contract',programAttributes:'Program ratings',facilitiesBoosters:'Facilities & boosters',programTrends:'Trends',careerMilestones:'Milestones',gameSettings:'Game settings',programGoals:'Season goals',careerHistory:'Career',programHistory:'Program history',programDNA:'Identity'},
   season:{confStandings:'Standings',latestResults:'Latest results',teamSchedule:'Schedule'},
   stats:{passingLeaders:'Passing',rushingLeaders:'Rushing',receivingLeaders:'Receiving',defensiveLeaders:'Defense',teamStatTable:'Team production'},
   offseason:{transferWatch:'Transfer watch',developmentWatch:'Development',offseasonReport:'Offseason report',portalStatus:'Transfer portal',movementLog:'Roster moves'},

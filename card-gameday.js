@@ -163,6 +163,21 @@ function coachPathEffects(path){
  }
  return result;
 }
+// Only school-specific ledgers move between the active desk and a saved program.
+// Playbooks stay in ai while away so transfers and staff changes still reach them.
+const SCHOOL_CARD_FIELDS=['combos','milestones','honors','rewardPacks','rewardKeys','programPackKeys','gradeSnap',
+ 'cardStreak','springStandout','springGameYear','installFocus','fieldStudy','protectionFilm','runDefenseFilm',
+ 'filmLog','seasonCalls','rivalryPrep','oppFilm','visitorBuzzKeys','pregameSwap','lastInstallPayoff','lastTurningPoints'];
+function schoolCardLedger(cs){
+ return Object.fromEntries(SCHOOL_CARD_FIELDS.filter(key=>Object.hasOwn(cs,key)).map(key=>[key,cs[key]]));
+}
+function cleanSchoolLedger(raw){
+ const saved=schoolCardLedger(raw&&typeof raw==='object'?raw:{});
+ // Normalize dormant rewards and film with the same rules used for the active desk.
+ // The allowlist above excludes the vault itself and all coach and session fields.
+ normalizeCallSheet({callSheet:saved});
+ return schoolCardLedger(saved);
+}
 function normalizeCallSheet(u){
   const cs=u?.callSheet;if(cs===undefined)return;
   if(!cs||typeof cs!=='object'||Array.isArray(cs)){delete u.callSheet;return}
@@ -183,8 +198,20 @@ function normalizeCallSheet(u){
   for(const key of ['guidedDrivePending','guidedDriveDone'])if(Object.hasOwn(st,key))cs.settings[key]=st[key]===true;
   if(cs.coachPath!=null)cs.coachPath=cleanCoachPath(cs.coachPath,cs.games);
   cs.games=Number.isFinite(Number(cs.games))?Math.max(0,Math.min(99999,Math.round(Number(cs.games)))):0;cs.seenHelp=!!cs.seenHelp;
-  // AI programs' playbooks, keyed by team id. Kept small: only programs you play, plus your rival.
-  const ai={};for(const [id,pb] of Object.entries(cs.ai&&typeof cs.ai==='object'?cs.ai:{}).slice(0,40)){const n=normalizeCardPlaybook(pb,2);if(n)ai[id]=n}
+  // Keep the ordinary opponent cache small without evicting a former employer.
+  const schools=new Set((u.teams||[]).map(t=>String(t.id)));
+  if(cs.schoolVault){
+    cs.schoolVault=Object.fromEntries(Object.entries(cs.schoolVault).filter(([id])=>schools.has(id)&&id!==String(cs.schoolId))
+      .map(([id,ledger])=>[id,cleanSchoolLedger(ledger)]));
+  }
+  const ai={};let ordinary=0;
+  for(const [id,pb] of Object.entries(cs.ai&&typeof cs.ai==='object'?cs.ai:{})){
+    if((schools.size&&!schools.has(id))||id==='__proto__')continue;
+    const former=Object.hasOwn(cs.schoolVault||{},id);
+    if(!former&&ordinary>=40)continue;
+    const n=normalizeCardPlaybook(pb,former?3:2);
+    if(n){ai[id]=n;if(!former)ordinary++}
+  }
   cs.ai=ai;
   // Old saves may still carry an alumnus in the rolling ledger. Preserve it before trimming.
   for(const book of [cs.playbook,...Object.values(ai)])for(const honor of book?.ringOfHonor||[]){
@@ -257,8 +284,31 @@ function normalizeCallSheet(u){
   const DEFAULT_SETTINGS={mode:'key',control:'offense',fast:false,sound:true,integrations:{}};
   function cardMeta(){
     universe.callSheet??={version:CALL_SHEET_SAVE_VERSION,playbook:null,combos:[],settings:{...DEFAULT_SETTINGS,integrations:{}},games:0,seenHelp:false,ai:{}};
+    universe.callSheet.schoolId??=selected()?.id;
     universe.callSheet.ai??={};universe.callSheet.newsLog??=[];universe.callSheet.players??={};universe.callSheet.moments??=[];universe.callSheet.settings??={...DEFAULT_SETTINGS,integrations:{}};universe.callSheet.settings.integrations??={};
     return universe.callSheet;
+  }
+  function switchProgram(previous,next){
+    const m=universe?.callSheet;
+    if(!m||!next)return {ok:true};
+    const old=teamById(m.schoolId)??previous;
+    if(!old||old.id===next.id){m.schoolId=next.id;return {ok:true}}
+    if(m.activeBattle||m.pendingPostseason||universe.liveGameDay||v2InteractiveGameDay)
+      return {ok:false,reason:'Finish the game in progress before changing programs.'};
+    const ai=m.ai??={},vault=m.schoolVault??={};
+    const incoming=ai[next.id]||CS.packs.newPlaybook(),ledger=cleanSchoolLedger(vault[next.id]);
+    if(m.playbook){
+      m.playbook.staffLoans=m.schemeGrants||{};
+      ai[old.id]=m.playbook;
+    }
+    vault[old.id]=schoolCardLedger(m);
+    for(const key of SCHOOL_CARD_FIELDS)delete m[key];
+    for(const key of ['postseasonBattle','recordedBattleSeed','lastPostseasonGameId'])delete m[key];
+    m.schoolId=next.id;m.playbook=incoming;
+    m.schemeGrants=incoming.staffLoans||{};delete incoming.staffLoans;
+    delete ai[next.id];delete vault[next.id];
+    Object.assign(m,ledger);
+    return {ok:true};
   }
   function userPlaybook(){const m=cardMeta();if(!m.playbook&&CS.packs)m.playbook=CS.packs.newPlaybook();return m.playbook}
 
@@ -559,7 +609,8 @@ function normalizeCallSheet(u){
     for(const [id,pb] of Object.entries(m.ai))if(String(id)!==String(exceptId))out.push(...(pb.legendaries||[]));
     // Existing program packs promise their exact IDs. Keep their unclaimed one-of-ones out
     // of subsequent draws and game-pack exchanges until the program pack is resolved.
-    for(const p of m.rewardPacks||[])for(const id of p.cards)if(CS.data.rarityOf(id)==='legendary')out.push(id);
+    for(const desk of [m,...Object.values(m.schoolVault||{})])for(const p of desk.rewardPacks||[])
+      for(const id of p.cards)if(CS.data.rarityOf(id)==='legendary')out.push(id);
     return out;
   }
   function aiWeek(team){
@@ -3166,7 +3217,7 @@ function normalizeCallSheet(u){
   }
   globalThis.DynastyRecruitCard={dossierHTML:id=>{try{return recruitDossierCardHTML(id)}catch(err){console.error(err);return''}}};
   if(typeof document!=='undefined'&&document.head&&typeof document.createElement==='function'&&!document.getElementById('rwCardHintStyles')){const st=document.createElement('style');st.id='rwCardHintStyles';st.textContent='.rw-card-hint{margin:12px 0;padding:10px 12px;border:1px dashed #8ea2d6aa;border-radius:10px;background:#141c30}.rw-card-hint p{margin:4px 0;color:#e6ecf7;font-size:14px;line-height:1.4}.rw-card-hint small{color:#9fb0c8}.cs-fit-plays{margin:8px 0;display:grid;gap:6px}.cs-fit-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cs-fit-grade{padding:2px 8px;border-radius:999px;background:#ffd34d22;border:1px solid #ffd34d88;color:#ffe694;font:800 11px/1.2 system-ui}.cs-visit-tag{padding:2px 8px;border-radius:999px;background:#9f8eff26;border:1px solid #9f8eff99;color:#e5dcff;font:800 11px/1.2 system-ui}.cs-fit-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px}.cs-fit-chip{display:grid;gap:3px;padding:5px;border-radius:7px;border:1px solid #304157;background:#0e1722;text-align:center}.cs-fit-chip .cs-face-diagram{height:30px;margin:0}.cs-fit-chip b{font-size:11px;color:#e6ecf7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';document.head.appendChild(st)}
-  globalThis.DynastyCardGameDay={signingGoals:(season=universe.year)=>{const me=selected();const cls=(me.roster||[]).filter(p=>String(recruitmentOf(p)?.schoolId)===String(me.id)&&Number(recruitmentOf(p)?.season)===season);return signingGoals(cls,me,season)},seasonRecap:()=>CS.battle.seasonRecap(universe.callSheet?.seasonCalls?.[String(universe.year)]),hireFilmEffect,setRivalryPrep,rivalryHistory:()=>{const g=currentCardGame(),me=selected(),opp=g&&me?T(g.home===me.name?g.away:g.home):null;return opp?rivalryHistory(me,opp):null},opponentIdentity:()=>{const g=currentCardGame(),me=selected(),opp=g&&me?T(g.home===me.name?g.away:g.home):null;return opp?opponentIdentityFor(me,opp):null},packStakes:()=>{const g=currentCardGame(),me=selected(),opp=g&&me?T(g.home===me.name?g.away:g.home):null;return opp?CS.packs.packStakes({rivalry:(me.protectedRivalIds||[]).includes(opp.id),stage:g.stage||null}):null},filmNote:()=>{const g=currentCardGame(),me=selected();return g&&me?filmNote(me,T(g.home===me.name?g.away:g.home),g):null},installTip,cardProgramHTML:()=>cardProgramHTML(),recruitDeckFit:id=>{const r=universe?.recruits?.find(x=>String(x.id)===String(id)),pe=r&&selected()?prospectEstimate(r,selected()):null;return pe?{fit:prospectDeckFit(pe.bp),ovr:[pe.lo,pe.hi],archetype:pe.bp.archetype}:null},open:openCardGameDay,blocker:cardGameBlocker,weather:battleWeather,
+  globalThis.DynastyCardGameDay={switchProgram,signingGoals:(season=universe.year)=>{const me=selected();const cls=(me.roster||[]).filter(p=>String(recruitmentOf(p)?.schoolId)===String(me.id)&&Number(recruitmentOf(p)?.season)===season);return signingGoals(cls,me,season)},seasonRecap:()=>CS.battle.seasonRecap(universe.callSheet?.seasonCalls?.[String(universe.year)]),hireFilmEffect,setRivalryPrep,rivalryHistory:()=>{const g=currentCardGame(),me=selected(),opp=g&&me?T(g.home===me.name?g.away:g.home):null;return opp?rivalryHistory(me,opp):null},opponentIdentity:()=>{const g=currentCardGame(),me=selected(),opp=g&&me?T(g.home===me.name?g.away:g.home):null;return opp?opponentIdentityFor(me,opp):null},packStakes:()=>{const g=currentCardGame(),me=selected(),opp=g&&me?T(g.home===me.name?g.away:g.home):null;return opp?CS.packs.packStakes({rivalry:(me.protectedRivalIds||[]).includes(opp.id),stage:g.stage||null}):null},filmNote:()=>{const g=currentCardGame(),me=selected();return g&&me?filmNote(me,T(g.home===me.name?g.away:g.home),g):null},installTip,cardProgramHTML:()=>cardProgramHTML(),recruitDeckFit:id=>{const r=universe?.recruits?.find(x=>String(x.id)===String(id)),pe=r&&selected()?prospectEstimate(r,selected()):null;return pe?{fit:prospectDeckFit(pe.bp),ovr:[pe.lo,pe.hi],archetype:pe.bp.archetype}:null},open:openCardGameDay,blocker:cardGameBlocker,weather:battleWeather,
     applyFilmPrep,applyProtectionPrep:()=>applyFilmPrep('protection'),setRecruitingBracket,pregameSwapSuggestion,applyPregameSwap,revertPregameSwap,quickWeekSummary,
     recruitingMatchup:()=>{
       const g=currentCardGame(),me=selected(),opp=g&&me?T(g.home===me.name?g.away:g.home):null;

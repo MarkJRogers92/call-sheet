@@ -12,17 +12,23 @@ function acceptPost(schoolId){
  if(!t)return {ok:false,reason:'That job is not on the board.'};
  const mandatory=(universe.jobOffers||[]).some(o=>o.schoolId===schoolId);
  if(!mandatory&&!activeCareerInvitations().some(o=>o.schoolId===schoolId))return {ok:false,reason:'That job is no longer available.'};
+ const terms=postTerms(t,mandatory);
+ if(universe.callSheet&&typeof normalizeCallSheet==='function'){
+  const moved=globalThis.DynastyCardGameDay?.switchProgram(selected(),t);
+  if(moved&&!moved.ok)return moved;
+ }
  if(!mandatory)closeTenure('Accepted a new post',false);
  universe.jobOffers=[];
  universe.careerInvitations=null;
- universe.tenure={startYear:universe.year+(mandatory?0:1),school:t.name,seasons:[],ended:null,closed:false};
+ const startYear=universe.year+Number(universe.phase==='complete');
+ universe.tenure={startYear,contract:{kind:'standard',until:startYear+2},school:t.name,seasons:[],ended:null,closed:false};
  ensureAdminState(t);ensureNilState(t);
- t.adminConfidence=clamp(Math.round((t.admin_patience??60)*.6+30),15,95);
+ t.adminConfidence=terms.confidence;
  t.mandate=null;
  const order=universe.nextEventId++;universe.events??=[];
  universe.events.push({id:`EVT_${order}`,season:universe.year,week:universe.week,timestampOrder:order,
   type:'TENURE_STARTED',importance:80,schoolIds:[t.id],playerIds:[],coachIds:[],recruitIds:[],gameIds:[],
-  summary:`New post: ${t.name}.`,metadata:{schoolId:t.id,career:careerTotals()}});
+  summary:`New post: ${t.name}.`,metadata:{schoolId:t.id,career:careerTotals(),...terms}});
  return {ok:true,team:t};
 }
 function careerSummaryText(){
@@ -50,10 +56,11 @@ function careerPostHTML(){
   <div class="decision-title">${gameEscape(title)}</div>
   <div class="decision-summary">${gameEscape(detail)}</div>
   <div class="decision-options">${offers.map(o=>
-   `<button type="button" class="decision-option" data-post="${o.schoolId}"><strong>${gameEscape(o.name)}</strong><small>${gameEscape(o.why)}</small></button>`).join('')}
+   `<button type="button" class="decision-option" data-post="${o.schoolId}"><strong>${gameEscape(o.name)}</strong><small>${gameEscape(o.why)}</small><small>${postTermsText(o,mandatory)}</small></button>`).join('')}
    ${mandatory?'':`<button type="button" class="decision-option" data-stay-post><strong>Stay at ${gameEscape(selected().name)}</strong><small>Decline these invitations</small></button>`}</div></div>`;
 }
 function renderCareerPost(){
+ renderCareerContract();
  const el=$('#careerPost');if(!el)return;
  el.innerHTML=careerPostHTML();
  el.querySelectorAll('[data-post]').forEach(b=>b.onclick=()=>{

@@ -80,6 +80,7 @@ test('winning three of the last five offers a permanent job with three years rem
  const review=e.reviewControlledProgram(t);
  assert.equal(review.appointment,'permanent');
  assert.equal(u.setup.takeover.appointment,'permanent');
+ assert.deepEqual(u.tenure.contract,{kind:'standard',until:u.year+3});
  assert.equal(review.goals.find(g=>g.id==='wins').state,'complete');
  assert.equal(u.tenure.closed,false);
  assert.equal((u.jobOffers||[]).length,0);

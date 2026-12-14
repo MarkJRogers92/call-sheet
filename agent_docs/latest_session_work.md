@@ -1,5 +1,9 @@
 # Latest session work
 
+## v0.52.0 · Build the program
+
+Tested three viewport sizes, a dated championship after a rename and reload, project funding, a voluntary move and a negotiated contract. Annual renewals leave expiring coaches free to change jobs. Contract offers and board forecasts share the same calculation. The next milestone covers new careers and leagues. See [the progress tracker](../docs/roadmap/CODEX-PROGRESS.md) for validation and remaining work.
+
 ## v0.51.0 · Saturday in the stands
 
 The home stadium, local portrait renderer, card materials, animated stage and optional celebration queue share the existing game state. The ceremony queue uses heading labels, returns focus and waits for other modal dialogs. Existing identities and gameplay RNG stay unchanged. See [the progress tracker](../docs/roadmap/CODEX-PROGRESS.md) for validation and remaining work.
