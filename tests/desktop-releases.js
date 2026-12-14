@@ -50,6 +50,21 @@ test('the desktop package includes the game and artwork while excluding developm
   }
 });
 
+test('every local module required by the packaged desktop runtime ships in the archive',()=>{
+  const fs=require('node:fs'),path=require('node:path');
+  const {runtimeFiles}=require('../tools/verify-desktop-archive');
+  const root=path.resolve(__dirname,'..'),files=new Set(runtimeFiles());
+  for(const file of files){
+    if(!file.endsWith('.js'))continue;
+    const source=fs.readFileSync(path.join(root,file),'utf8');
+    for(const [,request] of source.matchAll(/\brequire\(\s*['"](\.[^'"]+)['"]\s*\)/g)){
+      const target=require.resolve(path.resolve(root,path.dirname(file),request));
+      const dependency=path.relative(root,target).split(path.sep).join('/');
+      assert.ok(files.has(dependency),file+' needs '+dependency+' in the archive');
+    }
+  }
+});
+
 test('Windows smoke accepts both ZIP layouts and rejects an ambiguous executable',t=>{
   const {windowsBundle}=require('../tools/verify-desktop-archive');
   const fs=require('node:fs'),path=require('node:path');

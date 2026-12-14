@@ -36,25 +36,36 @@ async function launchMacBundle(bundle, profile, applicationArgs = []) {
     '-n', bundle, '--args', `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`,
     ...applicationArgs,
   ]);
-  await waitForEndpoint(`${endpoint}/json/version`, true);
-  const browser = await chromium.connectOverCDP(endpoint);
-  const page = browser.contexts().flatMap(context => context.pages())[0];
-  assert.ok(page, 'packaged app must expose its renderer page');
+  // LaunchServices may still be verifying a freshly extracted universal app.
+  // The debugging endpoint opens before Electron has created its window.
+  await waitForEndpoint(`${endpoint}/json/version`, true, 60000);
   const listenerPid = Number(execFileSync('lsof', [
     '-n', '-P', `-iTCP:${port}`, '-sTCP:LISTEN', '-t',
   ], {encoding: 'utf8'}).trim().split('\n')[0]);
   assert.ok(Number.isInteger(listenerPid) && listenerPid > 1,
     'the desktop app process must own its debugging endpoint');
-  return {
-    page,
-    close: async () => {
-      await browser.close().catch(() => {});
-      try { process.kill(listenerPid, 'SIGTERM'); } catch (error) {
-        if (error.code !== 'ESRCH') throw error;
-      }
-      await waitForEndpoint(`${endpoint}/json/version`, false);
-    },
-  };
+  const command = execFileSync('ps', ['-ww', '-p', String(listenerPid), '-o', 'command='], {encoding:'utf8'});
+  assert.ok(command.includes(`--user-data-dir=${profile}`) && command.includes(`--remote-debugging-port=${port}`),
+    'only close the app launched with this disposable profile');
+  let browser;
+  async function close() {
+    await browser?.close().catch(() => {});
+    try { process.kill(listenerPid, 'SIGTERM'); } catch (error) {
+      if (error.code !== 'ESRCH') throw error;
+    }
+    await waitForEndpoint(`${endpoint}/json/version`, false);
+  }
+  try {
+    browser = await chromium.connectOverCDP(endpoint);
+    const [context] = browser.contexts();
+    assert.ok(context, 'packaged app must expose its renderer context');
+    const page = context.pages()[0] || await context.waitForEvent('page', {timeout:15000});
+    await page.waitForURL(url => url.protocol === 'file:', {timeout:15000, waitUntil:'commit'});
+    return {page, close};
+  } catch (error) {
+    await close();
+    throw error;
+  }
 }
 
 module.exports = {launchMacBundle};

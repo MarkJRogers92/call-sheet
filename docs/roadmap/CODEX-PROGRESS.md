@@ -1,10 +1,10 @@
 # Call Sheet · Road to 1.0
 
-Branch `work/dynasty-v1` · source verified at `f5f0a0b` (0.46.0) · last public release 0.45.0. Local work only. Check `git status -sb` and `git log -4 --oneline` on resume. Keep screenshots, fixtures and raw measurement logs outside source.
+Branch `work/dynasty-v1` · source verified at `f5f0a0b` (0.46.0) · public release at handoff 0.45.0. The owner authorized publication of 1.0 on the existing GitHub Pages site. Check `git status -sb` and `git log -4 --oneline` on resume. Keep screenshots, fixtures and raw measurement logs outside source.
 
 ## Now
 
-Promote the measured game to 1.0.0 locally. Run the integrated validation suite and check the actual staged web files, packaged desktop builds and final comparison gallery. No push or public deployment.
+Publish the validated source through the existing Pages publisher. Record the public build ID and production commit after checking the live game, finish the release report and verify downloads.
 
 ## Milestones
 
@@ -127,3 +127,5 @@ Promote the measured game to 1.0.0 locally. Run the integrated validation suite 
 
 - V1.2 · Final rules, seed 53116. In 360 paired games the four strategies won 96, 84, 95 and 85 out of 180 respectively. Vertical Strike moved from 63.9% of games at v0.46 to 52.8% and from +7.37 to +0.45 points per game. Median team score was 31, p90 45 and p99 56, with seven overtime games. The largest result was 79–28 in regulation on the reverse of vertical-strike versus multiple-control pair 19. The winner gained 598 passing and 131 rushing yards with 12 explosives, zero giveaways, 11 touchdowns and a field goal. No score cap was added. A separate 12-week card run recorded 1,711 tagged events with every archive and attribution check passing.
 - V1.2 · Local commit a6cf409 passed release verification and the four lint checks. Desktop review tightened the exact version and shipped paths. Existing user careers were excluded by request. The evidence uses newly generated careers.
+
+- V1.3 · The packaged Mac app failed to create a window. A new dependency test caught the missing root storage module used by the desktop adapter. After restoring it, all six packaging and release tests passed. The real universal ZIP verified all 146 files and both architectures, opened a disposable profile, saved normal and Ironman careers, replaced the application and restored both timelines. Local web staging installed 105 matching cache entries and reopened the first regular-season week offline.

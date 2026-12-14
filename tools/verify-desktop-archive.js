@@ -11,7 +11,7 @@ const root = path.resolve(__dirname, '..');
 function runtimeFiles() {
   const assets = execFileSync('git', ['ls-files','-z','--','assets'], {cwd:root, encoding:'utf8'}).split('\0').filter(file=>file && !file.split('/').some(segment=>segment.startsWith('.')));
   assert.ok(assets.length && assets.includes('assets/fonts/OFL-barlow-condensed.txt'), 'missing artwork or font license');
-  return ['package.json','VERSION.txt','index.html','manifest.webmanifest',
+  return ['package.json','VERSION.txt','index.html','manifest.webmanifest','storage.js',
     ...['main','preload','releases','staging','storage'].map(name=>'desktop/'+name+'.js'),...assets].sort();
 }
 function desktopFilter() {

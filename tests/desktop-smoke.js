@@ -239,6 +239,7 @@ async function runPackaged(smokeRoot, profile, pageErrors, consoleErrors) {
     const firstBundle = await extractPackagedBundle(firstRoot);
     launched = await launchPackagedApplication(firstBundle, profile);
     watchPage(launched.page, pageErrors, consoleErrors);
+    await launched.page.waitForURL(url => url.protocol === 'file:', {waitUntil:'commit'});
     const entry = fileURLToPath(await launched.page.evaluate(() => location.href));
     const chosenArchive = process.platform === 'darwin'
       ? path.join(firstBundle,'Contents','Resources','app.asar')
