@@ -78,10 +78,12 @@ test('one offseason branch retraining uses the current starter, requires a coord
   me.staff.OC=oc;const offer=cg.offseasonRetools().find(x=>x.root==='power');
   assert.equal(offer.coach,oc.name);assert.equal(offer.player,starter.name);
   const n=pb.off.wrinkles.filter(id=>id==='counter').length;
+  pb.off.formations={'12':{play:'counter'}};
   assert.ok(cg.retrainBranch('power','power_read'));assert.equal(pb.evolved.power,'power_read');
   assert.equal(pb.off.wrinkles.filter(id=>id==='power_read').length,n);assert.ok(pb.reserve.off.wrinkles.includes('power_read'));
   e.normalizeCallSheet(u);assert.equal(cg.retrainBranch('power','counter'),false);
   assert.equal(u.callSheet.playbook.retoolYear,u.year);
+  assert.equal(u.callSheet.playbook.off.formations['12'].play,'power_read');
 });
 
 test('a worn evolved endpoint can rehearse without gaining meaningless mastery',async()=>{

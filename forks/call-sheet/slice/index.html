@@ -1289,6 +1289,11 @@ html.motion-reduced .quick-choice.dealt,html.motion-reduced #stage.stage-impact{
 .snap-film button,.recent-snaps [data-film]{min-height:44px;min-width:72px}
 .snap-film p{color:#ccdae7;margin:7px 0 0}
 @media(max-width:600px){.coaching-dialog.snap-film{padding:11px}.snap-film .film-header h2{font-size:21px}}
+.audible-choice .quick-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:7px;padding:3px 0 10px}
+#root .audible-choice .quick-choices button{min-height:48px;width:100%;height:auto;padding:10px 12px;white-space:normal;line-height:1.3;font-size:15px}
+#root .audible-choice [data-audible-play]{background:#213645;color:#f3f7fa;border:1px solid #7894a5}
+#root .audible-choice button:focus-visible{outline:3px solid #ffce74;outline-offset:2px}
+#holdCallBtn{border-color:#b5914a;color:#ffdb87}
 </style>
 <link rel="stylesheet" href="../core/film.css">
 </head>
@@ -1341,12 +1346,14 @@ html.motion-reduced .quick-choice.dealt,html.motion-reduced #stage.stage-impact{
 <script src="../core/data.js"></script>
 <script src="../core/film-memory.js"></script>
 <script src="../core/resolver.js"></script>
+<script src="../core/formations.js"></script>
 <script src="../../../jersey-numbers.js"></script>
 <script src="../core/roster.js"></script>
 <script src="../core/battle.js"></script>
 <script src="../core/onboarding.js"></script>
 <script src="../core/packs.js"></script>
 <script src="../core/evolution.js"></script>
+<script src="../core/crafting.js"></script>
 <script src="../core/signatures.js"></script>
 <script src="../core/classes.js"></script>
 <script src="../core/program.js"></script>

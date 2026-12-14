@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.50.0 — Call it at the line
+
+- Build formation-specific wristbands with actual eligible players. Rotate tired receivers and keep a starter in when needed.
+- Spend one Command to check a call against the same defensive look. Save and return to the decision without a new hand or clock change.
+- Craft three reserve play variants, learn coaching specialties and review the matchup that swung a play.
+
 ## v0.49.0 — Saturday Desk and familiar rivals
 
 - Watch one optional weekly report with advance picks, a changing playoff picture and highlights linked to recorded box scores.

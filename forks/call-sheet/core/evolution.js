@@ -97,7 +97,7 @@ function recordReps(pb,log,side,training={}){
   for(const e of log){
     if(e.type!=='snap'||e.penalty)continue;
     const id=e.offSide===side?e.play:e.defSide===side?e.call:null;if(!id)continue;
-    const r=rootOf(id);if(!TREE[r])continue;
+    const r=(D.PLAYS[id]||D.CALLS[id])?.craftRoot||rootOf(id);if(!TREE[r])continue;
     pb.mastery[r]=(pb.mastery[r]||0)+1;gained[r]=(gained[r]||0)+1;
   }
   for(const [root,n] of Object.entries(gained)){const bonus=Math.floor(n*Math.max(0,Math.min(.3,Number(training[root])||0)));if(bonus){pb.mastery[root]+=bonus;gained[root]+=bonus}}
@@ -118,12 +118,21 @@ function progress(pb,id){const r=rootOf(id);if(!TREE[r]||pb.evolved?.[r])return 
 // Replace every copy (and its upgrade) with the chosen branch.
 function evolve(pb,rootId,branchId,opts={}){
   if(!TREE[rootId]?.some(([id])=>id===branchId))throw new Error('Not a branch of that card.');
+  if(pb.evolved?.[rootId])throw new Error('This branch was already chosen. Retrain it in the offseason.');
   const locked=lockReason(branchId,opts.lineup);if(locked)throw new Error(locked);
   const side=D.PLAYS[rootId]?'off':'def';
   for(const pile of ['base','wrinkles'])pb[side][pile]=pb[side][pile].map(id=>rootOf(id)===rootId?branchId:id);
   if(pb.reserve?.[side])pb.reserve[side].wrinkles=pb.reserve[side].wrinkles.map(id=>rootOf(id)===rootId?branchId:id);
   if(side==='off'&&pb.off.openingScript&&rootOf(pb.off.openingScript)===rootId){
     if(D.canScriptOpener(pb.off,branchId))pb.off.openingScript=branchId;else delete pb.off.openingScript;
+  }
+  if(side==='off')for(const plan of Object.values(pb.off.formations||{})){
+    if(plan.play&&rootOf(plan.play)===rootId)plan.play=branchId;
+  }
+  const plan=pb[side].comboPlan;
+  if(plan&&rootOf(plan.play)===rootId){
+    const upgraded={...plan,play:branchId};
+    if(D.validComboPlan(pb[side],side,upgraded))pb[side].comboPlan=upgraded;else delete pb[side].comboPlan;
   }
   pb.evolved??={};pb.evolved[rootId]=branchId;
   (pb.history??=[]).push({id:branchId,kind:'evolution',side,from:rootId});

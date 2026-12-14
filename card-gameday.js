@@ -30,7 +30,7 @@ function normalizeCardPlaybook(pb,maxSignatures=3){
   const legal=(id,side,tactic)=>{const table=tactic?D?.TACTICS:side==='off'?D?.PLAYS:D?.CALLS;return table&&Object.hasOwn(table,id)&&table[id].side===side&&!table[id].signature};
   const deck=(d,side)=>({base:ids(d?.base).filter(id=>legal(id,side,false)),wrinkles:ids(d?.wrinkles,40).filter(id=>legal(id,side,false)),tactics:ids(d?.tactics,40).filter(id=>legal(id,side,true)),
     ...(typeof d?.comboPlan?.id==='string'&&typeof d.comboPlan.play==='string'?{comboPlan:{id:d.comboPlan.id,play:d.comboPlan.play}}:{})});
-  const opener=pb.off?.openingScript;
+  const opener=pb.off?.openingScript,formations=pb.off?.formations;
   pb.off=deck(pb.off,'off');pb.def=deck(pb.def,'def');
   // Repaired sheets can overflow the editor's storage limit. Keep their owned
   // play copies on later loads as well, including duplicates moved from base.
@@ -58,6 +58,10 @@ function normalizeCardPlaybook(pb,maxSignatures=3){
     d.base=base;
   }
   if(D.canScriptOpener(pb.off,opener))pb.off.openingScript=opener;
+  if(formations&&CS.formations){
+    const current=CS.formations.sanitize(pb.off,formations);
+    if(Object.keys(current).length)pb.off.formations=current;
+  }
   pb.achievements=[...new Set(ids(pb.achievements,30))].filter(id=>CS.packs.ACHIEVEMENTS.some(a=>a.id===id));
   pb.capacity={wrinkles:int(pb.capacity?.wrinkles,10,30,14),tactics:int(pb.capacity?.tactics,10,30,14)};
   if(pb.signatureSlots!==undefined)pb.signatureSlots=int(pb.signatureSlots,3,4,3);
@@ -126,6 +130,39 @@ function cleanRivalryWin(x,teamId=x?.teamId){
   const combo=D.COMBOS.find(c=>c.id===x.combo&&c.side==='off');
   return{teamId,play:x.play,count:x.count,yards:x.yards,...(combo?{combo:combo.id}:{})};
 }
+// One irreversible choice at each career milestone. The coordinator manages
+// an unchosen tier only when it has been explicitly delegated.
+const CARD_CLINICS=[
+ {games:1,options:[
+  {id:'off',label:'Offensive architect',detail:'Run blocking +½ on the first matchup.',edge:{family:'run',duel:'G'}},
+  {id:'def',label:'Defensive architect',detail:'Pressure calls get +½ at the line.',edge:{pressureCall:true,duel:'G'}}]},
+ {games:4,options:[
+  {id:'zone',parent:'off',label:'Zone footwork',detail:'Inside Zone gains +1 on the read.',edge:{play:'inside_zone',duel:'K',v:1}},
+  {id:'boot',parent:'off',label:'Sell the fake',detail:'PA Boot gains +1 on the finish.',edge:{play:'pa_boot',duel:'F',v:1}},
+  {id:'gaps',parent:'def',label:'Close the gaps',detail:'Run defense gains +½ on the read.',edge:{family:'run',duel:'K'}},
+  {id:'break',parent:'def',label:'Jump the route',detail:'Defend quick passes with +½ on the finish.',edge:{family:'quick',duel:'F'}}]},
+ {games:10,options:[
+  {id:'money',label:'Move the sticks',detail:'Offense gains +½ on third-down reads.',unit:'off',edge:{thirdDown:true,duel:'K'}},
+  {id:'stop',label:'Get off the field',detail:'Defense gains +½ on third-down finishes.',unit:'def',edge:{thirdDown:true,duel:'F'}}]}
+];
+function cleanCoachPath(raw,games){
+ const path=[];
+ for(const [i,tier] of CARD_CLINICS.entries()){
+  if(!(Number(games)>=tier.games)||!Array.isArray(raw))break;
+  const skill=tier.options.find(o=>o.id===raw[i]&&(!o.parent||o.parent===path[0]));
+  if(!skill)break;
+  path.push(skill.id);
+ }
+ return path;
+}
+function coachPathEffects(path){
+ const result={off:[],def:[]};
+ for(const [i,id] of path.entries()){
+  const skill=CARD_CLINICS[i]?.options.find(o=>o.id===id);
+  if(skill)result[skill.unit||path[0]].push({v:.5,...skill.edge,src:'Coach · '+skill.label});
+ }
+ return result;
+}
 function normalizeCallSheet(u){
   const cs=u?.callSheet;if(cs===undefined)return;
   if(!cs||typeof cs!=='object'||Array.isArray(cs)){delete u.callSheet;return}
@@ -144,6 +181,7 @@ function normalizeCallSheet(u){
   if(['auto','primary'].includes(st.readMode))cs.settings.readMode=st.readMode;
   if(st.fieldHighlights===false)cs.settings.fieldHighlights=false;
   for(const key of ['guidedDrivePending','guidedDriveDone'])if(Object.hasOwn(st,key))cs.settings[key]=st[key]===true;
+  if(cs.coachPath!=null)cs.coachPath=cleanCoachPath(cs.coachPath,cs.games);
   cs.games=Number.isFinite(Number(cs.games))?Math.max(0,Math.min(99999,Math.round(Number(cs.games)))):0;cs.seenHelp=!!cs.seenHelp;
   // AI programs' playbooks, keyed by team id. Kept small: only programs you play, plus your rival.
   const ai={};for(const [id,pb] of Object.entries(cs.ai&&typeof cs.ai==='object'?cs.ai:{}).slice(0,40)){const n=normalizeCardPlaybook(pb,2);if(n)ai[id]=n}
@@ -244,7 +282,12 @@ function normalizeCallSheet(u){
       const info=(team,opp,home)=>{
         const fam=side=>{try{const f=schemeFamiliarity(team,side);return Number.isFinite(Number(f))?Number(f):100}catch(err){return 100}};
         const wp=team.weeklyPrep,prep=wp&&wp.opponent===opp.name&&wp.year===universe.year&&wp.week===universe.week?[...(wp.focuses||[])]:[];
-        return{familiarity:{off:fam('off'),def:fam('def')},prep,home};
+        const cs=cardMeta(),current=cleanCoachPath(cs.coachPath,cs.games);
+        const attack=(team.staff?.OC?.playCall||0)>=(team.staff?.DC?.playCall||0);
+        const scheme=String(team.offScheme||'');
+        const cpu=attack?['off',/pass|air|spread/i.test(scheme)?'boot':'zone','money']:['def',/press|man/i.test(team.defScheme||'')?'break':'gaps','stop'];
+        const path=team===ctx.me?current:cpu.slice(0,current.length);
+        return{familiarity:{off:fam('off'),def:fam('def')},prep,home,coaching:coachPathEffects(path)};
       };
       ctx.cfg.program={home:info(ctx.home,ctx.away,!ctx.cfg.neutral),away:info(ctx.away,ctx.home,false)};
     }}});
@@ -2172,6 +2215,8 @@ function normalizeCallSheet(u){
     if(side==='off'&&pb.off.openingScript===from){
       if(CS.data.canScriptOpener(pb.off,to))pb.off.openingScript=to;else delete pb.off.openingScript;
     }
+    if(side==='off')for(const plan of Object.values(pb.off.formations||{}))if(plan.play===from)plan.play=to;
+    CS.packs.repairComboPlans(pb);
     pb.evolved[root]=to;pb.retoolYear=universe.year;
     const finish=pb.finishes?.[from];
     if(finish&&(!pb.finishes[to]||finish==='gold'))pb.finishes[to]=finish;
@@ -2225,8 +2270,8 @@ function normalizeCallSheet(u){
     if(!pb)return '';
     const offDeck=new Set([...(pb.off?.base||[]),...(pb.off?.wrinkles||[])]);
     const defDeck=new Set([...(pb.def?.base||[]),...(pb.def?.wrinkles||[])]);
-    const offCol=new Set(pb.collection?.off?.wrinkles||[]);
-    const defCol=new Set(pb.collection?.def?.wrinkles||[]);
+    const offCol=new Set(pb.reserve?.off?.wrinkles||[]);
+    const defCol=new Set(pb.reserve?.def?.wrinkles||[]);
     const roots=s=>new Set([...s].map(id=>CS.data.PLAYS[id]?.evolvedFrom||CS.data.CALLS[id]?.evolvedFrom||id));
     const oR=roots(offDeck),dR=roots(defDeck),oC=roots(offCol),dC=roots(defCol);
     const reqs={
@@ -2248,6 +2293,60 @@ function normalizeCallSheet(u){
     const nearNote=near.slice(0,2).map(n=>`Equip <b>${escH(n.card)}</b> to unlock <b>${escH(n.c.name)}</b>`).join(' · ');
     return `<section class="cpn-combos" aria-label="Deck combos"><h3>Deck Combos (${armed.length}/${CS.data.COMBOS.length} supported)</h3>${armedBadges?`<div class="cpn-combo-row">${armedBadges}</div>`:'<p class="cpn-foot">Add complementary plays to unlock combo chains.</p>'}${nearNote?`<p class="cpn-foot">1 card away in Collection: ${nearNote}</p>`:''}</section>`;
   }
+  function learnClinic(id){
+    const cs=cardMeta(),path=cleanCoachPath(cs.coachPath,cs.games);
+    if(deckEditsLocked()||path.length>=CARD_CLINICS.length||!integrationOn(PROGRAM_EDGES))return false;
+    const next=cleanCoachPath([...path,id],cs.games);
+    if(next.length!==path.length+1)return false;
+    cs.coachPath=next;autosaveAfter('game');return true;
+  }
+  function clinicHTML(cs,locked){
+    const path=cleanCoachPath(cs.coachPath,cs.games),next=CARD_CLINICS[path.length];
+    const learned=path.map((id,i)=>CARD_CLINICS[i].options.find(o=>o.id===id));
+    const active=integrationOn(PROGRAM_EDGES),ready=active&&next&&cs.games>=next.games;
+    const choices=ready?next.options.filter(o=>!o.parent||o.parent===path[0]):[];
+    const status=!active?'Enable Program edges in Card Settings to use your coaching skills.':ready?'Choose one. This decision follows your career.':next?'Next choice after '+next.games+' card games. You have finished '+cs.games+'.':'Your coaching path is complete.';
+    return `<details class="cpn-fold" data-card-fold="career"><summary>Coaching path · ${ready?'choose a specialty':path.length+' of 3'}</summary>
+      ${learned.map(o=>`<p><b>${o.label}</b> · ${o.detail}</p>`).join('')}<p>${status}</p>
+      <div class="cs-pair">${choices.map(o=>`<article class="cs-package"><h4>${o.label}</h4><p>${o.detail}</p><button type="button" class="cpn-link" data-card-clinic="${o.id}"${locked?' disabled':''}>Learn ${o.label}</button></article>`).join('')}</div>
+      <p class="cpn-foot">Each choice is permanent. A rival coach gets the same number of specialties, selected to fit that staff.</p></details>`;
+  }
+  function formationChoices(pb){
+    const me=selected();
+    const team=CS.adapter.battleTeam(me,null,availabilityFor(me));
+    return CS.battle.formationPlans(team,pb.off);
+  }
+  function formationHTML(pb,locked){
+    if(!pb||!CS.formations)return '';
+    const deck=pb.off,swap=cardName(deck.base[3]);
+    const rows=formationChoices(pb).map(x=>{
+      const label=CS.battle.GROUPINGS[x.group],disabled=locked||!x.available?' disabled':'';
+      const planned=x.configured.player&&!x.player,role=CS.formations.positions[x.group];
+      const players=x.players.map(p=>`<option value="${escH(p.id)}"${p.id===x.player?' selected':''}>${escH(p.name)} · ${escH(p.pos)}</option>`).join('');
+      const calls=x.calls.map(id=>`<option value="${escH(id)}"${x.active===id?' selected':''}>${escH(cardName(id))} · ${CS.data.PLAYS[id].cost} CMD</option>`).join('');
+      const alignment=Object.entries(x.lineup||{}).map(([r,p])=>r+' '+p.name).join(' · ');
+      const note=!x.available?'Needs more eligible players. Auto uses a balanced lineup.':planned?'Your designated player is unavailable. The depth chart fills in.':x.active?cardName(x.active)+' moves out of the draw pile. '+swap+' sits in this formation.':'Keep '+swap+' or move a play from your draw pile.';
+      return `<article class="cs-package"><h4>${escH(label)}</h4>
+        <p>${escH(note)}</p><div class="cs-pair">
+        <label>Slot · ${role}<select data-formation="${x.group}" data-assignment="player"${disabled}><option value="">By depth</option>${players}</select></label>
+        <label>Fourth base call<select data-formation="${x.group}" data-assignment="play"${disabled}><option value="">${escH(swap)} · default</option>${calls}</select></label>
+        </div>${alignment?`<p class="cpn-foot">${escH(alignment)}</p>`:''}</article>`;
+    }).join('');
+    return `<details class="cpn-fold cs-formations" data-card-fold="formations"><summary>Formation decks · ${Object.keys(CS.formations.sanitize(deck)).length} set</summary>
+      <p>Choose a slot player and one call to keep on the wristband for each formation. Your other three base calls stay. Auto switches packages by situation, or change personnel before the snap.</p>
+      <p class="cpn-foot">Each package uses one owned copy. Scripted openers, combo finishes, tactics and plays that need different personnel stay out of these slots.</p>${rows}</details>`;
+  }
+  function updateFormation(group,field,value){
+    if(deckEditsLocked())return false;
+    const pb=userPlaybook(),choice=formationChoices(pb).find(x=>x.group===group);
+    if(!choice?.available||!['play','player'].includes(field))return false;
+    if(value&&(field==='play'?!choice.calls.includes(value):!choice.players.some(p=>String(p.id)===value)))return false;
+    const plans=CS.formations.sanitize(pb.off);
+    plans[group]={...plans[group],[field]:value};
+    pb.off.formations=CS.formations.sanitize(pb.off,plans);
+    if(!Object.keys(pb.off.formations).length)delete pb.off.formations;
+    autosaveAfter('game');return true;
+  }
   function cardProgramHTML(){
     const cs=universe.callSheet,pb=cs.playbook,on=INTEGRATIONS.filter(integrationOn).length;
     const stat=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
@@ -2260,9 +2359,10 @@ function normalizeCallSheet(u){
     const locked=deckEditsLocked();
     const coach=locked?'<button type="button" class="cpn-btn" data-coach-cards>Resume Battle</button>':postCoachHTML()||(coachableGame()?'<button type="button" class="cpn-link" data-coach-cards>Coach this game</button>':'');
     return`<div id="cardProgram" class="card cpn">
-      <span class="eyebrow">CARDS &amp; DECK / CALL SHEET</span><h2>Deck Room</h2><p class="cpn-intro">Your four base calls are always available. The rest come from your draw piles.</p>
+      <span class="eyebrow">CARDS &amp; DECK / CALL SHEET</span><h2>Deck Room</h2><p class="cpn-intro">Keep four base calls ready. A formation can change the fourth. Other plays and tactics come from separate piles.</p>
       <div class="cpn-actions"><button type="button" class="cpn-btn" data-card-deck${locked?' disabled':''}>Build Deck</button>${coach}${globalThis.CallSheetBundle?'<button type="button" data-quick-battle data-practice class="cpn-link">Practice Field</button><button type="button" id="deckDriveChallenges" class="cpn-link" data-drive-challenges aria-haspopup="dialog">Drive Challenges</button>':''}</div>
       ${locked?'<p class="cpn-foot">Your deck is locked for the current battle. Finish it before editing.</p>':''}
+      ${formationHTML(pb,locked)}${clinicHTML(cs,locked)}
       ${studyHTML()}
       ${Object.keys(FILM_PREP).map(filmPrepHTML).join('')}
       ${turningPointFilmHTML(latestTurningFilm()?.points,true)}
@@ -2282,6 +2382,10 @@ function normalizeCallSheet(u){
     const team=selected(),teamColors=[team?.primary,team?.secondary];
     const recent=(pb.history||[]).findLast(entry=>typeof entry?.pack==='string'||['signing','booster','album','reward'].includes(entry?.kind));
     const recentId=recent&&CS.packs.awardedId(pb,recent.id),locked=deckEditsLocked();
+    const crafts=CS.crafting?.preview(pb)||[];
+    const craftHTML=crafts.length?`<details class="cpn-fold cpn-crafting" data-card-fold="crafting"><summary>Craft a sidegrade · ${crafts.filter(x=>x.available).length} ready</summary><p class="cpn-foot">Trade two spare cards for one new play or call. Only plain copies in your collection can be used. Your active deck, finishes and mastery choices stay intact.</p>${crafts.map(({recipe,available,output,reason,progress})=>`<article class="cpn-craft"><b>${escH(recipe.name)}</b><p>${recipe.inputs.map(i=>escH(cardName(i.id))).join(' + ')} → ${escH(output?.name||recipe.output)}</p><small>${escH(recipe.tradeoff)} · ${output.cost} CMD</small>
+      ${progress?`<small>${escH(cardName(recipe.inputs[0].id))} mastery · ${progress.reps}/${progress.need} reps. The original can still evolve.</small>`:''}
+      ${available&&!locked?`<details><summary>Review trade</summary><p>Use one copy of each ingredient. This cannot be undone.</p><button type="button" class="cpn-link" data-card-craft="${escH(recipe.id)}">Craft ${escH(recipe.name)}</button></details>`:`<small>${escH(locked?'Finish the active battle first.':reason)}</small>`}</article>`).join('')}</details>`:'';
     let latest='';
     // Use the actual inventory piles, not album roots (which include historic card IDs).
     CS.signatures.registerAll(pb);
@@ -2304,7 +2408,7 @@ function normalizeCallSheet(u){
       <p class="cpn-intro">Every card your program owns, including the ones you haven’t picked for your deck.</p>
       ${banked.length?`<section class="cpn-locker"><h3>Saved game packs · ${banked.length}</h3><p class="cpn-foot">Open these between games. If a legendary gets claimed or an upgrade no longer fits, its slot offers a rare alternate.</p><button type="button" class="cpn-btn cpn-reward" data-game-pack="${escH(banked[0].key)}" ${cs.activeBattle?'disabled':''}>Open ${escH(banked[0].title)}</button> <span class="cpn-foot">${banked[0].year} · ${escH(banked[0].source)}</span></section>`:''}
       <div class="cpn-actions">${packs.length?`<button type="button" class="cpn-btn cpn-reward" data-reward-pack ${cs.activeBattle?'disabled':''}>Open ${escH(packs[0].title)}${packs.length>1?` (+${packs.length-1} more)`:''}</button>`:banked.length?'':'<span class="cpn-foot">No unopened reward packs.</span>'}<button type="button" data-card-deck class="cpn-link"${locked?' disabled aria-describedby="collectionDeckLock"':''}>Build Deck</button>${locked?'<span id="collectionDeckLock" class="cpn-foot">Deck locked during active game</span>':''}</div>
-      ${latest}
+      ${latest}${craftHTML}
       ${binder}${pursuitHTML()}${albumsHTML()}${ringHTML()}${trophyCaseHTML()}
       <div class="cpn-league"><h3>Around the League</h3>${log.length?`<ul class="cpn-feed">${log.map(newsHTML).join('')}</ul>`:'<p class="muted cpn-empty">Sim a week and opponents on your schedule start opening packs.</p>'}</div></div>`;
   }
@@ -2315,6 +2419,25 @@ function normalizeCallSheet(u){
     host.innerHTML=activeTab==='deckroom'?cardProgramHTML():collectionHTML();
     try{CS.playbookUI?.wireCardTilt?.(host)}catch(err){}
     for(const btn of host.querySelectorAll('[data-card-alumnus]'))btn.onclick=()=>showPlayerProfile(btn.dataset.cardAlumnus);
+    for(const btn of host.querySelectorAll('[data-card-clinic]'))btn.onclick=()=>{
+      if(!learnClinic(btn.dataset.cardClinic))return;
+      paintCardRoom();
+      const panel=host.querySelector('[data-card-fold="career"]');
+      if(panel){panel.open=true;panel.querySelector('summary')?.focus({preventScroll:true})}
+      setStatus('Coaching specialty learned. See its effect in the matchup review.');
+    };
+    for(const input of host.querySelectorAll('[data-formation]'))input.onchange=()=>{
+      const {formation,assignment}=input.dataset;
+      const ok=updateFormation(formation,assignment,input.value);
+      paintCardRoom();
+      const panel=host.querySelector('.cs-formations');
+      if(panel){panel.open=true;panel.querySelector(`[data-formation="${formation}"][data-assignment="${assignment}"]`)?.focus({preventScroll:true})}
+      setStatus(ok?'Formation saved. The new package is ready for kickoff.':'That assignment is no longer available.');
+    };
+    for(const btn of host.querySelectorAll('[data-card-craft]'))btn.onclick=()=>{
+      if(deckEditsLocked()||!CS.crafting)return;
+      try{const made=CS.crafting.craft(universe.callSheet.playbook,btn.dataset.cardCraft);autosaveAfter('game');paintCardRoom();host.querySelector('.cpn-crafting')?.setAttribute('open','');setStatus(`${made.card.name} crafted and added to your collection.`)}catch(err){setStatus(err.message);paintCardRoom()}
+    };
     for(const button of host.querySelectorAll('[data-film-prep]'))button.onclick=()=>{
       const kind=button.dataset.filmPrep;
       if(applyFilmPrep(kind)){paintCardRoom();host.querySelector(`[data-film-prep-confirmed="${kind}"]`)?.focus()}
@@ -2456,6 +2579,14 @@ function normalizeCallSheet(u){
   function injectCardProgramStyles(){
     if(document.getElementById('cardProgramStyles'))return;
     const st=document.createElement('style');st.id='cardProgramStyles';st.textContent=`
+.cs-package,.cpn-craft{border-top:1px solid #314459;padding:14px 0}
+.cs-package h4,.cpn-craft h4{margin:0;font-size:18px;color:#ffe1a1}
+.cpn .cs-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:10px}
+.cs-pair label{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:14px;font-weight:700;color:#c5d4e2}
+.cs-pair select{color:#fff;background:#0c1620;border:1px solid #426078;border-radius:7px;padding:8px;min-height:44px;width:100%;min-width:0;font-size:16px}
+.cpn-craft small{display:block;line-height:1.5;font-size:14px;color:#cad9e9;margin:6px 0}
+.cpn-craft button{min-height:44px}
+.cpn-craft summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;color:#ffda8c}
 .cpn{padding:clamp(16px,3vw,32px);border-radius:14px;background:linear-gradient(155deg,#101925,#0a111a);color:#eef2ff;border:1px solid #243447}
 .cpn h2{font-size:clamp(26px,4vw,40px);margin:4px 0;color:#fff;line-height:1.1}.cpn .eyebrow{color:#e3b04b;letter-spacing:.12em;font-size:12px}
 .cpn h3{margin:22px 0 8px;font-size:20px;color:#fff}.cpn-intro{margin:5px 0 12px;color:#d3dded}.cpn-actions,.cpn-shortcut{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.cpn-shortcut{padding:10px 14px}.cpn-rundown{flex-basis:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 2px}.cpn-rundown-cell{background:rgba(255,255,255,.05);border:1px solid #394365;border-radius:9px;padding:8px 10px;display:grid;gap:2px;min-width:0}.cpn-rundown-cell span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#aebfff}.cpn-rundown-cell b{font-size:13px;color:#fff;overflow-wrap:anywhere}.cpn-rundown-cell .cpn-link{margin:2px 0 0;min-height:44px;text-align:left}@media(max-width:720px){.cpn-rundown{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:359px){.cpn-rundown{grid-template-columns:1fr}}
@@ -3041,7 +3172,7 @@ function normalizeCallSheet(u){
     meta:()=>universe?.callSheet?JSON.parse(JSON.stringify(universe.callSheet)):null,
     integrations:()=>INTEGRATIONS.map(x=>({id:x.id,label:x.label,about:x.about,on:integrationOn(x)})),
     setIntegration(id,on){cardMeta().settings.integrations[id]=!!on;try{applyCardMode()}catch(err){}},
-    connectionsHTML,openDynastyConnection,retrainBranch,offseasonRetools,recruitingFit,trainingFor,syncProgramCapacity,programAwards,takeRewardCard,takeGamePack,miniCard:(id)=>{const h=findPlayer(id);return h?miniCardHTML(h.p,h.team):''},prospectMini:(id)=>prospectMiniHTML(universe.recruits.find(x=>x.id===id),selected()),applyCardMode,cardGameIsDefault,coachableGame,nextLabel,eraFor,wornPlays,setInstallFocus,fieldStudies,installable,noteUsage,installWeek,addRingForTest:entry=>{if(!globalThis.__DL_TEST__)return;const pb=userPlaybook();(pb.ringOfHonor??=[]).push({id:`sig_${entry.playerId}`,...entry})},returnBorrowed,albumProgress,trackAlbum,pursuit,checkAlbums,markArchive,trophyCaseHTML,walkOnBreakouts,bowlTheme,honorTiers,trophyEdge,coachDepartures,programMilestones,springGame,isWalkOn,rewards:{booster:boosterPack,signing:signingPack,scheme:schemeCards,legacy:legacyCards,portal:portalCards,potw:potwBreakouts,mentor:mentorCards,snapshot:gradeSnapshot},isNemesis,campAudition,register:registerCardIntegration,openSettings:openCardSettings,paint:paintCardProgram,news:()=>JSON.parse(JSON.stringify(universe?.callSheet?.newsLog||[])),recruitCard:(id)=>recruitCardHTML(universe.recruits.find(x=>x.id===id),selected()),playerCard:(id)=>profileCard(findPlayer(id)),launch:()=>buildLaunch(),enable:()=>{cardMeta();userPlaybook()}};
+    learnClinic,formationChoices,updateFormation,connectionsHTML,openDynastyConnection,retrainBranch,offseasonRetools,recruitingFit,trainingFor,syncProgramCapacity,programAwards,takeRewardCard,takeGamePack,miniCard:(id)=>{const h=findPlayer(id);return h?miniCardHTML(h.p,h.team):''},prospectMini:(id)=>prospectMiniHTML(universe.recruits.find(x=>x.id===id),selected()),applyCardMode,cardGameIsDefault,coachableGame,nextLabel,eraFor,wornPlays,setInstallFocus,fieldStudies,installable,noteUsage,installWeek,addRingForTest:entry=>{if(!globalThis.__DL_TEST__)return;const pb=userPlaybook();(pb.ringOfHonor??=[]).push({id:`sig_${entry.playerId}`,...entry})},returnBorrowed,albumProgress,trackAlbum,pursuit,checkAlbums,markArchive,trophyCaseHTML,walkOnBreakouts,bowlTheme,honorTiers,trophyEdge,coachDepartures,programMilestones,springGame,isWalkOn,rewards:{booster:boosterPack,signing:signingPack,scheme:schemeCards,legacy:legacyCards,portal:portalCards,potw:potwBreakouts,mentor:mentorCards,snapshot:gradeSnapshot},isNemesis,campAudition,register:registerCardIntegration,openSettings:openCardSettings,paint:paintCardProgram,news:()=>JSON.parse(JSON.stringify(universe?.callSheet?.newsLog||[])),recruitCard:(id)=>recruitCardHTML(universe.recruits.find(x=>x.id===id),selected()),playerCard:(id)=>profileCard(findPlayer(id)),launch:()=>buildLaunch(),enable:()=>{cardMeta();userPlaybook()}};
   document.addEventListener('click',e=>{
     if(e.target.closest('[data-coach-cards]')){openCardGameDay();return}
     if(e.target.closest('[data-quick-delegate-decisions]')){

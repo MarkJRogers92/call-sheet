@@ -1014,7 +1014,7 @@ function personnelHTML(){
   if(req?.kind!=='snap'||req.role!=='off'||!B.GROUPINGS)return'';
   const mode=b.grouping?.[req.side]||'auto',now=B.groupingFor(b,req.side);
   const packages=B.groupingOptions?.(b,req.side);
-  if(packages)return `<div class="box"><h3><label for="personnel">Personnel</label></h3><select id="personnel" class="tbtn">${packages.map(p=>`<option value="${esc(p.id)}" ${p.id===mode?'selected':''} ${p.available===false?'disabled':''}>${esc(p.name)}${p.available===false?' · unavailable':''}</option>`).join('')}</select><p class="mini">${esc(packages.find(p=>p.id===mode)?.detail||'')}</p></div>`;
+  if(packages){const selected=packages.find(p=>p.id===(mode==='auto'?now:mode)),field=selected?.players?.map(p=>`${p.role} ${p.name}`).join(' · '),unlock=selected?.unlocked?.length?`Unlocks ${selected.unlocked.join(', ')}.`:'',close=selected?.closed?.length?`Unavailable here ${selected.closed.join(', ')}.`:'';return `<div class="box"><h3><label for="personnel">Personnel package</label></h3><select id="personnel" class="tbtn">${packages.map(p=>`<option value="${esc(p.id)}" ${p.id===mode?'selected':''} ${p.available===false?'disabled':''}>${esc(p.name)}${p.available===false?' · unavailable':''}</option>`).join('')}</select><p class="mini">${esc(selected?.detail||'')}</p><label class="mini" style="display:flex;align-items:center;min-height:44px;gap:8px"><input type="checkbox" id="autoRotate" ${b.holdReceivers?.[req.side]?'':'checked'}>Rotate tired receivers</label>${field?`<details class="mini"><summary>Field assignment · ${selected.players.length} players</summary><p>${esc(field)}</p></details>`:''}${unlock||close?`<p class="mini">${esc([unlock,close].filter(Boolean).join(' '))}</p>`:''}</div>`}
   return`<div class="box"><h3><label for="personnel">Personnel</label></h3><select id="personnel" class="tbtn" style="width:100%">${Object.entries(B.GROUPINGS).map(([id,name])=>`<option value="${id}" ${id===mode?'selected':''}>${esc(name)}${id==='auto'?` (now ${now})`:''}</option>`).join('')}</select><div class="mini">12/21: run +½ unless they load the box, receivers −½. 10: receivers +½ against one deep safety, run −½.</div></div>`;
 }
 function recentSnapsHTML(offSide){
@@ -1124,13 +1124,22 @@ function openSnapFilm(e,opener){
   if(!FX.instant&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)play.click();
 }
 
+function swingReviewHTML(e){
+  const swing=B.swingReview(e,b.user);if(!swing)return '';
+  const factors=swing.factors.map(f=>(f.helped?'Helped · ':'Hurt · ')+f.label);
+  const changed=e.audibleFrom?`<p class="mini">Audible · ${e.audibleSwitch?'Changed from ':'Kept '}${esc(D.PLAYS[e.audibleFrom]?.name)} · 1 CMD</p>`:'';
+  const receipt=setupReceipt(e);
+  return changed+`<p class="mini"><b>${esc(swing.matchup)}</b> · ${esc(swing.uncertainty)}. ${swing.won?'You won this matchup.':'They won this matchup.'}</p>`+
+    (receipt?`<p class="mini">${esc(receipt)}</p>`:'')+
+    (factors.length?`<p class="mini">${factors.map(esc).join('<br>')}</p>`:'');
+}
 function coachedSnapReviewHTML(){
   const review=B.coachedSnapReview(b);if(!review)return'';
   const e=b.log[b.coachedSnap.index];
   return `<details class="recent-snaps" data-coached-review><summary>Review your last call</summary>
     ${review.estimate?`<p class="mini"><b>Pre-snap estimate</b> · ${esc(review.estimate)}</p>`:''}
     <p class="mini"><b>${esc(review.call||'Your call')}</b> · ${esc(review.actual)}</p>
-    ${review.detail?`<p class="mini">${esc(review.detail)}</p>`:''}
+    ${review.detail?`<p class="mini">${esc(review.detail)}</p>`:''}${swingReviewHTML(e)}
     ${e.sit?.possession&&!e.penalty&&e.category!=='kick'&&e.kind!=='punt'?'<button type="button" class="tbtn" data-film>Watch replay</button>':''}
     ${review.alternatives.length?'<button type="button" class="tbtn" data-practice-snap>Practice the same look</button>':''}</details>`;
 }
@@ -1271,6 +1280,13 @@ function renderSide(){
     const featured=matchupHTML();if(featured)$('#coachingRead')?.insertAdjacentHTML('afterbegin',featured);
   }
   const keepSel=prev=>{const ok=prev.play&&req?.options?.plays?.some(x=>x.id===prev.play&&!x.blocked);return ok?{play:prev.play,tac:prev.tac.filter(slot=>req.options.tactics.some(t=>t.slot===slot))}:{play:null,tac:[]}};
+  const rotation=$('#autoRotate');if(rotation)rotation.onchange=()=>{
+    if(busy||req?.kind!=='snap'||req.role!=='off')return;
+    (b.holdReceivers??={})[req.side]=!rotation.checked;
+    req=B.setGrouping(b,req.side,b.grouping?.[req.side]||'auto');
+    sel=keepSel(sel);writeSave();setFormation(sitNow(),0);refresh();
+    $('#autoRotate')?.focus({preventScroll:true});
+  };
   const personnel=$('#personnel');if(personnel)personnel.onchange=()=>{if(busy)return;try{const prev=sel;req=B.setGrouping(b,req.side,personnel.value)||b.pending;sel=keepSel(prev);writeSave();setFormation(sitNow(),0);refresh();$('#personnel')?.focus({preventScroll:true})}catch(e){err=e.message;renderHand()}};
   const backfield=$('#backfield');if(backfield)backfield.onchange=()=>{
     if(busy)return;
@@ -1467,6 +1483,14 @@ function quickFeatureHTML(actor){
   if(!actor||!options.featurable.some(player=>player.id===actor.id))return '';
   return `<div class="quick-feature"><button type="button" class="tbtn" data-quick-feature>Feature ${esc(actor.name)}</button><small>Once per half · +1 on his duels until two carries or catches</small></div>`;
 }
+function audibleButton(play,valid){
+  if(req?.role!=='off'||!play||!valid)return '';
+  const options=B.audibleOptions(b,req.side,snapChoice(selectedTactics()));
+  if(!options.length)return '';
+  const sideline=options.filter(p=>p.fromDraw);
+  const title=sideline.length?'Reach '+sideline.map(x=>x.name).join(', ')+' from your playbook':'Check to another legal call';
+  return `<button type="button" class="auto" id="holdCallBtn" title="${esc(title)}">Audible · 1 CMD</button>`;
+}
 function quickSheetHTML(view,detailsOpen){
   const opt=req.options,selected=opt.plays.find(p=>p.id===sel.play),cost=selCost();
   const win=typeof window!=='undefined'?window:globalThis;
@@ -1551,7 +1575,7 @@ function quickSheetHTML(view,detailsOpen){
     <div class="quick-footer">
       <div class="quick-receipt"><strong>${selected?esc(selected.card.name):'Select a call'}</strong>${tactics.length?`<small>${tactics.map(esc).join(' + ')}</small>`:''}${comboReceiptHTML(combo,opt.command,cost)}</div>
       ${callForecastHTML(true,estimate)}
-      <div class="quick-actions"><button type="button" class="auto" data-snap-hint aria-haspopup="dialog">Hint</button><button type="button" class="auto" id="autoBtn" title="Let staff call this snap">Staff call</button><button type="button" class="snap" id="snapBtn" ${!selected||selected.blocked||blockedSelection(selected)||cost>opt.command?'disabled':''}>${selected?`Snap · ${cost} CMD`:'Snap'}</button></div>
+      <div class="quick-actions"><button type="button" class="auto" data-snap-hint aria-haspopup="dialog">Hint</button><button type="button" class="auto" id="autoBtn" title="Let staff call this snap">Staff call</button>${audibleButton(selected,!!selected&&!selected.blocked&&!blockedSelection(selected)&&cost+1<=opt.command)}<button type="button" class="snap" id="snapBtn" ${!selected||selected.blocked||blockedSelection(selected)||cost>opt.command?'disabled':''}>${selected?`Snap · ${cost} CMD`:'Snap'}</button></div>
       ${err?`<div role="status" class="quick-error">${esc(err)}</div>`:''}
     </div>`;
 }
@@ -1675,6 +1699,14 @@ function renderQuickHand(h){
     if(tactic)tacticClick(tactic,tacticBlock(tactic,req.options.plays.find(p=>p.id===sel.play)));
   };
   $('#snapBtn').onclick=snap;
+  if($('#holdCallBtn'))$('#holdCallBtn').onclick=()=>{
+    if(busy||!sel.play)return;
+    const tactics=sel.tac.map(i=>req.options.tactics.find(t=>t.slot===i).id),cost=selCost(),selected=req.options.plays.find(p=>p.id===sel.play);
+    if(!selected||selected.blocked||blockedSelection(selected)||cost+1>req.options.command){err='Holding a call costs 1 Command.';S.error();refresh();return}
+    const shown=$('#callForecast')?.dataset;
+    const estimate=shown?.forecastPlay===sel.play?shown.forecastShown:'';
+    go({type:'hold_call',...snapChoice(tactics),coachingReview:{estimate}});
+  };
   $('#autoBtn').onclick=()=>{if(!busy){S.whoosh();go({type:'auto'})}};
   h.classList.remove('away');
 }
@@ -1722,6 +1754,22 @@ function markCopies(el,n){
 }
 function renderHand(){
   const h=$('#hand'),live=req?.kind==='snap';
+  if(req?.kind==='audible'){
+    const look=req.look,shell=['no high safety','one high','two high'][look.shell.value]||'unclear shell';
+    const shown=look.shell.confirmed?shell:shell+' shown';
+    const rush=look.pressure.confirmed?(look.pressure.value?'pressure confirmed':'no extra rushers'):(look.pressure.value?'pressure shown':'no pressure shown');
+    h.inert=false;h.classList.remove('away');
+    h.innerHTML=`<section class="box audible-choice"><h3>At the line · ${req.command} CMD left</h3>
+      <p><b>${esc(look.box.value)} box · ${esc(shown)} · ${esc(rush)}</b></p>
+      <p class="mini">${esc(req.text)} Once per possession · 1 CMD spent.</p>
+      <div class="quick-choices"><button class="snap" data-audible="run">Keep ${esc(D.PLAYS[req.held.play].name)}</button>
+      ${req.alternatives.map(p=>`<button class="auto" data-audible-play="${esc(p.id)}">${esc(p.name)} · ${p.cost} CMD${p.fromDraw?' · from deck':''}</button>`).join('')}</div>
+      </section>`;
+    h.querySelector('[data-audible="run"]').onclick=()=>go({type:'audible',choice:'run'});
+    h.querySelector('[data-audible="run"]').focus({preventScroll:true});
+    for(const button of h.querySelectorAll('[data-audible-play]'))button.onclick=()=>go({type:'audible',choice:'switch',play:button.dataset.audiblePlay});
+    return;
+  }
   $('#root').classList.toggle('quick-snap',live&&!fullSheet);
   $('#root').classList.toggle('full-snap',live&&fullSheet);
   h.inert=!live;$('#battleSettings').hidden=!live;
@@ -1761,7 +1809,7 @@ function renderHand(){
   const over=cost>o.command,why=play&&(play.blocked||blockedSelection(play));
   const comboReceipt=comboReceiptHTML(combo,o.command,cost);
   cmd.innerHTML=`${play?`<strong class="call-receipt">${esc(play.card.name)}${sel.tac.length?' + '+sel.tac.map(slot=>esc(o.tactics.find(t=>t.slot===slot)?.card.name)).join(', '):''}${comboReceipt}</strong>`:''}${personnelSelect('data-cmd-personnel')}${assignmentHTML()}${role==='off'&&req.situation?.down===3&&req.situation.period<=4?twoDownButton():''}<div class="coins" aria-label="${o.command} Command left">${coins}</div><div class="cmdl">${o.command} COMMAND · THIS SERIES</div>
-    ${callForecastHTML()}${redrawButton()}${comboPayoffButton()}<button class="snap" id="snapBtn" ${!play||over||why?'disabled':''}>SNAP IT${play?` · ${cost}`:''}</button><button class="auto" data-snap-hint aria-haspopup="dialog">Hint</button><button class="auto" id="autoBtn">Coordinator, call it</button>${redrawText()?`<p class="call-notice">${esc(redrawText())}</p>`:''}`;
+    ${callForecastHTML()}${redrawButton()}${comboPayoffButton()}<button class="snap" id="snapBtn" ${!play||over||why?'disabled':''}>SNAP IT${play?` · ${cost}`:''}</button>${audibleButton(play,!over&&!why&&o.command>=cost+1)}<button class="auto" data-snap-hint aria-haspopup="dialog">Hint</button><button class="auto" id="autoBtn">Coordinator, call it</button>${redrawText()?`<p class="call-notice">${esc(redrawText())}</p>`:''}`;
   const fanT=document.createElement('div');fanT.className='fan';fanT.style.position='relative';fanT.innerHTML='<span class="fanlab">TACTICS</span>';
   tactics.forEach(({item:t,copies},i)=>{
     const why=tacticBlock(t,play),selected=sel.tac.includes(t.slot);
@@ -1781,6 +1829,14 @@ function renderHand(){
   bindAssignment(h);bindTwoDown(h);bindPersonnel(h,'data-cmd-personnel');bindRedraw(h);bindComboPayoff(h);
   if(err)cmd.insertAdjacentHTML('afterbegin',`<span class="sheet-error" role="status">${esc(err)}</span>`);
   $('#snapBtn').onclick=()=>snap();
+  if($('#holdCallBtn'))$('#holdCallBtn').onclick=()=>{
+    if(busy||!sel.play)return;
+    const tactics=sel.tac.map(i=>req.options.tactics.find(t=>t.slot===i).id),blocked=blockedSelection(req.options.plays.find(p=>p.id===sel.play));
+    if(blocked||selCost()+1>req.options.command){err=blocked?'Choose a compatible call first.':'Holding a call costs 1 Command.';S.error();renderHand();return}
+    const shown=$('#callForecast')?.dataset;
+    const estimate=shown?.forecastPlay===sel.play?shown.forecastShown:'';
+    go({type:'hold_call',...snapChoice(tactics),coachingReview:{estimate}});
+  };
   $('#autoBtn').onclick=()=>{S.whoosh();go({type:'auto'})};
   h.classList.remove('away');
 }

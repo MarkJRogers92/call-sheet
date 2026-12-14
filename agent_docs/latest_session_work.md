@@ -1,5 +1,9 @@
 # Latest session work
 
+## v0.50.0 · Call it at the line
+
+The playbook can now carry optional formation choices. Coaching specialties and an in-progress audible follow the saved career and battle respectively. The move to a different call reuses the original defense. Review covered the reserve exchange, old battles, the optional read, distinct coaching branches and offseason retraining. See [the progress tracker](../docs/roadmap/CODEX-PROGRESS.md) for validation and remaining work.
+
 ## v0.49.0 · Saturday Desk and familiar rivals
 
 Open Saturday Desk from This Week or News. Predictions are dated before play. Program changes carry an explanation and a one-year recruiting effect. Opponent film is drawn from completed meetings and decays with time and roster turnover. New fields are optional for older saves. See [the progress tracker](../docs/roadmap/CODEX-PROGRESS.md) for validation and remaining work.

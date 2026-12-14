@@ -4,7 +4,7 @@ Branch `work/dynasty-v1` · source verified at `f5f0a0b` (0.46.0) · last public
 
 ## Now
 
-V48 verified at 782914a. V49 integrated, awaiting the paired league comparison in V1. Next integrate formation plans, checks at the line, coaching development and card crafting. Baseline simulations are still running. No publication.
+V50 gameplay and deck work passed focused and broader tests. Next integrate the portrait and venue art, improve the main screens, and compare V51 in the browser. V1 baseline runs continue separately. No publication.
 
 ## Milestones
 
@@ -27,10 +27,10 @@ V48 verified at 782914a. V49 integrated, awaiting the paired league comparison i
 - [ ] V49.4 Long-run mobility, review and tests
 
 ### V50 · Cards
-- [ ] V50.1 Formation decks, personnel, rotations and attribution
-- [ ] V50.2 Audible cost, stable read and resume
-- [ ] V50.3 Crafting, chains, opponent film, coach progression and feedback
-- [ ] V50.4 Mode parity, depleted rosters, rewards, simulation and replay checks
+- [x] V50.1 Formation decks, personnel, rotations and attribution
+- [x] V50.2 Audible cost, stable read and resume
+- [x] V50.3 Crafting, chains, opponent film, coach progression and feedback
+- [x] V50.4 Mode parity, depleted rosters, rewards, simulation and replay checks
 
 ### V51 · Presentation
 - [ ] V51.1 Shared visual system and identity across views
@@ -71,3 +71,8 @@ V48 verified at 782914a. V49 integrated, awaiting the paired league comparison i
 - V49 · Open Saturday Desk on This Week or News for one lead, advance picks, a score-linked recap and program history. Check the staff of a struggling school at weeks 7 and 10. Midseason replacements preserve coordinator identity, recruiting fallout and split records. Former assistants can teach the system they ran to a successor or another school. An established play caller can keep his own offense or defense. Program strength is bounded to four points per season and the recruiting effect lasts one season.
 - V49 · Completed 44 coaching, realignment, news and opponent film checks plus 12 succession and alumni tests and the recorded-film bridge check. Identical rematches changed the defense from Cover 1 to Run Fit after repeated Inside Zone calls. A quick pass avoids the film penalty. The optional ledger keeps up to 64 games and stops using observations after three years. Two Desk tests and browser checks at 390 and 1280 passed. Review led to four further passing cases covering an early final after the archive is deferred, the Game Engine 2 championship, one season across two roles and commissioner job changes. Additional guards protect existing searches and refiling before kickoff after a school change.
 - V1 measurement · The live catalog contains generated player signatures missing from the CommonJS catalog. Compare event references against the live catalog. Match career totals to the actual resolved duel ledger, including a receiver who was a possible target but whose matchup never occurred after a lost block. This is separate from box score and individual actor reconciliation. V49.4 remains open until the candidate comparison.
+
+- V50 · Deck Room → Formation decks moves an owned wrinkle into the fourth slot for one grouping. The automatic rotation uses actual fatigue, and the lineup on the snap is the one in replay. Collection offers three reserve-only recipes. Coaching path branches after 1, 4 and 10 games. The rival gets the same number of choices. During a snap, Audible spends one Command once per possession. It keeps the original defense, clock, tactics and look. The alternate play can come from the wristband, without a free draw.
+- V50 · Fourteen focused checks passed, plus a full legal AI battle and three further checks covering earned and saved coaching edges, two Inside Zone runs into Boot against a run fit and a robber, and the headset without a QB, back, end or linebacker. The power specialist beat a higher-rated back downhill and lost to him on a screen. A 390×844 Dynasty wired a package, learned a specialty, crafted a card, paid for a check and saved. After resuming with the same defense, random state, clock, hand and draw pile, the 1280×800 view completed the switch.
+
+- V50 review · All 97 checks in the wider card run passed, including eligibility, legacy saves, real substitutions, combo frequency over 60 seeded games, replay, Quick Calls, practice, the five Gauntlet drives, overtime and one-time postseason rewards. Independent review identified a stale evolution choice that could overwrite a branch. A second choice is now rejected, combo payoffs and formation plans follow valid evolution and retraining, and a new kickoff test confirms lost depth does not delete the original plan. All 17 follow-up checks passed. Quick Battle and the published-page navigation flows get another browser run after presentation integration.
