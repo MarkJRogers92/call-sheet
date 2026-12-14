@@ -172,13 +172,22 @@ function isUser(b,side){
   if(b.control==='both'||defendLead(b)||coachingDrive(b))return true;
   return(b.control==='offense')===(side===b.game.possession);
 }
-function keyMoment(b){
+function keyMoment(b){return !!keyMomentReason(b)}
+// Explain why the headset handed this snap to the player. Keep its priority
+// aligned with keyMoment so the broadcast describes the trigger consistently.
+function keyMomentReason(b){
   const g=b.game;
+  if(b.mode==='key'&&g.down===4&&!b.headset.fourth)return null;
+  if(g.period>4)return 'Overtime · sudden pressure on every possession.';
   if(b.mode==='key'){
-    if(g.down===4)return b.headset.fourth;
-    if(defendLead(b)||reached25(b))return true;
+    if(g.down===4)return g.possession===b.user?'Fourth down · the drive is on the line.':'Fourth down · one stop ends the drive.';
+    if(defendLead(b))return 'Protect the lead · take control of this defensive stand.';
+    if(reached25(b))return 'Scoring chance · at the 25 or closer.';
   }
-  return g.down>=3||g.fieldPosition>=D.RULES.redZone||((g.period===2||g.period===4)&&g.clock<=D.RULES.twoMinute)||g.period>4;
+  if((g.period===2||g.period===4)&&g.clock<=D.RULES.twoMinute)return 'Two-minute drill · the clock changes every decision.';
+  if(g.fieldPosition>=D.RULES.redZone)return 'Red zone · field position makes this snap matter.';
+  if(g.down>=3)return g.possession===b.user?'Conversion chance · keep the drive alive.':'Third down · force a fourth down.';
+  return null;
 }
 function leanFor(b){ // the defense leans when the offense's tendency reaches its coordinator's discipline
   const off=b.tend[offSide(b)],disc=b.teams[defSide(b)].coach.discipline??4;
@@ -501,6 +510,18 @@ function sidelineOptions(b){
     timeouts:timeoutsLeft(b,req.side),timeoutNext:!!b.snap.timeoutNext,
     tactics:req.role==='off'?[...new Set(hand.tactics)]:[],keep:hand.tactics.includes(hand.keepTactic)?hand.keepTactic:null,
     retained:hand.retained||null};
+}
+function canChangePace(b){
+  return ['snap','key'].includes(b?.mode)&&b.game?.status==='live'&&b.pending?.kind==='snap'&&b.user&&b.pending.side===b.user&&
+    !b.guidedDrive?.active&&!b.challenge&&!b.gauntlet&&b.replayDrive==null;
+}
+function setPaceMode(b,mode){
+  if(!['key','snap'].includes(mode))throw new Error('Choose Key Moments or Every Snap.');
+  if(!canChangePace(b))throw new Error('Change pace between your snap decisions in a regular game.');
+  if(mode===b.mode)return b.mode;
+  b.mode=mode;
+  if(mode==='snap'){delete b.coachedDrive;if(b.driveCoach)b.driveCoach.next=false}
+  return b.mode;
 }
 function setSideline(b,{keep=null,intent='normal',timeoutNext=false,feature=null,coachDrive}){
   const options=sidelineOptions(b);
@@ -1332,8 +1353,9 @@ function advance(b){
       if(userSide){
         const scripted=scriptedCall(b,userSide);
         if(liveFor(b,userSide)&&!scripted){
+          b.pending=snapRequest(b,userSide);
           if(reached25(b))b.headset25Drive=g.drive;
-          b.pending=snapRequest(b,userSide);b.telemetry.decisions.snap++;return b.pending;
+          b.telemetry.decisions.snap++;return b.pending;
         }
         if(scripted)fillScripted(b,userSide,scripted);else fillAI(b,userSide);
       }else if(!b.snap.off)b.snap.off=decideAI(b,off,'off');
@@ -1367,6 +1389,10 @@ function snapRequest(b,side){
     const key=driveKey(b.game,b.game.possession);
     if(role==='off')(b.telemetry.handoff??={})[key]??={down:req.situation.down,distance:req.situation.distance,command:req.options.command};
     if(cue&&b.driveCoach){const h=driveHistory(b,key);h.cuesShown??=[];if(!h.cuesShown.includes(cue.id))h.cuesShown.push(cue.id)}
+    if(b.mode==='key'){
+      const reason=keyMomentReason(b);
+      if(reason)req.keyMomentReason=reason;
+    }
   }
   return req;
 }
@@ -3473,5 +3499,5 @@ function momentumShare(b){
   return Math.max(8,Math.min(92,Math.round(share)));
 }
 
-return{swingReview,formationPlans,audibleOptions,driveSummary,delegatedRecap,driveLog,tendencyCounts,covTendFor,setupProgress,canRedraw,redrawCost,setupCue,equippedComboSetup,lookUncertain,lookCertainty,snapVerdict,coachedSnapReview,practiceCoachedSnap,practiceRoleReps,turningPointSnaps,DRIVE_CHALLENGES,THREE_DRIVE_CHALLENGE,SATURDAY_GAUNTLET,createGauntlet,gauntletDriveResult,gauntletStars,visitorMatchesCard,cardProgramEdges,momentumShare,createChallenge,challengeResult,setupLook,dressPackage,packageLineup,archivedDrive,replayDrive,tryRewardCard,sameLookPair,seasonRecap,callFilm,duelSum,filmFog,scoutedForecast,quickForecast,quickTactics,lastCallRecap,lastUserCall,VERSION,HEADSET_RULES,headsetSettings,sidelineOptions,setSideline,revealedThreat,GROUPINGS,setGrouping,groupingFor,groupingOptions,bracketOptions:R.bracketOptions,kickerEdge,punterEdge,decidingMoments,comboFor,comboRead,comboRadar,buildGameObjectives,evaluateGameObjectives,create,advance,submit,preview,save,load,simulate,offOptions,defOptions,leanFor,presumedCall,lookFor,duelTally,BACKFIELD_MODES,setBackfield,snapLineup,leanRead,counterBadge,callReason,tacticRead,coachingRead,explainSnap,matchupStory,postgameTakeaway,adaptationRead,filmStudyRead,snapDecisions};
+return{canChangePace,setPaceMode,keyMomentReason,snapResultLabel,swingReview,formationPlans,audibleOptions,driveSummary,delegatedRecap,driveLog,tendencyCounts,covTendFor,setupProgress,canRedraw,redrawCost,setupCue,equippedComboSetup,lookUncertain,lookCertainty,snapVerdict,coachedSnapReview,practiceCoachedSnap,practiceRoleReps,turningPointSnaps,DRIVE_CHALLENGES,THREE_DRIVE_CHALLENGE,SATURDAY_GAUNTLET,createGauntlet,gauntletDriveResult,gauntletStars,visitorMatchesCard,cardProgramEdges,momentumShare,createChallenge,challengeResult,setupLook,dressPackage,packageLineup,archivedDrive,replayDrive,tryRewardCard,sameLookPair,seasonRecap,callFilm,duelSum,filmFog,scoutedForecast,quickForecast,quickTactics,lastCallRecap,lastUserCall,VERSION,HEADSET_RULES,headsetSettings,sidelineOptions,setSideline,revealedThreat,GROUPINGS,setGrouping,groupingFor,groupingOptions,bracketOptions:R.bracketOptions,kickerEdge,punterEdge,decidingMoments,comboFor,comboRead,comboRadar,buildGameObjectives,evaluateGameObjectives,create,advance,submit,preview,save,load,simulate,offOptions,defOptions,leanFor,presumedCall,lookFor,duelTally,BACKFIELD_MODES,setBackfield,snapLineup,leanRead,counterBadge,callReason,tacticRead,coachingRead,explainSnap,matchupStory,postgameTakeaway,adaptationRead,filmStudyRead,snapDecisions};
 });

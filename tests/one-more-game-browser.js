@@ -37,10 +37,16 @@ async function checkCalls(browser,width){
   await p.click('[data-snap-hint]');await p.click('#hintPreview');
   assert.equal(await p.locator('[data-quick-call][aria-pressed="true"]').getAttribute('data-quick-call'),pick);
   if(guide){
+   assert.equal(await p.locator('[data-pace-mode]').count(),0);
    assert.match(await p.locator('.drive-lesson').innerText(),/snap/i);
    await p.click('#finishGuide');assert.equal(await p.locator('.drive-lesson').count(),0);
   }
+  await p.click('[data-pace-mode="key"]');
+  assert.equal(await p.evaluate(()=>window.__slice.b.mode),'key');
+  assert.equal(await p.locator('[data-quick-call][aria-pressed="true"]').getAttribute('data-quick-call'),pick);
   await p.click('#sheetToggle');await p.waitForSelector('.quick-choices',{state:'hidden'});
+  await p.click('[data-pace-mode="snap"]');
+  assert.equal(await p.evaluate(()=>window.__slice.b.mode),'snap');
   await p.click('#sheetToggle');await p.waitForSelector('[data-quick-call]');
   await cards.first().click();await capture(p,width+'-selected');
   const overflow=await p.evaluate(()=>[document.documentElement,...document.querySelectorAll('.quick-scroll,.quick-footer,.quick-choice')].filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>[n.className,n.clientWidth,n.scrollWidth]));
@@ -50,6 +56,36 @@ async function checkCalls(browser,width){
   await p.click('#snapBtn');await p.waitForFunction(before=>JSON.stringify([window.__slice.b.game,window.__slice.b.rng,window.__slice.b.log])!==before,initial);
   assert.deepEqual(errors,[]);console.log(width,'call reasons, hint, optional guide, full sheet, snap passed');
  }catch(e){await capture(p,width+'-failed').catch(()=>{});console.log(errors.slice(0,4));throw e}
+ finally{await p.close()}
+}
+async function checkHandoff(browser){
+ const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+ const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(12000);
+ try{
+  await p.setContent(bundle({document:true}));
+  await p.locator('[data-team]').first().click();
+  const expected=await p.evaluate(()=>{
+   const C=window.CallSheet,A=window.__slice;
+   const b=C.battle.create({home:C.roster.preset('ground'),away:C.roster.preset('aerial'),mode:'key',user:'home',control:'offense',seed:'pause-test-0',headset:{openingDrive:false}});
+   const req=C.battle.advance(b);b._staffFrom=0;
+   A.save().activeBattle={seed:b.seed,battle:C.battle.save(b)};
+   A.resumeBattle();return {reason:req.keyMomentReason,recap:C.battle.delegatedRecap(b)[0].text};
+  });
+  assert.equal(await p.locator('#hand .key-moment-reason').innerText(),expected.reason);
+  assert.equal(await p.locator('.shared-read:visible').count(),1);
+  assert.equal(await p.locator('.shared-estimates .quick-estimate small:visible').count(),0);
+  const rows=await p.locator('#scorebar button:visible').evaluateAll(els=>new Set(els.map(e=>Math.round(e.getBoundingClientRect().y))).size);
+  assert.equal(rows,1,'the phone scoreboard actions share one row');
+  await capture(p,'390-moment');
+  await p.click('#hand .quick-brief-fold > summary');
+  await p.click('#hand .staff-recap > summary');
+  assert((await p.locator('#hand .staff-recap').innerText()).includes(expected.recap));
+  await p.click('#hand .staff-recap details > summary');
+  assert((await p.locator('#hand .staff-recap ol li').count())>0);
+  await p.click('[data-pace-mode="snap"]');
+  assert.equal(await p.locator('.key-moment-reason').count(),0);
+  assert.deepEqual(errors,[]);console.log('Key Moments reason and expandable staff recap survive resume');
+ }catch(e){await capture(p,'pace-failed').catch(()=>{});console.log(errors.slice(0,4));throw e}
  finally{await p.close()}
 }
 async function checkPack(browser,method){
@@ -86,6 +122,7 @@ async function checkPack(browser,method){
 (async()=>{
  const browser=await chromium.launch({executablePath:chromiumPath(),args:['--no-sandbox']});
  try{
+  await checkHandoff(browser);
   for(const method of ['before','during'])await checkPack(browser,method);
   for(const width of [390,320,1280])await checkCalls(browser,width);
  }finally{await browser.close()}

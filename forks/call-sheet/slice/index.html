@@ -1322,6 +1322,27 @@ html.motion-reduced .quick-choice.dealt,html.motion-reduced #stage.stage-impact{
  #root .quick-footer:not(:has(.call-forecast)) .quick-receipt{grid-column:1/-1}
  #root .quick-footer:not(:has(.call-forecast)) .quick-receipt strong{font:600 13px/1.15 system-ui;color:#c3d2e0}
 }
+#root .key-moment-reason{display:block;font:650 13px/1.35 system-ui;color:#f8d999;margin-bottom:2px}
+#root .staff-recap ol{padding-left:20px;font-size:13px}
+#root .staff-recap ol li{margin:.35em 0}
+#root .quick-heading .shared-read{display:none}
+@media(max-width:480px){
+ #root #scorebar:has(#coachDriveBtn:not([hidden])) button:is(.tbtn,#sheetToggle){flex:1 1 0;min-width:0;max-width:none;padding-inline:1px;line-height:1.14;min-height:44px;overflow-wrap:anywhere}
+ #root .quick-board .quick-heading{flex-direction:row;align-items:center;flex-wrap:wrap;gap:2px 5px}
+ #root .quick-heading .shared-read{display:inline-block;font:500 11px/1.2 system-ui;color:#b7c9da}
+ #root .quick-choices.shared-estimates .quick-estimate small{display:none}
+ #root .quick-choices .quick-choice{min-height:102px}
+ #root .quick-choices .quick-choice .quick-choice-title{padding-top:6px}
+ #root .quick-choices .quick-choice .quick-estimate{padding-block:1px 5px}
+ #root .quick-choices{gap:6px}
+ #root.quick-snap:not(.playback) #hand{max-height:68dvh}
+}
+@media(max-width:365px){
+ #root.quick-snap:not(.playback) #hand{max-height:71dvh}
+ #root .quick-choices .quick-choice{grid-template-columns:minmax(0,1fr) 28%}
+ #root .quick-choices .quick-choice .quick-actor{font-size:11px}
+}
+#root [data-pace-mode]{color:#ffe1a6;border-color:#85683a;min-height:40px}
 </style>
 <link rel="stylesheet" href="../core/film.css">
 </head>
