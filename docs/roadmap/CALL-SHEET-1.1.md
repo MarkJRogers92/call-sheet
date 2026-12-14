@@ -1,0 +1,23 @@
+# Call Sheet 1.1 · One More Game
+
+Started December 14, 2026. Integration branch `work/call-sheet-1.1` starts at `b1c3493`. Both public addresses serve 1.0 until the release checks pass. The original ChatGPT Site uses a mode picker, a self-contained Quick Battle at /battle/ and a full install at /dynasty/ with an identical offline battle. Pages serves Dynasty at the root.
+
+## Goal
+
+Let a new coach enjoy Saturday quickly. Let returning coaches handle every decision, review real outcomes and play every snap. Keep the same underlying football, budgets, saves and ownership rules. Never resolve a decision from a render or change a player's plan without a clear action.
+
+## Shared checklist
+
+- [x] Inspect the actual release, source and remote tips. Key Moments, staff policy, quick calls, opening guidance, AI tendencies and setup combos exist. Improve those features in place.
+- [ ] **Calling plays.** Make three legal choices understandable at a glance, surface public reads and setups, and teach through the result. Keep Full Sheet, defensive play, tactics, fog of war and Command.
+- [ ] **Weekly home.** Prioritize outstanding decisions, opponent, recruiting and one real player story. Make playing or resuming obvious. Preserve preseason, bye, career and postseason gates.
+- [ ] **Coaching.** Head Coach, Play Caller and Total Control. Mix and change responsibilities. Persist only explicit settings. Reuse the staff policies, recruiting and prep.
+- [ ] **Key Moments.** Make the pace and takeover choices visible, explain why play paused and summarize staff possessions. Check resume and full-game control.
+- [ ] **Player stories.** Show opportunities, turning points and individual achievements grounded in the current school and season. Keep the details optional.
+- [ ] **Rewards.** Offer quick opening, meaningful choices and earned card distinctions. Preserve reward ownership, capacity and once-only claims.
+- [ ] **Learning and polish.** Contextual and skippable tips, phone and desktop checks, keyboard and motion preferences. Keep an expert path.
+- [ ] **Validation and publication.** Run targeted tests during development, broad validation once stable, review each integrated diff, verify the committed build, publish both addresses and verify in fresh browser profiles.
+
+## Integration notes
+
+The integration owner handles the weekly desk, play calls, onboarding, build files, reviews and releases. Isolated checkouts cs11-stories, cs11-moments and cs11-rewards have scoped changes. The bridge lacks team_task and denied repository access. Native implementation workers are isolated and offline. Integrate individual tested changes here before publishing. Use the Git log and this file on resume.
