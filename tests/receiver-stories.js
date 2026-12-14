@@ -95,3 +95,34 @@ test('transferring clears local bonuses, keeps the identity and links a reunion 
  const archive=e.archiveRecord(p,dest,'Eligibility exhausted');
  assert.equal(archive.portraitSeed,seed);assert.equal(archive.moments.at(-1).gameId,game.id);
 });
+
+test('limited availability excuses a trial, and empty routes alone never produce a friendship',async()=>{
+ const {e,u,t,p,d}=await setup(false),qb=e.roleStarter(t,'QB1');
+ assert.equal(e.setReceiverTrial(t,p,d,'trial'),true);
+ p.weeklyAvailability={season:u.year,week:u.week,role:'limited'};
+ const play=(week,targets,receptions,snaps=20)=>{
+  const game={id:'evidence'+week,season:u.year,week,phase:'regular',home:{id:t.id},score:{home:17,away:16},
+   playerStats:{home:[{id:p.id,stats:{snaps,targets,receptions}}]}};
+  e.recordPlayerStories(t,game,'home',[{id:p.id,qb:qb.id,snaps,live:snaps}]);
+ };
+ play(2,0,0,4);assert.equal(p.lastTrial.status,'Excused · unavailable');assert.equal(p.lastTrial.delta,0);
+ delete p.weeklyAvailability;
+ for(let i=3;i<7;i++)play(i,0,0);
+ assert.equal(p.timing[0].value,1);assert.equal(p.friend,undefined);
+ play(7,3,2);assert.equal(p.timing[0].value,2);
+ play(8,5,0);assert.equal(p.timing[0].value,1);
+});
+test('mixed-era suspended battle falls back to pregame starters and old box scores never invent zero snaps',async()=>{
+ const {e,t}=await setup(),g=e.findUserGame();
+ const home=e.T(g.home),away=e.T(g.away);
+ const b=B.simulate({home:A.battleTeam(home),away:A.battleTeam(away),seed:'old-lineup'});
+ const snaps=b.game.events.filter(x=>x.card?.lineups);
+ assert.ok(snaps.length>10);delete snaps[0].card.lineups;
+ const contexts=Object.fromEntries([['home',home],['away',away]].map(([side,club])=>[side,globalThis.DynastyGameEngineV2LabBridge.contextForTeam(club)]));
+ const attr=require('../game-engine-v2-attribution').attributeGame(b.game,contexts);
+ assert.deepEqual(attr.openingLineups,{});
+ const wr=t.roster.find(p=>p.pos==='WR'),old={id:wr.id,name:wr.name,pos:'WR',stats:{targets:3,receptions:2}};
+ const game={home:{name:home.name},away:{name:away.name},playerStats:{home:[old],away:[]},teamStats:{home:{},away:{}}};
+ assert.doesNotMatch(e.gameBoxHTML(game),/>Snaps</);
+ old.stats.snaps=12;assert.match(e.gameBoxHTML(game),/>Snaps</);
+});

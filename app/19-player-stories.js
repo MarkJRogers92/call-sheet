@@ -3,7 +3,7 @@ function receiverRequest(t,excluded=new Set()){
   if(universe.week%4!==1||!findUserGame()||t!==selected()||playerInteractionWindow(t)>=3)return null;
   const starter=roleStarter(t,'SLOT'),field=['X','Z','SLOT'].map(role=>roleStarter(t,role)?.id);
   if(!starter)return null;
-  const candidates=t.roster.filter(p=>p.pos==='WR'&&gameAvailable(p)&&!field.includes(p.id)&&
+  const candidates=t.roster.filter(p=>p.pos==='WR'&&gameAvailable(p)&&weeklyPlayerPlan(p)?.role!=='limited'&&!field.includes(p.id)&&
     !excluded.has(p.id)&&!playerInteractionRecent(p)&&!p.trial&&
     (p.stats?.snaps||0)<universe.week*15&&p.lastTrial?.season!==universe.year);
   const p=candidates.sort((a,b)=>practiceCase(b)-practiceCase(a))[0];
@@ -23,7 +23,7 @@ function practiceCase(p){
 function setReceiverTrial(t,p,d,choice){
   if(p.trial||d.resolved||p.pos!=='WR'||!['staff','trial','decline'].includes(choice))return false;
   const starter=roleStarter(t,'SLOT'),order=t.roleDepth.SLOT;
-  const rotate=gameAvailable(p)&&(choice==='trial'||(choice==='staff'&&(!starter||practiceCase(p)>=practiceCase(starter)-6)));
+  const rotate=gameAvailable(p)&&weeklyPlayerPlan(p)?.role!=='limited'&&(choice==='trial'||(choice==='staff'&&(!starter||practiceCase(p)>=practiceCase(starter)-6)));
   p.trial={decisionId:d.id,teamId:t.id,season:d.season,week:d.week,choice,rotate,starterId:starter?.id};
   if(rotate){
     p.trial.original=[...order];
@@ -46,7 +46,7 @@ function settleReceiver(t,p,game,s,shared){
     if(applied.length===t.roleDepth.SLOT.length&&applied.every((id,i)=>t.roleDepth.SLOT[i]===id))t.roleDepth.SLOT=trial.original;
   }
   const snaps=s.snaps||0,targets=s.targets||0,blowout=Math.abs(game.score.home-game.score.away)>=24;
-  const unavailable=!gameAvailable(p)||game.injuries?.some(i=>i.playerId===p.id);
+  const unavailable=!gameAvailable(p)||weeklyPlayerPlan(p)?.role==='limited'||game.injuries?.some(i=>i.playerId===p.id);
   const relief=blowout&&snaps<12&&snaps>=6;
   const status=trial.choice==='decline'?'Role unchanged':unavailable&&snaps<12?'Excused · unavailable':
     trial.choice==='staff'?(snaps>=6?'Staff gave him a look':'Staff held the rotation'):
@@ -62,13 +62,18 @@ function settleReceiver(t,p,game,s,shared){
   game.roleResult={playerId:p.id,text};
   delete p.trial;
 }
-function noteTiming(t,p,pairs,game){
+function noteTiming(t,p,pairs,game,line){
   const pair=pairs?.filter(x=>x.id===p.id&&x.live>=6).sort((a,b)=>b.live-a.live)[0];
   const qb=pair&&t.roster.find(x=>x.id===pair.qb&&x.pos==='QB');
   if(!qb)return null;
   const bonds=(Array.isArray(p.timing)?p.timing:[]).filter(x=>t.roster.some(r=>r.id===x.qbId));
   const previous=bonds.find(x=>x.qbId===qb.id);
-  const value=clamp((previous?.value||0)+(pair.targets>=4&&!pair.catches?-1:1),0,3);
+  // Quick and old detailed games know one receiving line, but not individual throwers.
+  // Attribute that evidence only to the most-used live pair. Empty reps build familiarity once.
+  const targets=pair.targets??line.targets??0;
+  const connected=pair.catches??(line.receptions||line.recYds||0);
+  const gain=connected?1:targets>=4?-1:previous?0:1;
+  const value=clamp((previous?.value||0)+gain,0,3);
   p.timing=[{qbId:qb.id,name:qb.name,value,season:game.season},...bonds.filter(x=>x.qbId!==qb.id)].slice(0,2);
   if(value===3&&previous?.value!==3){
     storyMoment(p,'Found a rhythm with '+qb.name+' · +1 on late-down separation',game);
@@ -127,7 +132,7 @@ function legacyQuickRotation(t,s,opp){
   const rest=backup?Math.round(n*(margin>=35?.32:margin>=21?.2:0)):0;
   const relief=reserve&&!unit.receivers.includes(reserve)?Math.floor(n/6):0;
   legacySnap(unit,unit.qb,null,true,Math.max(0,n-rest-relief));
-  legacySnap(unit,unit.qb,reserve,true,relief);
+  legacySnap(unit,unit.qb,reserve,Math.abs(margin)<24,relief);
   legacySnap(unit,backup,null,false,rest);
   return unit.pairs;
 }
@@ -140,7 +145,7 @@ function recordPlayerStories(t,game,side,pairs){
     if(s.starts&&p.stats?.starts===1&&!(p.career?.starts>0)&&!(p.seasonHistory||[]).some(r=>r.stats?.starts))storyMoment(p,'First start · '+t.name,game);
     if(game.formerPlayers?.some(x=>x.id===p.id))storyMoment(p,'Faced his old team · '+game.formerPlayers.find(x=>x.id===p.id).formerSchool,game);
     if(p.pos==='WR'||p.pos==='TE'){
-      const shared=noteTiming(t,p,pairs,game);
+      const shared=noteTiming(t,p,pairs,game,s);
       if(p.trial)settleReceiver(t,p,game,s,shared);
     }
     updatePlayerForm(p,s,game);

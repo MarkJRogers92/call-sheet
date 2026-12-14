@@ -192,7 +192,9 @@ function dynastySectionArt(tab){
         <span>${g.projected} / ${g.target}<i style="--fill:${Math.min(100,100*g.projected/g.target)}%"></i></span>
         <b>${g.gap?g.gap+' short':'Covered'} ›</b></button>`).join('')}</div>`;
   }
+  let opening=0;
   function show(view){
+    const request=++opening;
     const t=selected();if(!t)return;
     const list=view==='people'?notebookPeople(t):[];
     const count=notebookPins(t).length;
@@ -205,6 +207,15 @@ function dynastySectionArt(tab){
     dialog.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
     const profile=(kind,id)=>kind==='player'?showPlayerProfile(id):showRecruitProfile(id);
     if(view==='people'){
+      const unresolved=list.some(x=>x.pin.kind==='player'&&!x.p);
+      if(unresolved&&typeof archiveIsDeferred==='function'&&archiveIsDeferred()){
+        const status=document.createElement('p');
+        status.className='nb-note';status.role='status';status.textContent='Finding former players…';
+        body.prepend(status);
+        ensureArchiveLoaded().then(()=>{
+          if(request===opening&&dialog.open&&t===selected()&&!archiveIsDeferred())show(view);
+        }).catch(()=>{status.textContent='The career archive could not load. Reopen the notebook to retry.'});
+      }
       const input=body.querySelector('#nbFind'),results=body.querySelector('#nbMatches');
       const search=()=>{
         const term=input.value.trim().toLowerCase();

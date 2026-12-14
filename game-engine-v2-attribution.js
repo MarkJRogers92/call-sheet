@@ -199,14 +199,18 @@ function recordPersonnel(result,e,side,def){
       return ids;
     };
     const offense=credit(side,units.off), defense=credit(def,units.def);
-    result.openingLineups[side]??={};
-    result.openingLineups[def]??={};
-    result.openingLineups[side].off??=offense;
-    result.openingLineups[def].def??=defense;
+    if(!result.missingLineups){
+      result.openingLineups[side]??={};
+      result.openingLineups[def]??={};
+      result.openingLineups[side].off??=offense;
+      result.openingLineups[def].def??=defense;
+    }
     qb=byId(side,units.off?.QB);
     receivers=offense.map(id=>byId(side,id)).filter(p=>p.pos==='WR'||p.pos==='TE');
   }else if(e.card||!ctx.receivingUnit.length){
-    // Old suspended battles and imported profiles may have no lineup. Do not invent one.
+    // An old battle can resume with new lineups halfway through. Never call a later
+    // substitute a starter. The transaction can still use the saved depth chart.
+    if(e.card){result.missingLineups=true;result.openingLineups={}}
     return;
   }else{
     qb=ctx.qb;
@@ -226,7 +230,7 @@ function recordPersonnel(result,e,side,def){
     if(!pair){pair={id:p.id,qb:qb.id,snaps:0,live:0,targets:0,catches:0};pairs.push(pair)}
     pair.snaps++;
     if(!late)pair.live++;
-    if(String(actors.tg)===String(p.id)){pair.targets++;if(e.completed)pair.catches++}
+    if(!late&&String(actors.tg)===String(p.id)){pair.targets++;if(e.completed)pair.catches++}
   }
 }
 function eventIsSnap(e){
@@ -453,6 +457,7 @@ function attributeGame(state,contexts={}){
   for(const c of Object.values(result.contexts))delete c.cardRoster;
   delete result.lines;
   delete result.lastPlay;
+  delete result.missingLineups;
   return result;
 }
 function sum(lines,key){
