@@ -2,7 +2,6 @@
 // The invoking script is responsible for building index.html or the Alpha artifact first.
 const assert = require('assert/strict');
 const {execFileSync} = require('child_process');
-const extract = require('extract-zip');
 const {fileURLToPath} = require('node:url');
 const {verifyArchive, windowsBundle} = require('../tools/verify-desktop-archive');
 const fs = require('fs');
@@ -27,7 +26,14 @@ async function extractPackagedBundle(destinationRoot) {
     'the packaged Alpha smoke test requires macOS or Windows');
   assert.equal(fs.existsSync(artifact), true, `packaged Alpha ZIP is required at ${artifact}`);
   fs.mkdirSync(destinationRoot, {recursive: true});
-  await extract(artifact, {dir: destinationRoot});
+  // Use the ZIP tools supplied by each target OS. macOS frameworks rely on symlinks.
+  if (process.platform === 'darwin') {
+    execFileSync('/usr/bin/ditto', ['-x', '-k', artifact, destinationRoot]);
+  } else {
+    // Git Bash may put GNU tar on PATH ahead of the Windows ZIP reader.
+    const tar = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe');
+    execFileSync(tar, ['-xf', artifact, '-C', destinationRoot]);
+  }
 
   if (process.platform === 'win32') {
     const bundle = windowsBundle(destinationRoot);

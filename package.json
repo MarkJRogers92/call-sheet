@@ -102,13 +102,17 @@
   "devDependencies": {
     "@electron-forge/cli": "^8.0.1",
     "@electron-forge/maker-zip": "^8.0.1",
-    "@electron/asar": "4.3.1",
+    "@electron/asar": "4.3.4",
     "axe-core": "^4.14.0",
     "electron": "^44.3.0",
-    "eslint": "10.14.0",
-    "extract-zip": "^2.0.1",
+    "eslint": "10.17.0",
     "fake-indexeddb": "^6.2.5",
     "globals": "17.13.0",
     "playwright-core": "^1.49.0"
+  },
+  "overrides": {
+    "node-gyp@12": {
+      "tar": "8.1.8"
+    }
   }
 }
