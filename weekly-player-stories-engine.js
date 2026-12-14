@@ -132,10 +132,29 @@
         .filter(m=>m?.season===last.season&&sameId(m.gameId,last.id)&&typeof m.text==='string'&&m.text.length)
         .map(m=>({p,text:m.text})));
       const note=notes.find(x=>/friendship|under his wing|^Breakout|^Slump/.test(x.text))||notes[0];
-      if(note)return feature(note.p,'Week '+last.week,note.p.name+' · '+note.p.pos,note.text);
+      if(note){
+        const {p,text}=note;
+        if(text.startsWith('First start')){
+          const side=sameId(last.home?.id,teamId)?'home':sameId(last.away?.id,teamId)?'away':null;
+          const lines=side&&last.playerStats?.[side];
+          const line=Array.isArray(lines)?lines.find(row=>sameId(row?.id,p.id)):null;
+          const result=statPerformance(p.pos,line?.stats);
+          const opponent=side&&last[side==='home'?'away':'home']?.name;
+          const detail=result&&result.amount>0?result.display+(opponent?' against '+opponent:'')+'.':text;
+          return feature(p,'First start · Week '+last.week,p.name+' · '+p.pos,detail);
+        }
+        return feature(p,'Week '+last.week,p.name+' · '+p.pos,text);
+      }
     }
     const story=buildPlayerStories(players,{...context,limit:1})[0];if(!story)return null;
-    return feature(player(story.playerId),String(story.type).replaceAll('_',' '),story.title,story.summary);
+    const p=player(story.playerId);
+    if(story.type==='locker_room'){
+      const concern=p.transferRisk>=55?'Transfer watch':'Low morale';
+      return feature(p,concern,p.name+' · '+p.pos,`${p.role||'Current role'} · Morale ${p.morale??70}. Review his snaps and depth chart spot.`);
+    }
+    if(story.type==='emerging')return feature(p,'One to watch',p.name+' · '+p.pos,story.summary);
+    if(story.type==='cornerstone')return feature(p,'Team leader',p.name+' · '+p.pos,story.summary);
+    return feature(p,String(story.type).replaceAll('_',' '),story.title,story.summary);
   }
   return{VERSION,productionScore,statLine,recentPlayerPerformances,buildPlayerStories,oneMorePlayerStory}
 });

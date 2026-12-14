@@ -128,3 +128,63 @@ test('staff never fall back to a choice that commits the coach',async()=>{
  assert.equal(e.delegateWeeklyDecisions(t),false,'only a committing option exists, so staff leave it to the coach');
  assert.equal(u.weeklyDecisions[0].resolved,false);
 });
+
+test('coaching styles and custom assignments leave decisions, the game, recruiting spend and RNG untouched until a handoff',async()=>{
+ const {e,u,t}=await setup(1402),{p,d}=injury(e,t);
+ const role={...d,id:'ask',type:'PLAYER_ROLE_REQUEST',title:'Playing time',options:[{id:'grant',label:'Start'},{id:'rotation',label:'Rotate'}]};
+ const optional={...d,id:'prep',type:'WEEKLY_GAMEPLAN'};
+ const unknown={...d,id:'future',type:'FUTURE_DECISION'};
+ u.weeklyDecisions=[d,role,optional,unknown];
+ const before=JSON.stringify([u.week,u.rng,u.weeklyDecisions,u.recruits,u.schedule,p]);
+ assert.equal(e.changeCoachingDuties(t,'play'),true);
+ assert.equal(e.coachingDuties(t).label,'Play Caller');
+ assert.equal(globalThis.DynastyRecruitingActions.isAuto(u),true);
+ const plan=e.weeklyStaffPlan(t);
+ assert.deepEqual(plan.assigned.map(x=>x.id),[d.id,role.id]);
+ assert.deepEqual(plan.manual,['future']);
+ assert.equal(e.changeCoachingDuties(t,'requests',false),true);
+ assert.equal(e.coachingDuties(t).label,'Custom');
+ assert.equal(e.changeCoachingDuties(t,'head'),true);
+ assert.equal(e.coachingDuties(t).label,'Head Coach');
+ assert.deepEqual(e.weeklyStaffPlan(t).assigned.map(x=>x.id),[d.id]);
+ assert.equal(JSON.stringify([u.week,u.rng,u.weeklyDecisions,u.recruits,u.schedule,p]),before);
+ assert.equal(e.assignWeeklyWork(t,[d.id,'missing']),null);
+ assert.equal(e.assignWeeklyWork(t,[optional.id]),null);
+ assert.equal(d.resolved,false);
+ const result=e.assignWeeklyWork(t,[d.id]);
+ assert.equal(result.done.length,1);assert.equal(result.done[0].id,d.id);
+ assert.equal(d.selectedBy,'staff');assert.equal(d.resolvedOptionId,'limited');
+ assert.equal(role.resolved,false);assert.equal(optional.resolved,false);
+ assert.equal(e.assignWeeklyWork(t,[d.id]),null);assert.equal(events(u,d.id).length,1);
+ assert.deepEqual(e.assignWeeklyWork(t,[unknown.id]),{done:[],remaining:['future']});
+ assert.equal(e.changeCoachingDuties(t,'play'),true);
+ assert.equal(e.assignWeeklyWork(t,[role.id]).done[0].label,'Rotate');
+ assert.equal(role.resolvedOptionId,'rotation','staff cannot grant a guaranteed role');
+ assert.equal(e.changeCoachingDuties(t,'total'),true);assert.equal(e.coachingDuties(t).label,'Total Control');
+ assert.equal(globalThis.DynastyRecruitingActions.isAuto(u),false);
+ assert.equal(e.changeCoachingDuties(t,'prep',true),true);
+ assert.equal(e.coachingDuties(t).style,'custom');
+ e.universe=JSON.parse(JSON.stringify(u));e.normalizeUniverse();
+ const saved=e.T(t.name);
+ assert.deepEqual(e.coachingDuties(saved),{routine:false,requests:false,prep:true,recruiting:false,style:'custom',label:'Custom'});
+ globalThis.DynastyRecruitingActions.setAuto(e.universe,true);
+ assert.equal(e.coachingDuties(saved).recruiting,true,'the existing recruiting board remains authoritative');
+});
+test('assignments stay with a school and head coach and cannot change in a live game or a blocked week',async()=>{
+ const {e,u,t}=await setup(1402),other=u.teams.find(team=>team!==t);
+ assert.equal(e.changeCoachingDuties(t,'play'),true);
+ assert.equal(e.changeCoachingDuties(t,'constructor'),false);
+ assert.equal(e.changeCoachingDuties(t,'routine','false'),false);
+ assert.equal(e.changeCoachingDuties(other,'total'),false);
+ other.coachingDuties=t.coachingDuties;
+ assert.notEqual(e.coachingDuties(other).style,'play');
+ const id=t.staff.HC.id;t.staff.HC.id='successor';
+ assert.notEqual(e.coachingDuties(t).style,'play');t.staff.HC.id=id;
+ for(const [key,lock] of [['mode','commissioner'],['phase','preseason'],['week',12],['liveGameDay',{}],['callSheet',{activeBattle:{seed:'live'}}]]){
+  const old=u[key];u[key]=lock;
+  assert.equal(e.changeCoachingDuties(t,'head'),false,key);
+  assert.equal(e.assignWeeklyWork(t,['any']),null,key);
+  u[key]=old;
+ }
+ assert.equal(e.coachingDuties(t).style,'play');
+});

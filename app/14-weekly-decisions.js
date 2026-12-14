@@ -63,7 +63,7 @@ function ensureWeeklyDecisions(t){
   decisionOption('rotation','Increase rotation','Move him one step closer to the field now.',true),
   decisionOption('promise','Promise an opportunity',concern.promise?'Reaffirm the existing Early Role promise.':'Create a bounded Early Role obligation for this season.')],{playerId:concern.p.id},80));
  const recruitPool=universe.recruits.filter(r=>r.targeted&&!r.committed&&!r.visitWeek).sort((a,b)=>(b.stars-a.stars)||(b.interest-a.interest)||(a.nationalRank-b.nationalRank));
- if(universe.week<=9&&recruitPool.length>=2){const pair=recruitPool.slice(0,2),key=pair.map(r=>r.id).sort().join('_');if(!decisionRecent('RECRUITING_PRIORITY',key,2))candidates.push(decisionRecord('RECRUITING_PRIORITY',t,key,'Choose this week’s recruiting priority',`${pair[0].name} and ${pair[1].name} are both important targets. Staff has time to make one the visit priority.`,[
+ if(universe.week<=9&&recruitPool.length>=2){const pair=recruitPool.slice(0,2),key=pair.map(r=>r.id).sort().join('_');if(!decisionRecent('RECRUITING_PRIORITY',key,2))candidates.push(decisionRecord('RECRUITING_PRIORITY',t,key,`Who visits first · ${pair[0].name} or ${pair[1].name}?`,`${pair[0].name} and ${pair[1].name} are both important targets. Staff has time to make one the visit priority.`,[
   decisionOption(`prioritize_${pair[0].id}`,`Prioritize ${pair[0].name}`,`Schedule his visit and give his coach relationship a small boost.`,pair[0].nationalRank<pair[1].nationalRank),
   decisionOption(`prioritize_${pair[1].id}`,`Prioritize ${pair[1].name}`,`Schedule his visit and give his coach relationship a small boost.`,pair[1].nationalRank<pair[0].nationalRank),
   decisionOption('hold','Hold the resource','Keep both recruitments unchanged.')],{recruitId:pair[0].id,recruitIds:pair.map(r=>r.id)},60))}
@@ -111,10 +111,11 @@ function delegatedWeeklyCandidates(d,t){
  ids.push(...policy);
  return [...new Set(ids.filter(Boolean))].map(id=>d.options?.find(o=>o.id===id)).filter(Boolean);
 }
-function delegateWeeklyDecisions(t=selected()){
+function delegateWeeklyDecisions(t=selected(),decisionIds=null){
  if(!t||t.id!==selected()?.id||!t.staff?.HC?.id)return false;
  const actor={selectedBy:'staff',coachId:t.staff.HC.id},stuck=[];
- for(const d of ensureWeeklyDecisions(t).filter(x=>guidanceDecisionIsLive(t,x))){
+ const decisions=decisionIds?guidanceStoredDecisions(t).filter(d=>decisionIds.has(d.id)):ensureWeeklyDecisions(t).filter(x=>guidanceDecisionIsLive(t,x));
+ for(const d of decisions){
   // A game plan already chosen for this opponent answers the optional preparation decision.
   if(d.type==='WEEKLY_GAMEPLAN'){
    const g=universe.schedule[universe.week]?.find(x=>!x.played&&(x.home===t.name||x.away===t.name)),plan=g&&teamGameplanFor(t,g.home===t.name?g.away:g.home);

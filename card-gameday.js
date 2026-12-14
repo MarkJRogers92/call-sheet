@@ -1597,11 +1597,30 @@ function normalizeCallSheet(u){
   function labelNextButton(){
     const btn=document.querySelector('#hubAdvance');if(!btn)return;
     if(!btn.__cardObserver&&typeof MutationObserver==='function'){btn.__cardObserver=new MutationObserver(()=>{try{labelNextButton()}catch(err){}});btn.__cardObserver.observe(btn,{childList:true,characterData:true,subtree:true})}
+    const h=cardGameIsDefault()&&!btn.disabled&&btn.dataset.openingPreseason!=='true'?weekHandoff():null;
+    const handoff=staffKickoffLabel(h);
+    if(handoff){
+      const before=btn.__weekHandoff;
+      const original=before&&before.label===btn.textContent?before.original:btn.textContent;
+      btn.__weekHandoff={world:universe,key:h.key,label:handoff,original};
+      if(btn.textContent!==handoff)btn.textContent=handoff;
+      btn.title='Let your staff handle the listed duties and open this game. No other weeks will advance.';
+      return;
+    }
+    if(btn.__weekHandoff){
+      const old=btn.__weekHandoff;delete btn.__weekHandoff;
+      if(btn.textContent===old.label)btn.textContent=old.original;
+    }
     const label=nextIsAdvance(btn)?nextLabel():null;
     if(label&&btn.textContent!==label){btn.textContent=label;btn.title='Coach this game as a card battle. Sim Week (season controls) lets your coordinators play it instead.'}
   }
   if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('click',e=>{
     const t=e.target?.closest?.('#hubAdvance,[data-client-tab="gamelab"],[data-tab="gamelab"],#broadcastFeature [data-sports-tab="gamelab"]');if(!t)return;
+    if(t.id==='hubAdvance'&&t.__weekHandoff){
+      e.preventDefault();e.stopImmediatePropagation();
+      if(t.textContent!==t.__weekHandoff.label){labelNextButton();return}
+      runStaffKickoff(t.__weekHandoff);return;
+    }
     if(t.id==='hubAdvance'&&!nextIsAdvance(t))return;
     if(!coachableGame())return;
     e.preventDefault();e.stopImmediatePropagation();openCardGameDay();
@@ -2548,7 +2567,11 @@ function normalizeCallSheet(u){
       const owner=ownerOf?.(r);
       return !owner||owner===String(me.id);
     }).length;
-    return guests?`${guests} priority guest${guests===1?'':'s'} this week`:'No visit booked';
+    if(guests)return `${guests} priority guest${guests===1?'':'s'} this week`;
+    const targets=(universe.recruits||[]).filter(r=>r.targeted&&!r.committed&&!r.funnel?.cut);
+    const finalists=targets.filter(r=>r.funnel?.top3?.includes(me.name));
+    if(finalists.length)return 'Top 3 for '+finalists.length+(finalists.length===1?' recruit':' recruits');
+    return targets.length?targets.length+' active target'+(targets.length===1?'':'s'):'No visit booked';
   }
   extendRender('dashboard',()=>{
     const visits=document.querySelector('#cardDeskLink [data-rundown-visits]'),me=selected();
@@ -2578,20 +2601,163 @@ function normalizeCallSheet(u){
   function quickWeekSummary(){
     const me=selected();if(!me||universe?.phase!=='regular')return null;
     const g=currentCardGame(),opp=g?T(g.home===me.name?g.away:g.home):null;
-    const pending=(universe.weeklyDecisions||[]).filter(d=>d.season===universe.year&&d.week===universe.week&&d.teamId===me.id&&!d.resolved&&d.type!=='WEEKLY_GAMEPLAN');
+    const pending=guidanceStoredDecisions(me).filter(d=>d.type!=='WEEKLY_GAMEPLAN');
     const prep=opp&&typeof v0102WeeklyPrepFor==='function'?v0102WeeklyPrepFor(me,opp.name):null;
     const prepCount=(prep?.focuses||[]).length;
     const canKick=!!(g&&!g.played&&!cardGameBlocker()&&!deckEditsLocked());
     const canAdvance=!!(g?.played&&typeof guidanceActionEligibility==='function'&&guidanceActionEligibility('advance-week',me).allowed);
     return {pendingDecisions:pending.length,prepCount,opponent:opp?.name||null,canKick,canAdvance};
   }
-  function quickSaturdayBarHTML(){
+  // One live projection for the desk, the action button and all click guards.
+  // Preseason, byes, the postseason and a game already in progress keep their
+  // existing navigation. Never start a game from an out-of-date button.
+  function weekHandoff(){
+    if(!universe)return null;
+    const me=selected();
+    if(!me||universe.phase!=='regular'||!canAssignCoach(me))return null;
+    const g=currentCardGame(),opponent=g&&!g.played?T(g.home===me.name?g.away:g.home):null;
+    const plan=weeklyStaffPlan(me),prep=opponent&&v0102WeeklyPrepFor(me,opponent.name);
+    const usePrep=!!(opponent&&plan.duties.prep&&!prep);
+    const gate=guidanceActionEligibility('detailed-game',me);
+    const canPlay=!!(cardGameIsDefault()&&opponent&&gate.phaseAllowed&&gate.blockers.every(x=>x.kind==='weekly_decisions')&&
+      !plan.manual.length&&(plan.assigned.length||usePrep));
+    const key=JSON.stringify([me.id,me.staff.HC.id,universe.year,universe.week,g?.home,g?.away,
+      plan.duties,plan.assigned,plan.manual,prep?.focuses]);
+    return {me,opponent,plan,prep,usePrep,canPlay,key};
+  }
+  function staffKickoffLabel(h){
+    if(!h?.canPlay)return '';
+    const count=h.plan.assigned.length;
+    return count?'Delegate '+count+' & play':'Staff prep & play';
+  }
+  function staffWorkReceipt(result){
+    if(!result)return 'This week changed. Review the current decisions.';
+    const done=result.done.map(r=>r.label||r.title).join(' · ');
+    const left=result.remaining.length;
+    return [done?'Staff chose '+done+'.':'',left?'Review '+left+' unresolved '+(left===1?'choice':'choices')+' before kickoff.':''].filter(Boolean).join(' ');
+  }
+  function staffPrep(h){
+    if(!h?.opponent||h.prep||!canAssignCoach(h.me))return false;
+    if(!v0102DelegateWeeklyPrep(h.me,h.opponent))return false;
+    autosaveAfter('management');return true;
+  }
+  function runStaffKickoff(token){
+    const h=weekHandoff();
+    if(!h?.canPlay||token.world!==universe||token.key!==h.key||document.getElementById('cardGameDay')){
+      setStatus('This week changed. Check your choices before kickoff.');render();return;
+    }
+    const ids=h.plan.assigned.map(d=>d.id);
+    if(ids.length){
+      const result=assignWeeklyWork(h.me,ids);
+      if(!result||result.remaining.length||hasPendingWeeklyDecisions(h.me)){
+        render();setStatus(staffWorkReceipt(result));return;
+      }
+    }
+    // A manual plan always wins. Never open the field if staff cannot finish.
+    if(h.usePrep&&!staffPrep(h)){render();setStatus('Prep still needs your review.');return}
+    if(!h.usePrep)render();
+    if(!coachableGame()){setStatus(cardGameBlocker()||'Review the upcoming game.');return}
+    openCardGameDay();
+  }
+  function coachingControlsHTML(h,wasOpen){
+    const {plan}=h,{duties}=plan;
+    const styles=Object.entries(COACHING_STYLES).map(([id,p])=>`<button type="button" data-coaching-style="${id}" aria-pressed="${duties.style===id}">${p.label}</button>`).join('');
+    const switches=Object.entries(COACHING_DUTIES).map(([id,label])=>`<label><input type="checkbox" data-coaching-duty="${id}"${duties[id]?' checked':''}>${label}</label>`).join('');
+    const names={head:'You choose the lineup, answer requests and set prep.',play:'Your staff can clear the desk and prepare the matchup in one tap.',total:'You make every choice and manage your recruiting hours.',custom:'Your staff handles only the duties you check.'};
+    return `<details class="coach-controls" data-coaching-controls ${wasOpen?'open':''}>
+      <summary><span>Coaching</span> <b>${duties.label}</b></summary>
+      <div class="coach-settings">
+        <div role="group" aria-label="Coaching style" class="coach-styles">${styles}</div>
+        <p aria-live="polite">${names[duties.style]}</p>
+        <fieldset><legend>Staff duties</legend>${switches}</fieldset>
+        <p>Change these anytime between games. Staff never promise a role or switch a player’s position. Recruiting uses only hours left when the week advances.</p>
+        <button type="button" class="cpn-link" data-coaching-done>Done</button>
+      </div></details>`;
+  }
+  function handoffPreviewHTML(h){
+    const {assigned}=h.plan;
+    if(!assigned.length)return '';
+    return `<details class="coach-preview"><summary>Staff picks · ${assigned.length}</summary><ul>${assigned.map(d=>`<li>${escH(d.title)} <b>${escH(d.label)}</b></li>`).join('')}</ul></details>`;
+  }
+  function weekStoryHTML(me){
+    const story=oneMorePlayerStory(me),p=story&&me.roster?.find(p=>p.id===story.playerId);
+    if(!p)return '';
+    const portrait=portraitTag({id:escH(p.id)},52,'chip');
+    return `<button type="button" data-week-player="${escH(p.id)}" class="cpn-link week-player">
+      ${portrait}<span><small>${escH(story.eyebrow)}</small><b>${escH(story.headline)}</b>
+      <span>${escH(story.detail)}</span></span><i aria-hidden="true">›</i></button>`;
+  }
+  function matchupReadHTML(h){
+    if(!h?.opponent)return '';
+    const {me,opponent,prep}=h;
+    const report=v0102WeeklyOpponentReport(me,opponent);if(!report)return '';
+    const share=report.passEstimate;
+    const read=share>=56?'Expect passes on '+share+'% of plays':share<=44?'Expect runs on '+(100-share)+'% of plays':'Balanced · '+share+'% pass estimate';
+    const focuses=prep?prep.focuses:report.recommendedFocuses;
+    const names=v0102WeeklyApi.focusSummary(focuses||[]).map(x=>x.label).join(' + ');
+    const status=prep?(names?'Prep set':'Prep cleared'):h.usePrep?'Prep at kickoff':'Try';
+    const prepBtn=!prep&&!h.usePrep?'<button type="button" class="cpn-quick-btn" data-quick-delegate-prep>Use staff prep</button>':'';
+    return `<div class="coach-scout"><div><small>Opponent scout</small><b>${read}</b>
+      <span>${status}${names?(status==='Try'?' ':' · ')+escH(names):''}</span></div>${prepBtn}</div>`;
+  }
+  function quickSaturdayBarHTML(h,wasOpen){
     if(deckEditsLocked())return '';
     const sum=quickWeekSummary();if(!sum)return '';
-    const decBtn=sum.pendingDecisions?`<button type="button" class="cpn-quick-btn" data-quick-delegate-decisions>Delegate ${sum.pendingDecisions} decision${sum.pendingDecisions===1?"":"s"}</button>`:``;
-    const prepBtn=sum.opponent&&!currentCardGame()?.played?(sum.prepCount?`<span class="cpn-quick-ok">✓ Prep set (${sum.prepCount})</span>`:`<button type="button" class="cpn-quick-btn" data-quick-delegate-prep>Apply Staff Prep</button>`):'';
-    const cta=cardGameIsDefault()?'':sum.canKick?`<button type="button" class="cpn-btn cpn-quick-go" data-coach-cards>Kickoff vs ${escH(sum.opponent)} →</button>`:sum.canAdvance?`<button type="button" class="cpn-btn cpn-quick-go" data-quick-advance>Next Saturday →</button>`:'';
+    if(cardGameIsDefault()){
+      if(!h)return '';
+      const n=h.plan.pending.length,assigned=h.plan.assigned.length;
+      const review=n&&h.canPlay?'<button type="button" class="cpn-quick-btn" data-review-week aria-label="Review decisions before delegating">Review</button>':'';
+      const delegate=n&&!h.canPlay?`<button type="button" class="cpn-quick-btn" data-quick-delegate-decisions>${assigned?'Staff handles '+assigned:'Delegate '+n}</button>`:'';
+      return `<div class="cpn-quick-week coach-huddle" aria-label="This week’s coaching">
+        ${coachingControlsHTML(h,wasOpen)}<div class="coach-work">${review}${delegate}${handoffPreviewHTML(h)}</div>
+      </div>${matchupReadHTML(h)}${weekStoryHTML(h.me)}`;
+    }
+    const decBtn=h&&sum.pendingDecisions?`<button type="button" class="cpn-quick-btn" data-quick-delegate-decisions>Delegate ${sum.pendingDecisions} decision${sum.pendingDecisions===1?"":"s"}</button>`:``;
+    const prepBtn=h?.opponent?(h.prep?`<span class="cpn-quick-ok">✓ Prep set (${sum.prepCount})</span>`:`<button type="button" class="cpn-quick-btn" data-quick-delegate-prep>Apply Staff Prep</button>`):'';
+    const cta=sum.canKick?`<button type="button" class="cpn-btn cpn-quick-go" data-coach-cards>Kickoff vs ${escH(sum.opponent)} →</button>`:sum.canAdvance?`<button type="button" class="cpn-btn cpn-quick-go" data-quick-advance>Next Saturday →</button>`:'';
     return `<div class="cpn-quick-week" aria-label="Quick Saturday Huddle">${decBtn}${prepBtn}${cta}</div>`;
+  }
+  function bindWeekActions(host,h){
+    if(!host||!h)return;
+    const world=universe;
+    const live=()=>world===universe&&host.isConnected&&weekHandoff()?.key===h.key;
+    const update=(button,choice,on)=>{
+      if(!live()||!changeCoachingDuties(h.me,choice,on))return;
+      const selector=button.dataset.coachingStyle?'[data-coaching-style="'+choice+'"]':'[data-coaching-duty="'+choice+'"]';
+      render();labelNextButton();
+      const panel=document.querySelector('#cardDeskLink [data-coaching-controls]');
+      if(panel){panel.open=true;panel.querySelector(selector)?.focus({preventScroll:true})}
+    };
+    const settings=host.querySelector('[data-coaching-controls]');
+    for(const b of host.querySelectorAll('[data-coaching-style]'))b.onclick=()=>update(b,b.dataset.coachingStyle);
+    for(const b of host.querySelectorAll('[data-coaching-duty]'))b.onchange=()=>update(b,b.dataset.coachingDuty,b.checked);
+    const done=host.querySelector('[data-coaching-done]');
+    if(done)done.onclick=()=>{settings.open=false;settings.querySelector('summary').focus()};
+    const review=host.querySelector('[data-review-week]');
+    if(review)review.onclick=()=>{
+      if(!live())return;
+      const item=h.plan.pending.slice().sort((a,b)=>b.priority-a.priority)[0];
+      if(item&&!globalThis.DynastyDecisionRoom?.open(item.id))document.querySelector('#weeklyDecisions')?.scrollIntoView({block:'center'});
+    };
+    const delegate=host.querySelector('[data-quick-delegate-decisions]');
+    if(delegate){
+      const preview=h.plan.assigned.length&&cardGameIsDefault()?h.plan.assigned.map(r=>r.label):
+        h.plan.pending.map(d=>delegatedWeeklyOption(d,h.me)?.label);
+      delegate.title=preview.filter(Boolean).join(' · ');
+    }
+    if(delegate)delegate.onclick=()=>{
+      if(!live())return;
+      const rows=cardGameIsDefault()&&h.plan.assigned.length?h.plan.assigned:h.plan.pending;
+      const result=assignWeeklyWork(h.me,rows.map(d=>d.id));
+      render();setStatus(staffWorkReceipt(result));
+    };
+    const prep=host.querySelector('[data-quick-delegate-prep]');
+    if(prep)prep.onclick=()=>{if(live()&&!staffPrep(h))setStatus('Check your prep before kickoff.')};
+    const player=host.querySelector('[data-week-player]');
+    if(player){
+      player.onclick=()=>{if(live()){const p=h.me.roster?.find(p=>String(p.id)===player.dataset.weekPlayer);if(p)showPlayerProfile(p.id)}};
+      paintPortraits(player);
+    }
   }
   function paintCardProgram(){
     if(typeof document==='undefined'||typeof document.getElementById!=='function'||typeof document.createElement!=='function')return;
@@ -2609,12 +2775,15 @@ function normalizeCallSheet(u){
     const withDeck=cardGameIsDefault()&&universe.phase==='regular';
     const rundown=saturdayRundownHTML(withDeck);
     const deckLink=withDeck?'':'<button type="button" data-card-dynasty-tab="deckroom">Deck Room</button>';
-    const quickBar=quickSaturdayBarHTML();
+    const handoff=weekHandoff();
+    const wasOpen=!!old?.querySelector('[data-coaching-controls]')?.open;
+    const quickBar=quickSaturdayBarHTML(handoff,wasOpen);
     const payoffLine=installPayoffHTML();
     const movement=typeof notebookPeople==='function'?notebookHighlight(notebookPeople(selected())):'';
     const pinned=movement?`<button class="cpn-link nb-week" type="button" data-nb-week>${escH(movement)} ›</button>`:'';
     const shortcut=`<div id="cardDeskLink" class="card cpn-shortcut" data-dview="week">${deckLink}${packs?`<button type="button" data-card-dynasty-tab="collection">${packs} unopened pack${packs===1?'':'s'}</button>`:''}${quickBar}${rundown}${pinned}${payoffLine}${wonLine}${tipLine}</div>`;
     if(old)old.outerHTML=shortcut;else dash.insertAdjacentHTML('beforeend',shortcut);
+    bindWeekActions(dash.querySelector('#cardDeskLink'),handoff);
     const weeklyPin=dash.querySelector('[data-nb-week]');
     if(weeklyPin)weeklyPin.onclick=()=>globalThis.DynastyNotebook?.pinned();
     try{
@@ -3237,18 +3406,6 @@ function normalizeCallSheet(u){
     learnClinic,formationChoices,updateFormation,connectionsHTML,openDynastyConnection,retrainBranch,offseasonRetools,recruitingFit,trainingFor,syncProgramCapacity,programAwards,takeRewardCard,takeGamePack,miniCard:(id)=>{const h=findPlayer(id);return h?miniCardHTML(h.p,h.team):''},prospectMini:(id)=>prospectMiniHTML(universe.recruits.find(x=>x.id===id),selected()),applyCardMode,cardGameIsDefault,coachableGame,nextLabel,eraFor,wornPlays,setInstallFocus,fieldStudies,installable,noteUsage,installWeek,addRingForTest:entry=>{if(!globalThis.__DL_TEST__)return;const pb=userPlaybook();(pb.ringOfHonor??=[]).push({id:`sig_${entry.playerId}`,...entry})},returnBorrowed,albumProgress,trackAlbum,pursuit,checkAlbums,markArchive,trophyCaseHTML,walkOnBreakouts,bowlTheme,honorTiers,trophyEdge,coachDepartures,programMilestones,springGame,isWalkOn,rewards:{booster:boosterPack,signing:signingPack,scheme:schemeCards,legacy:legacyCards,portal:portalCards,potw:potwBreakouts,mentor:mentorCards,snapshot:gradeSnapshot},isNemesis,campAudition,register:registerCardIntegration,openSettings:openCardSettings,paint:paintCardProgram,news:()=>JSON.parse(JSON.stringify(universe?.callSheet?.newsLog||[])),recruitCard:(id)=>recruitCardHTML(universe.recruits.find(x=>x.id===id),selected()),playerCard:(id)=>profileCard(findPlayer(id)),launch:()=>buildLaunch(),enable:()=>{cardMeta();userPlaybook()}};
   document.addEventListener('click',e=>{
     if(e.target.closest('[data-coach-cards]')){openCardGameDay();return}
-    if(e.target.closest('[data-quick-delegate-decisions]')){
-      const me=selected();if(!me||typeof delegatedWeeklyOption!=='function'||typeof applyWeeklyDecision!=='function')return;
-      const pending=(universe.weeklyDecisions||[]).filter(d=>d.season===universe.year&&d.week===universe.week&&d.teamId===me.id&&!d.resolved&&d.type!=='WEEKLY_GAMEPLAN');
-      for(const d of pending){const opt=delegatedWeeklyOption(d,me);if(opt)applyWeeklyDecision(d.id,opt.id,{selectedBy:'staff',coachId:me.staff?.HC?.id})}
-      if(pending.length){render();setStatus?.(`Staff resolved ${pending.length} weekly decision${pending.length===1?'':'s'}.`)}
-      return;
-    }
-    if(e.target.closest('[data-quick-delegate-prep]')){
-      const me=selected(),g=currentCardGame(),opp=g&&me?T(g.home===me.name?g.away:g.home):null;
-      if(me&&opp&&typeof v0102DelegateWeeklyPrep==='function')v0102DelegateWeeklyPrep(me,opp);
-      return;
-    }
     if(e.target.closest('[data-quick-advance]')){document.querySelector('#hubAdvance')?.click()}
   });
 })();

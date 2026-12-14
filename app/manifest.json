@@ -24,6 +24,7 @@
   "app/21-recruiting-races.js",
   "app/22-saturday-desk.js",
   "app/23-challenges.js",
-  "app/24-coach-contracts.js"
+  "app/24-coach-contracts.js",
+  "app/25-coaching-duties.js"
  ]
 }

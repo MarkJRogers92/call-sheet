@@ -11,7 +11,7 @@ function v0102BumpRolePackage(t,p){
 }
 function v0102StarterChallengeDecision(t,challenge){
   const rec=challenge.recommendation,key=`${challenge.starterId}_${challenge.challengerId}`;
-  return decisionRecord('STARTER_CHALLENGE',t,challenge.challengerId,`${challenge.pos} room — starter pressure`,`${challenge.reason} Staff recommends ${rec==='promote'?'a change at the top':rec==='split'?'a larger rotation':'holding the current order'}.`,[
+  return decisionRecord('STARTER_CHALLENGE',t,challenge.challengerId,`${challenge.pos} starter · ${challenge.starterName} or ${challenge.challengerName}?`,`Starter pressure · ${challenge.reason} Staff recommends ${rec==='promote'?'a change at the top':rec==='split'?'a larger rotation':'holding the current order'}.`,[
     decisionOption('stay',`Keep ${challenge.starterName} on top`,'Keep the current depth order and make the challenger earn another week.',rec==='stay'),
     decisionOption('split','Expand the rotation',`Give ${challenge.challengerName} a larger package without fully changing the starter.`,rec==='split'),
     decisionOption('promote',`Promote ${challenge.challengerName}`,`Move ${challenge.challengerName} ahead of ${challenge.starterName} in the current depth order.`,rec==='promote')],{playerId:challenge.challengerId,starterId:challenge.starterId,pos:challenge.pos,recommendedOption:rec,challengeKey:key},84)
