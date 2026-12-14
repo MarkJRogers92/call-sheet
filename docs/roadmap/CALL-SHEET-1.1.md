@@ -1,6 +1,6 @@
 # Call Sheet 1.1 · One More Game
 
-Started December 14, 2026. Integration branch `work/call-sheet-1.1` starts at `b1c3493`. Both public addresses serve 1.0 until the release checks pass. The original ChatGPT Site uses a mode picker, a self-contained Quick Battle at /battle/ and a full install at /dynasty/ with an identical offline battle. Pages serves Dynasty at the root.
+Started December 14, 2026. Integration branch `work/call-sheet-1.1` starts at `b1c3493`. [Call Sheet 1.1](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) and [GitHub Pages](https://markjrogers92.github.io/call-sheet/) went live on December 14, 2026. The original ChatGPT Site uses a mode picker, a self-contained Quick Battle at /battle/ and a full install at /dynasty/ with an identical offline battle. Pages serves Dynasty at the root.
 
 ## Goal
 
@@ -16,7 +16,7 @@ Let a new coach enjoy Saturday quickly. Let returning coaches handle every decis
 - [x] **Player stories.** Show opportunities, turning points and individual achievements grounded in the current school and season. Keep the details optional.
 - [x] **Rewards.** Offer quick opening, meaningful choices and earned card distinctions. Preserve reward ownership, capacity and once-only claims.
 - [x] **Learning and polish.** Contextual and skippable tips, phone and desktop checks, keyboard and motion preferences. Keep an expert path.
-- [ ] **Validation and publication.** Run targeted tests during development, broad validation once stable, review each integrated diff, verify the committed build, publish both addresses and verify in fresh browser profiles.
+- [x] **Validation and publication.** Run targeted tests during development, broad validation once stable, review each integrated diff, verify the committed build, publish both addresses and verify in fresh browser profiles.
 
 ## Integration notes
 
@@ -37,6 +37,7 @@ The integration owner handles the weekly desk, play calls, onboarding, build fil
 - **Learning and polish.** Quick Battle opens with the next unearned drive. Pick a school and kick off or scout. One-drive links work offline and return to the normal season URL on exit. Verified the guide, reduced motion, keyboard menu, saved-game isolation, optional standings, card explanations, instant packs and pace at 320, 390 and 1280px. A second row of challenge controls now fits on one line. Lint, build/version and offline browser checks passed.
 
 - **Release rehearsal.** The first production run stopped safely at a documentation check. Restored the required source marker and ran all four consistency checks successfully. The staged site passed Chromium, Firefox and WebKit install, 105 cached file checks, offline resume and a played snap. The original ChatGPT Site preview kept both mode links and a change to Play Caller through an offline reload. Its owner and public address were verified before editing.
+
 - **Drive feedback.** In Need Six the recommended plays ran out of time at normal tempo. The same seed and recommendations produced a touchdown with seven seconds left after switching to hurry-up. Added that rematch option when time expires and a next-drive button for an unearned sticker. The regression first failed at the missing action, then completed both drives, checked the actual clock setting and confirmed one award. The clock, forecasts and football rules are unchanged. The duplicate button concern from review proved false. The two menus are mutually exclusive, and both launch from a unique control.
 
 - **Two-week phone playtest.** Tested the web build with automation hooks disabled in WebKit. The staff handoff, first-start note, two games, reward choices, a deferred evolution and the offline Week 3 return worked. A staff-managed rotation was labeled as the player's own decision. Stopped publication before deployment, preserved staff attribution in the game and player records, and clarified zero trust change and singular counts. New regression checks failed against the previous build before the fix. The revised game is being validated for both public destinations.
@@ -44,3 +45,9 @@ The integration owner handles the weekly desk, play calls, onboarding, build fil
 - **Standings accessibility.** A check of the expanded Quick Battle standings found an unnamed rank column. Confirmed it was missing from the accessibility tree, added a visible number sign and an accessible Rank heading, and verified all 14 tested layouts with no reported axe issues, duplicate visible IDs or horizontal overflow. The browser suite now checks the column by its accessible name.
 
 - **Hard Count and championship checks.** The production run for `04125ca` stopped before publishing. The isolated false-start test lacked the staff replay position present in the game. Reproduced the error, added that starting state and kept the selection checks. New assertions verify that the penalty is included and the next snap is ready. The touch playthrough also exposed repeated stage numbers and incorrect singular counts in the Gauntlet recap. Fixed both, then passed all 43 focused tests, all 303 tests in the final card group and lint. The football engine and seeded outcomes are unchanged.
+
+- **Pace comparison.** In 448 simulated games, every quick sheet offered three legal cards and more options in Full Call Sheet. With staff choosing the same plays in both modes, all 112 paired play-by-play logs matched. Key Moments reduced offensive play calls from 76.20 to 33.30 per game.
+
+- **Challenge finish.** A phone-sized WebKit session completed the three single drives, the branching Three-Drive Challenge and all five stages of the Saturday Gauntlet. The final stop in overtime earned the third star. All five helmet stickers were present after reopening the game.
+
+- **Validation and publication.** [Source 9bc3d7c](https://github.com/MarkJRogers92/call-sheet/tree/9bc3d7c1ace4bce508a38e45d5798c092145736e) passed the [full production run](https://github.com/MarkJRogers92/call-sheet/actions/runs/49281941361). The [Pages build](https://github.com/MarkJRogers92/call-sheet/actions/runs/49288812947) published `e51279e`. ChatGPT Site version 38 uses Site source `abb99e3`. Both serve game build `a7cd48130059`. Verified both Pages routes and every staged file, then checked all 142 public Site paths. Fresh browser profiles saved and resumed a career on each service. Profiles with real 1.0 installations updated to 1.1, closed the old tab and reopened both game modes offline. Each had 105 cache entries and had retired the prior release. See [the release report](RELEASE-EVIDENCE.md).

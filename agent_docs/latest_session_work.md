@@ -2,7 +2,9 @@
 
 ## v1.1.0 · One More Game
 
-See [the 1.1 tracker](../docs/roadmap/CALL-SHEET-1.1.md) for the integrated features, tests and deployment status. The 1.0 release stays public until both new builds are verified.
+Published [Call Sheet 1.1](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) and [the GitHub Pages version](https://markjrogers92.github.io/call-sheet/) from [9bc3d7c](https://github.com/MarkJRogers92/call-sheet/tree/9bc3d7c1ace4bce508a38e45d5798c092145736e). ChatGPT Site version 38 and Pages e51279e serve build `a7cd48130059`. See [the tracker](../docs/roadmap/CALL-SHEET-1.1.md) and [release evidence](../docs/roadmap/RELEASE-EVIDENCE.md).
+
+Start with [one drive](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/battle/?mode=drive). The weekly desk can hand off decisions while preserving an existing prep choice. Key Moments averaged 33.3 offensive calls per game in 56 matched comparisons, down from 76.2 for Every Snap. All 56 controlled play-by-play logs matched. The release also covers player stories, school records and immediate pack opening.
 
 ## v1.0.0 · Call Sheet
 

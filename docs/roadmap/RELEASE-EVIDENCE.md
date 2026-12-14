@@ -1,3 +1,44 @@
+# Call Sheet 1.1 release report
+
+[Play Call Sheet](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) · [One drive](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/battle/?mode=drive) · [GitHub Pages](https://markjrogers92.github.io/call-sheet/) · [Source 9bc3d7c](https://github.com/MarkJRogers92/call-sheet/tree/9bc3d7c1ace4bce508a38e45d5798c092145736e)
+
+## One More Game
+
+**Getting started.** The first drive puts you down 24–20 on the opponent’s 38 with 1:12 left. Pick a card and snap. If time expires, the rematch can change the tempo. A win offers the next unearned drive. In a season, you can leave scouting for later and go straight to kickoff.
+
+**The clock changed the result.** Two attempts at Need Six used the same seed, the coach’s recommendation on every play and no manual timeouts or tactics. Sideline Out gained 16 on both attempts. After RB Screen gained nothing, normal tempo left 31 seconds and hurry-up left 52. Time expired on the first attempt. The second converted fourth and one with Deep Cross and scored with Outside Zone. The extra point made it 27–24 with seven seconds left.
+
+**One career by touch.** In an automated WebKit session at 390 × 844 with game test hooks disabled, Chicago Metropolitan lost its opener 37–28. The Week 2 briefing recognized Brock Kennedy’s first start with 213 yards from scrimmage and three touchdowns. After a reload, the coach set a game plan and switched back to Play Caller. Staff kept that plan and gave Dillon McBride a chance in the slot. Chicago won 51–3. After taking the reward and deferring an evolution, the coach reopened Week 3 offline. The staff rotation showed 56 snaps, seven targets and a one-point trust gain.
+
+The two-week rehearsal and pace comparison used [04125ca](https://github.com/MarkJRogers92/call-sheet/tree/04125cae71a2987b8d5b61b5d2ca61e7b3402f87). The final change in the game corrects the Gauntlet recap’s stage numbering, snap counts and combo labels. The engine and coaching logic match the rehearsal revision.
+
+## How much play calling does Key Moments save?
+
+Each row covers all 56 ordered matchups of the eight Quick Battle schools. Both modes started with the same fresh rosters, decks and game seed per matchup, clear weather and the default headset settings. These figures count requests to call a snap. The averages exclude fourth-down decisions, halftime adjustments and menu taps.
+
+| Sides coached | How plays were chosen | Key Moments | Every Snap | Fewer calls |
+| --- | --- | ---: | ---: | ---: |
+| Offense | Staff call | 33.30 | 76.20 | 56.3% |
+| Both | Staff call | 64.30 | 154.66 | 58.4% |
+| Offense | Hint | 31.91 | 78.55 | 59.4% |
+| Both | Hint | 63.88 | 162.61 | 60.7% |
+
+All 112 pairs that always accepted the staff call had identical play-by-play event logs and scores. With Hint, the coach used the public forecast pick only when asked. Staff handled the other snaps, so the play calls and scores could diverge. Every run followed the fourth-down recommendation. No optional timeouts, tactics, extra possessions or halftime adjustments were selected.
+
+The 448 simulated games finished with valid game states. The 37,263 calls in this sample each offered three distinct legal cards, a short reason for each and additional legal options in Full Call Sheet. There were 111,789 quick cards in all. Custom decks, unusual hands and the last seconds of a game can leave fewer options. These are counts of decisions. Measuring time saved and enjoyment would require human playtests.
+
+## Release checks and public delivery
+
+- [Validation](https://github.com/MarkJRogers92/call-sheet/actions/runs/49281942171) and [production](https://github.com/MarkJRogers92/call-sheet/actions/runs/49281941361) passed. The main test group passed all 1,243 tests. The card test groups passed 28, 139 and 303 tests. The production suite ran 16 regular and 75 extended browser scripts, the storage checks and the simulation audit. The production workflow verified the committed build before and after the full tests. The [Pages build](https://github.com/MarkJRogers92/call-sheet/actions/runs/49288812947) ran on [the published commit](https://github.com/MarkJRogers92/call-sheet/commit/e51279ee11a42bfc978a0baa2aea18c34c74e710). Both public routes and all 140 web files matched the release.
+- The existing public ChatGPT Site kept its address and audience. Site version 38 came from Site source `abb99e3`. All 142 public paths passed comparison. The 138 static files matched byte for byte. The four HTML pages differed only by the hosting script. A WebKit touch session earned all five helmet stickers, including the overtime championship, and kept them after reloading.
+- Chrome, Firefox and WebKit started Quick Battle, saved a career, resumed it offline and resolved an offline snap on the staged release. All 105 cached responses matched the intended files. Fresh browser profiles saved and resumed a career on each service. Profiles with real 1.0 installations updated to 1.1, closed the old tab and reopened both game modes offline. Each had 105 cache entries and had retired the prior release.
+- On live GitHub Pages, a fresh WebKit touch session played two games, chose both rewards and preserved a manual game plan. We cut that browser’s connection to the site. After two refused reconnection attempts it reopened Week 3 with Play Caller still assigned. WebKit’s simulated offline switch had produced an internal reload error on both the local copy and the public site. Both worked when we interrupted their connections directly.
+- Layout checks covered 14 combinations of screen and width from 320 to 1280 pixels. After labeling the Quick Battle rank column, the checked regions had no axe violations, duplicate visible IDs or horizontal overflow.
+
+**Limits.** The browser checks used automation. Physical phones, Safari itself, assistive technology and human play are unverified. The Mac’s audio device also failed on an empty Web Audio page, so local Chrome used a silent output. Audible quality remains unverified. The separate desktop alphas are still version 1.0.
+
+---
+
 # Call Sheet 1.0 release report
 
 [Play Call Sheet](https://markjrogers92.github.io/call-sheet/) · [Quick Battle](https://markjrogers92.github.io/call-sheet/battle/) · [Source 666811f](https://github.com/MarkJRogers92/call-sheet/tree/666811f75214509e57481d2f519a628ef330bf64) · [Pages f29cf95](https://github.com/MarkJRogers92/call-sheet/commit/f29cf9583af5fa96e9dbaddaa2650878168eca7b)
