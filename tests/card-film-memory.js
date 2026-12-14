@@ -78,6 +78,16 @@ function observation(teams,play='quick_slant',group='11',game='charted-meeting')
   return F.observe(b,'home');
 }
 
+test('a finished box without both participants creates no scouting entry for either school',()=>{
+  const schools=teams(),b=opening(schools,null,{seed:'incomplete-final'});
+  b.game.status='final';
+  b.log=[{type:'snap',offSide:'home',play:'inside_zone',sit:{down:1,distance:10,field:35},userCalled:true}];
+  assert.ok(F.observe(b,'home'),'a complete meeting can be charted');
+  for(const partial of [undefined,{home:b.teams.home},{away:b.teams.away}]){
+    for(const side of ['home','away'])assert.equal(F.observe({...b,teams:partial},side),null);
+  }
+});
+
 test('film follows a defensive coordinator to a head coaching job and respects identity, turnover and date',()=>{
   const old=teams(),sample=observation(old);
   assert.deepEqual(sample.rows,[['quick_slant','',true,14],['outside_zone','',true,4]]);

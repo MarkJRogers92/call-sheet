@@ -178,9 +178,9 @@ test('thin-film Quick Calls rank roster-fit options and show the unselected fore
  assert.ok(boards.filter(ids=>ids.includes('quick_slant')).length<=5,'the first listed quick pass does not dominate');
 });
 
-function thirdDown(seed,distance=6,overrides={}){
+function thirdDown(seed,distance=6,overrides={},home='ground',away='aerial'){
  const E=require('../game-engine-v2');
- const b=B.create({seed:'two-down-'+seed,home:Ro.preset('ground'),away:Ro.preset('aerial'),mode:'snap',control:'both',user:'home'});
+ const b=B.create({seed:'two-down-'+seed,home:Ro.preset(home),away:Ro.preset(away),mode:'snap',control:'both',user:'home'});
  E.startGame(b.game);Object.assign(b.game,{possession:'home',fieldPosition:35,down:3,distance,...overrides});B.advance(b);
  return b;
 }
@@ -273,19 +273,26 @@ test('two-down intent changes legal quick calls, survives resume and clears on t
 test('staff uses the two-down objective on third down and recommends going on a short fourth without committing',()=>{
  // The staff samples legal calls. Compare matched hands and defenses, so a
  // change in the value of one route cannot stand in for the whole objective.
- let deepToQuick=0,quickToDeep=0,regularDeep=0,plannedDeep=0;
- for(let seed=0;seed<64;seed++){
-   const b=thirdDown(seed,8),regular=B.load(B.save(b));
-   B.submit(b,{type:'two_down',active:true});B.submit(b,{type:'auto'});B.submit(regular,{type:'auto'});
-   assert.ok(b.lastResult.twoDown);assert.ok(!regular.lastResult.twoDown);
-   const plan=D.PLAYS[b.lastResult.play].family,base=D.PLAYS[regular.lastResult.play].family;
-   if(base==='deep')regularDeep++;
-   if(plan==='deep')plannedDeep++;
-   if(base==='deep'&&plan==='quick')deepToQuick++;
-   if(plan==='deep'&&base==='quick')quickToDeep++;
+ for(const [home,away] of [['ground','aerial'],['aerial','ground'],['control','tempo']]){
+   let deepToQuick=0,quickToDeep=0,regularDeep=0,plannedDeep=0,shortFourths=0;
+   for(let seed=0;seed<64;seed++){
+     const b=thirdDown(seed,8,{},home,away),regular=B.load(B.save(b));
+     B.submit(b,{type:'two_down',active:true});
+     const next=B.submit(b,{type:'auto'});B.submit(regular,{type:'auto'});
+     assert.ok(b.lastResult.twoDown);assert.ok(!regular.lastResult.twoDown);
+     const plan=D.PLAYS[b.lastResult.play].family,base=D.PLAYS[regular.lastResult.play].family;
+     if(base==='deep')regularDeep++;
+     if(plan==='deep')plannedDeep++;
+     if(base==='deep'&&plan==='quick')deepToQuick++;
+     if(plan==='deep'&&base==='quick')quickToDeep++;
+     if(next.kind==='fourth'&&next.situation.distance<=2){
+       shortFourths++;assert.equal(next.recommended,'go');assert.ok(next.options.includes('punt'));
+     }
+   }
+   assert.ok(deepToQuick>quickToDeep&&deepToQuick>1,home+' trades deep shots for quick throws on multiple hands');
+   assert.ok(regularDeep>plannedDeep,home+' calls fewer deep shots with two-down intent');
+   assert.ok(shortFourths>0,home+' reaches a manageable fourth down');
  }
- assert.ok(deepToQuick>quickToDeep,'staff trades more deep shots for quick throws with a second down to work with');
- assert.ok(regularDeep>plannedDeep,'third-and-eight draws fewer deep shots with two-down intent');
  const short=thirdDown(8),defaultPlan=B.load(B.save(short));
  B.submit(short,{type:'two_down',active:true});
  const fourth=B.submit(short,{type:'auto'}),defaultFourth=B.submit(defaultPlan,{type:'auto'});

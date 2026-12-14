@@ -134,39 +134,53 @@ function bootGame(seed){
   const b=B.create({home,away:Ro.preset('tempo'),user:'home',control:'offense',mode:'snap',seed,openingDrive:true});
   return b;
 }
-test('the setup cue appears only when two runs have set up an affordable PA Boot, and stops after it pays out',()=>{
-  let saw=0,used=0;
-  for(let i=0;i<12&&!(saw&&used);i++){
-    const b=bootGame('cue-'+i);let req=B.advance(b),runs=0;
+test('actual drives pay Establish and Goal-Line Boot once each per half, only on eligible calls',()=>{
+  const paid=new Set();
+  for(let i=0;i<12&&paid.size<2;i++){
+    const b=bootGame('cue-'+i),used=new Set();let req=B.advance(b);
     for(let n=0;n<200&&req;n++){
       if(req.kind==='snap'&&req.role==='off'){
-        const cue=req.setupCue,fams=b.drive?.key?.endsWith(':home')?b.drive.fams:[];
-        if(cue?.id==='red_zone_pa'){
-          // A separate recipe can become available even after Establish has paid out.
-          const run=b.drive.results.at(-1),card=D.PLAYS[cue.play];
-          assert.ok(req.situation.field>=80&&run.field>=80&&run.family==='run'&&run.yards>=2);
-          assert.ok(card.family==='constraint'||(card.pass&&['TE','RB'].includes(card.target)));
-          assert.ok(req.options.plays.some(p=>p.id===cue.play&&!p.blocked&&p.cost<=req.options.command));
-        }else if(cue){
-          saw++;assert.equal(cue.id,'establish');assert.equal(cue.play,'pa_boot');
-          assert.deepEqual(fams.slice(-2),['run','run'],'cue only after two runs on this drive');
-          if(req.situation.down>=3&&req.situation.distance>=7)assert.match(cue.caution,/bonus helps one matchup/);else assert.equal(cue.caution,null);
-          const before=b.log.length;req=B.submit(b,{type:'call',play:'pa_boot',tactics:[]});used++;
-          const e=b.log.slice(before).find(x=>x.type==='snap'&&x.play==='pa_boot');
-          if(e&&!e.penalty){
-            assert.ok(e.duels.some(d=>d.mods.some(m=>m.src==='COMBO: Establish the Run')),'the cue named a combo that really applied');
-            if(b.game.period<=2&&b.pending?.kind==='snap'&&b.pending.role==='off')assert.notEqual(b.pending.setupCue?.id,'establish','Establish paid out this half');
+        const cue=req.setupCue,sit=req.situation,half=sit.period<=2?1:sit.period<=4?2:3;
+        if(cue){
+          const {id,play,name}=cue,key=half+':'+id;
+          assert.ok(!used.has(key),'no second payout offer for '+key);
+          assert.ok(req.options.plays.some(p=>p.id===play&&!p.blocked&&p.cost<=req.options.command));
+          if(id==='red_zone_pa'){
+            const run=b.drive.results.at(-1),card=D.PLAYS[play];
+            assert.ok(run&&sit.field>=80&&run.field>=80&&run.family==='run'&&run.yards>=2);
+            assert.ok(card.family==='constraint'||(card.pass&&['TE','RB'].includes(card.target)));
+            assert.equal(name,'Goal-Line Boot');
+          }else{
+            assert.equal(id,'establish');assert.equal(play,'pa_boot');assert.equal(name,'Establish the Run');
+            assert.ok(b.drive.key.endsWith(':home'));
+            assert.deepEqual(b.drive.fams.slice(-2),['run','run'],'two runs on this drive');
           }
+          if(sit.down>=3&&sit.distance>=7)assert.match(cue.caution,/bonus helps one matchup/);else assert.equal(cue.caution,null);
+          const before=b.log.length,ready=B.load(B.save(b));
+          req=B.submit(b,{type:'call',play,tactics:[]});
+          const e=b.log.slice(before).find(x=>x.type==='snap'&&x.play===play);
+          assert.ok(e,'the snap made the game log');
+          if(e.penalty)continue;
+          assert.ok(e.duels.some(d=>d.mods.some(m=>m.src==='COMBO: '+name)));
+          assert.ok(e.events.some(x=>x.type==='combo'&&x.id===id&&x.side==='home'));
+          assert.equal(b.comboLog.home[half].filter(x=>x===id).length,1);
+          // Repeat the very same eligible read with only the earned reward
+          // changed. The next real snap alone no longer has the setup runs.
+          assert.equal(B.setupCue(ready,ready.pending)?.id,id);
+          ready.comboLog=JSON.parse(JSON.stringify(b.comboLog));
+          assert.notEqual(B.setupCue(ready,ready.pending)?.id,id);
+          assert.notEqual(B.comboRead(ready,ready.pending,D.PLAYS[play])?.id,id);
+          assert.ok(B.driveLog(b).some(d=>d.cuesShown.includes(id)&&d.cuesUsed.includes(id)));
+          paid.add(id);used.add(key);
           continue;
         }
         const ok=req.options.plays.find(p=>p.id==='inside_zone'&&!p.blocked);
-        req=B.submit(b,ok?{type:'call',play:'inside_zone',tactics:[]}:{type:'auto'});runs++;continue;
+        req=B.submit(b,ok?{type:'call',play:'inside_zone',tactics:[]}:{type:'auto'});continue;
       }
       req=B.submit(b,req.kind==='fourth'?{choice:req.recommended}:req.kind==='drive_end'?{type:'drive_end',coachNext:true}:{type:'auto'});
     }
-    if(used){const log=B.driveLog(b);assert.ok(log.some(d=>d.cuesShown.includes('establish')&&d.cuesUsed.includes('establish')))}
   }
-  assert.ok(saw>0&&used>0,'the cue was offered and used');
+  assert.deepEqual([...paid].sort(),['establish','red_zone_pa']);
 });
 
 // Synthetic snaps: duel order is Gate, Key, Finish.

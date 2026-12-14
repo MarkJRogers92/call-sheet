@@ -4,7 +4,7 @@ Branch `work/dynasty-v1` · source verified at `f5f0a0b` (0.46.0) · public rele
 
 ## Now
 
-The previous site is still live. Complete the remaining extended browser journeys and the independent coaching review, run release validation from a clean pushed commit, then publish to GitHub Pages and verify both entry points, the installed offline cache and desktop downloads.
+Verify the clean release source on GitHub. Follow every job through completion, publish the validated release to the existing Pages branch and compare the installed and live game against the staged web files. Finish the release guide and evidence.
 
 ## Milestones
 
@@ -136,3 +136,5 @@ The previous site is still live. Complete the remaining extended browser journey
 
 - V1.3 · The production workflow for b949817 was canceled before a site update. The Windows and Mac smoke jobs on that source passed and the downloaded archives matched all 146 runtime files on their respective platforms. The web run caught a profile check waiting on a hidden duplicate, overflow in the Game Day photo layer and a missing recruiting summary on phones. The player check now requires the three visible scouting values, name, program, portrait and badge. Fixed the photo crop without enlarging the panel, kept the recruiting summary visible and clarified what the staff and development report can do. The visual, recruiting, clipping, Saturday, presentation, card Game Day and development checks pass, as do six persistence cases and 16 accessibility screens at two widths.
 - V1.3 · A finished box without both rosters can still tell the rivalry story but cannot add a scouting sample. Added the guard, restored the coaching read about deep coverage and loaded the actual new helpers in the isolated UI tests. Matched 64 identical third downs with and without two-down intent, and distinguished the separate goal-line and two-run recipes in the cue checks. All 82 focused cases passed. Extended the workflow time budgets for the 74 sequential feature suites and full production run. Every original suite remains required.
+
+- V1.3 · Independent review caught a gap in the half-limit test. The next play is naturally ineligible, so that check alone could miss repeat rewards. The new test plays both Establish the Run and Goal-Line Boot in real drives, verifies the individual log and matchup effects, and compares the exact same eligible read before and after the half ledger changes. Across 192 paired third downs, all three play styles shifted to more quick throws instead of deep shots and retained the choice to punt. An explicit final-box test covers either missing participant. The three suites passed all 41 tests.
