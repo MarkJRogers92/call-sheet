@@ -1156,7 +1156,9 @@ function swingReviewHTML(e){
 function coachedSnapReviewHTML(){
   const review=B.coachedSnapReview(b);if(!review)return'';
   const e=b.log[b.coachedSnap.index];
-  return `<details class="recent-snaps" data-coached-review><summary>Review your last call</summary>
+  const setup=setupReceipt(e);
+  const receipt=setup?`<span class="setup-result">${esc(setup)}</span>`:'';
+  return `<details class="recent-snaps" data-coached-review><summary>Review your last call${receipt}</summary>
     ${review.estimate?`<p class="mini"><b>Pre-snap estimate</b> · ${esc(review.estimate)}</p>`:''}
     <p class="mini"><b>${esc(review.call||'Your call')}</b> · ${esc(review.actual)}</p>
     ${review.detail?`<p class="mini">${esc(review.detail)}</p>`:''}${swingReviewHTML(e)}
@@ -1541,7 +1543,9 @@ function quickSheetHTML(view,detailsOpen){
     const aim=c.aim||({run:'Run',quick:'Quick pass',deep:'Deep pass',constraint:'Misdirection',zone:'Zone coverage',man:'Man coverage',pressure:'Pressure'})[fam]||'Special teams';
     const tip=c.tradeoff?` title="${esc(c.tradeoff)}"`:'';
     const stats=quickEstimateHTML(c.forecast)||`<span class="trade">${esc(detail)}</span>`;
-    const context=actor||pips?`<span class="call-context">${actor}${pips}</span>`:'';
+    const reason=c.note?`<span class="play-why">${esc(c.note)}</span>`:'';
+    const recommendation=c.recommended?'<span class="play-pick" data-coach-pick>Coach’s pick</span>':'';
+    const context=actor||pips||reason?`<span class="call-context">${reason}${actor}${recommendation}${pips}</span>`:'';
     return `<button type="button" class="quick-choice" data-quick-call="${esc(c.id)}" data-fam="${esc(fam)}" aria-pressed="${c.id===sel.play}"${tip}><span class="call-scene">${art}<span class="quick-choice-title"><span class="quick-aim">${esc(aim)}</span><small>${p.cost} CMD</small><b>${esc(c.label)}</b></span></span>${context}${stats}${mBar}</button>`;
   }).join('');
   const opener=opt.plays.find(p=>p.id===opt.openingScript);
@@ -1585,13 +1589,14 @@ function quickSheetHTML(view,detailsOpen){
     ${b?.gauntlet?`<p class="challenge-objective">${esc(B.SATURDAY_GAUNTLET.stages[b.gauntlet.stage].name)} · ${b.gauntlet.goal==='stop'?'Keep them out of the end zone.':'Score a touchdown.'}</p>`:''}
     ${b?.challenge?`<p class="challenge-objective">${esc(challengeLabel())}${b.challengeLook?' · '+esc(activeChallenge.alternate?.name||''):''} · ${esc(activeChallenge.objective)}</p>${challengeRunNote()}`:''}
     <div class="quick-read-strip"><p id="quickClue">${esc(view.clue)}</p>${chipsHTML}</div>
+    ${view.lesson?'<div class="drive-lesson"><span>'+esc(view.lesson)+'</span><button class="tbtn" type="button" id="finishGuide">End guide</button></div>':''}
     ${opponentFilmHTML()}
     <section class="quick-choices" aria-label="Contrasting calls">${cards||'<p>No available quick call. Open the full sheet or delegate this snap.</p>'}</section>
     <div class="call-support">${view.quickBarHTML||''}${quickTacticStrip?`<details class="tactic-fold"><summary>Tactics · ${playableTactics.length}</summary>${quickTacticStrip}</details>`:''}${notesFold}</div>
     ${b?.coachedSnap&&typeof coachedSnapReviewHTML==='function'?coachedSnapReviewHTML():''}
     <div class="quick-tools">${quickFeatureHTML(selectedView?.actor)}${tacticOptionHTML}${details}${redrawButton()}</div>
     ${redrawText()?`<p class="call-notice">${esc(redrawText())}</p>`:''}
-    ${guidedDriveHTML()}</div></div>
+    ${view.lesson?'':guidedDriveHTML()}</div></div>
     <div class="quick-footer">
       <div class="quick-receipt"><strong>${selected?esc(selected.card.name):'Select a call'}</strong>${tactics.length?`<small>${tactics.map(esc).join(' + ')}</small>`:''}${comboReceiptHTML(combo,opt.command,cost)}</div>
       ${callForecastHTML(true,estimate)}
@@ -1608,23 +1613,15 @@ function scoutFacts(tactic){
 // No request to the simulation. Rank the same legal options and rounded ranges
 // displayed on the quick sheet, including any choices the player has already made.
 function callAdvice(view,request){
-  const {down,distance}=request.situation,defense=request.role==='def';
-  const candidates=view.choices.filter(c=>c.forecast&&c.id!=='spike'&&!D.PLAYS[c.id]?.quickKick);
-  if(!candidates.length)return null;
-  const odds=down>=3||candidates[0].forecast.goal==='touchdown';
-  const mid=pair=>(pair[0]+pair[1])/2;
-  const command=id=>request.options.plays.find(p=>p.id===id)?.cost||0;
-  const value=c=>(defense?-1:1)*mid(c.forecast[odds?'first':'yards']);
-  const [first,other]=candidates.sort((x,y)=>value(y)-value(x)||command(x.id)-command(y.id));
-  const metric=odds?(first.forecast.goal==='touchdown'?'touchdown chance':'conversion chance'):'yards';
-  const objective=defense?'Limit their '+metric:odds?'Maximize your '+metric:'Gain yards on an early down';
+  const pick=O.coachPick(request,view.choices);
+  if(!pick)return null;
+  const {first,other,odds,close,objective}=pick;
   const describe=c=>{
     const stats=forecastNumbers(c.forecast);
     return odds?stats.first+'%':stats.yards+' yd';
   };
   const comparison=other?`${first.label} projects ${describe(first)}, compared with ${describe(other)} for ${other.label}.`:`${first.label} projects ${describe(first)}.`;
-  const close=other&&Math.abs(value(first)-value(other))<(odds?4:1);
-  return{first,objective,comparison,context:`${distance} yd to go · ${request.options.command} Command left`,
+  return{first,objective,comparison,context:`${request.situation.distance} yd to go · ${request.options.command} Command left`,
     note:close?'These estimates are close. Consider the cheaper call or the matchup you trust.':'The ranges are scouting estimates. Check the clock and score before snapping.'};
 }
 function showSnapHint(){
@@ -1672,7 +1669,13 @@ function renderQuickHand(h){
   const notesOpen=sameSnap&&h.querySelector('.quick-brief-fold')?.open;
   const previousScroll=sameSnap?h.querySelector('.quick-scroll')?.scrollTop||0:0;
   const view=B.snapDecisions(b,req,{...sel,read:readMode},DYN?.scouting?.confidence);
-  h.innerHTML=quickSheetHTML({...view,
+  const pick=O.coachPick(req,view.choices);
+  for(const c of view.choices){
+    const card=o.plays.find(p=>p.id===c.id)?.card;
+    c.note=O.callNote(req,c,card,view.comboSetup);
+    c.recommended=pick?.first===c&&view.choices.length>1;
+  }
+  h.innerHTML=quickSheetHTML({...view,lesson:O.driveTip(b,req,sel.play),
     ownDrive:!!B.sidelineOptions(b)?.coachDrive,staffRecap:staffRecapHTML(),setupCue:setupCueHTML(),quickBarHTML,chipsHTML:chips.join('')},detailsOpen);
   markSpotlight();
   if(notesOpen&&h.querySelector('.quick-brief-fold'))h.querySelector('.quick-brief-fold').open=true;

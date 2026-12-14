@@ -5,7 +5,7 @@ programs. Recruit players, develop a roster and follow your coaching rivals
 across seasons. The web game also runs offline after installation. The
 optional Electron desktop builds are alphas.
 
-Current version: **1.0.0** (see `VERSION.txt`). `CHANGELOG.md` has the
+Current version: **1.1.0** (see `VERSION.txt`). `CHANGELOG.md` has the
 version-by-version record.
 
 [Play Call Sheet](https://markjrogers92.github.io/call-sheet/) · [Quick Battle](https://markjrogers92.github.io/call-sheet/battle/) · [Release results](docs/roadmap/RELEASE-EVIDENCE.md)

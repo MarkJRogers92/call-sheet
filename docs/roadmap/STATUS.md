@@ -1,8 +1,10 @@
-# Call Sheet 1.0
+# Call Sheet 1.1
 
-Last reconciled: 2026-12-14, source `666811f` (`v1.0.0`).
+Last reconciled: 2026-12-14, source `e9acc14` (`v1.1.0`).
 
-## Current release
+Follow [One More Game](CALL-SHEET-1.1.md) for implementation and verification.
+
+## Previous release · 1.0
 
 [Play Dynasty](https://markjrogers92.github.io/call-sheet/) · [Play Quick Battle](https://markjrogers92.github.io/call-sheet/battle/)
 

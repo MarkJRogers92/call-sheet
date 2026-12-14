@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.0 — One More Game
+
+- See a reason for each quick call and compare the coach’s pick with your own read. The optional first drive teaches the next action on the field. Full Sheet and manual tactics stay available.
+
 ## v1.0.0 — Call Sheet
 
 - Make a promise to a player, follow his actual snaps and see how your decisions affect trust, development and transfers.

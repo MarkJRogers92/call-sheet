@@ -1,7 +1,7 @@
 {
   "name": "call-sheet",
   "productName": "Call Sheet",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Play a college football card battle or build a dynasty across 120 fictional programs.",
   "main": "desktop/main.js",
@@ -65,6 +65,7 @@
     "test:player-evidence": "node --test tests/player-evidence.js",
     "test:living-world-browser": "node tests/living-world-browser.js",
     "test:one-more-saturday": "node --test tests/season-moments.js tests/session-resume.js tests/dynasty-history.js tests/season-presentation-postseason.js tests/world-history-presentation-model.js",
+    "test:one-more-game-browser": "node tests/one-more-game-browser.js",
     "test:one-more-saturday-browser": "node tests/one-more-saturday-browser.js",
     "measure:long-save": "SEASONS=30 node tools/long-save-measure.js",
     "test:accessibility": "node tests/accessibility-browser.js && node tests/phone-floor-browser.js",

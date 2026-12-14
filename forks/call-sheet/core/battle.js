@@ -3047,6 +3047,9 @@ function snapDecisions(b,req=b?.pending,selection={},confidence){
   }
   // Keep the shortlist varied even when several calls have similar estimates.
   for(const o of ranked)if(chosen.length<3&&!families.has(catalog[o.id].family))pick(o);
+  // A thin hand may have several distinct calls in the same family. Keep
+  // real alternatives visible without filling an empty slot with a punt.
+  for(const o of ranked)if(chosen.length<3&&o.id!=='spike'&&!catalog[o.id].quickKick)pick(o);
   for(const o of ranked)if(chosen.length<2)pick(o);
   const lineup=b?.teams?.[req.side]?.lineup?.[req.role]||{};
   const names=(roles,fallback)=>[...new Set((roles||[]).map(r=>lineup[r]?.name).filter(Boolean))].join(' & ')||fallback;

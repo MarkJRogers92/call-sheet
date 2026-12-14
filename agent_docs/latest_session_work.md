@@ -1,5 +1,9 @@
 # Latest session work
 
+## v1.1.0 · One More Game
+
+See [the 1.1 tracker](../docs/roadmap/CALL-SHEET-1.1.md) for the integrated features, tests and deployment status. The 1.0 release stays public until both new builds are verified.
+
 ## v1.0.0 · Call Sheet
 
 Published [Call Sheet 1.0](https://markjrogers92.github.io/call-sheet/) from [source 666811f](https://github.com/MarkJRogers92/call-sheet/tree/666811f75214509e57481d2f519a628ef330bf64) to [Pages f29cf95](https://github.com/MarkJRogers92/call-sheet/commit/f29cf9583af5fa96e9dbaddaa2650878168eca7b). The integrated source branch is `work/dynasty-v1`. [Tooling 04c50b8](https://github.com/MarkJRogers92/call-sheet/tree/04c50b8389cf833f571377155c1ce9443692bd72) reproduces the same web files and includes `node tools/verify-pages.js`. The web checks cover fresh installations and a returning browser. Desktop packages remain unsigned alphas.

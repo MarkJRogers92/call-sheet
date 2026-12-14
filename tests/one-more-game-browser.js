@@ -1,0 +1,60 @@
+'use strict';
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const fs=require('node:fs');
+const {chromium}=require('playwright-core');
+const {chromiumPath}=require('./helpers/chromium-path');
+const {bundle}=require('../forks/call-sheet/tools/bundle');
+
+async function capture(page,label){
+ if(process.env.CARD_SHOTS){
+  fs.mkdirSync(process.env.CARD_SHOTS,{recursive:true});
+  await page.screenshot({path:path.join(process.env.CARD_SHOTS,label+'.png')});
+ }
+}
+async function checkCalls(browser,width){
+ const p=await browser.newPage({viewport:{width,height:width===320?700:868},reducedMotion:'reduce'});
+ const errors=[];
+ p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(14000);
+ try{
+  await p.setContent(bundle({document:true}));
+  await p.locator('[data-team]').first().click();
+  await p.click('[data-k="mode"][data-v="snap"]');await p.click('#play');await p.click('#kick');
+  const guide=width===390;
+  await p.click(guide?'#guideStart':'#gotIt');
+  await p.waitForSelector('#skipWalkout,[data-quick-call]');
+  if(await p.locator('#skipWalkout').isVisible())await p.click('#skipWalkout');
+  await p.waitForSelector('[data-quick-call]');
+  const cards=p.locator('[data-quick-call]');
+  assert.equal(await cards.count(),3);
+  assert.equal(await p.locator('[data-quick-call] .play-why').count(),3);
+  assert.equal(await p.locator('[data-coach-pick]').count(),1);
+  const pick=await p.locator('[data-quick-call]:has([data-coach-pick])').getAttribute('data-quick-call');
+  const state=()=>p.evaluate(()=>JSON.stringify([window.__slice.b.game,window.__slice.b.rng,window.__slice.b.log]));
+  const initial=await state();
+  await capture(p,width+'-calls');
+  assert.equal(await p.locator('.drive-lesson').count(),Number(guide));
+  await p.click('[data-snap-hint]');await p.click('#hintPreview');
+  assert.equal(await p.locator('[data-quick-call][aria-pressed="true"]').getAttribute('data-quick-call'),pick);
+  if(guide){
+   assert.match(await p.locator('.drive-lesson').innerText(),/snap/i);
+   await p.click('#finishGuide');assert.equal(await p.locator('.drive-lesson').count(),0);
+  }
+  await p.click('#sheetToggle');await p.waitForSelector('.quick-choices',{state:'hidden'});
+  await p.click('#sheetToggle');await p.waitForSelector('[data-quick-call]');
+  await cards.first().click();await capture(p,width+'-selected');
+  const overflow=await p.evaluate(()=>[document.documentElement,...document.querySelectorAll('.quick-scroll,.quick-footer,.quick-choice')].filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>[n.className,n.clientWidth,n.scrollWidth]));
+  assert.deepEqual(overflow,[]);
+  assert(await p.locator('.quick-receipt strong').evaluate(n=>n.clientWidth>=76),'call name needs room for whole words');
+  assert.equal(await state(),initial);
+  await p.click('#snapBtn');await p.waitForFunction(before=>JSON.stringify([window.__slice.b.game,window.__slice.b.rng,window.__slice.b.log])!==before,initial);
+  assert.deepEqual(errors,[]);console.log(width,'call reasons, hint, optional guide, full sheet, snap passed');
+ }catch(e){await capture(p,width+'-failed').catch(()=>{});console.log(errors.slice(0,4));throw e}
+ finally{await p.close()}
+}
+(async()=>{
+ const browser=await chromium.launch({executablePath:chromiumPath(),args:['--no-sandbox']});
+ try{
+  for(const width of [390,320,1280])await checkCalls(browser,width);
+ }finally{await browser.close()}
+})().catch(err=>{console.error(err.stack);process.exitCode=1});

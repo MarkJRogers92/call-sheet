@@ -9,7 +9,7 @@ Let a new coach enjoy Saturday quickly. Let returning coaches handle every decis
 ## Shared checklist
 
 - [x] Inspect the actual release, source and remote tips. Key Moments, staff policy, quick calls, opening guidance, AI tendencies and setup combos exist. Improve those features in place.
-- [ ] **Calling plays.** Make three legal choices understandable at a glance, surface public reads and setups, and teach through the result. Keep Full Sheet, defensive play, tactics, fog of war and Command.
+- [x] **Calling plays.** Make three legal choices understandable at a glance, surface public reads and setups, and teach through the result. Keep Full Sheet, defensive play, tactics, fog of war and Command.
 - [ ] **Weekly home.** Prioritize outstanding decisions, opponent, recruiting and one real player story. Make playing or resuming obvious. Preserve preseason, bye, career and postseason gates.
 - [ ] **Coaching.** Head Coach, Play Caller and Total Control. Mix and change responsibilities. Persist only explicit settings. Reuse the staff policies, recruiting and prep.
 - [ ] **Key Moments.** Make the pace and takeover choices visible, explain why play paused and summarize staff possessions. Check resume and full-game control.
@@ -21,3 +21,5 @@ Let a new coach enjoy Saturday quickly. Let returning coaches handle every decis
 ## Integration notes
 
 The integration owner handles the weekly desk, play calls, onboarding, build files, reviews and releases. Isolated checkouts cs11-stories, cs11-moments and cs11-rewards have scoped changes. The bridge lacks team_task and denied repository access. Native implementation workers are isolated and offline. Integrate individual tested changes here before publishing. Use the Git log and this file on resume.
+
+- **Calling plays.** Added a third distinct option for thin hands when available. Each quick card explains the read, the forecast pick and Hint agree, and the live guide can be left at any time. The 53 mechanics tests and 81 related UI, replay and coaching tests passed. Played a snap at 390, 320 and 1280 pixels. A 320px check caught a play name wrapping one character per line. The action row now has its own space, with a regression assertion for the name.
