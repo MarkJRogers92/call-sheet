@@ -66,3 +66,37 @@ test('updating one Pages site retires only its own tracked assets', t=>{
   assert.ok(exists('preview/test/index.html'));
   assert.ok(exists('battle/index.html'));
 });
+
+test('the live checker catches a stale route, a missing file and a worker served as text', async t=>{
+  const {checkPages,pagesUrl}=require('../tools/verify-pages');
+  assert.equal(pagesUrl(),'https://markjrogers92.github.io/call-sheet/');
+  assert.equal(pagesUrl('spring.2'),pagesUrl()+'preview/spring.2/');
+  for (const name of ['','../x','a/b','?x']) assert.throws(()=>pagesUrl(name));
+
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'pages-check-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  fs.mkdirSync(path.join(dir,'battle'));
+  const files={'index.html':'Home','battle/index.html':'Battle','sw.js':'// worker','logo 1.png':Buffer.from([0,128,255])};
+  for (const [file,content] of Object.entries(files)) fs.writeFileSync(path.join(dir,file),content);
+
+  let fault;
+  const seen=new Set();
+  const server=require('node:http').createServer((req,res)=>{
+    const route=req.url.slice('/call-sheet/'.length);
+    seen.add(req.url);
+    const file=decodeURIComponent(route)+(route===''||route==='battle/'?'index.html':'');
+    res.setHeader('Content-Type',file.endsWith('.html')?'text/html; charset=UTF-8':
+      file==='sw.js'&&fault!=='worker'?'application/javascript':'text/plain');
+    if (fault==='missing'&&file==='logo 1.png')res.writeHead(404);
+    res.end(fault==='old'&&route==='battle/'?'Previous release':files[file]);
+  });
+  server.listen(0,'127.0.0.1');
+  await once(server,'listening');
+  t.after(()=>server.close());
+  const base=`http://127.0.0.1:${server.address().port}/call-sheet/`;
+  assert.equal(await checkPages(dir,base),4);
+  assert.deepEqual([...seen].sort(),['','battle/','battle/index.html','index.html','logo%201.png','sw.js'].map(s=>'/call-sheet/'+s));
+  fault='old';await assert.rejects(checkPages(dir,base),/battle\/.*differ/);
+  fault='missing';await assert.rejects(checkPages(dir,base),/logo%201.png.*404/);
+  fault='worker';await assert.rejects(checkPages(dir,base),/sw\.js.*text\/plain/);
+});

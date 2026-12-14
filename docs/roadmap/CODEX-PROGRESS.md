@@ -4,7 +4,7 @@ Branch `work/dynasty-v1` · source verified at `f5f0a0b` (0.46.0) · public rele
 
 ## Now
 
-Release source [666811f](https://github.com/MarkJRogers92/call-sheet/tree/666811f75214509e57481d2f519a628ef330bf64) is pushed. Follow [validation 49243508413](https://github.com/MarkJRogers92/call-sheet/actions/runs/49243508413) and [production 49243549151](https://github.com/MarkJRogers92/call-sheet/actions/runs/49243549151). Finish validating the packaging tools separately. Verify the production tree, Pages build and both public routes against build `f7dc04cc4ca7` before reporting it live. The prior Pages commit is 393e28e, serving 0.45.0.
+All eight jobs on [release source 666811f](https://github.com/MarkJRogers92/call-sheet/actions/runs/49243508413) passed. The [production workflow](https://github.com/MarkJRogers92/call-sheet/actions/runs/49243549151) runs a separate full check. Follow [the Pages guide](PUBLISHING.md) to check that deployment and test both routes against build `f7dc04cc4ca7`. The prior Pages commit is 393e28e, serving 0.45.0.
 
 ## Milestones
 
@@ -51,7 +51,7 @@ Release source [666811f](https://github.com/MarkJRogers92/call-sheet/tree/666811
 ### V1 · Release
 - [x] V1.1 Paired baseline and candidate matrix, long save and full-runtime cards
 - [x] V1.2 Balance, outliers, new-game storage, interruption and offline
-- [ ] V1.3 Integrated build, full tests, independent review and audit
+- [x] V1.3 Integrated build, full tests, independent review and audit
 - [ ] V1.4 Release artifacts, instructions, limitations and final verification
 
 ## Evidence and decisions
@@ -144,3 +144,6 @@ Release source [666811f](https://github.com/MarkJRogers92/call-sheet/tree/666811
 
 - V1.3 · A separate 40-season browser career on seed 307 reached 2067 and reopened with all 30,870 game IDs and 92,430 retired player IDs. The release source passed the core job with 1,238 main tests, 28 storage checks, groups of 138 and 298 and 53 smoke checks. Standard browser, card journeys, simulation audit and both native desktop jobs passed.
 - V1.4 · The production dependency audit was clear. Updated the build and lint tools and used the native ZIP readers for the desktop launch tests to clear nine development dependency advisories. Independent review caught a potential conflict with Git Bash on Windows, so the test selects System32 directly. The clean install, dependency audit, lint, 45 packaging and release tests, header extraction with node-gyp and a packaged Mac launch passed. All 140 staged web files still matched the release source byte for byte.
+
+- V1.3 · Release validation finished successfully on 666811f, including all 15 standard and 74 extended browser suites. On the staged site, Firefox 155 and WebKit 26.6 each installed both routes on a first Quick Battle visit, verified all 105 cached responses and saved Week 1 with touch input. Both resumed with the web server stopped and resolved a Quick Battle snap. WebKit used a simulated mobile viewport.
+- V1.4 · Added a read-only Pages checker to compare both public game routes and all files against the staged build. Four focused tests passed, including simulated stale content, a missing asset and a worker with the wrong content type. The checker matched the staged server and caught the older production game before publication.
