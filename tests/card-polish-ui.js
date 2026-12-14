@@ -328,3 +328,19 @@ test('replay uses the logged lineup and field and leaves the live simulation unt
   assert.equal(B.save(b),saved);
  }
 });
+
+test('Gauntlet recap uses one stage number and counts snaps and combos',()=>{
+ const B=require('../forks/call-sheet/core/battle');
+ const g=B.SATURDAY_GAUNTLET;
+ for(const combos of [0,1,2]){
+  const modal={classList:{add(){}},querySelector:()=>({focus(){}})};
+  const results=g.stages.slice(0,-1).map(stage=>({name:stage.name,won:true,snaps:2,combos:0}));
+  const gauntletRun={stage:results.length,results,playbook:g.playbooks[0],seed:'recap'};
+  run('finishGauntletDrive',{B,esc,gauntletRun,b:{log:[{type:'snap'}],combosHit:Array(combos).fill('combo')},
+   $:()=>modal,window:{ChallengeAwards:{earn:()=>false}},S:{fanfare(){}}},[{won:true}],['challengeSnapCount']);
+  assert.match(modal.innerHTML,/<li><strong>Opening Script<\/strong> · Cleared · 2 snaps/);
+  assert.match(modal.innerHTML,/<li><strong>Championship Stop<\/strong> · Cleared · 1 snap(?: ·|<\/li>)/);
+  assert.match(modal.innerHTML,new RegExp(combos+(combos===1?' combo fired':' combos fired')));
+  if(combos)assert.ok(modal.innerHTML.includes('1 snap · '+combos+(combos===1?' combo':' combos')+'</li>'));
+ }
+});

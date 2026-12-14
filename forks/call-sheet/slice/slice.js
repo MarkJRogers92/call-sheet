@@ -3161,7 +3161,9 @@ function finishGauntletDrive(result){
   state.results[state.stage]??={name:stage.name,won:result.won,snaps,combos:(b.combosHit||[]).length};
   const nextStage=g.stages[state.stage+1];
   const clears=state.results.filter(r=>r.won).length;
-  const recap=state.results.map(r=>`<li><strong>${esc(r.name)}</strong> · ${r.won?'Cleared':'Missed'} · ${r.snaps} snaps${r.combos?` · ${r.combos} combo`:''}</li>`).join('');
+  const comboCount=n=>`${n} ${n===1?'combo':'combos'}`;
+  // The ordered list already supplies the stage number.
+  const recap=state.results.map(r=>`<li><strong>${esc(r.name.replace(/^\d+\s*·\s*/,''))}</strong> · ${r.won?'Cleared':'Missed'} · ${challengeSnapCount(r.snaps)}${r.combos?` · ${comboCount(r.combos)}`:''}</li>`).join('');
   const m=$('#modal');
   if(nextStage){
     const pool=nextStage.draft.filter(id=>!state.loans.includes(id));
@@ -3183,7 +3185,7 @@ function finishGauntletDrive(result){
   m.innerHTML=`<section class="challenge-result"><p class="statline">${esc(g.name)} · ${esc(state.playbook.name)} · Seed ${esc(state.seed)}</p>
     <h1 tabindex="-1">${clears===5?'Gauntlet Champion!':clears>=3?'Gauntlet Cleared':'Gauntlet Complete'}</h1>
     <p class="gauntlet-stars" aria-label="${stars} of 3 Mastery Stars">${starStr}</p>
-    <p><strong>${clears} of 5 drives cleared</strong> · ${state.results.reduce((a,r)=>a+r.combos,0)} combos fired</p>
+    <p><strong>${clears} of 5 drives cleared</strong> · ${comboCount(state.results.reduce((a,r)=>a+r.combos,0))} fired</p>
     ${earned?`<p>Helmet sticker earned · ${challengeSticker(awards.get('saturday_gauntlet'))}</p>`:''}
     <ol class="challenge-calls">${recap}</ol>
     <button type="button" class="btn go" id="gReplay">Replay Seed</button>
