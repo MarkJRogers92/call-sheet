@@ -58,12 +58,51 @@ async function checkCalls(browser,width){
  }catch(e){await capture(p,width+'-failed').catch(()=>{});console.log(errors.slice(0,4));throw e}
  finally{await p.close()}
 }
+async function checkComeback(browser){
+ const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+ const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(12000);
+ // Play the same seeded comeback twice, changing only the sideline tempo.
+ const play=async()=>{
+  for(let i=0;i<15;i++){
+   await p.waitForFunction(()=>!window.__slice.busy);
+   if(await p.locator('#modal.on .challenge-result').count())return;
+   const fourth=p.locator('#modal.on [data-o].go');
+   if(await fourth.count()){await fourth.click();continue}
+   await p.locator('[data-quick-call]:has([data-coach-pick])').click();
+   await p.click('#snapBtn');
+  }
+  assert.fail('the one-drive scenario did not end');
+ };
+ try{
+  await p.setContent(bundle({document:true}));await p.click('#playOneDrive');
+  await p.evaluate(()=>window.SliceFX.setMotion('instant'));
+  const seed=await p.evaluate(()=>window.__slice.b.seed);
+  await play();await capture(p,'comeback-first');
+  assert.match(await p.innerText('.challenge-result'),/Time expired/);
+  assert.equal(await p.locator('#challengeNext').count(),0);
+  assert((await p.locator('#challengeHurry').boundingBox()).y<600,'the rematch is in reach before film review');
+  await p.click('#challengeHurry');
+  assert.deepEqual(await p.evaluate(()=>[window.__slice.b.seed,window.__slice.b.clockIntent,window.__slice.b.game.clock]),[seed,'preserve',72]);
+  await p.click('#sidelineBtn');assert.equal(await p.inputValue('#clockIntent'),'preserve');await p.click('#sidelineCancel');
+  await play();await capture(p,'comeback-win');
+  assert.match(await p.innerText('.challenge-result'),/Helmet sticker earned/);
+  assert.equal(await p.locator('#challengeHurry').count(),0);
+  assert.deepEqual(await p.evaluate(()=>{const r=window.ChallengeAwards.progress('need_six');return [r.attempts,r.clears]}),[2,1]);
+  await p.click('#challengeNext');
+  assert.equal(await p.evaluate(()=>window.__slice.b.challenge),'goal_line_stand');
+  assert.equal(await p.evaluate(()=>window.__slice.b.clockIntent||'normal'),'normal');
+  assert.deepEqual(errors,[]);console.log('A hurry-up rematch keeps the same drive, earns one sticker and opens the next situation');
+ }catch(e){await capture(p,'comeback-failed').catch(()=>{});console.log(errors.slice(0,4));throw e}
+ finally{await p.close()}
+}
 async function checkEntry(browser){
  const p=await browser.newPage({viewport:{width:320,height:700},reducedMotion:'reduce'});
  const errors=[];
  p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(13000);
  const snapshot=()=>p.evaluate(()=>JSON.stringify(window.__slice.save()));
  const drive=async id=>{
+  assert.equal(await p.locator('#playOneDrive').count(),1);
+  assert(await p.locator('.qb-menu').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   await p.locator('#playOneDrive').press('Enter');
   await p.waitForSelector('#challengeExit');
   assert.equal(await p.evaluate(()=>window.__slice.b.challenge),id);
@@ -171,6 +210,7 @@ async function checkPack(browser,method){
 (async()=>{
  const browser=await chromium.launch({executablePath:chromiumPath(),args:['--no-sandbox']});
  try{
+  await checkComeback(browser);
   await checkEntry(browser);
   await checkHandoff(browser);
   for(const method of ['before','during'])await checkPack(browser,method);

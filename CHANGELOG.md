@@ -5,6 +5,7 @@
 - See a reason for each quick call and compare the coach’s pick with your own read. The optional first drive teaches the next action on the field. Full Sheet and manual tactics stay available.
 
 - Jump into a single possession from Quick Battle. The next challenge rotates as you earn helmet stickers. Start a season with a kickoff or scout your opponent first.
+- Run out of time in Need Six and you can retry in hurry-up. Clear a drive and jump straight to the next unearned sticker.
 - Switch between Key Moments and Every Snap during a game, see why the staff handed you the headset and review what happened while they coached.
 - Choose Head Coach, Play Caller or Total Control in This Week. Mix responsibilities, review the staff’s choices and keep any prep you’ve set yourself.
 - Follow a player’s progress from the weekly desk. Open a school record in the museum to revisit the game where it happened.

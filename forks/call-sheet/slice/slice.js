@@ -1290,7 +1290,7 @@ function renderSide(){
   if(req?.kind==='snap'&&!fullSheet){$('#side').replaceChildren();return}
   const pb=save.playbook;
   const ur=DYN?DYN.record:(save.world?.userRecord||pb.record),opponent=teamOf(b.user==='away'?'home':'away');
-  const goal=activeChallenge?`<section class="box"><h3>${esc(challengeLabel())}</h3><p class="challenge-objective">${esc(activeChallenge.objective)}</p>${challengeRunNote()}${b?.challengeLook&&activeChallenge.alternate?`<p class="mini">${esc(activeChallenge.alternate.name)}: ${esc(activeChallenge.alternate.change)}</p>`:''}</section>`:'';
+  const goal=activeChallenge?`<section class="box"><h3>${esc(challengeLabel())}</h3><p class="challenge-objective">${esc(activeChallenge.objective)}${b.clockIntent==='preserve'?' · Hurry-up':''}</p>${challengeRunNote()}${b?.challengeLook&&activeChallenge.alternate?`<p class="mini">${esc(activeChallenge.alternate.name)}: ${esc(activeChallenge.alternate.change)}</p>`:''}</section>`:'';
   const gameContext=(activeChallenge||gauntletRun||!save.world)?'':`<h3>${DYN?esc(DYN.label):`Season ${save.world.season}`}</h3><div class="statline">${DYN?.classicDrive?'RECORDED FINAL · '+esc(DYN.finalScore):`RECORD <b>${ur.w}-${ur.l}</b>`}${DYN?'':` · WEEK <b>${save.world.week%save.world.order.length+1}</b> of ${save.world.order.length}`}</div>`;
   $('#side').innerHTML=goal+(req?.kind==='snap'&&staffRecaps.length?`<div class="box">${staffRecapHTML()}</div>`:'')+(req?.kind==='snap'&&req.setupCue?`<div class="box">${setupCueHTML()}</div>`:'')+guidedDriveHTML()+adaptationHTML()+backfieldHTML()+personnelHTML()+coachingHTML()+readHTML()+lastSnapHTML()+hotHTML()+comboHTML()+`<div class="box">${gameContext}
    <div class="mini">vs ${esc(opponent.name)} · ${esc(opponent.coach.name)}</div>
@@ -1618,7 +1618,7 @@ function quickSheetHTML(view,detailsOpen){
     <div class="quick-heading"><span class="eyebrow">${b?.guidedDrive?.active?'Guided drive · ':view.ownDrive?'Your drive · ':''}${req.role==='off'?'Offense':'Defense'} · ${opt.command} command left</span>${sharedRead?'<small class="shared-read">Unconfirmed look</small>':''}${opener?`<small>Scripted: ${esc(opener.card.name)}</small>`:''}</div>
     ${req.role==='off'&&req.situation?.down===3&&req.situation.period<=4&&typeof twoDownButton==='function'?twoDownButton():''}
     ${b?.gauntlet?`<p class="challenge-objective">${esc(B.SATURDAY_GAUNTLET.stages[b.gauntlet.stage].name)} · ${b.gauntlet.goal==='stop'?'Keep them out of the end zone.':'Score a touchdown.'}</p>`:''}
-    ${b?.challenge?`<p class="challenge-objective">${esc(challengeLabel())}${b.challengeLook?' · '+esc(activeChallenge.alternate?.name||''):''} · ${esc(activeChallenge.objective)}</p>${challengeRunNote()}`:''}
+    ${b?.challenge?`<p class="challenge-objective">${esc(challengeLabel())}${b.challengeLook?' · '+esc(activeChallenge.alternate?.name||''):''} · ${esc(activeChallenge.objective)}${b.clockIntent==='preserve'?' · Hurry-up':''}</p>${challengeRunNote()}`:''}
     <div class="quick-read-strip">${view.moment||''}<p id="quickClue">${esc(view.clue)}</p>${chipsHTML}</div>
     ${view.lesson?'<div class="drive-lesson"><span>'+esc(view.lesson)+'</span><button class="tbtn" type="button" id="finishGuide">End guide</button></div>':''}
     ${opponentFilmHTML()}
@@ -3012,8 +3012,10 @@ function startChallengeRun(playbook=null){
   }
   $('#challengeMenu').onclick=challengeMenu;
 }
-function startChallenge(id,look=null,run=null){
+function startChallenge(id,look=null,run=null,{hurry=false}={}){
   const next=B.createChallenge(id,run?{runStage:run.stage,route:run.route.id,playbook:run.playbook.id,loans:run.loans}:look?{look}:{});
+  // A rematch only changes the same clock setting available from the sideline.
+  if(hurry)B.setSideline(next,{intent:'preserve'});
   challengeRun=run;
   activeChallenge=B.DRIVE_CHALLENGES.find(c=>c.id===id);
   b=next;req=b.pending;seen=b.log.length;staffFrom=b.log.length;staffRecaps=[];err='';lastLook={};sel={play:null,tac:[]};
@@ -3094,10 +3096,29 @@ function challengeFinish(result){
   const review=calls.length?`<details class="challenge-calls" open><summary>Your calls</summary><ol>${calls.join('')}</ol></details>`:'';
   const other=alt?(look?`<button class="btn" id="challengeOriginal">Original look</button>`:`<button class="btn" id="challengeAlt">${esc(alt.name)}</button><p class="mini">${esc(alt.change)} Same clock, down, distance and field position. Helmet stickers are earned on the original look.</p>`):'';
   const progress=record?`<p class="challenge-record"><strong>${receipt.improved?'New personal best':'This drive'} · ${challengeSnapCount(record.last.snaps)}</strong>${challengeProgressHTML(record)}</p>`:'';
-  m.innerHTML=`<section class="challenge-result"><p class="statline">${esc(c.name)}${look?' · '+esc(alt.name):''}</p><h1>${result.won?'Challenge cleared':'Drive over'}</h1><p class="challenge-score">${esc(teamOf(b.user).short)} ${score[b.user]} · ${esc(teamOf(opponent).short)} ${score[opponent]}</p><p><strong>${esc(result.reason)}</strong></p><p>${esc(result.recap)}</p>${progress}${result.won&&earned&&!look?`<p>${first?'Helmet sticker earned':'Helmet sticker collected'} · ${challengeSticker(earned)}</p>`:''}${coachedSnapReviewHTML()}${review}<button class="btn go" id="challengeRetry">Retry this situation</button>${other}<button class="btn" id="challengeMenu">All challenges</button></section>`;
+  const next=result.won&&!look&&nextUnearnedDrive();
+  const hurry=!result.won&&c.id==='need_six'&&b.game.status==='final'&&b.game.clock===0&&b.clockIntent!=='preserve';
+  const sticker=result.won&&earned&&!look?`<p class="drive-prize">${first?'Helmet sticker earned':'Helmet sticker collected'} · ${challengeSticker(earned)}</p>`:'';
+  const tip=hurry?'<p class="drive-tip">Spend less time between snaps. You can change the tempo under Clock.</p>':'';
+  m.innerHTML=`<section class="challenge-result drive-finish">
+    <p class="statline">${esc(c.name)}${look?' · '+esc(alt.name):''}</p>
+    <h1 tabindex="-1">${result.won?'Challenge cleared':'Drive over'}</h1>
+    <p class="challenge-score">${esc(teamOf(b.user).short)} ${score[b.user]} · ${esc(teamOf(opponent).short)} ${score[opponent]}</p>
+    <p><strong>${esc(result.reason)}</strong></p>${sticker}${tip}
+    <div class="drive-actions">
+      ${next?`<button class="btn go" id="challengeNext">Next · ${esc(next.name)}</button>`:''}
+      ${hurry?'<button class="btn go" id="challengeHurry">Retry with hurry-up</button>':''}
+      <button class="btn ${next||hurry?'':'go'}" id="challengeRetry">${hurry?'Retry at normal tempo':'Retry this situation'}</button>
+      <button class="btn" id="challengeMenu">All challenges</button>
+    </div>
+    ${progress}<p>${esc(result.recap)}</p>${coachedSnapReviewHTML()}${review}${other}
+  </section>`;
   m.classList.add('on');m.scrollTop=0;
+  m.querySelector('h1').focus({preventScroll:true});
   bindCoachedSnapReview(m);
   if(first)S.fanfare();
+  if(next)$('#challengeNext').onclick=()=>startChallenge(next.id);
+  if(hurry)$('#challengeHurry').onclick=()=>startChallenge(c.id,look,null,{hurry:true});
   $('#challengeRetry').onclick=()=>startChallenge(c.id,look);$('#challengeMenu').onclick=challengeMenu;
   if($('#challengeAlt'))$('#challengeAlt').onclick=()=>startChallenge(c.id,alt.id);
   if($('#challengeOriginal'))$('#challengeOriginal').onclick=()=>startChallenge(c.id);
@@ -3181,8 +3202,11 @@ function practiceField(){
     $('#practiceField').focus();
   });
 }
+function nextUnearnedDrive(){
+  return B.DRIVE_CHALLENGES.find(c=>!window.ChallengeAwards.get(c.id));
+}
 function featuredDrive(){
-  return B.DRIVE_CHALLENGES.find(c=>!window.ChallengeAwards.get(c.id))||B.DRIVE_CHALLENGES[0];
+  return nextUnearnedDrive()||B.DRIVE_CHALLENGES[0];
 }
 function playOneDrive(){
   if(busy||campaignSave||DYN)return;

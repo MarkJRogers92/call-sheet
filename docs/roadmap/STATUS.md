@@ -1,6 +1,6 @@
 # Call Sheet 1.1
 
-Last reconciled: 2026-12-14, through `224df92` (`v1.1.0`).
+Last reconciled: 2026-12-14, source `6dc32a3` (`v1.1.0`).
 
 Follow [One More Game](CALL-SHEET-1.1.md) for implementation and verification.
 
