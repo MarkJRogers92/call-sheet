@@ -3,8 +3,14 @@
 // Reports problems instead of throwing, and reads only what it is handed, so it can check
 // a freshly built schedule, a loaded save, or an archived season without side effects.
 const SCHEDULE_GAMES=12,SCHEDULE_CONF_GAMES=8,SCHEDULE_HOME_MIN=5,SCHEDULE_HOME_MAX=7;
+function scheduleRules(u=universe){
+ const settings=u?.leagueTemplate?.settings||{},games=Number.isInteger(settings.regularSeasonGames)?settings.regularSeasonGames:SCHEDULE_GAMES,
+  conf=Number.isInteger(settings.conferenceGames)?settings.conferenceGames:SCHEDULE_CONF_GAMES,
+  homeMin=Math.max(1,Math.floor(games/2)-1);
+ return {games,confGames:conf,nonConfGames:games-conf,homeMin,homeMax:games-homeMin};
+}
 function validateSchedule(u=universe){
- const problems=[],weeks=Array.isArray(u?.schedule)?u.schedule:[];
+ const problems=[],weeks=Array.isArray(u?.schedule)?u.schedule:[],rules=scheduleRules(u);
  if(!u?.teams?.length)return ['no teams to validate'];
  const byTeam=new Map(u.teams.map(t=>[t.name,[]]));
  weeks.forEach((games,wi)=>{
@@ -21,12 +27,12 @@ function validateSchedule(u=universe){
  const flat=weeks.flat(),shared=new Set(flat);
  for(const t of u.teams){
   const games=byTeam.get(t.name)||[];
-  if(games.length!==SCHEDULE_GAMES)problems.push(`${t.name} plays ${games.length} games, expected ${SCHEDULE_GAMES}`);
+  if(games.length!==rules.games)problems.push(`${t.name} plays ${games.length} games, expected ${rules.games}`);
   const conf=games.filter(g=>g.conf).length;
-  if(conf!==SCHEDULE_CONF_GAMES)problems.push(`${t.name} plays ${conf} conference games, expected ${SCHEDULE_CONF_GAMES}`);
+  if(conf!==rules.confGames)problems.push(`${t.name} plays ${conf} conference games, expected ${rules.confGames}`);
   const home=games.filter(g=>g.home===t.name).length;
-  if(games.length&&(home<SCHEDULE_HOME_MIN||home>SCHEDULE_HOME_MAX))
-   problems.push(`${t.name} has ${home} home games, outside ${SCHEDULE_HOME_MIN}-${SCHEDULE_HOME_MAX}`);
+  if(games.length&&(home<rules.homeMin||home>rules.homeMax))
+   problems.push(`${t.name} has ${home} home games, outside ${rules.homeMin}-${rules.homeMax}`);
   // A conference opponent must never appear twice in one regular season.
   const confOpponents=games.filter(g=>g.conf).map(g=>g.home===t.name?g.away:g.home);
   const dupes=confOpponents.filter((x,i)=>confOpponents.indexOf(x)!==i);
@@ -167,13 +173,14 @@ function assignHomeAway(pairings,rotation){
  return out;
 }
 function buildSchedule(){
+ const rules=scheduleRules();
  universe.teams.forEach(t=>t.schedule=[]);
- universe.schedule=Array.from({length:12},()=>[]);
+ universe.schedule=Array.from({length:rules.games},()=>[]);
  ensureProtectedRivals();
  const rotation=ensureScheduleRotation(),season=rotation.season,cn=allConfs(),pairings=[];
- // Weeks 1-4, nonconference. The conference pairing and the offset within it both advance
- // with the season, so a dynasty stops replaying the same four opponents forever.
- for(let w=0;w<4;w++)circlePair(cn,(w+season)%cn.length).forEach(([ca,cb])=>{
+ // The opening weeks are nonconference. The conference pairing and the offset within it both
+ // advance with the season, so a dynasty stops replaying the same opponents forever.
+ for(let w=0;w<rules.nonConfGames;w++)circlePair(cn,(w+season)%cn.length).forEach(([ca,cb])=>{
   const A=universe.teams.filter(t=>t.conference===ca),B=universe.teams.filter(t=>t.conference===cb);
   if(!A.length||!B.length)return;
   for(let i=0;i<Math.min(A.length,B.length);i++){
@@ -181,16 +188,16 @@ function buildSchedule(){
    pairings.push({week:w+1,a:A[i],b:B[j],conf:false});
   }
  });
- // Weeks 5-12, conference. Round 0 is the rivalry round and always plays, in the final week;
- // the other seven rotate through rounds 1-10 so every opponent comes round within a cycle.
+ // Conference weeks follow. Round 0 is the rivalry round and always plays, in the final week;
+ // the rest rotate through the remaining rounds so every opponent comes round within a cycle.
  for(const c of allConfs()){
   const arr=universe.teams.filter(t=>t.conference===c);
   if(arr.length<2||arr.length%2)continue;
   const order=conferenceRotationOrder(arr),rounds=arr.length-1,spare=rounds-1;
   const chosen=[];
-  for(let k=0;k<Math.min(7,spare);k++)chosen.push(1+((season*7+k)%spare));
-  chosen.forEach((r,idx)=>circlePair(order,r).forEach(([a,b])=>pairings.push({week:5+idx,a,b,conf:true})));
-  circlePair(order,0).forEach(([a,b])=>pairings.push({week:5+chosen.length,a,b,conf:true}));
+  for(let k=0;k<Math.min(rules.confGames-1,spare);k++)chosen.push(1+((season*7+k)%spare));
+  chosen.forEach((r,idx)=>circlePair(order,r).forEach(([a,b])=>pairings.push({week:rules.nonConfGames+1+idx,a,b,conf:true})));
+  circlePair(order,0).forEach(([a,b])=>pairings.push({week:rules.nonConfGames+1+chosen.length,a,b,conf:true}));
  }
  for(const g of assignHomeAway(pairings,rotation))universe.schedule[g.week-1].push(g);
  universe.schedule.flat().forEach(g=>{T(g.home)?.schedule.push(g);T(g.away)?.schedule.push(g)});

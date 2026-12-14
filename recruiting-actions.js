@@ -362,6 +362,7 @@ function makeRecruitingActionSystem(env){
   }else if(r.committed)return{ok:false,reason:`${r.name} has already committed${r.committed===t.name?' to you':' elsewhere'}.`};
   const f=funnelState(r);
   if(kind!=='keep'&&f&&f.cut)return{ok:false,reason:`${r.name} cut ${t.name} from his Top ${f.cut.at==='top5'?TOP_WIDE:TOP_NARROW} in week ${f.cut.week}.`};
+  const block=env.challengeBlock?.(t,r);if(block)return{ok:false,reason:block};
   if(env.recruitBlocked&&env.recruitBlocked(t,r))return{ok:false,reason:`${r.name} will not consider ${t.name} again.`};
   const rec=record(r,t,false),left=hoursLeft(t);
   let cost=COSTS[kind],visitDate=null;
@@ -484,7 +485,7 @@ function makeRecruitingActionSystem(env){
  // The same question asked now: what happens to him if the week were played as it stands?
  function previewEffort(r,t){return effortFromSince(weeksSinceWorked(r,t,universe().week))}
  // An offer is necessary, and so is clearing his dealbreaker if he has one, told or not.
- function mayCommit(r,t){return!!t&&hasOffer(r,t)&&!dealbreakerUnmet(r,t)&&!funnelState(r)?.cut}
+ function mayCommit(r,t){return!!t&&!env.challengeBlock?.(t,r)&&hasOffer(r,t)&&!dealbreakerUnmet(r,t)&&!funnelState(r)?.cut}
  // How hard a recent check-in holds a commitment against a flip: full the weeks right after, half after that.
  function keepBoost(r,t){
   const k=record(r,t,false).keptWeek;if(k==null)return 0;
@@ -887,6 +888,7 @@ if(typeof module==='object'&&module.exports){
   unitStrength:(t,pos)=>unitCached(t,pos),
   schemeFit:(t,r)=>recruitSchemeFit(t,r),
   distance:(t,r)=>recruitDistance(t,r),
+  challengeBlock:(t,r)=>dynastyRecruitAllowed(t,r)?null:UNDERDOG_RULE,
   recruitBlocked:(t,r)=>recruitBlocked(t,r),
   growRecruiterRelationship:(r,t,gain)=>growRecruiterRelationship(r,t,gain),
   ensureTargeted:(r,t)=>{if(!r.targeted)r.targeted=true;firstRecruitEvaluation(r,t)},

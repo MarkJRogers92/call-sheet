@@ -211,7 +211,7 @@ function wonNationalTitle(t,year=universe.year){
  if(winner)return winner===t.name;
  return !!t.champ&&!conferenceChampionIdsFor().includes(t.id);
 }
-function regularSeasonExpectation(t){return clamp(Math.round(((t?.prestige??60)-30)/8),4,10)}
+function regularSeasonExpectation(t,year=universe?.year){return Math.min(challengeWinTarget(t,year)??10,clamp(Math.round(((t?.prestige??60)-30)/8),4,10))}
 function seasonExpectation(t){const takeover=takeoverSeason(t);return takeover?takeover.inherited.w+takeover.targetWins:regularSeasonExpectation(t)}
 function ensureAdminState(t){
  if(!t)return null;
@@ -237,8 +237,9 @@ function ensureSeasonGoals(t){
  const add=(id,weight,type,label,target=null)=>goals.push({id,weight,tier:weight==='Critical'?'Primary':weight==='Important'?'Secondary':'Stretch',type,label,target,year:universe.year});
  add('wins','Critical','wins',`Win at least ${exp} games`,exp);
  if(rival)add('rivalry','Important','rivalry',`Beat ${rival.name}`,rival.id);
- const recruitType=seasonGoalChoice(t,['bluechips','classSize'],3);
- if(recruitType==='bluechips')add('recruiting','Important','bluechips',`Sign ${blueTarget} blue-chip recruits`,blueTarget);
+ const recruitType=seasonGoalChoice(t,['bluechips','classSize'],3),classGoal=challengeClassGoal(t);
+ if(classGoal!=null)add('recruiting','Important','classSize',`Sign at least ${classGoal} recruits`,classGoal);
+ else if(recruitType==='bluechips')add('recruiting','Important','bluechips',`Sign ${blueTarget} blue-chip recruits`,blueTarget);
  else {const target=t.prestige>=82?18:t.prestige>=60?15:12;add('recruiting','Important','classSize',`Sign at least ${target} recruits`,target)}
  const p=t.prestige||0;
  if(p>=90){const type=seasonGoalChoice(t,['nationalTitle','conferenceTitle'],7);if(type==='nationalTitle')add('stretch','Bonus','nationalTitle','Win the national championship');else add('stretch','Bonus','conferenceTitle','Win the conference championship')}
@@ -298,7 +299,7 @@ function adminSeasonReview(t){
  t.adminConfidence=clamp(before+delta,0,100);
  const review={year:universe.year,...record,...(takeover?{takeover:true}:{}),champ:wonNationalTitle(t),confChamp:conferenceChampionIdsFor().includes(t.id),expected:exp,delta,contractAdjustment,before,after:t.adminConfidence,
   goalAdjustment:goalReview.adjustment,goals:goalReview.results,label:adminConfidenceLabel(t.adminConfidence)};
- const nextTarget=regularSeasonExpectation(t);
+ const nextTarget=regularSeasonExpectation(t,universe.year+1);
  t.mandate=t.adminConfidence<40?{year:universe.year+1,wins:nextTarget,
   text:`The administration expects ${nextTarget} wins in ${universe.year+1}.`}:null;
  return review;
@@ -387,6 +388,7 @@ function nilDealActive(x,t){const d=x?.nilDeal;if(!d||d.year!==universe.year)ret
 function nilRetentionRelief(p){const d=nilDealActive(p);return d?Math.min(30,d.amount*6):0}
 function signNilDeal(t,x,isRecruit){
  if(!t||!x)return {ok:false,reason:'No target.'};
+ if(isRecruit&&!dynastyRecruitAllowed(t,x))return {ok:false,reason:UNDERDOG_RULE};
  ensureNilState(t);
  if(nilDealActive(x,t))return {ok:false,reason:'A deal is already in place this year.'};
  if(isRecruit&&x.nilOffers?.[t.id]?.year===universe.year&&x.nilOffers[t.id].status==='reserved')return{ok:false,reason:'A NIL offer is already reserved for this recruit.'};
@@ -506,13 +508,15 @@ function hiringMarket({above=0,limit=3}={}){
 }
 function openCareerInvitations(t,review){
  universe.careerInvitations=null;
- if(universe.phase!=='complete'||universe.tenure?.closed||review.after<55)return;
- if(!review.champ&&!review.confChamp&&(review.w<8||review.w-review.expected<3))return;
- const offers=hiringMarket({above:t.prestige,limit:2});
+ if(universe.phase!=='complete'||universe.tenure?.closed)return;
+ const champions=mercenaryInvitations(t);
+ if(!champions&&(review.after<55||!review.champ&&!review.confChamp&&(review.w<8||review.w-review.expected<3)))return;
+ const offers=champions??hiringMarket({above:t.prestige,limit:2});
  if(offers.length)universe.careerInvitations={year:universe.year,schoolId:t.id,offers};
 }
 function closeTenure(reason,seekPost=true){
  const tn=universe.tenure;if(!tn||tn.closed)return null;
+ challengeLeaveSchool();
  const rec=tenureRecord(),school=T(tn.school);
  universe.careerHistory??=[];
  universe.careerHistory.push({school:tn.school,schoolId:school?.id,prestige:school?.prestige??null,

@@ -125,3 +125,40 @@ test('a coach cannot cash in an unexpired guarantee for a free departure',async(
  assert.equal(e.postTerms(target,false).buyout,4);
  assert.equal(e.signCoachContract(t,'open').ok,false);
 });
+
+test('a created head coach travels with the career and keeps one linked staff record across posts',async()=>{
+ const x=await setup(5212,true),{e,u,t}=x,coach=t.staff.HC;
+ coach.userControlled=true;coach.name='Robin Chase';
+ u.coachProfile={name:coach.name,coachId:coach.id,programId:t.id,programName:t.name,startedYear:u.year};
+ review(x);
+ const team=e.T(u.careerInvitations.offers[0].name),displaced=team.staff.HC;
+ assert.equal(e.acceptPost(team.id).ok,true);e.setUserTeam(team.name);
+ assert.equal(team.staff.HC.id,coach.id);
+ assert.equal(team.staff.HC.name,'Robin Chase');assert.notEqual(t.staff.HC.id,coach.id);
+ assert.equal(team.staff.HC.seasons.at(-1).schoolId,t.id);
+ assert.equal(team.staff.HC.careerHistory.at(-1).startSeason,u.year+1);
+ assert.equal(team.staff.HC.careerHistory.at(-1).schoolId,team.id);
+ assert.equal(u.coachArchive.filter(c=>c.id===coach.id).length,0);
+ assert.equal(u.coachArchive.filter(c=>c.id===displaced.id).length,1);
+ assert.equal(u.coachProfile.programId,team.id);
+ assert.equal(u.teams.filter(s=>s.staff.HC.userControlled).length,1);
+ assert.equal(u.teams.filter(s=>s.staff.HC.id===coach.id).length,1);
+ e.universe=JSON.parse(JSON.stringify(e.packUniverse(u)));e.normalizeUniverse();
+ assert.equal(e.T(team.name).staff.HC.id,coach.id);
+});
+test('a dismissed interim returns as the same coach, without duplicating the archived stint',async()=>{
+ const {e,u,t}=await setup(5213),coach=t.staff.HC;
+ coach.userControlled=true;coach.interim=true;coach.contractYears=1;
+ u.coachProfile={name:coach.name,coachId:coach.id,programId:t.id,programName:t.name,startedYear:u.year};
+ u.setup={programId:t.id,takeover:{year:u.year,completedWeeks:7,targetWins:3,inherited:{w:2,l:5},coachId:coach.id,appointment:'interim'}};
+ u.phase='complete';u.offseason=e.makeOffseasonState(u.year,'review');t.w=2;t.l=10;
+ e.reviewControlledProgram(t);e.carousel();
+ assert.ok(u.coachArchive.some(c=>c.id===coach.id));
+ const offer=u.jobOffers[0],team=e.T(offer.name);
+ assert.equal(e.acceptPost(team.id).ok,true);
+ assert.equal(team.staff.HC.id,coach.id);
+ assert.equal(team.staff.HC.interim,false);
+ assert.equal(team.staff.HC.contractYears,3);
+ assert.equal(u.coachArchive.some(c=>c.id===coach.id),false);
+ assert.equal(team.staff.HC.seasons.filter(s=>s.year===u.year).length,1);
+});

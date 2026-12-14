@@ -7,6 +7,29 @@ function activeCareerInvitations(t=selected()){
  if(!t||board.year!==universe.year||board.schoolId!==t.id||universe.tenure?.school!==t.name)return [];
  return universe.offseason?.phase==='departures'?board.offers:[];
 }
+function moveCareerCoach(to,startYear){
+ const profile=universe.coachProfile,from=profile&&teamById(profile.programId);
+ if(!from||from===to||!profile.coachId)return;
+ const previous=from.staff.HC,reason='Accepted a head coaching post',salary=to.staff.HC.salary;
+ let coach;
+ if(previous?.id===profile.coachId&&previous.userControlled){
+  coach=moveCoach(previous,from,to,'HC',reason);
+ }else{
+  // An interim appointment may already have ended during the carousel.
+  const index=(universe.coachArchive||[]).findIndex(c=>c.id===profile.coachId&&c.userControlled);
+  if(index<0)return;
+  const displaced=to.staff.HC;
+  applyCoachRelationshipChange(displaced,to,null,'Head coach replaced');
+  archiveCoach(displaced,to,'Head coach replaced','DEPARTED',startYear-1);
+  addCoachEvent('COACH_DEPARTED',displaced,to,null,{role:displaced.role,reason:'Replaced'});
+  [coach]=universe.coachArchive.splice(index,1);
+  to.staff.HC=coach;openCoachStint(coach,to,'HC',startYear,reason);
+  addCoachEvent('COACH_HIRED',coach,from,to,{role:coach.role,reason});
+ }
+ if(!coach)return;
+ coach.interim=false;coach.salary=salary;coach.contractYears=3;
+ profile.programId=to.id;profile.programName=to.name;
+}
 function acceptPost(schoolId){
  const t=universe.teams.find(x=>x.id===schoolId);
  if(!t)return {ok:false,reason:'That job is not on the board.'};
@@ -18,9 +41,11 @@ function acceptPost(schoolId){
   if(moved&&!moved.ok)return moved;
  }
  if(!mandatory)closeTenure('Accepted a new post',false);
+ else challengeLeaveSchool();
  universe.jobOffers=[];
  universe.careerInvitations=null;
  const startYear=universe.year+Number(universe.phase==='complete');
+ moveCareerCoach(t,startYear);
  universe.tenure={startYear,contract:{kind:'standard',until:startYear+2},school:t.name,seasons:[],ended:null,closed:false};
  ensureAdminState(t);ensureNilState(t);
  t.adminConfidence=terms.confidence;
@@ -191,7 +216,7 @@ function buildSigningDay(){
   .sort((a,b)=>(b.pressure||0)-(a.pressure||0)||b.stars-a.stars)
   .slice(0,12);
  for(const r of wavering){
-  const from=r.committed,to=r.challenger,odds=signingDayOdds(r),flips=gameplayRandom()<odds&&canTakeCommit(to);
+  const from=r.committed,to=r.challenger,odds=signingDayOdds(r),flips=gameplayRandom()<odds&&canTakeCommit(to)&&dynastyRecruitAllowed(T(to),r);
   const entry={recruitId:r.id,name:r.name,pos:r.pos,stars:r.stars,from,challenger:to,
    pressure:r.pressure||0,odds:Math.round(odds*100),flipped:false};
   if(flips&&decommitRecruit(r,'SIGNING_DAY_FLIP')){

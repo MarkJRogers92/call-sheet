@@ -84,7 +84,7 @@ function makePortalDeskSystem(env){
   if(!t||cycle().status!=='open')return null;
   const entries=env.entries(),incoming=entries.filter(e=>e.decision?.schoolId===t.id&&!e.placed);
   if(t.roster.length+incoming.length>=105)return null;
-  const available=entries.filter(e=>!e.decision&&e.fromSchoolId!==t.id&&!e.placed);
+  const available=entries.filter(e=>!e.decision&&e.fromSchoolId!==t.id&&!e.placed&&!env.challengeBlock?.(t,e.p));
   const vacancies=Object.keys(env.posCounts).map(pos=>{
    const r=room(t,pos),signed=incoming.filter(e=>e.p.pos===pos).length;
    return{pos,...r,signed,short:r.want-r.depth-signed};
@@ -142,6 +142,7 @@ function makePortalDeskSystem(env){
   if(!COSTS[action])return{ok:false,reason:'Unknown action.'};
   if(c.status!=='open')return{ok:false,reason:'Open the portal first.'};
   if(entry.decision)return{ok:false,reason:`${entry.p.name} has already decided.`};
+  const block=env.challengeBlock?.(t,entry.p);if(block)return{ok:false,reason:block};
   if(!(entry.finalists||[]).includes(t.id)&&!env.fit(entry,t))return{ok:false,reason:`${entry.p.name} is not considering your program (no roster room or no fit).`};
   const d=entry.desk||{};
   if(action==='call'&&d.call===c.round)return{ok:false,reason:'Already called him this round.'};
@@ -254,7 +255,7 @@ if(typeof module==='object'&&module.exports){
  const portalDesk=makePortalDeskSystem({
   getUniverse:()=>universe,clamp,posCounts:POS_COUNTS,rounds:PORTAL_ROUNDS,
   cycle:()=>ensurePortalCycle(),entries:()=>portalCandidates(),
-  fit:(entry,t)=>portalFit(entry,t),setInterest:(entry,id,v)=>portalSetInterest(entry,id,v),
+  challengeBlock:challengePortalBlock,fit:(entry,t)=>portalFit(entry,t),setInterest:(entry,id,v)=>portalSetInterest(entry,id,v),
   target:(id,attention)=>targetPortalCandidate(id,attention),targetFor:id=>portalTargetFor(id),eligibilityUsed:p=>eligibilityBase(p),commitChance:round=>portalCommitChance(round)
  });
  globalThis.DynastyPortalDesk=portalDesk;

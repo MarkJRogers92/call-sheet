@@ -52,7 +52,7 @@
   if(typeof bindScoutingActionButtons==='function')bindScoutingActionButtons();
   card.querySelectorAll('[data-rising-watch]').forEach(b=>b.onclick=()=>{
    const out=toggleRisingWatch(b.dataset.risingWatch);
-   notice=out.ok?'':out.reason==='limit'?`Your watchlist is full (${WATCHLIST_LIMIT}). Unwatch someone to add another.`:'That prospect is no longer in the class.';
+   notice=out.ok?'':out.reason==='underdog'?UNDERDOG_RULE:out.reason==='limit'?`Your watchlist is full (${WATCHLIST_LIMIT}). Unwatch someone to add another.`:'That prospect is no longer in the class.';
    render();
   });
  }

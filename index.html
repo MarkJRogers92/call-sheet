@@ -2997,6 +2997,129 @@ td .small.muted,.lineitem .small.muted,.battle-card .small.muted,#classSummary .
 .setup-briefing-hero>div:first-child .setup-program-medallion,.setup-contract-top .setup-program-medallion{margin-bottom:0;grid-row:1/4}
 @media(max-width:900px){.setup-program-dossier .setup-program-medallion{float:left;margin:0 14px 10px 0}}
 @media(max-width:430px){.setup-briefing-hero>div:first-child .setup-program-medallion{width:58px;height:58px}.setup-briefing-hero>div:first-child .setup-program-medallion .bi-helmet{width:48px;height:48px}}
+/* Long validation messages need the whole screen width on a phone. */
+@media(max-width:600px){
+ .setup-content{padding-bottom:calc(166px + env(safe-area-inset-bottom))}
+ .setup-footer{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:9px 14px calc(10px + env(safe-area-inset-bottom))}
+ .setup-status{max-width:none;font-size:12px;line-height:1.35;letter-spacing:0;color:#acbed2;max-height:4.1em;overflow:auto;overflow-wrap:anywhere}
+ .setup-actions{display:grid;grid-template-columns:1fr 2fr}.setup-actions button{width:100%;min-width:0}
+ .setup-actions button:last-child{grid-column:2}
+}
+
+/* League Workshop is scoped to the optional setup extension. */
+.league-creator{--league-border:#2b3d51;--league-muted:#8194aa;--league-gold:#e8c45b;margin-top:24px;border:1px solid color-mix(in srgb,var(--program-secondary) 34%,#26384b);border-radius:12px;background:linear-gradient(145deg,color-mix(in srgb,var(--program-primary) 18%,#0c151e),#091119 58%);box-shadow:0 18px 50px rgba(0,0,0,.22);overflow:hidden}
+.league-creator--discover{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px;padding:22px 24px}
+.league-creator--discover h2,.league-creator-head h2{margin:5px 0 7px;font-family:var(--bi-display,"Barlow Condensed","Arial Narrow",Inter,system-ui,sans-serif);font-size:27px;letter-spacing:.015em}
+.league-creator--discover p,.league-creator-head p{margin:0;color:var(--league-muted);font-size:11px;line-height:1.55}
+.league-creator--discover span,.league-creator-head span,.league-control-grid label>span,.league-school-row label>span,.league-conference-name>span{display:block;color:var(--league-gold);font-size:8px;font-weight:900;letter-spacing:.13em;text-transform:uppercase}
+.league-creator button{min-height:38px;border:1px solid color-mix(in srgb,var(--program-secondary) 55%,#34495f);border-radius:7px;padding:0 14px;background:color-mix(in srgb,var(--program-primary) 72%,#16283b);color:#f3f7fb;font-weight:800;cursor:pointer}
+.league-creator button:hover{border-color:var(--program-secondary)}
+.league-creator button.league-quiet{border-color:#35485d;background:transparent;color:#b9c7d5}
+.league-creator-head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:20px 22px;border-bottom:1px solid var(--league-border);background:rgba(9,16,24,.68)}
+.league-control-grid{display:grid;grid-template-columns:1.3fr 1fr .9fr .9fr;gap:10px;padding:16px 22px}
+.league-control-grid label,.league-school-row label,.league-conference-name{display:grid;gap:5px;min-width:0}
+.league-control-grid input,.league-control-grid select,.league-school-row input,.league-school-row select,.league-conference-name input,.league-template-io textarea{width:100%;min-height:37px;border:1px solid #34485e;border-radius:6px;padding:0 9px;background:#08111a;color:#e9f0f7;font:inherit;font-size:11px}
+.league-control-grid input[readonly]{opacity:.65}
+.league-toolbar{display:flex;align-items:center;gap:8px;padding:12px 22px;border-top:1px solid #203143;border-bottom:1px solid #203143;background:#0a131c}
+.league-toolbar span{margin-left:auto;color:#71859b;font-size:9px;font-weight:750;letter-spacing:.03em}
+.league-errors{margin:14px 22px 0;padding:12px 14px;border-left:3px solid #e38b75;background:#241615;color:#eab3a8;font-size:10px;line-height:1.5}
+.league-errors strong{display:block;margin-bottom:5px;color:#ffd5cc}.league-errors ul{margin:0;padding-left:18px}
+.league-template-io{margin:14px 22px;border:1px solid #26384b;border-radius:8px;background:#09121b}
+.league-template-io summary{padding:11px 13px;color:#c7d4e1;font-size:10px;font-weight:800;cursor:pointer}
+.league-template-io p{margin:0;padding:0 13px 10px;color:#72869b;font-size:9.5px;line-height:1.5}
+.league-template-io textarea{min-height:180px;margin-bottom:13px;padding:10px;font:10px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical}
+.league-template-io textarea{width:calc(100% - 26px);margin-inline:13px}
+.league-conferences{padding:4px 22px 22px}
+.league-conference{margin-top:10px;border:1px solid #26394d;border-radius:8px;background:#0a121b;overflow:hidden}
+.league-conference>summary{display:flex;justify-content:space-between;gap:18px;padding:12px 14px;background:#101b26;color:#eaf1f8;font-size:12px;font-weight:850;cursor:pointer}
+.league-conference>summary small{color:#72869b;font-size:9px}
+.league-conference-body{padding:12px}
+.league-conference-name{grid-template-columns:130px minmax(180px,340px);align-items:center;margin-bottom:10px}
+.league-school-list{display:grid;gap:6px;max-height:430px;overflow:auto}
+.league-school-row{display:grid;grid-template-columns:minmax(180px,1.5fr) 48px 48px minmax(140px,1fr) minmax(170px,1fr);gap:7px;align-items:end;padding:8px;border-top:1px solid #1d2c3b;background:#0b151f}
+.league-school-row label:first-child input{font-weight:750}
+.league-school-row input[type=color]{padding:3px;cursor:pointer}
+.league-school-row select{font-size:10px}
+.league-creator :focus-visible{outline:2px solid var(--program-secondary);outline-offset:2px}
+@media(max-width:900px){
+ .league-control-grid{grid-template-columns:1fr 1fr}
+ .league-school-row{grid-template-columns:minmax(170px,1fr) 48px 48px}
+ .league-school-row label:nth-child(4),.league-school-row label:nth-child(5){grid-column:span 1}
+ .league-school-list{max-height:none}
+}
+@media(max-width:650px){
+ .league-creator--discover,.league-creator-head{grid-template-columns:1fr;display:grid}
+ .league-control-grid{grid-template-columns:1fr}
+ .league-toolbar{display:grid;grid-template-columns:1fr 1fr}
+ .league-toolbar span{grid-column:1/-1;margin-left:0}
+ .league-school-row{grid-template-columns:1fr 48px 48px}
+ .league-school-row label:nth-child(4),.league-school-row label:nth-child(5){grid-column:1/-1}
+ .league-conference-name{grid-template-columns:1fr}
+ .league-conferences,.league-control-grid,.league-toolbar,.league-creator-head{padding-inline:14px}
+ .league-template-io,.league-errors{margin-inline:14px}
+}
+@media(prefers-reduced-motion:reduce){.league-creator *{scroll-behavior:auto!important}}
+/* A compact conference index opens only the schools the coach wants to edit. */
+.league-creator{--league-muted:#a5b6c9;min-width:0;scroll-margin-block:100px}
+.league-creator [hidden]{display:none!important}
+.league-creator :is(input,select,button,summary){scroll-margin-block:120px}
+.league-creator :is(input,select,button){min-width:0;max-width:100%;min-height:42px;font-size:14px}
+.league-creator button{white-space:normal;line-height:1.3}
+.league-creator p,.league-errors,.league-template-io p{font-size:14px;color:#bdcad8;line-height:1.5}
+.league-creator .league-errors{color:#ffd0bc}
+.league-creator .league-template-io summary{font-size:14px}
+.league-template-io button{margin:0 12px 14px}
+.league-toolbar{flex-wrap:wrap}
+.league-toolbar span,.league-conference>summary small{color:#afc2d6;font-size:12px}
+.league-find{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:16px 22px 0}
+.league-find label{display:grid;gap:6px;flex:1 1 380px;max-width:480px;min-width:0;color:#e8eef8;font-size:13px;font-weight:700}
+.league-find input{padding:10px 12px;width:100%;background:#0b1521;border:1px solid #4b6277;border-radius:7px;color:#f6f8fc}
+.league-find [role=status]{flex:0 1 auto;font-size:13px;line-height:1.35;color:#bccee0;padding:8px 0}
+.league-conference>summary{font-size:15px;align-items:center;gap:8px}
+.league-conference>summary small{margin-left:auto}
+.league-conference>summary:after{content:'+';color:#ebcb80;font-size:18px;line-height:1}
+.league-conference[open]>summary:after{content:'−'}
+.league-school-row{border-left:4px solid var(--league-stripe);background:#0d1926;min-width:0;border-radius:5px;padding:10px}
+.league-school-row label>span,.league-conference-name>span,.league-control-grid label>span{font-size:11px;letter-spacing:.02em;color:#b6c7d8}
+.league-school-row input[type=color]{width:100%}
+.setup-long-careers .setup-section-title p{font-size:14px;line-height:1.45;margin:4px 0 12px;color:#afc0d3}
+.setup-scenarios .setup-choice{min-width:0;height:auto;line-height:1.44}
+.setup-scenarios .setup-choice small{font-size:13px;line-height:1.5}
+.setup-scenarios+.setup-scenarios{margin-top:24px}
+@media(max-width:940px){
+ .league-control-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .league-creator :is(input,select,textarea){font-size:16px}
+ .league-creator :is(input,select,button){min-height:44px}
+ .league-school-row{grid-template-columns:minmax(0,1fr) 58px 58px}
+ .league-school-row label:nth-child(4),.league-school-row label:nth-child(5){grid-column:1/-1}
+}
+@media(max-width:650px){
+ .league-find{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;margin-inline:14px}
+ .league-control-grid{grid-template-columns:minmax(0,1fr)}
+ .league-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .league-toolbar button:first-child{grid-column:1/-1}
+ .league-school-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .league-school-row label:first-child{grid-column:1/-1}
+ .league-creator-head,.league-creator--discover{gap:14px}
+ .league-conference>summary{flex-wrap:wrap;overflow-wrap:anywhere}
+ .league-conference>summary small{white-space:nowrap}
+ .league-conference-body{padding:8px}
+}
+
+.career-challenge {
+  margin: .75rem 0;
+  padding: .8rem 1rem;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-inline-start: 4px solid #ca942a;
+  border-radius: .55rem;
+  background: color-mix(in srgb, #ca942a 8%, transparent);
+  overflow-wrap: anywhere;
+}
+.career-challenge > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem 1rem; }
+.career-challenge > div > span { font-size: .86rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.career-challenge > p { margin: .4rem 0 0; font-size: .9rem; line-height: 1.45; }
+.career-challenge[data-status="completed"] { border-inline-start-color: #319a68; }
+.career-challenge[data-status="failed"] { border-inline-start-color: #ce5a43; }
 
 /* v0.11.1 — restrained motion and interaction polish. Presentation only. */
 
@@ -5342,6 +5465,7 @@ article.cs-face .cs-face-type{letter-spacing:.05em;text-transform:uppercase;font
           <p class="small muted">Staff handles routine decisions in the weeks you skip.</p>
         </details>
         <div id="seasonAdvanceReceipt" class="season-advance-receipt" role="status" tabindex="-1" hidden></div>
+        <div id="careerChallenge"></div>
         <div id="weeklyDecisions"></div>
         <section id="weeklyWorldBriefing" class="lw-world" aria-label="Around your program"></section>
         <div id="saturdayDeskLink" class="air-preview"></div>
@@ -17781,7 +17905,7 @@ function addDynastyEvent(type,p,t,q,metadata={}){
  universe.events.push(e);return e;
 }
 function setRecruitPromise(r,label,t=selected()){
- if(r.committed)return;
+ if(r.committed||!dynastyRecruitAllowed(t,r))return;
  r.promise=label;
  r.promiseOffer=label==='None'?null:{type:PROMISE_TYPES[label],schoolId:t.id,coachId:t.staff.RC.id,coachName:t.staff.RC.name,seasonMade:universe.year,madeWeek:universe.week,targetPosition:r.pos,expectedGames:8,expectedFocus:'Technique'};
 }
@@ -18246,7 +18370,7 @@ function recoverWeek(){if(universe.recoveredWeek===universe.week)return;for(cons
 const STATE_TALENT={TX:1.55,FL:1.50,GA:1.38,CA:1.35,OH:1.22,PA:1.17,NC:1.20,LA:1.24,AL:1.20,TN:1.14,MI:1.10,IL:1.12,NJ:1.08,VA:1.12,MD:1.10,SC:1.12,MS:1.13,AZ:1.05,MO:1.03,WA:1.03,IN:1.02,WI:1.00,NY:1.00};
 const HS_WORDS=['Central','North','South','West','East','Memorial','Union','Catholic','Academy','Tech','Prep','Roosevelt','Lincoln','Jefferson','Washington'];
 function haversineMiles(aLat,aLon,bLat,bLon){const R=3958.8,dLat=(bLat-aLat)*Math.PI/180,dLon=(bLon-aLon)*Math.PI/180,x=Math.sin(dLat/2)**2+Math.cos(aLat*Math.PI/180)*Math.cos(bLat*Math.PI/180)*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
-function generateHighSchools(){let seen=new Map(),out=[],id=1;for(const s of schools){let k=`${s.city}|${s.state}`;if(!seen.has(k))seen.set(k,{city:s.city,state:s.state,lat:s.lat,lon:s.lon,region:s.conference})}for(const m of seen.values()){let n=(STATE_TALENT[m.state]||.90)>=1.2?5:3;for(let i=0;i<n;i++){let word=HS_WORDS[(i+Math.abs(Math.round(m.lat*10)))%HS_WORDS.length],name=i===0?`${m.city} Central High`:`${m.city} ${word} ${i%3===0?'Prep':'High'}`;out.push({id:`HS${id++}`,name,city:m.city,state:m.state,lat:m.lat+gauss()*.045,lon:m.lon+gauss()*.055,region:m.region,talent:(STATE_TALENT[m.state]||.90)*rng(.82,1.18),d1Signees:0})}}return out}
+function generateHighSchools(catalog=schools){let seen=new Map(),out=[],id=1;for(const s of catalog){let k=`${s.city}|${s.state}`;if(!seen.has(k))seen.set(k,{city:s.city,state:s.state,lat:s.lat,lon:s.lon,region:s.conference})}for(const m of seen.values()){let n=(STATE_TALENT[m.state]||.90)>=1.2?5:3;for(let i=0;i<n;i++){let word=HS_WORDS[(i+Math.abs(Math.round(m.lat*10)))%HS_WORDS.length],name=i===0?`${m.city} Central High`:`${m.city} ${word} ${i%3===0?'Prep':'High'}`;out.push({id:`HS${id++}`,name,city:m.city,state:m.state,lat:m.lat+gauss()*.045,lon:m.lon+gauss()*.055,region:m.region,talent:(STATE_TALENT[m.state]||.90)*rng(.82,1.18),d1Signees:0})}}return out}
 function weightedHighSchool(pool){let total=pool.reduce((a,h)=>a+h.talent,0),r=gameplayRandom()*total;for(const h of pool){r-=h.talent;if(r<=0)return h}return pool.at(-1)}
 function assignRecruitRanks(pool){pool.sort((a,b)=>(b.scoutUp+b.scout*.55+b.trueNow*.25)-(a.scoutUp+a.scout*.55+a.trueNow*.25));let pos={},state={};pool.forEach((r,i)=>{r.nationalRank=i+1;pos[r.pos]=(pos[r.pos]||0)+1;r.positionRank=pos[r.pos];state[r.homeState]=(state[r.homeState]||0)+1;r.stateRank=state[r.homeState]});return pool}
 // Per-recruit distance cache: a whole pool (2,800 recruits x 120 schools) fits, and it is
@@ -18412,6 +18536,7 @@ function generateRisingClass(hsPool=universe?.highSchools){return generateRecrui
 function toggleRisingWatch(id){
  const r=(universe.risingClass||[]).find(x=>x.id===id);if(!r)return{ok:false,reason:'not-found'};
  if(r.watch){r.watch=false;return{ok:true,watching:false}}
+ if(!dynastyRecruitAllowed(selected(),r))return{ok:false,reason:'underdog'};
  if(universe.risingClass.filter(x=>x.watch).length>=WATCHLIST_LIMIT)return{ok:false,reason:'limit'};
  r.watch=true;return{ok:true,watching:true};
 }
@@ -18421,7 +18546,7 @@ function rollRecruitClass(){
  universe.recruits=rising.length?assignRecruitRanks(uniquePeopleNames([...rising,...fresh.slice(rising.length)],new Set(universe.teams.flatMap(t=>t.roster.map(p=>p.name))))):fresh;
  let carried=0;const user=selected();
  if(user)for(const r of universe.recruits){
-  if(!r.watch)continue;
+  if(!r.watch||!dynastyRecruitAllowed(user,r))continue;
   r.watch=false;r.watchedHeadStart=true;r.targeted=true;
   // "Film reviewed" / "Full evaluation" are season-scoped; the intel itself carries, so carry the flags too.
   const scouted=r.manualScouting?.[String(user.id)];if(scouted)scouted.season=universe.year;
@@ -18461,8 +18586,22 @@ function applyEarlyCommitments(){
  universe.earlyCommitLog=log;
  return log;
 }
-function initUniverse(mode='dynasty',{startingPhase='regular',seed=null}={}){const phase=startingPhase==='preseason'?'preseason':'regular';IDX.teams=null;IDX.players=null;activateGameplayRng(seed??undefined);const os=Object.keys(OFF_SCHEMES),ds=Object.keys(DEF_SCHEMES),highSchools=generateHighSchools();const teams=schools.map(s=>({...s,nickname:'',staff:generateStaff(s),offScheme:pick(os),defScheme:pick(ds),roster:generateRoster(s),...schoolColors(s),w:0,l:0,cw:0,cl:0,pf:0,pa:0,sos:0,rank:null,champ:false,schedule:[],history:[],commits:[],records:{}}));for(const t of teams){t.schemeTransition={off:null,def:null};t.staff.OC.preferredScheme=t.offScheme;t.staff.DC.preferredScheme=t.defScheme;t.pipelines=makePipelines(t);autoRedshirts(t);autoDepthTeam(t,false);autoRoleDepth(t,false)}universe={version:APP_VERSION,mode:mode==='commissioner'?'commissioner':'dynasty',year:2027,week:0,recoveredWeek:-1,phase,teams,highSchools,recruits:generateRecruitPool(RECRUIT_POOL_SIZE,highSchools),risingClass:generateRisingClass(highSchools),history:[],playerArchive:[],awards:{},records:{nationalSeason:{},nationalCareer:{}},draftHistory:{},latest:[],weeklyHub:[],weeklyDecisions:[],bowls:[],confChamps:[],playoffFieldIds:[],playoffFieldUnavailable:false,academicProgression:{season:2027,week:0,teamIds:[]},champion:null,lastDetailedGame:null,movementLog:[],recruitClassCounts:{},campHistory:{},developmentState:{year:2027,springRun:false,fallRun:false,springReport:[],fallReport:[],battles:[]},offseasonDone:false,openings:[],candidateMarket:{},guidanceState:{version:1,teams:{}}};{const rosterNames=new Set(teams.flatMap(t=>t.roster.map(p=>p.name)));uniquePeopleNames([...universe.recruits,...universe.risingClass],rosterNames)}guidanceReturnState=null;normalizeGuidanceState();gameplayRngUniverse=universe;for(const t of teams){ensureTeamDevelopment(t);for(const p of t.roster){ensurePlayerDevelopment(p,t);ensureAcademics(p,t)}}normalizePromiseState();buildSchedule();deriveRivalries();universe.teams.forEach(t=>{ensureAdminState(t);ensureNilState(t)});ranked();leagueEnsureState();deskForecast();buildPreseasonHub();syncGameplayRng()}
-function createNewDynasty(mode='dynasty',options={}){return initUniverse(mode,{startingPhase:'preseason',seed:options.seed??null})}
+function initUniverse(mode='dynasty',options={}){
+ const league=options.league;
+ if(!league)return generateUniverse(mode,options);
+ // Initial IDs affect scouting. A separate stream also gives each shared world
+ // the same portraits without spending a gameplay draw or touching other saves.
+ const savedUid=uid,savedPortrait=portraitSeedFor;
+ const seed=league.seed,look=DynastyRng.create(seed).substream('world-portraits'),prefix=DynastyRng.hashSeed(seed).toString(36);
+ let person=0,portrait=0;
+ try{
+  uid=()=>`world-${prefix}-${++person}`;
+  portraitSeedFor=()=>`p${(++portrait).toString(36)}-${look.int(0,999999999).toString(36)}`;
+  return generateUniverse(mode,{...options,seed,schools:league.schools});
+ }finally{uid=savedUid;portraitSeedFor=savedPortrait}
+}
+function generateUniverse(mode,{startingPhase='regular',seed=null,schools:sourceSchools=schools,league=null}={}){const phase=startingPhase==='preseason'?'preseason':'regular';IDX.teams=null;IDX.players=null;activateGameplayRng(seed??undefined);const os=Object.keys(OFF_SCHEMES),ds=Object.keys(DEF_SCHEMES),highSchools=generateHighSchools(sourceSchools);const teams=sourceSchools.map(s=>({...s,nickname:'',staff:generateStaff(s),offScheme:pick(os),defScheme:pick(ds),roster:generateRoster(s),...(league?{primary:s.primary,secondary:s.secondary,protectedRivalIds:[s.rivalId]}:schoolColors(s)),w:0,l:0,cw:0,cl:0,pf:0,pa:0,sos:0,rank:null,champ:false,schedule:[],history:[],commits:[],records:{}}));for(const t of teams){t.schemeTransition={off:null,def:null};t.staff.OC.preferredScheme=t.offScheme;t.staff.DC.preferredScheme=t.defScheme;t.pipelines=makePipelines(t);autoRedshirts(t);autoDepthTeam(t,false);autoRoleDepth(t,false)}universe={version:APP_VERSION,mode:mode==='commissioner'?'commissioner':'dynasty',year:2027,week:0,recoveredWeek:-1,phase,teams,highSchools,...(league?{leagueTemplate:{format:league.format,version:league.version,seed:league.seed,name:league.name,settings:{...league.settings}}}:{}),recruits:generateRecruitPool(RECRUIT_POOL_SIZE,highSchools),risingClass:generateRisingClass(highSchools),history:[],playerArchive:[],awards:{},records:{nationalSeason:{},nationalCareer:{}},draftHistory:{},latest:[],weeklyHub:[],weeklyDecisions:[],bowls:[],confChamps:[],playoffFieldIds:[],playoffFieldUnavailable:false,academicProgression:{season:2027,week:0,teamIds:[]},champion:null,lastDetailedGame:null,movementLog:[],recruitClassCounts:{},campHistory:{},developmentState:{year:2027,springRun:false,fallRun:false,springReport:[],fallReport:[],battles:[]},offseasonDone:false,openings:[],candidateMarket:{},guidanceState:{version:1,teams:{}}};{const rosterNames=new Set(teams.flatMap(t=>t.roster.map(p=>p.name)));uniquePeopleNames([...universe.recruits,...universe.risingClass],rosterNames)}guidanceReturnState=null;normalizeGuidanceState();gameplayRngUniverse=universe;for(const t of teams){ensureTeamDevelopment(t);for(const p of t.roster){ensurePlayerDevelopment(p,t);ensureAcademics(p,t)}}normalizePromiseState();buildSchedule();deriveRivalries();universe.teams.forEach(t=>{ensureAdminState(t);ensureNilState(t)});ranked();leagueEnsureState();deskForecast();buildPreseasonHub();syncGameplayRng()}
+function createNewDynasty(mode='dynasty',options={}){return initUniverse(mode,{startingPhase:'preseason',seed:options.seed??null,league:options.league??null})}
 const IDX={teams:null,players:null,archive:null,archived:0,pop:-1,miss:null};
 function rosterPopulation(){let n=0;for(const t of universe.teams)n+=t.roster.length;return n}
 function rebuildIndexes(){IDX.teams=new Map();IDX.players=new Map();universe.teams.forEach((t,i)=>{IDX.teams.set(t.name,{t,i});for(const p of t.roster)IDX.players.set(p.id,{p,t,i})});IDX.pop=rosterPopulation();IDX.archive=new Map();IDX.archived=0;IDX.miss=null;indexArchive()}
@@ -18487,7 +18626,7 @@ function playoffFieldIdsFor(u=universe){
  return ids;
 }
 function playoffFieldFromIds(){return playoffFieldIdsFor(universe).map(id=>teamById(id)).filter(Boolean)}
-function selectPlayoffField(){let r=ranked(),champs=conferenceChampionTeams(),set=new Set(champs.map(t=>t.id)),ats=r.filter(t=>!set.has(t.id)).slice(0,6);return [...champs,...ats].map(t=>({t,s:rankingScore(t)})).sort((a,b)=>b.s-a.s).map(x=>x.t).slice(0,16)}
+function selectPlayoffField(){let r=ranked(),champs=conferenceChampionTeams(),set=new Set(champs.map(t=>t.id)),ats=r.filter(t=>!set.has(t.id)).slice(0,Math.max(0,16-champs.length));return [...champs,...ats].map(t=>({t,s:rankingScore(t)})).sort((a,b)=>b.s-a.s).map(x=>x.t).slice(0,16)}
 function freezePlayoffField(){const frozen=playoffFieldFromIds();if(frozen.length===16)return frozen;const field=selectPlayoffField();universe.playoffFieldIds=field.map(t=>t.id);universe.playoffFieldUnavailable=false;return field}
 function normalizePlayoffField(){
  const ids=playoffFieldIdsFor(universe);
@@ -18591,8 +18730,14 @@ function circlePair(arr,round){let a=[...arr],fixed=a[0],rest=a.slice(1);for(let
 // Reports problems instead of throwing, and reads only what it is handed, so it can check
 // a freshly built schedule, a loaded save, or an archived season without side effects.
 const SCHEDULE_GAMES=12,SCHEDULE_CONF_GAMES=8,SCHEDULE_HOME_MIN=5,SCHEDULE_HOME_MAX=7;
+function scheduleRules(u=universe){
+ const settings=u?.leagueTemplate?.settings||{},games=Number.isInteger(settings.regularSeasonGames)?settings.regularSeasonGames:SCHEDULE_GAMES,
+  conf=Number.isInteger(settings.conferenceGames)?settings.conferenceGames:SCHEDULE_CONF_GAMES,
+  homeMin=Math.max(1,Math.floor(games/2)-1);
+ return {games,confGames:conf,nonConfGames:games-conf,homeMin,homeMax:games-homeMin};
+}
 function validateSchedule(u=universe){
- const problems=[],weeks=Array.isArray(u?.schedule)?u.schedule:[];
+ const problems=[],weeks=Array.isArray(u?.schedule)?u.schedule:[],rules=scheduleRules(u);
  if(!u?.teams?.length)return ['no teams to validate'];
  const byTeam=new Map(u.teams.map(t=>[t.name,[]]));
  weeks.forEach((games,wi)=>{
@@ -18609,12 +18754,12 @@ function validateSchedule(u=universe){
  const flat=weeks.flat(),shared=new Set(flat);
  for(const t of u.teams){
   const games=byTeam.get(t.name)||[];
-  if(games.length!==SCHEDULE_GAMES)problems.push(`${t.name} plays ${games.length} games, expected ${SCHEDULE_GAMES}`);
+  if(games.length!==rules.games)problems.push(`${t.name} plays ${games.length} games, expected ${rules.games}`);
   const conf=games.filter(g=>g.conf).length;
-  if(conf!==SCHEDULE_CONF_GAMES)problems.push(`${t.name} plays ${conf} conference games, expected ${SCHEDULE_CONF_GAMES}`);
+  if(conf!==rules.confGames)problems.push(`${t.name} plays ${conf} conference games, expected ${rules.confGames}`);
   const home=games.filter(g=>g.home===t.name).length;
-  if(games.length&&(home<SCHEDULE_HOME_MIN||home>SCHEDULE_HOME_MAX))
-   problems.push(`${t.name} has ${home} home games, outside ${SCHEDULE_HOME_MIN}-${SCHEDULE_HOME_MAX}`);
+  if(games.length&&(home<rules.homeMin||home>rules.homeMax))
+   problems.push(`${t.name} has ${home} home games, outside ${rules.homeMin}-${rules.homeMax}`);
   // A conference opponent must never appear twice in one regular season.
   const confOpponents=games.filter(g=>g.conf).map(g=>g.home===t.name?g.away:g.home);
   const dupes=confOpponents.filter((x,i)=>confOpponents.indexOf(x)!==i);
@@ -18755,13 +18900,14 @@ function assignHomeAway(pairings,rotation){
  return out;
 }
 function buildSchedule(){
+ const rules=scheduleRules();
  universe.teams.forEach(t=>t.schedule=[]);
- universe.schedule=Array.from({length:12},()=>[]);
+ universe.schedule=Array.from({length:rules.games},()=>[]);
  ensureProtectedRivals();
  const rotation=ensureScheduleRotation(),season=rotation.season,cn=allConfs(),pairings=[];
- // Weeks 1-4, nonconference. The conference pairing and the offset within it both advance
- // with the season, so a dynasty stops replaying the same four opponents forever.
- for(let w=0;w<4;w++)circlePair(cn,(w+season)%cn.length).forEach(([ca,cb])=>{
+ // The opening weeks are nonconference. The conference pairing and the offset within it both
+ // advance with the season, so a dynasty stops replaying the same opponents forever.
+ for(let w=0;w<rules.nonConfGames;w++)circlePair(cn,(w+season)%cn.length).forEach(([ca,cb])=>{
   const A=universe.teams.filter(t=>t.conference===ca),B=universe.teams.filter(t=>t.conference===cb);
   if(!A.length||!B.length)return;
   for(let i=0;i<Math.min(A.length,B.length);i++){
@@ -18769,16 +18915,16 @@ function buildSchedule(){
    pairings.push({week:w+1,a:A[i],b:B[j],conf:false});
   }
  });
- // Weeks 5-12, conference. Round 0 is the rivalry round and always plays, in the final week;
- // the other seven rotate through rounds 1-10 so every opponent comes round within a cycle.
+ // Conference weeks follow. Round 0 is the rivalry round and always plays, in the final week;
+ // the rest rotate through the remaining rounds so every opponent comes round within a cycle.
  for(const c of allConfs()){
   const arr=universe.teams.filter(t=>t.conference===c);
   if(arr.length<2||arr.length%2)continue;
   const order=conferenceRotationOrder(arr),rounds=arr.length-1,spare=rounds-1;
   const chosen=[];
-  for(let k=0;k<Math.min(7,spare);k++)chosen.push(1+((season*7+k)%spare));
-  chosen.forEach((r,idx)=>circlePair(order,r).forEach(([a,b])=>pairings.push({week:5+idx,a,b,conf:true})));
-  circlePair(order,0).forEach(([a,b])=>pairings.push({week:5+chosen.length,a,b,conf:true}));
+  for(let k=0;k<Math.min(rules.confGames-1,spare);k++)chosen.push(1+((season*7+k)%spare));
+  chosen.forEach((r,idx)=>circlePair(order,r).forEach(([a,b])=>pairings.push({week:rules.nonConfGames+1+idx,a,b,conf:true})));
+  circlePair(order,0).forEach(([a,b])=>pairings.push({week:rules.nonConfGames+1+chosen.length,a,b,conf:true}));
  }
  for(const g of assignHomeAway(pairings,rotation))universe.schedule[g.week-1].push(g);
  universe.schedule.flat().forEach(g=>{T(g.home)?.schedule.push(g);T(g.away)?.schedule.push(g)});
@@ -19449,7 +19595,7 @@ function wonNationalTitle(t,year=universe.year){
  if(winner)return winner===t.name;
  return !!t.champ&&!conferenceChampionIdsFor().includes(t.id);
 }
-function regularSeasonExpectation(t){return clamp(Math.round(((t?.prestige??60)-30)/8),4,10)}
+function regularSeasonExpectation(t,year=universe?.year){return Math.min(challengeWinTarget(t,year)??10,clamp(Math.round(((t?.prestige??60)-30)/8),4,10))}
 function seasonExpectation(t){const takeover=takeoverSeason(t);return takeover?takeover.inherited.w+takeover.targetWins:regularSeasonExpectation(t)}
 function ensureAdminState(t){
  if(!t)return null;
@@ -19475,8 +19621,9 @@ function ensureSeasonGoals(t){
  const add=(id,weight,type,label,target=null)=>goals.push({id,weight,tier:weight==='Critical'?'Primary':weight==='Important'?'Secondary':'Stretch',type,label,target,year:universe.year});
  add('wins','Critical','wins',`Win at least ${exp} games`,exp);
  if(rival)add('rivalry','Important','rivalry',`Beat ${rival.name}`,rival.id);
- const recruitType=seasonGoalChoice(t,['bluechips','classSize'],3);
- if(recruitType==='bluechips')add('recruiting','Important','bluechips',`Sign ${blueTarget} blue-chip recruits`,blueTarget);
+ const recruitType=seasonGoalChoice(t,['bluechips','classSize'],3),classGoal=challengeClassGoal(t);
+ if(classGoal!=null)add('recruiting','Important','classSize',`Sign at least ${classGoal} recruits`,classGoal);
+ else if(recruitType==='bluechips')add('recruiting','Important','bluechips',`Sign ${blueTarget} blue-chip recruits`,blueTarget);
  else {const target=t.prestige>=82?18:t.prestige>=60?15:12;add('recruiting','Important','classSize',`Sign at least ${target} recruits`,target)}
  const p=t.prestige||0;
  if(p>=90){const type=seasonGoalChoice(t,['nationalTitle','conferenceTitle'],7);if(type==='nationalTitle')add('stretch','Bonus','nationalTitle','Win the national championship');else add('stretch','Bonus','conferenceTitle','Win the conference championship')}
@@ -19536,7 +19683,7 @@ function adminSeasonReview(t){
  t.adminConfidence=clamp(before+delta,0,100);
  const review={year:universe.year,...record,...(takeover?{takeover:true}:{}),champ:wonNationalTitle(t),confChamp:conferenceChampionIdsFor().includes(t.id),expected:exp,delta,contractAdjustment,before,after:t.adminConfidence,
   goalAdjustment:goalReview.adjustment,goals:goalReview.results,label:adminConfidenceLabel(t.adminConfidence)};
- const nextTarget=regularSeasonExpectation(t);
+ const nextTarget=regularSeasonExpectation(t,universe.year+1);
  t.mandate=t.adminConfidence<40?{year:universe.year+1,wins:nextTarget,
   text:`The administration expects ${nextTarget} wins in ${universe.year+1}.`}:null;
  return review;
@@ -19625,6 +19772,7 @@ function nilDealActive(x,t){const d=x?.nilDeal;if(!d||d.year!==universe.year)ret
 function nilRetentionRelief(p){const d=nilDealActive(p);return d?Math.min(30,d.amount*6):0}
 function signNilDeal(t,x,isRecruit){
  if(!t||!x)return {ok:false,reason:'No target.'};
+ if(isRecruit&&!dynastyRecruitAllowed(t,x))return {ok:false,reason:UNDERDOG_RULE};
  ensureNilState(t);
  if(nilDealActive(x,t))return {ok:false,reason:'A deal is already in place this year.'};
  if(isRecruit&&x.nilOffers?.[t.id]?.year===universe.year&&x.nilOffers[t.id].status==='reserved')return{ok:false,reason:'A NIL offer is already reserved for this recruit.'};
@@ -19744,13 +19892,15 @@ function hiringMarket({above=0,limit=3}={}){
 }
 function openCareerInvitations(t,review){
  universe.careerInvitations=null;
- if(universe.phase!=='complete'||universe.tenure?.closed||review.after<55)return;
- if(!review.champ&&!review.confChamp&&(review.w<8||review.w-review.expected<3))return;
- const offers=hiringMarket({above:t.prestige,limit:2});
+ if(universe.phase!=='complete'||universe.tenure?.closed)return;
+ const champions=mercenaryInvitations(t);
+ if(!champions&&(review.after<55||!review.champ&&!review.confChamp&&(review.w<8||review.w-review.expected<3)))return;
+ const offers=champions??hiringMarket({above:t.prestige,limit:2});
  if(offers.length)universe.careerInvitations={year:universe.year,schoolId:t.id,offers};
 }
 function closeTenure(reason,seekPost=true){
  const tn=universe.tenure;if(!tn||tn.closed)return null;
+ challengeLeaveSchool();
  const rec=tenureRecord(),school=T(tn.school);
  universe.careerHistory??=[];
  universe.careerHistory.push({school:tn.school,schoolId:school?.id,prestige:school?.prestige??null,
@@ -19769,6 +19919,29 @@ function activeCareerInvitations(t=selected()){
  if(!t||board.year!==universe.year||board.schoolId!==t.id||universe.tenure?.school!==t.name)return [];
  return universe.offseason?.phase==='departures'?board.offers:[];
 }
+function moveCareerCoach(to,startYear){
+ const profile=universe.coachProfile,from=profile&&teamById(profile.programId);
+ if(!from||from===to||!profile.coachId)return;
+ const previous=from.staff.HC,reason='Accepted a head coaching post',salary=to.staff.HC.salary;
+ let coach;
+ if(previous?.id===profile.coachId&&previous.userControlled){
+  coach=moveCoach(previous,from,to,'HC',reason);
+ }else{
+  // An interim appointment may already have ended during the carousel.
+  const index=(universe.coachArchive||[]).findIndex(c=>c.id===profile.coachId&&c.userControlled);
+  if(index<0)return;
+  const displaced=to.staff.HC;
+  applyCoachRelationshipChange(displaced,to,null,'Head coach replaced');
+  archiveCoach(displaced,to,'Head coach replaced','DEPARTED',startYear-1);
+  addCoachEvent('COACH_DEPARTED',displaced,to,null,{role:displaced.role,reason:'Replaced'});
+  [coach]=universe.coachArchive.splice(index,1);
+  to.staff.HC=coach;openCoachStint(coach,to,'HC',startYear,reason);
+  addCoachEvent('COACH_HIRED',coach,from,to,{role:coach.role,reason});
+ }
+ if(!coach)return;
+ coach.interim=false;coach.salary=salary;coach.contractYears=3;
+ profile.programId=to.id;profile.programName=to.name;
+}
 function acceptPost(schoolId){
  const t=universe.teams.find(x=>x.id===schoolId);
  if(!t)return {ok:false,reason:'That job is not on the board.'};
@@ -19780,9 +19953,11 @@ function acceptPost(schoolId){
   if(moved&&!moved.ok)return moved;
  }
  if(!mandatory)closeTenure('Accepted a new post',false);
+ else challengeLeaveSchool();
  universe.jobOffers=[];
  universe.careerInvitations=null;
  const startYear=universe.year+Number(universe.phase==='complete');
+ moveCareerCoach(t,startYear);
  universe.tenure={startYear,contract:{kind:'standard',until:startYear+2},school:t.name,seasons:[],ended:null,closed:false};
  ensureAdminState(t);ensureNilState(t);
  t.adminConfidence=terms.confidence;
@@ -19953,7 +20128,7 @@ function buildSigningDay(){
   .sort((a,b)=>(b.pressure||0)-(a.pressure||0)||b.stars-a.stars)
   .slice(0,12);
  for(const r of wavering){
-  const from=r.committed,to=r.challenger,odds=signingDayOdds(r),flips=gameplayRandom()<odds&&canTakeCommit(to);
+  const from=r.committed,to=r.challenger,odds=signingDayOdds(r),flips=gameplayRandom()<odds&&canTakeCommit(to)&&dynastyRecruitAllowed(T(to),r);
   const entry={recruitId:r.id,name:r.name,pos:r.pos,stars:r.stars,from,challenger:to,
    pressure:r.pressure||0,odds:Math.round(odds*100),flipped:false};
   if(flips&&decommitRecruit(r,'SIGNING_DAY_FLIP')){
@@ -20671,6 +20846,7 @@ function archiveSeason(){
   top10:ranked().slice(0,10).map(t=>({name:t.name,schoolId:t.id,record:`${t.w}-${t.l}`})),
   records:universe.teams.map(t=>({name:t.name,schoolId:t.id,conference:t.conference,w:t.w,l:t.l,cw:t.cw,cl:t.cl,pf:t.pf,pa:t.pa,prestige:t.prestige})),
   awards:universe.awards?.[universe.year]||projectedAwards(),userTeam:$('#userTeam').value});
+ challengeSeasonResult(champion);
 }
 // Per-dynasty game settings (engine side). The Program Lab card that edits them is game-settings.js.
 const GAME_SETTING_DEFS={
@@ -20692,6 +20868,7 @@ function recruitPitch(t,r){
 function scheduleVisit(r,week){
  const t=selected(),reschedule=!!r.visitWeek;
  if(reschedule&&week==null){r.visitWeek=null;r.visit=false;return}
+ if(!dynastyRecruitAllowed(t,r))return;
  const next=t.schedule.find(g=>!g.played&&g.home===t.name&&g.week>=universe.week+1);
  r.visitWeek=week??next?.week??Math.min(12,universe.week+1);
  r.visit=true;
@@ -20727,7 +20904,8 @@ function scholarshipCapacity(t){
  // 12.7, 22.7, 23.0, 12.4, 18.7, 15.5, 21.4. Blending toward the steady-state class
  // damps that echo so a thin or fat graduating class moves capacity halfway, not fully.
  const raw=SCHOLARSHIP_LIMIT-projectedReturning(t);
- return clamp(Math.round(raw*(1-CLASS_SMOOTHING)+CLASS_TARGET*CLASS_SMOOTHING),CLASS_FLOOR,25);
+ const normal=clamp(Math.round(raw*(1-CLASS_SMOOTHING)+CLASS_TARGET*CLASS_SMOOTHING),CLASS_FLOOR,25);
+ return Math.min(normal,challengeClassLimit(t)??normal);
 }
 function scholarshipRoom(t){return t?clamp(scholarshipCapacity(t)-classCommitCount(t.name),0,40):0}
 function scholarshipSummary(t){
@@ -20762,7 +20940,7 @@ function pulledOfferHubItems(t){
    sub:`${e.metadata.region||'His region'} pipeline took a hit. He will not consider ${t.name} again.`}));
 }
 // A recruit does not forget who pulled his offer.
-function recruitBlocked(t,r){return !!(r.pulledBy||[]).includes(t?.name)}
+function recruitBlocked(t,r){return !dynastyRecruitAllowed(t,r)||!!(r.pulledBy||[]).includes(t?.name)}
 // Any program that ends signing day over its limit has to let people go.
 // Signing day flips/stays can be given a `protect` set of recruit ids so a scholarship
 // cleanup moments later in the same cycle cannot undo what the board just told the
@@ -20784,7 +20962,7 @@ function classCommitCount(name){return universe.recruitClassCounts?.[name]||0}
 // yet; signing day settles the bet. Appetite is stable per program per class,
 // and impatient, high-profile programs are the ones that push the limit.
 function oversignAppetite(t){
- if(!t)return 0;
+ if(!t||challengeClassLimit(t)!=null)return 0;
  const h=Math.abs(hashString(`${t.id}|${universe.year}|oversign`));
  const nerve=clamp(((100-(t.admin_patience??60))+(t.prestige??60))/5,4,38);
  return h%100<nerve?1+(h>>7&1):0;
@@ -20797,7 +20975,7 @@ function commitRecruit(r,name){if(r.committed||!canTakeCommit(name))return false
 // v0.15.0: recruiting-actions.js reassigns both of these. The defaults keep the engine standalone:
 // no effort model (targets drift for free) and no scholarship-offer gate on commitments.
 function recruitEffort(r,t){return null}
-function userMayCommit(r,t){return true}
+function userMayCommit(r,t){return dynastyRecruitAllowed(t,r)}
 // The timeline extension holds uncommitted recruits out of the legacy weekly roll. The draw still
 // happens in that pass; a check-in continues to strengthen existing commitments against flips.
 function recruitHolds(r,u){return false}
@@ -20866,7 +21044,7 @@ function staffBuildBoard(t=selected()){
  for(const {r} of picks){r.targeted=true;firstRecruitEvaluation(r,t)}
  return picks.length;
 }
-function autoTarget(){const u=selected();universe.recruits.forEach(r=>r.targeted=false);let needs={};POS.forEach(p=>needs[p]=(POS_COUNTS[p]||4)-u.roster.filter(x=>x.pos===p&&x.year!=='SR').length*.55);universe.recruits.filter(r=>!r.committed).sort((a,b)=>(b.scoutUp+(needs[b.pos]||0)*5)-(a.scoutUp+(needs[a.pos]||0)*5)).slice(0,20).forEach(r=>{r.targeted=true;firstRecruitEvaluation(r,u)});autosaveAfter('management');renderRecruiting()}
+function autoTarget(){const u=selected();universe.recruits.forEach(r=>r.targeted=false);let needs={};POS.forEach(p=>needs[p]=(POS_COUNTS[p]||4)-u.roster.filter(x=>x.pos===p&&x.year!=='SR').length*.55);universe.recruits.filter(r=>!r.committed&&dynastyRecruitAllowed(u,r)).sort((a,b)=>(b.scoutUp+(needs[b.pos]||0)*5)-(a.scoutUp+(needs[a.pos]||0)*5)).slice(0,20).forEach(r=>{r.targeted=true;firstRecruitEvaluation(r,u)});autosaveAfter('management');renderRecruiting()}
 function chooseCoachMoveDestination(c,from,slot,changed,moved,{outsideOffer=false}={}){
  const user=selected()?.name,candidates=universe.teams.filter(t=>t.id!==from.id&&t.name!==user&&!changed.get(t.id)?.has(slot)&&!moved.has(t.staff?.[slot]?.id)&&t.prestige>=from.prestige-5&&(!outsideOffer||outsideCoordinatorTerms(c,t,slot)));
  if(!candidates.length)return null;const scored=candidates.map(t=>({t,score:(t.prestige-from.prestige)*1.1+t.resources*.14+(slot==='RC'?t.nil*.10:t.development*.09)+(c.ambition||60)*.05+gauss()*3})).sort((a,b)=>b.score-a.score),short=scored.slice(0,6),best=short[0]?.score??0;let total=0;for(const x of short){x.weight=Math.exp((x.score-best)/6);total+=x.weight}let roll=gameplayRandom()*total;for(const x of short){roll-=x.weight;if(roll<=0)return x.t}return short.at(-1)?.t||null
@@ -20912,6 +21090,9 @@ function carousel(){
     mark(t,'HC');log.push(`${t.name}: ${change.fresh.name} replaces ${hc.name} after the interim contract ended.`);continue;
    }
   }
+  // A created player's employment is settled by the board and its job offers.
+  // A second random HC opening would displace the coach before a decision.
+  if(t.name===controlled&&hc.userControlled&&universe.coachProfile?.coachId===hc.id)continue;
   const expected=clamp(Math.round((t.prestige-30)/8),4,10),bad=t.w<expected-2,fire=bad&&gameplayRandom()>(t.admin_patience/100),hcRetire=gameplayRandom()<coachRetirementChance(hc);if(!(fire||hcRetire))continue;const status=hcRetire?'RETIRED':'FIRED',reason=hcRetire?'Retired after the season':`Fired after ${t.w}-${t.l}`;if(t.name===controlled){createOpening(t,'HC',reason,status);mark(t,'HC');log.push(`${t.name}: ${hc.name} ${status==='FIRED'?'was fired':'retired'}. The Head Coach job is open — interview and hire from the Staff tab.`);continue}const candidates=['OC','DC'].filter(slot=>!did(t,slot)).map(slot=>({slot,c:t.staff[slot],score:(t.staff[slot].ambition||60)+(t.staff[slot].playCall||60)*.35+(t.staff[slot].development||60)*.2})).sort((a,b)=>b.score-a.score),promote=gameplayRandom()<.32&&candidates[0]?.c;if(promote){const who=candidates[0],oldName=hc.name;promoteCoachWithinTeam(t,who.slot,'HC',reason,status);mark(t,'HC');mark(t,who.slot);moved.add(who.c.id);log.push(`${t.name}: ${oldName} ${status==='FIRED'?'was fired':'retired'}; ${who.c.name} promoted from ${COACH_SLOT_ROLES[who.slot]} to Head Coach.`)}else{const x=replaceStaffCoach(t,'HC',reason,status,next);mark(t,'HC');log.push(`${t.name}: ${x.old.name} ${status==='FIRED'?'was fired':'retired'}; ${x.fresh.name} hired as Head Coach.`)}}
  for(const t of universe.teams)for(const slot of ['OC','DC']){if(did(t,slot))continue;const c=t.staff[slot];if(moved.has(c.id))continue;const retire=gameplayRandom()<coachRetirementChance(c),turn=!retire&&gameplayRandom()<(slot==='OC'?.07+c.ambition/900:.06+c.ambition/1000);if(!retire&&!turn)continue;if(t.name===controlled){handleControlledCoordinatorChange(t,slot,retire,changed,moved,log);continue}if(retire){const x=replaceStaffCoach(t,slot,'Retired after the season','RETIRED',next);mark(t,slot);log.push(`${t.name}: ${x.old.name} retired; ${x.fresh.name} takes over as ${COACH_SLOT_ROLES[slot]}.`);continue}const dest=trackedMoves<6?chooseCoachMoveDestination(c,t,slot,changed,moved):null;if(dest){const destOld=dest.staff[slot].name;moveCoach(c,t,dest,slot,'Accepted a new coordinator job');mark(t,slot);mark(dest,slot);moved.add(c.id);trackedMoves++;log.push(`${c.name}: ${t.name} ${COACH_SLOT_ROLES[slot]} → ${dest.name} ${COACH_SLOT_ROLES[slot]}; ${destOld} departs.`)}else{const x=replaceStaffCoach(t,slot,'Left for another opportunity','DEPARTED',next);mark(t,slot);log.push(`${t.name}: ${x.old.name} left as ${COACH_SLOT_ROLES[slot]}; ${x.fresh.name} takes over.`)}}
  for(const t of universe.teams){if(!did(t,'RC')){const c=t.staff.RC,retire=gameplayRandom()<coachRetirementChance(c),turn=!retire&&gameplayRandom()<.018+(c.ambition||60)/2200;if(t.name===controlled){if(retire||turn)handleControlledCoordinatorChange(t,'RC',retire,changed,moved,log)}else if(retire){const x=replaceStaffCoach(t,'RC','Retired after the season','RETIRED',next);mark(t,'RC');log.push(`${t.name}: ${x.old.name} retired; ${x.fresh.name} takes over as Recruiting Coordinator.`)}else if(turn){const dest=trackedMoves<8?chooseCoachMoveDestination(c,t,'RC',changed,moved):null;if(dest){const destOld=dest.staff.RC.name;moveCoach(c,t,dest,'RC','Accepted a new recruiting coordinator job');mark(t,'RC');mark(dest,'RC');moved.add(c.id);trackedMoves++;log.push(`${c.name}: ${t.name} Recruiting Coordinator → ${dest.name}; ${destOld} departs.`)}else{const x=replaceStaffCoach(t,'RC','Left for another opportunity','DEPARTED',next);mark(t,'RC');log.push(`${t.name}: ${x.old.name} left as Recruiting Coordinator; ${x.fresh.name} takes over.`)}}}if(!did(t,'SC')){const c=t.staff.SC;if(gameplayRandom()<coachRetirementChance(c)){if(t.name===controlled){createOpening(t,'SC','Retired after the season','RETIRED');mark(t,'SC');log.push(`${t.name}: ${c.name} retired as Strength & Performance. The job is open — interview and hire from the Staff tab.`)}else{const x=replaceStaffCoach(t,'SC','Retired after the season','RETIRED',next);mark(t,'SC');log.push(`${t.name}: ${x.old.name} retired; ${x.fresh.name} takes over as Strength & Performance.`)}}}}
@@ -21023,14 +21204,16 @@ function offseasonDepartures(){
 // A recruit becomes a rostered player the same way at signing day and in the late market.
 function recruitOriginLabel(r){return `${r.stars}-star recruit from ${r.highSchool||r.homeRegion} (${r.homeCity||r.homeRegion}, ${r.homeState||''})${r.flippedFrom?` · flipped from ${r.flippedFrom}`:''}`}
 function playerFromRecruit(r,t,origin=recruitOriginLabel(r)){const p=generatePlayer(t,r.pos,99);Object.assign(p,{name:r.name,style:r.style,trueNow:r.trueNow,upside:r.upside,perceived:r.scout,perceivedUpside:r.scoutUp,year:'FR',eligibilityUsed:0,redshirtUsed:false,redshirtActive:false,origin,promise:r.promise&&r.promise!=='None'?r.promise:null,promiseBaseline:r.scout,portraitSeed:r.portraitSeed||p.portraitSeed,portraitVersion:r.portraitVersion||PORTRAIT_VERSION,scoutConfidence:r.scoutConfidence??p.scoutConfidence,scoutingDomains:r.scoutingDomains?JSON.parse(JSON.stringify(r.scoutingDomains)):undefined,scoutingHistory:r.scoutingHistory?JSON.parse(JSON.stringify(r.scoutingHistory)):[]});
+ if(universe.careerChallenge?.id==='underdog')p.recruitStars=r.stars;
  if(typeof notebookEnrollment==='function')notebookEnrollment(t,r,p,universe.year,universe.week);
  return p}
 // v0.12.29: roughly half the recruit pool is never signed, and it is not the weak half
 // (an unsigned class averages the same trueNow as the signed one, 5-stars included).
 // Walk-on top-ups draw from those named prospects first, best scouted grade at the
 // needed position, with the controlled program's own targets ahead of the rest.
-function takeLatePlayer(pool,t,pos,controlled){
- const cand=pool.filter(r=>r.pos===pos);if(!cand.length)return null;
+function takeLatePlayer(pool,t,pos,controlled,classYear=universe.year){
+ if(challengeClassLimit(t,classYear)!=null)return null;
+ const cand=pool.filter(r=>r.pos===pos&&dynastyRecruitAllowed(t,r));if(!cand.length)return null;
  const mine=t.name===controlled;
  cand.sort((a,b)=>((mine&&b.targeted?1:0)-(mine&&a.targeted?1:0))||b.scout-a.scout);
  const r=mine&&cand[0].targeted?cand[0]:pick(cand.slice(0,3));pool.splice(pool.indexOf(r),1);
@@ -21044,7 +21227,8 @@ function offseasonEnrollment(){
  if(offseasonPhaseDone('signing')){if(os.phase==='signing')os.phase='portal';return true}
  const controlled=$('#userTeam').value,teams={};
  for(const t of universe.teams){
-  const signed=universe.recruits.filter(r=>r.committed===t.name).slice(0,Math.max(0,105-t.roster.length));
+  const signed=universe.recruits.filter(r=>r.committed===t.name&&dynastyRecruitAllowed(t,r))
+    .slice(0,Math.min(challengeClassLimit(t)??105,Math.max(0,105-t.roster.length)));
   const signingGains=new Map();
   signed.forEach(r=>{
    if(t.name===controlled){firstRecruitEvaluation(r,t);snapshotScouting(r,t,'SIGNING_DAY','RECRUITING',true)}
@@ -21086,7 +21270,15 @@ function resolveUnplacedPortal(entry){
  if(!from)return null;
  const alreadyHome=from.roster.some(player=>player.id===p.id);
  if(gameplayRandom()<PORTAL_RETURN_CHANCE&&(alreadyHome||from.roster.length<105)){
-  if(!alreadyHome){if(from.roster.some(q=>q.jerseyNumber===p.jerseyNumber))delete p.jerseyNumber;from.roster.push(p);assignTeamJerseys(from);recordRosterMove(from,p,'portalIn')}
+  if(!alreadyHome){if(from.roster.some(q=>q.jerseyNumber===p.jerseyNumber))delete p.jerseyNumber;from.roster.push(p);assignTeamJerseys(from);recordRosterMove(from,p,'portalIn');
+   // A return restores a vacancy, and is not an incoming transfer.
+   const receipt=universe.offseason?.reports?.roster?.[from.id];
+   if(receipt&&universe.offseason.year===universe.year){
+    receipt.portalReturns=(receipt.portalReturns||0)+1;
+    const row=receipt.additions.find(r=>r.id===p.id&&r.kind==='portalIn');
+    if(row)row.returned=true;
+   }
+  }
   p.morale=clamp((p.morale??70)-8,20,99);p.staffTrust=clamp((p.staffTrust??70)-5,0,99);
   return {outcome:'returned',team:from};
  }
@@ -21157,7 +21349,7 @@ function criticalPosition(t){
  for(const pos of Object.keys(CRITICAL_FLOOR))if((counts[pos]||0)<CRITICAL_FLOOR[pos])return pos;
  return null;
 }
-function repairRosterShape(t,receipt){
+function repairRosterShape(t,receipt,classYear=universe.year){
  const count=pos=>t.roster.filter(p=>p.pos===pos).length;
  for(let guard=0;guard<6;guard++){
   const need=criticalPosition(t);if(!need)break;
@@ -21168,7 +21360,7 @@ function repairRosterShape(t,receipt){
   if(!victim)break;
   t.roster=t.roster.filter(p=>p.id!==victim.id);
   addToArchive(victim,t,'Roster cut');recordRosterMove(t,victim,'cuts',receipt);
-  const added=generateFreshman(t,need);t.roster.push(added);recordRosterMove(t,added,'walkOns',receipt);
+  const added=rosterWalkOn(t,need,classYear);t.roster.push(added);recordRosterMove(t,added,'walkOns',receipt);
  }
 }
 // v0.15.1 — events are the one part of the core save that grows without limit (about 2 MB a season, 80% of it two
@@ -21229,7 +21421,7 @@ function offseasonPreseason(){
  const latePool=(universe.recruits||[]).filter(r=>!r.committed),lateControlled=$('#userTeam').value,latePoolSize=latePool.length;
  universe.year++;universe.week=0;resetNilSeason();universe.recoveredWeek=-1;universe.phase='regular';universe.latest=[];universe.confChamps=[];universe.playoffFieldIds=[];universe.playoffFieldUnavailable=false;universe.academicProgression={season:universe.year,week:0,teamIds:[]};universe.champion=null;universe.lastDetailedGame=null;universe.playLogs={};rollRecruitClass();universe.recruitClassCounts={};
  const controlled=selected();
- universe.teams.forEach(t=>{t.w=t.l=t.cw=t.cl=t.pf=t.pa=t.sos=0;t.rank=null;t.champ=false;t.commits=[];while(t.roster.length<85){const need=criticalPosition(t)||scarcePosition(t)||pick(POS),p=takeLatePlayer(latePool,t,need,lateControlled)||generateFreshman(t,need);t.roster.push(p);recordRosterMove(t,p,'walkOns',os.reports.roster?.[t.id])}repairRosterShape(t,os.reports.roster?.[t.id]);if(t.roster.length>105){const keep=t.roster.sort((a,b)=>b.trueNow-a.trueNow).slice(0,105),cut=t.roster.filter(p=>!keep.includes(p));for(const p of cut){addToArchive(p,t,'Roster cut');recordRosterMove(t,p,'cuts',os.reports.roster?.[t.id])}t.roster=keep}autoRedshirts(t);if(t===controlled&&t.depthChart){assignTeamJerseys(t);ensureRoleDepth(t)}else autoDepthTeam(t,false)});applyEarlyCommitments();
+ universe.teams.forEach(t=>{t.w=t.l=t.cw=t.cl=t.pf=t.pa=t.sos=0;t.rank=null;t.champ=false;t.commits=[];while(t.roster.length<85){const need=criticalPosition(t)||scarcePosition(t)||pick(POS),p=takeLatePlayer(latePool,t,need,lateControlled,os.year)||rosterWalkOn(t,need,os.year);t.roster.push(p);recordRosterMove(t,p,'walkOns',os.reports.roster?.[t.id])}repairRosterShape(t,os.reports.roster?.[t.id],os.year);if(t.roster.length>105){const keep=t.roster.sort((a,b)=>b.trueNow-a.trueNow).slice(0,105),cut=t.roster.filter(p=>!keep.includes(p));for(const p of cut){addToArchive(p,t,'Roster cut');recordRosterMove(t,p,'cuts',os.reports.roster?.[t.id])}t.roster=keep}autoRedshirts(t);if(t===controlled&&t.depthChart){assignTeamJerseys(t);ensureRoleDepth(t)}else autoDepthTeam(t,false)});applyEarlyCommitments();
  if(os.reports.roster)universe.lastOffseasonRecap={year:os.year,teams:Object.fromEntries(universe.teams.filter(t=>os.reports.roster[t.id]).map(t=>[t.id,offseasonReceiptView(t,os.reports.roster[t.id],os.year,true)]))};
  universe.lateMarket={year:universe.year,pool:latePoolSize,placed:latePoolSize-latePool.length};
  normalizePromiseState();universe.developmentState={year:universe.year,springRun:false,fallRun:false,springReport:[],fallReport:[],battles:[]};universe.offseasonDone=false;buildSchedule();ranked();deskForecast();buildPreseasonHub();autosaveAfter('preseason');
@@ -21355,7 +21547,7 @@ function portalOrigin(entry){return universe.teams.find(t=>t.id===entry.fromScho
 // explainable categories (prior, opportunity, relationship, follow) the packet asks for.
 function portalFit(entry,team){
  const from=portalOrigin(entry);
- if(!from||!team||team.id===entry.fromSchoolId||team.roster.length>=105)return null;
+ if(!from||!team||team.id===entry.fromSchoolId||team.roster.length>=105||challengePortalBlock(team,entry.p))return null;
  return transferFit(entry.p,team,from,entry.reason);
 }
 // The field is narrowed once, at open, then only the finalists (plus anyone the user
@@ -21390,6 +21582,7 @@ function targetPortalCandidate(candidateId,attention=1){
  const c=ensurePortalCycle(),entry=portalEntry(candidateId);
  if(!entry)return 'No such portal candidate.';
  if(entry.decision)return `${entry.p.name} has already decided.`;
+ const block=challengePortalBlock(portalUserTeam(),entry.p);if(block)return block;
  const want=clamp(Math.round(Number(attention)||0),1,PORTAL_ATTENTION_MAX);
  const existing=portalTargetFor(candidateId);
  if(!existing&&c.targets.length>=PORTAL_TARGET_CAP)return `You can only chase ${PORTAL_TARGET_CAP} players at once.`;
@@ -21412,7 +21605,7 @@ function untargetPortalCandidate(candidateId){
 // user gets at least one round to move interest before the field closes.
 function portalCommitChance(round){return round>=PORTAL_ROUNDS?1:.18*round}
 function portalResolveEntry(entry){
- const pool=entry.finalists.map(id=>({schoolId:id,interest:entry.interest[id]??0})).filter(x=>universe.teams.some(t=>t.id===x.schoolId));
+ const pool=entry.finalists.map(id=>({schoolId:id,interest:entry.interest[id]??0})).filter(x=>universe.teams.some(t=>t.id===x.schoolId&&!challengePortalBlock(t,entry.p)));
  if(!pool.length)return null;
  // Same bounded weighted choice chooseTransferDestination uses — never a deterministic winner.
  const best=Math.max(...pool.map(x=>x.interest));let total=0;
@@ -21437,6 +21630,7 @@ function offerPortalNil(candidateId){
  const entry=portalEntry(candidateId),blocked=portalRequireOpen(entry);
  if(blocked)return blocked;
  const u=portalUserTeam();if(!u)return 'No program selected.';
+ const block=challengePortalBlock(u,entry.p);if(block)return block;
  // signNilDeal owns the budget rule, so the portal can never overspend it.
  const res=signNilDeal(u,entry.p,false);
  if(!res.ok)return res.reason;
@@ -21475,6 +21669,7 @@ function promisePortalCandidate(candidateId,label){
   if(had)portalSetInterest(entry,u.id,(entry.interest[u.id]??0)-PORTAL_PROMISE_INTEREST);
   return null;
  }
+ const block=challengePortalBlock(u,entry.p);if(block)return block;
  entry.promiseOffer={type:PROMISE_TYPES[label],schoolId:u.id,coachId:u.staff.HC.id,coachName:u.staff.HC.name,
   seasonMade:universe.year,madeWeek:universe.week,targetPosition:entry.p.pos,expectedGames:8,expectedFocus:'Technique'};
  if(!entry.finalists.includes(u.id)&&portalFit(entry,u))entry.finalists.push(u.id);
@@ -21580,7 +21775,7 @@ function transferFit(p,t,from,reason){
 // Without this every entrant landed somewhere and the portal had no failure mode.
 function portalWanted(candidates){return candidates.filter(x=>x.prior>=55||(x.need>=2&&x.competitive&&x.opportunity>=40))}
 function chooseTransferDestination(p,from,reason){
- const candidates=universe.teams.filter(t=>t.id!==from.id&&t.roster.length<105).map(t=>({t,...transferFit(p,t,from,reason)}));
+ const candidates=universe.teams.filter(t=>t.id!==from.id&&t.roster.length<105&&!challengePortalBlock(t,p)).map(t=>({t,...transferFit(p,t,from,reason)}));
  const wanted=portalWanted(candidates);
  if(!wanted.length)return null;
  candidates.length=0;candidates.push(...wanted);
@@ -21594,6 +21789,7 @@ function releasePlayerPromises(p,t,reason){for(const q of p.promises||[])if(q.st
 function placeTransfer(entry,forced=null){
  const {p,reason}=entry,from=universe.teams.find(t=>t.id===entry.fromSchoolId)||T(entry.from);
  if(!from)throw new Error('Transfer origin is missing.');
+ if(forced&&challengePortalBlock(forced,p))return null;
  p.transferHistory??=[];
  // Defensive replay guard: never duplicate a transfer or a roster entry.
  if(p.transferHistory.some(h=>h.season===universe.year))return null;
@@ -21759,6 +21955,7 @@ function render(){
  $('#recordBig').textContent=`${u.w}–${u.l}`;$('#rankLine').textContent=preseason?`Preseason · #${u.rank} nationally`:u.rank<=25?`#${u.rank} nationally`:`#${u.rank} nationally · outside the top 25`;$('#weekLine').textContent=preseason?`${universe.year} · Preseason`:universe.phase!=='regular'&&SEASON_STAGE_LABELS[universe.phase]?`${universe.year} · ${universe.phase==='complete'&&universe.offseason?.year===universe.year&&(universe.offseason.completed||[]).includes('review')?'Offseason':SEASON_STAGE_LABELS[universe.phase]}`:`${universe.year} · Week ${universe.week+1}`;
  $('#top15').innerHTML=order.slice(0,15).map((t,i)=>`<div class="rankrow${t.name===u.name?' target':''}"><div><span class="rank">${i+1}.</span> ${teamLogoHTML(t.id,20,'team-logo--inline')} ${t.name}</div><div>${t.w}-${t.l}</div></div>`).join('');
  const leaders=u.roster.slice().sort((a,b)=>b.perceived-a.perceived).slice(0,5);$('#snapshot').innerHTML=`<div class="lineitem"><span>Roster</span><strong>${u.roster.length}</strong></div><div class="lineitem"><span>Protected redshirts</span><strong>${u.roster.filter(p=>p.redshirtActive).length}</strong></div><div class="lineitem"><span>Commits</span><strong>${u.commits.length}</strong></div><div class="lineitem"><span>Head Coach</span><strong>${u.staff.HC.name}</strong></div><div class="lineitem"><span>PF / PA</span><strong>${u.pf} / ${u.pa}</strong></div>`+leaders.map(x=>`<div class="lineitem compact"><span>${x.pos} ${x.name}</span><span>${playerGrade(x)} · ${x.style}</span></div>`).join('');
+ if($('#careerChallenge'))$('#careerChallenge').innerHTML=careerChallengeHTML();
  renderWeeklyDecisions();if(typeof renderGuidanceSystem==='function')renderGuidanceSystem();renderWeeklyHub();renderActiveTab();$('#simConf').disabled=universe.phase!=='confReady';$('#simBowls').disabled=universe.phase!=='bowlReady';$('#simPlayoff').disabled=universe.phase!=='playoffReady';
  let devState=ensureDevelopmentState(),offseason=normalizeOffseasonState(),advance=$('#runOffseason');if(advance){const labels={review:'Run Season Review',departures:'Process Departures',signing:'Enroll Signing Class',portal:'Resolve Transfer Portal',preseason:'Open New Season'},gate=guidanceActionEligibility('offseason-phase',u);advance.disabled=universe.phase!=='complete'||['spring','fall'].includes(offseason.phase)||!gate.allowed;advance.textContent=labels[offseason.phase]||'Advance Offseason Phase'}
  const detailedGate=guidanceActionEligibility('detailed-game',u);$('#simDetailedGame').disabled=!detailedGate.allowed;$('#watchDetailedGame').disabled=!detailedGate.allowed;if($('#coachLiveGame'))$('#coachLiveGame').disabled=!detailedGate.allowed;renderDetailedGateNote(detailedGate);renderProgressionControls()
@@ -22238,7 +22435,7 @@ function attachRecruitSort(){
  });
 }
 function renderRecruitingBoard(){renderSigningDay();const u=selected(),rank=recruitingClassRank(u);const sch=scholarshipSummary(u),bestPipeline=Object.entries(u.pipelines||{}).sort((a,b)=>b[1]-a[1])[0]?.[0]||u.conference;
- $('#classSummary').innerHTML=`<strong>${rank?'#'+rank:'Unranked'} recruiting class</strong> · <strong class="${sch.over?'bad':sch.room?'':'warn'}">${sch.committed}/${sch.capacity} scholarships</strong> ${sch.over?`· <span class="bad">${sch.over} over the limit — offers will be pulled on signing day</span>`:`· ${sch.room} spot${sch.room===1?'':'s'} left`} · ${u.commits.length} commitments · ${universe.recruits.filter(r=>r.targeted&&!r.committed).length} active targets · ${universe.recruits.filter(r=>r.committed===u.name&&r.stars>=4).length} blue chips · Best pipeline: ${esc(bestPipeline)}`;$('#classSummary').innerHTML+='<div class="small muted">Promises are assessed when the player’s first offseason is finalized. Early Role: 8 appearances, adjusted for injury. Development Plan: Technique in both camps. NIL Priority is recorded only.</div>';renderRecruitBattles();$('#recruitBody').innerHTML=sortRecruits(universe.recruits).slice(0,220).map(r=>{let tr=r.trend||0,trend=tr>0?`<span class="trend-up">↑ ${tr}</span>`:tr<0?`<span class="trend-down">↓ ${Math.abs(tr)}</span>`:'<span class="trend-flat">—</span>';return `<tr class="${r.targeted?'target':''}"><td data-label="Player"><div class="player-cell">${portraitTag(r,64,'list','recruit')}<div class="player-cell-text"><button class="player-button" data-recruit="${r.id}">${r.name}</button><div class="small muted">${r.style}</div></div></div></td><td data-label="Pos">${r.pos}</td><td data-label="Rank">#${r.nationalRank}<div class="small muted">#${r.positionRank} ${r.pos}</div></td><td data-label="Stars"><span class="stars">${'★'.repeat(r.stars)}</span></td><td data-label="Hometown / HS">${r.homeCity}, ${r.homeState}<div class="small muted">${r.highSchool}</div></td><td data-label="Miles">${recruitDistance(u,r)}</td><td data-label="Priority">${r.priority}</td><td data-label="Scout">${grade(r.scout)} / ${grade(r.scoutUp)}</td><td data-label="Interest">${r.committed?(r.committed===u.name?(r.challenger?`<span class="pill pill--wavering">WAVERING</span>`:'<span class="pill pill--commit">COMMITTED</span>'):`<span class="muted">Committed</span><div class="small muted">${r.committed}</div>`):`<strong class="interest-val">${r.interest}%</strong>`}</td><td data-label="Trend">${trend}</td><td data-label="Leader">${r.leader||'—'}</td><td data-label="Visit">${r.committed===u.name?'—':`<button data-visit="${r.id}">${r.visitWeek?'Wk '+r.visitWeek:'Schedule'}</button>`}</td><td data-label="Promise">${r.committed?(r.committed===u.name?(r.signedPromise?promiseLabel(r.signedPromise.type):'None'):'—'):`<select data-promise="${r.id}">${PROMISES.map(x=>`<option ${x===(r.promiseOffer?.schoolId===u.id?r.promise:'None')?'selected':''}>${x}</option>`).join('')}</select>`}</td><td data-label="Target">${r.committed===u.name?`<button class="pull-offer" data-pull="${r.id}">Pull offer</button>`:`<button data-target="${r.id}">${r.targeted?'Remove':'Target'}</button>`}</td></tr>`}).join('');$$('[data-target]').forEach(b=>b.onclick=()=>{let r=universe.recruits.find(x=>x.id===b.dataset.target);r.targeted=!r.targeted;if(r.targeted)firstRecruitEvaluation(r,u);renderRecruiting()});$$('[data-visit]').forEach(b=>b.onclick=()=>{let r=universe.recruits.find(x=>x.id===b.dataset.visit);scheduleVisit(r);renderRecruiting()});
+ $('#classSummary').innerHTML=`${underdogSchool(u)?'<div class="small">Underdog · Only 1–3 star recruits are shown.</div>':''}<strong>${rank?'#'+rank:'Unranked'} recruiting class</strong> · <strong class="${sch.over?'bad':sch.room?'':'warn'}">${sch.committed}/${sch.capacity} scholarships</strong> ${sch.over?`· <span class="bad">${sch.over} over the limit — offers will be pulled on signing day</span>`:`· ${sch.room} spot${sch.room===1?'':'s'} left`} · ${u.commits.length} commitments · ${universe.recruits.filter(r=>r.targeted&&!r.committed).length} active targets · ${universe.recruits.filter(r=>r.committed===u.name&&r.stars>=4).length} blue chips · Best pipeline: ${esc(bestPipeline)}`;$('#classSummary').innerHTML+='<div class="small muted">Promises are assessed when the player’s first offseason is finalized. Early Role: 8 appearances, adjusted for injury. Development Plan: Technique in both camps. NIL Priority is recorded only.</div>';renderRecruitBattles();$('#recruitBody').innerHTML=sortRecruits(universe.recruits.filter(r=>dynastyRecruitAllowed(u,r))).slice(0,220).map(r=>{let tr=r.trend||0,trend=tr>0?`<span class="trend-up">↑ ${tr}</span>`:tr<0?`<span class="trend-down">↓ ${Math.abs(tr)}</span>`:'<span class="trend-flat">—</span>';return `<tr class="${r.targeted?'target':''}"><td data-label="Player"><div class="player-cell">${portraitTag(r,64,'list','recruit')}<div class="player-cell-text"><button class="player-button" data-recruit="${r.id}">${r.name}</button><div class="small muted">${r.style}</div></div></div></td><td data-label="Pos">${r.pos}</td><td data-label="Rank">#${r.nationalRank}<div class="small muted">#${r.positionRank} ${r.pos}</div></td><td data-label="Stars"><span class="stars">${'★'.repeat(r.stars)}</span></td><td data-label="Hometown / HS">${r.homeCity}, ${r.homeState}<div class="small muted">${r.highSchool}</div></td><td data-label="Miles">${recruitDistance(u,r)}</td><td data-label="Priority">${r.priority}</td><td data-label="Scout">${grade(r.scout)} / ${grade(r.scoutUp)}</td><td data-label="Interest">${r.committed?(r.committed===u.name?(r.challenger?`<span class="pill pill--wavering">WAVERING</span>`:'<span class="pill pill--commit">COMMITTED</span>'):`<span class="muted">Committed</span><div class="small muted">${r.committed}</div>`):`<strong class="interest-val">${r.interest}%</strong>`}</td><td data-label="Trend">${trend}</td><td data-label="Leader">${r.leader||'—'}</td><td data-label="Visit">${r.committed===u.name?'—':`<button data-visit="${r.id}">${r.visitWeek?'Wk '+r.visitWeek:'Schedule'}</button>`}</td><td data-label="Promise">${r.committed?(r.committed===u.name?(r.signedPromise?promiseLabel(r.signedPromise.type):'None'):'—'):`<select data-promise="${r.id}">${PROMISES.map(x=>`<option ${x===(r.promiseOffer?.schoolId===u.id?r.promise:'None')?'selected':''}>${x}</option>`).join('')}</select>`}</td><td data-label="Target">${r.committed===u.name?`<button class="pull-offer" data-pull="${r.id}">Pull offer</button>`:`<button data-target="${r.id}">${r.targeted?'Remove':'Target'}</button>`}</td></tr>`}).join('');$$('[data-target]').forEach(b=>b.onclick=()=>{let r=universe.recruits.find(x=>x.id===b.dataset.target);if(!dynastyRecruitAllowed(u,r))return;r.targeted=!r.targeted;if(r.targeted)firstRecruitEvaluation(r,u);renderRecruiting()});$$('[data-visit]').forEach(b=>b.onclick=()=>{let r=universe.recruits.find(x=>x.id===b.dataset.visit);scheduleVisit(r);renderRecruiting()});
  $$('[data-pull]').forEach(b=>b.onclick=()=>{const r=universe.recruits.find(x=>x.id===b.dataset.pull);if(!r)return;
   if(!confirm(`Pull the offer to ${r.name}?\n\nHe reopens his recruitment, will not consider ${u.name} again, and the ${r.homeRegion||'local'} pipeline takes a hit.`))return;
   if(pullOffer(r,u.name,'Pulled by the staff')){setStatus(`Offer pulled: ${r.name} is no longer committed.`);render()}});$$('[data-promise]').forEach(s=>s.onchange=()=>{let r=universe.recruits.find(x=>x.id===s.dataset.promise);setRecruitPromise(r,s.value,u)});attachRecruitLinks()}
@@ -22266,7 +22463,7 @@ function programTrendsHTML(){
  return `${head}<svg class="trend-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${summary}" preserveAspectRatio="xMinYMid meet">${bars}<path class="trend-line" d="${line}"/>${dots}</svg><div class="trend-key"><span><i class="k-bar"></i>Wins</span><span><i class="k-exp"></i>Expected</span><span><i class="k-line"></i>Administration confidence</span><span><i class="k-champ"></i>Conference or national title</span></div>`;
 }
 function renderProgram(){const u=selected();renderProgramAttributes(u);if($('#programTrends'))$('#programTrends').innerHTML=programTrendsHTML();ensureSeasonGoals(u);$('#programOverview')&&($('#programOverview').innerHTML=programOverviewHTML(u));$('#programGoals')&&($('#programGoals').innerHTML=seasonGoalsHTML(u));$('#editName').value=u.name;$('#editConference').value=u.conference;$('#editPrestige').value=u.prestige;$('#editResources').value=u.resources;$('#editNil').value=u.nil;$('#editDevelopment').value=u.development;$('#editFacilities').value=u.facilities;$('#editAcademics').value=u.academics;$('#careerHistory')&&($('#careerHistory').innerHTML=careerHistoryHTML());renderCareerPost();$('#programHistory')&&($('#programHistory').innerHTML=programHistoryHTML(selected()));$('#programDNA').innerHTML=[['Prestige',u.prestige],['Resources',u.resources],['NIL',u.nil],['Development',u.development],['Facilities',u.facilities],['Academics',u.academics],['Fan Support',u.fan_support],['Admin Patience',u.admin_patience],['Program Ceiling',u.program_ceiling],['Rivalry',u.rivalry?(rivalOf(u)?.name||'—'):'—'],['Trophy',u.rivalry?.trophy||'—'],['All-time series',rivalrySeriesText(u)||'—'],['Season expectation',seasonExpectation(u)+' wins'],['Admin confidence',(u.adminConfidence??'—')+' · '+adminConfidenceLabel(u.adminConfidence??50)],['Mandate',u.mandate?u.mandate.text:'None'],['NIL budget',nilSummaryText(u)],['Career',careerSummaryText()]].map(x=>`<div class="lineitem"><span>${x[0]}</span><strong>${x[1]}</strong></div>`).join('')}
-function applyProgramEdit(){const u=selected(),old=u.name,newName=$('#editName').value.trim()||old;if(/[<>"]/.test(newName)){alert('Program names cannot contain HTML markup or double quotes.');return}if(newName!==old&&T(newName)){alert('A program already uses that name.');return}if(newName!==old)globalThis.DynastyNfl?.rememberSchool(u,old);u.name=newName;for(const [id,key] of [['editPrestige','prestige'],['editResources','resources'],['editNil','nil'],['editDevelopment','development'],['editFacilities','facilities'],['editAcademics','academics']])u[key]=clamp(parseInt($('#'+id).value||u[key],10),1,100);if(newName!==old){if(universe.tenure?.school===old)universe.tenure.school=newName;if(universe.champion===old)universe.champion=newName;universe.schedule.flat().forEach(g=>{if(g.home===old)g.home=newName;if(g.away===old)g.away=newName});universe.teams.forEach(t=>t.schedule.forEach(g=>{if(g.home===old)g.home=newName;if(g.away===old)g.away=newName}));universe.recruits.forEach(r=>{if(r.leader===old)r.leader=newName;if(r.committed===old)r.committed=newName});for(const row of universe.signingDay?.board||[]){if(row.from===old)row.from=newName;if(row.challenger===old)row.challenger=newName}if(universe.recruitCycle?.signeesByTeam?.[old]!==undefined){universe.recruitCycle.signeesByTeam[newName]=universe.recruitCycle.signeesByTeam[old];delete universe.recruitCycle.signeesByTeam[old]}rebuildRecruitClassCounts();let opt=[...$('#userTeam').options].find(o=>o.value===old);if(opt){opt.value=newName;opt.textContent=newName}$('#userTeam').value=newName;rebuildIndexes()}ranked();render();setStatus('Program changes applied. Conference schedule will fully rebalance next season.')}
+function applyProgramEdit(){const u=selected(),old=u.name,newName=$('#editName').value.trim()||old;if(/[<>"]/.test(newName)){alert('Program names cannot contain HTML markup or double quotes.');return}if(newName!==old&&T(newName)){alert('A program already uses that name.');return}if(newName!==old)globalThis.DynastyNfl?.rememberSchool(u,old);u.name=newName;for(const [id,key] of [['editPrestige','prestige'],['editResources','resources'],['editNil','nil'],['editDevelopment','development'],['editFacilities','facilities'],['editAcademics','academics']])u[key]=clamp(parseInt($('#'+id).value||u[key],10),1,100);if(newName!==old){if(universe.tenure?.school===old)universe.tenure.school=newName;if(universe.coachProfile?.programId===u.id)universe.coachProfile.programName=newName;if(universe.champion===old)universe.champion=newName;universe.schedule.flat().forEach(g=>{if(g.home===old)g.home=newName;if(g.away===old)g.away=newName});universe.teams.forEach(t=>t.schedule.forEach(g=>{if(g.home===old)g.home=newName;if(g.away===old)g.away=newName}));universe.recruits.forEach(r=>{if(r.leader===old)r.leader=newName;if(r.committed===old)r.committed=newName});for(const row of universe.signingDay?.board||[]){if(row.from===old)row.from=newName;if(row.challenger===old)row.challenger=newName}if(universe.recruitCycle?.signeesByTeam?.[old]!==undefined){universe.recruitCycle.signeesByTeam[newName]=universe.recruitCycle.signeesByTeam[old];delete universe.recruitCycle.signeesByTeam[old]}rebuildRecruitClassCounts();let opt=[...$('#userTeam').options].find(o=>o.value===old);if(opt){opt.value=newName;opt.textContent=newName}$('#userTeam').value=newName;rebuildIndexes()}ranked();render();setStatus('Program changes applied. Conference schedule will fully rebalance next season.')}
 function renderDevelopmentResults(u,ds){const available={SPRING:ds.springReport||[],FALL:ds.fallReport||[]};if(!available[developmentResultsPhase]?.length)developmentResultsPhase=available.FALL.length?'FALL':available.SPRING.length?'SPRING':'';const report=available[developmentResultsPhase]||[];$('#developmentResults').innerHTML=developmentResultsHTML(report,u,developmentResultsFilter,developmentResultsSort);$$('[data-development-phase]').forEach(b=>{b.disabled=!available[b.dataset.developmentPhase]?.length;b.classList.toggle('active',b.dataset.developmentPhase===developmentResultsPhase);b.onclick=()=>{developmentResultsPhase=b.dataset.developmentPhase;developmentResultsFilter='ALL';renderDevelopment()}});$$('[data-development-filter]').forEach(b=>b.onclick=()=>{developmentResultsFilter=b.dataset.developmentFilter;renderDevelopment()});const sort=$('#developmentResultsSort');if(sort)sort.onchange=()=>{developmentResultsSort=sort.value;renderDevelopment()};$$('[data-development-result]').forEach(b=>b.onclick=()=>{const x=report.find(x=>x.id===b.dataset.developmentResult),p=u.roster.find(p=>p.id===b.dataset.developmentResult);$('#developmentResultDetail').innerHTML=developmentResultDetailHTML(x,p)})}
 function renderDevelopmentBoard(){const u=selected(),ds=ensureDevelopmentState();ensureTeamDevelopment(u);for(const p of u.roster)ensurePlayerDevelopment(p,u);let focus=$('#teamTrainingFocus');if(focus){if(!focus.options.length)Object.keys(TEAM_TRAINING).forEach(x=>focus.add(new Option(x,x)));focus.value=u.trainingFocus;$('#trainingImpact').textContent=TEAM_TRAINING[u.trainingFocus]?.desc||''}let complete=universe.phase==='complete',os=normalizeOffseasonState();$('#runSpringCamp').disabled=!complete||os.phase!=='spring'||os.completed.includes('spring');$('#runFallCamp').disabled=!complete||os.phase!=='fall'||os.completed.includes('fall');$('#applyCampWinners').disabled=!ds.battles?.length;$('#campPhaseCard').innerHTML=complete?`<strong>${universe.year} offseason</strong><div class="compact muted">Spring development: ${ds.springRun?'complete':'not run'} · Fall camp: ${ds.fallRun?'complete':'not run'}</div>`:openingPreseason()?'<strong>Preseason setup</strong><div class="compact muted">Development priorities are editable now; camp actions unlock after the national championship.</div>':'<strong>In season</strong><div class="compact muted">Camps open after the season.</div>';let avgConf=Math.round(avg(u.roster.map(p=>{ensurePlayerDevelopment(p,u);return p.scoutConfidence}))),transition=u.roster.filter(p=>familiarity(p,p.pos)<80).length,young=u.roster.filter(p=>eligibilityBase(p)<=1).length;$('#developmentSummary').innerHTML=`<div class="lineitem"><span>Average scouting confidence</span><strong>${avgConf}%</strong></div><div class="lineitem"><span>Freshmen / sophomores</span><strong>${young}</strong></div><div class="lineitem"><span>Position-transition projects</span><strong>${transition}</strong></div><div class="lineitem"><span>Program development</span><strong>${grade(u.development)}</strong></div>`;renderDevelopmentResults(u,ds);
  let players=u.roster.slice().sort((a,b)=>eligibilityBase(a)-eligibilityBase(b)||b.perceivedUpside-a.perceivedUpside);$('#trainingBody').innerHTML=players.map(p=>`<tr><td data-label="Player"><button class="player-button" data-player="${p.id}">${p.name}</button><div class="small muted">${p.pos}${familiarity(p,p.pos)<80?` · <span class="transition-tag">${familiarity(p,p.pos)}% familiar</span>`:''}</div></td><td data-label="Elig">${eligibilityLabel(p)}</td><td data-label="Current Read">${scoutRangeText(p,u,false)}<div class="small muted">${confidenceText(p)}</div></td><td data-label="Potential Read">${scoutRangeText(p,u,true)}</td><td data-label="Body">${heightStr(p.height)} / ${p.weight}<div class="small muted">${p.lastPhysicalChange||'—'}</div></td><td data-label="Focus"><select class="training-focus" data-training="${p.id}" aria-label="Training focus for ${gameEscape(p.name)}">${INDIVIDUAL_TRAINING.map(x=>`<option ${x===p.trainingFocus?'selected':''}>${x}</option>`).join('')}</select></td><td class="staff-note" data-label="Staff Note">${devStaffNote(p,u)}</td></tr>`).join('');$$('[data-training]').forEach(s=>s.onchange=()=>{let p=u.roster.find(x=>x.id===s.dataset.training);if(p){p.trainingFocus=s.value;u.trainingFocusSeason=universe.year}});attachPlayerLinks();
@@ -22291,7 +22488,7 @@ function portalFilterValue(id,fallback='ALL'){return $(id)?.value||fallback}
 function portalVisibleCandidates(){
  const pos=portalFilterValue('#portalPos'),elig=portalFilterValue('#portalElig'),conf=portalFilterValue('#portalConf');
  const sort=portalFilterValue('#portalSort','interest'),onlyTargets=!!$('#portalTargetedOnly')?.checked,u=portalUserTeam();
- let rows=portalCandidates().filter(x=>!x.placed);
+ let rows=portalCandidates().filter(x=>!x.placed&&(x.fromSchoolId===u?.id||!challengePortalBlock(u,x.p)));
  if(pos!=='ALL')rows=rows.filter(x=>x.p.pos===pos);
  if(elig!=='ALL')rows=rows.filter(x=>x.p.year===elig);
  if(conf!=='ALL')rows=rows.filter(x=>(universe.teams.find(t=>t.id===x.fromSchoolId)?.conference||'')===conf);
@@ -22323,6 +22520,8 @@ function renderPortal(){
   ?`${entries.length} player${entries.length===1?'':'s'} in the portal. Open it to start recruiting them.`
   :c.status==='open'?`Round ${c.round} of ${PORTAL_ROUNDS} · ${entries.filter(x=>!x.decision).length} still deciding`
   :`Portal closed · ${entries.filter(x=>x.decision).length} decided, ${c.resolutions.length} recorded`;
+ if(challengeClassLimit(u)!=null)$('#portalStatus').textContent+=' · Sanctions bar incoming transfers until year 4.';
+ else if(underdogSchool(u))$('#portalStatus').textContent+=' · Incoming transfers must have signed as 1–3 star recruits. Ineligible players are hidden.';
  $('#portalOpen').disabled=c.status!=='idle'||!entries.length;
  $('#portalAdvance').disabled=!open;
  $('#portalFinalize').disabled=!entries.some(x=>x.decision);
@@ -22733,7 +22932,7 @@ function renderRecords(){const u=selected(),final=universe.awards?.[universe.yea
 function renderHistory(){renderGameArchive();let items=[];for(const h of universe.history){if(h.type==='season'){let np=h.awards?.find(a=>a.name==='National Player of the Year');items.push(`<div class="card"><div class="historyrow champ"><span>${h.year} National Champion</span><strong>${h.champion}</strong></div>${np?`<div class="historyrow"><span>National Player of the Year</span><span>${np.playerName} · ${np.team}</span></div>`:''}${h.top10.slice(0,5).map((t,i)=>`<div class="historyrow"><span>#${i+1} ${t.name}</span><span>${t.record}</span></div>`).join('')}</div>`)}else items.push(`<div class="historyrow"><span>${h.year} ${h.event||''}</span><span>${h.detail||''}</span></div>`)}$('#historyLog').innerHTML=items.join('')||'<div class="card muted">No completed seasons yet.</div>'}
 function packPlayer(p){return {...p,stats:packStats(p.stats),career:packStats(p.career)}}
 function packUniverse(u,includeArchive=true){if(u===universe)syncGameplayRng(u);if(includeArchive&&u===universe&&archiveIsDeferred())throw new Error("Load archived careers before exporting.");const {playerArchive,...core}=u;const out={...core,confChamps:conferenceChampionIdsFor(u),playoffFieldIds:playoffFieldIdsFor(u),teams:u.teams.map(t=>({...t,roster:t.roster.map(packPlayer)}))};if(includeArchive)out.playerArchive=(playerArchive||[]).map(packPlayer);return out}
-function normalizeUniverse(){ensureGameplayRng();leagueEnsureState();if(typeof normalizeCallSheet==='function')normalizeCallSheet(universe);for(const t of universe?.teams||[])assignTeamJerseys(t);universe.phase??='regular';universe.playLogs??={};universe.gameArchive??=[];universe.gameArchiveVersion??=1;universe.gameCounter=universe.gameArchive.reduce((n,g)=>Math.max(n,Number(g.id.split('_').pop())||0),universe.gameCounter||0);universe.version=APP_VERSION;IDX.teams=null;IDX.players=null;universe.movementLog??=[];universe.lastDetailedGame??=null;normalizePortalState();ensureScheduleRotation();migrateProtectedRivals();universe.playerArchive??=[];universe.recoveredWeek??=-1;universe.weeklyHub??=[];universe.highSchools??=generateHighSchools();universe.awards??={};universe.records??={nationalSeason:{},nationalCareer:{}};universe.records.nationalSeason??={};universe.records.nationalCareer??={};universe.draftHistory??={};for(const [y,list] of Object.entries(universe.draftHistory))if(Array.isArray(list)&&list.some(r=>r?.status==='College Career Complete'))universe.draftHistory[y]=list.filter(r=>r?.status!=='College Career Complete');universe.recruitClassCounts??={};universe.risingClass??=[];universe.campHistory??={};universe.developmentState??={year:universe.year,springRun:false,fallRun:false,springReport:[],fallReport:[],battles:[]};if(!Object.keys(universe.recruitClassCounts).length)for(const r of universe.recruits||[])if(r.committed)universe.recruitClassCounts[r.committed]=(universe.recruitClassCounts[r.committed]||0)+1;universe.teams.forEach(t=>{let base=schools.find(s=>s.name===t.name);if(base){t.city??=base.city;t.state??=base.state;t.lat??=base.lat;t.lon??=base.lon}t.staff??=generateStaff(t);for(const c of Object.values(t.staff)){c.contractYears??=gi(1,4);c.salary??=1.2}t.offScheme??=pick(Object.keys(OFF_SCHEMES));t.defScheme??=pick(Object.keys(DEF_SCHEMES));t.nickname??='';t.commits??=[];t.pipelines??=makePipelines(t);t.records??={};ensureSchoolColors(t);ensureTeamDevelopment(t);t.roster.forEach(p=>{p.speed??=clamp(p.trueNow+gi(-8,8),25,99);p.power??=clamp(p.trueNow+gi(-8,8),25,99);p.technique??=clamp(p.trueNow+gi(-8,8),25,99);p.iq??=clamp(p.trueNow+gi(-10,10),20,99);p.composure??=65;p.durability??=70;p.versatility??=60;p.health??=100;p.wear??=0;p.injury??=null;p.injuryWeeks??=0;p.injuryHistory??=[];p.seasonHistory??=[];p.awards??=[];p.draftResult??=null;p.promise??=null;p.promiseBaseline??=p.perceived;p.eligibilityUsed??=({FR:0,SO:1,JR:2,SR:3}[p.year]??0);p.redshirtUsed??=false;p.redshirtActive??=false;p.redshirtSeason??=null;p.stats={...newStats(),...(p.stats||{})};p.career={...newStats(),...(p.career||{})};p.year=CLASS_NAMES[Math.min(3,eligibilityBase(p))]||'SR';ensurePlayerDevelopment(p,t)});ensureDepth(t);ensureRoleDepth(t)});universe.playerArchive.forEach(p=>{p.awards??=[];p.seasonHistory??=[];p.coachRelationships??={};p.primaryRecruiterCoachId??=p.recruitingMemory?.primaryRecruiterCoachId||p.recruitingMemory?.recruiterCoachId||null;p.career={...newStats(),...(p.career||{})};p.stats={...newStats(),...(p.stats||{})};p.eligibilityUsed??=3;p.redshirtUsed??=false;p.redshirtActive=false});if(Array.isArray(universe.schedule)){universe.teams.forEach(t=>t.schedule=[]);universe.schedule.flat().forEach(g=>{T(g.home)?.schedule.push(g);T(g.away)?.schedule.push(g)})}
+function normalizeUniverse(){ensureGameplayRng();leagueEnsureState();normalizeCareerChallenge();if(typeof normalizeCallSheet==='function')normalizeCallSheet(universe);for(const t of universe?.teams||[])assignTeamJerseys(t);universe.phase??='regular';universe.playLogs??={};universe.gameArchive??=[];universe.gameArchiveVersion??=1;universe.gameCounter=universe.gameArchive.reduce((n,g)=>Math.max(n,Number(g.id.split('_').pop())||0),universe.gameCounter||0);universe.version=APP_VERSION;IDX.teams=null;IDX.players=null;universe.movementLog??=[];universe.lastDetailedGame??=null;normalizePortalState();ensureScheduleRotation();migrateProtectedRivals();universe.playerArchive??=[];universe.recoveredWeek??=-1;universe.weeklyHub??=[];universe.highSchools??=generateHighSchools();universe.awards??={};universe.records??={nationalSeason:{},nationalCareer:{}};universe.records.nationalSeason??={};universe.records.nationalCareer??={};universe.draftHistory??={};for(const [y,list] of Object.entries(universe.draftHistory))if(Array.isArray(list)&&list.some(r=>r?.status==='College Career Complete'))universe.draftHistory[y]=list.filter(r=>r?.status!=='College Career Complete');universe.recruitClassCounts??={};universe.risingClass??=[];universe.campHistory??={};universe.developmentState??={year:universe.year,springRun:false,fallRun:false,springReport:[],fallReport:[],battles:[]};if(!Object.keys(universe.recruitClassCounts).length)for(const r of universe.recruits||[])if(r.committed)universe.recruitClassCounts[r.committed]=(universe.recruitClassCounts[r.committed]||0)+1;universe.teams.forEach(t=>{let base=schools.find(s=>s.name===t.name);if(base){t.city??=base.city;t.state??=base.state;t.lat??=base.lat;t.lon??=base.lon}t.staff??=generateStaff(t);for(const c of Object.values(t.staff)){c.contractYears??=gi(1,4);c.salary??=1.2}t.offScheme??=pick(Object.keys(OFF_SCHEMES));t.defScheme??=pick(Object.keys(DEF_SCHEMES));t.nickname??='';t.commits??=[];t.pipelines??=makePipelines(t);t.records??={};ensureSchoolColors(t);ensureTeamDevelopment(t);t.roster.forEach(p=>{p.speed??=clamp(p.trueNow+gi(-8,8),25,99);p.power??=clamp(p.trueNow+gi(-8,8),25,99);p.technique??=clamp(p.trueNow+gi(-8,8),25,99);p.iq??=clamp(p.trueNow+gi(-10,10),20,99);p.composure??=65;p.durability??=70;p.versatility??=60;p.health??=100;p.wear??=0;p.injury??=null;p.injuryWeeks??=0;p.injuryHistory??=[];p.seasonHistory??=[];p.awards??=[];p.draftResult??=null;p.promise??=null;p.promiseBaseline??=p.perceived;p.eligibilityUsed??=({FR:0,SO:1,JR:2,SR:3}[p.year]??0);p.redshirtUsed??=false;p.redshirtActive??=false;p.redshirtSeason??=null;p.stats={...newStats(),...(p.stats||{})};p.career={...newStats(),...(p.career||{})};p.year=CLASS_NAMES[Math.min(3,eligibilityBase(p))]||'SR';ensurePlayerDevelopment(p,t)});ensureDepth(t);ensureRoleDepth(t)});universe.playerArchive.forEach(p=>{p.awards??=[];p.seasonHistory??=[];p.coachRelationships??={};p.primaryRecruiterCoachId??=p.recruitingMemory?.primaryRecruiterCoachId||p.recruitingMemory?.recruiterCoachId||null;p.career={...newStats(),...(p.career||{})};p.stats={...newStats(),...(p.stats||{})};p.eligibilityUsed??=3;p.redshirtUsed??=false;p.redshirtActive=false});if(Array.isArray(universe.schedule)){universe.teams.forEach(t=>t.schedule=[]);universe.schedule.flat().forEach(g=>{T(g.home)?.schedule.push(g);T(g.away)?.schedule.push(g)})}
  universe.weeklyDecisions??=[];if(!universe.teams.some(t=>t.rivalry))deriveRivalries();universe.careerHistory??=[];universe.jobOffers??=[];universe.bowls??=[];universe.signingDay??=null;normalizeConferenceChampions();normalizePlayoffField();if(!universe.academicProgression||universe.academicProgression.season!==universe.year||universe.academicProgression.week!==universe.week||!Array.isArray(universe.academicProgression.teamIds))universe.academicProgression={season:universe.year,week:universe.week,teamIds:[]};rebuildRecruitClassCounts();for(const t of universe.teams){t.fanBaseline??=t.fan_support??60;for(const p of t.roster)ensureAcademics(p,t)}for(const t of universe.teams){ensureAdminState(t);ensureNilState(t)}for(const d of universe.weeklyDecisions)d.source??='STAFF';normalizePromiseState();for(const r of universe.recruits||[])normalizeRecruitGeography(r,universe.highSchools);assignRecruitRanks(universe.recruits||[]);if(!universe.weeklyHub.length)buildPreseasonHub();rebuildIndexes()}
 function storageKind(){return DynastyStorage.kind==='desktop'?'desktop':'browser'}
 function storageLocation(){return storageKind()==='desktop'?'on this computer':'in this browser'}
@@ -24171,6 +24370,159 @@ function openSaturdayDesk(first){
   show(choices.includes(first)?first:model.last||model.title?'recap':'picks');
   if(!dialog.open)dialog.showModal();
 }
+// Career challenges belong to one save. Only starting a new scenario changes the opening roster.
+const CHALLENGE_CLASS_LIMITS=[8,12,16];
+const CAREER_CHALLENGES=[
+ {id:'fallen-giant',title:'Fallen Giant',copy:'In this story your school fell from 95 prestige to 55. Its stars left. Win a national title here before your tenure ends.'},
+ {id:'death-penalty',title:'Death Penalty',copy:'Rebuild a depleted roster here. You get up to 8, 12 and 16 new scholarships in years 1–3. No incoming transfers or unsigned recruits until year 4. Walk-ons fill gaps. Finish a season with six wins or more in year 4 or later.'},
+ {id:'mercenary',title:'Mercenary',copy:'Win national titles at five different schools. Repeat titles count once per school. A championship earns new job invitations.'},
+ {id:'underdog',title:'Underdog',copy:'Win a national title here with your inherited roster and recruits rated 1–3 stars. You and your staff must use published stars at signing, including late additions. Transfers need a verified 1–3 star signing rating. Walk-ons and later player development are allowed.'}
+];
+const UNDERDOG_RULE='Underdog allows only recruits and transfers with a 1–3 star signing rating.';
+function startCareerChallenge(t,id){
+ if(!CAREER_CHALLENGES.some(x=>x.id===id)||universe.careerChallenge)return;
+ if(universe.mode!=='dynasty'||universe.week!==0||universe.phase!=='preseason')throw new Error('Career challenges start in Dynasty Mode during preseason.');
+ const c=universe.careerChallenge={version:1,id,schoolId:t.id,startYear:universe.year,status:'active',titles:[]};
+ delete t.seasonGoalsYear; // Rebuild the board's goals under the new scholarship rules.
+ if(id==='mercenary'||id==='underdog')return c;
+ const fallen=id==='fallen-giant';
+ if(fallen){
+  t.prestige=55;t.program_ceiling=Math.max(t.program_ceiling,95);
+  t.fan_support=Math.min(t.fan_support,55);
+ }
+ // Remove starters by staff estimate. Keep at least two deep, including specialists.
+ // No extra random draws: the generated class already comes from the setup seed.
+ const before=t.roster.length;
+ t.roster=POS.flatMap(pos=>{
+  const group=t.roster.filter(p=>p.pos===pos).sort((a,b)=>a.perceived-b.perceived);
+  const count=fallen?group.length-Math.ceil(POS_COUNTS[pos]/6):Math.ceil(POS_COUNTS[pos]*.72);
+  return group.slice(0,Math.max(2,count));
+ });
+ c.departed=before-t.roster.length;
+ for(const p of t.roster)p.redshirtActive=false;
+ autoDepthTeam(t,false);clearUnitCache();rebuildIndexes();ranked();
+ return c;
+}
+function normalizeCareerChallenge(){
+ const c=universe.careerChallenge;
+ if(c==null)return;
+ if(!CAREER_CHALLENGES.some(x=>x.id===c.id)||!teamById(c.schoolId)||!Number.isInteger(c.startYear)||
+    !['active','failed','completed'].includes(c.status)||!Array.isArray(c.titles))throw new Error('Invalid career challenge in this save.');
+ const schools=new Set();
+ c.titles=c.titles.filter(row=>{
+  const id=String(row?.schoolId);
+  if(!row||!teamById(id)||!Number.isInteger(row.year)||schools.has(id))return false;
+  schools.add(id);return true;
+ });
+}
+function challengeSchool(c,t){return !!t&&String(t.id)===String(c.schoolId)}
+function challengeClassLimit(t,year=universe?.year){
+ const c=universe?.careerChallenge;
+ // Sanctions belong to the school, even if the coach is fired.
+ return c?.id==='death-penalty'&&challengeSchool(c,t)?CHALLENGE_CLASS_LIMITS[year-c.startYear]??null:null;
+}
+function challengeWinTarget(t,year=universe?.year){
+ const c=universe?.careerChallenge;
+ if(!t?.roster||challengeClassLimit(t,year)==null)return null;
+ return 3+year-c.startYear;
+}
+function underdogSchool(t){
+ const c=universe?.careerChallenge;
+ return c?.id==='underdog'&&c.status==='active'&&challengeSchool(c,t);
+}
+function rosterWalkOn(t,pos,classYear=universe.year){
+ if(challengeClassLimit(t,classYear)==null&&!underdogSchool(t))return generateFreshman(t,pos);
+ // Open tryouts fill a depth chart. Their talent pool is local, even at a
+ // powerhouse, so a lost scholarship cannot turn into another elite signing.
+ const local={...t,prestige:20,resources:20,development:Math.round(t.development*.75),facilities:25};
+ const p=generateFreshman(local,pos,'Walk-on · open tryout');
+ p.walkOn=true;
+ return p;
+}
+function challengeClassGoal(t){
+ if(!underdogSchool(t)&&challengeClassLimit(t)==null)return null;
+ return Math.ceil(scholarshipCapacity(t)*.75);
+}
+function dynastyRecruitAllowed(t,r){
+ if(!underdogSchool(t))return true;
+ const stars=r?.recruitStars??r?.stars??r?.recruitingMemory?.stars;
+ return Number.isInteger(stars)&&stars>=1&&stars<=3;
+}
+function challengePortalBlock(t,p){
+ if(challengeClassLimit(t)!=null)return 'Death Penalty bars incoming transfers until year 4.';
+ return dynastyRecruitAllowed(t,p)?null:UNDERDOG_RULE;
+}
+function challengeFinish(status,reason){
+ const c=universe.careerChallenge;
+ if(c?.status!=='active')return;
+ Object.assign(c,{status,reason,finishedYear:universe.year});
+ const title=CAREER_CHALLENGES.find(x=>x.id===c.id).title;
+ const order=universe.nextEventId++;
+ universe.events.push({id:`EVT_${order}`,season:universe.year,week:universe.week,timestampOrder:order,
+  type:status==='completed'?'CHALLENGE_COMPLETED':'CHALLENGE_FAILED',importance:90,
+  schoolIds:[selected().id],playerIds:[],coachIds:[],recruitIds:[],gameIds:[],
+  summary:`${title} ${status}. ${reason}`,metadata:{challenge:c.id}});
+}
+function challengeLeaveSchool(){
+ const c=universe.careerChallenge;
+ if(c?.status==='active'&&c.id!=='mercenary')challengeFinish('failed','Your tenure ended before you reached the goal.');
+}
+function challengeSeasonResult(champion){
+ const c=universe.careerChallenge;
+ if(c?.status!=='active'||universe.phase!=='complete'||universe.tenure?.closed)return;
+ const t=selected();
+ if(!t||universe.tenure&&universe.tenure.school!==t.name)return;
+ if(c.id==='mercenary'){
+  if(champion!==t||c.titles.some(row=>String(row.schoolId)===String(t.id)))return;
+  c.titles.push({schoolId:t.id,year:universe.year});
+  if(c.titles.length>=5)challengeFinish('completed','National champion at five different schools.');
+  return;
+ }
+ if(!challengeSchool(c,t))return;
+ if(c.id==='death-penalty'){
+  if(challengeClassLimit(t)==null&&bowlEligible(t))challengeFinish('completed',`${t.w} wins with scholarships restored.`);
+  return;
+ }
+ if(c.id==='underdog'){
+  // The final Signing Day board closes before the season archive. Physical
+  // enrollment comes later. Junior projections and inherited players are exempt.
+  const invalid=universe.recruits.filter(r=>r.committed===t.name&&!dynastyRecruitAllowed(t,r));
+  if(invalid.length){
+   for(const r of invalid)decommitRecruit(r,'INELIGIBLE_SIGNING');
+   challengeFinish('failed','A signing outside the 1–3 star limit was voided.');return;
+  }
+ }
+ if(champion===t)challengeFinish('completed',`National champion at ${t.name}.`);
+}
+function mercenaryInvitations(t){
+ const c=universe.careerChallenge;
+ if(c?.status!=='active'||c.id!=='mercenary'||universe.champion!==t.name)return null;
+ const prior=new Set(c.titles.map(x=>String(x.schoolId)));
+ return hiringMarket({limit:universe.teams.length}).filter(o=>!prior.has(String(o.schoolId))).slice(0,2);
+}
+function careerChallengeHTML(){
+ const c=universe?.careerChallenge;
+ if(!c)return '';
+ const def=CAREER_CHALLENGES.find(x=>x.id===c.id),home=teamById(c.schoolId);
+ if(!def||!home)return '';
+ const active=c.status==='active',year=universe.year-c.startYear+1;
+ let progress='',detail=def.copy;
+ if(c.id==='mercenary'){
+  progress=`${c.titles.length} / 5 schools`;
+  const schools=c.titles.map(x=>`${teamById(x.schoolId)?.name} (${x.year})`);
+  if(schools.length)detail+=' Champions at '+schools.join(' · ')+'.';
+ }else if(c.id==='death-penalty'){
+  const limit=challengeClassLimit(home);
+  progress=limit==null?`${home.w} / 6 wins · Full scholarships`:`Year ${year} · ${classCommitCount(home.name)} / ${limit} signed or committed`;
+  detail=`${home.name} lost ${c.departed} players. ${def.copy}${limit==null?'':' The board expects '+seasonExpectation(home)+' wins this year.'}`;
+ }else if(c.id==='fallen-giant'){
+  progress=`${home.name} · Prestige ${home.prestige}`;
+  detail=`After the fall from 95 to 55 prestige, ${c.departed} players left. Bring a national title back to ${home.name}.`;
+ }else progress=`${home.name} · ${classCommitCount(home.name)} commitments`;
+ if(active&&c.id!=='mercenary')detail+=' Leaving the school ends this challenge.';
+ if(!active){progress=`${c.status==='completed'?'Completed':'Failed'} · ${c.finishedYear}`;detail=c.reason+(c.id==='mercenary'?' '+detail:'')}
+ return `<section class="career-challenge" data-career-challenge="${def.id}" data-status="${c.status}"><div><strong>${def.title}</strong><span>${esc(progress)}</span></div><p>${esc(detail)}</p></section>`;
+}
 // The player's appointment is a tenure. The generated HC is a staff member.
 // Neither a job change nor a buyout transfers money between school NIL funds.
 const COACH_TERMS={
@@ -24667,7 +25019,7 @@ if(typeof module==='object'&&module.exports){
   if(typeof bindScoutingActionButtons==='function')bindScoutingActionButtons();
   card.querySelectorAll('[data-rising-watch]').forEach(b=>b.onclick=()=>{
    const out=toggleRisingWatch(b.dataset.risingWatch);
-   notice=out.ok?'':out.reason==='limit'?`Your watchlist is full (${WATCHLIST_LIMIT}). Unwatch someone to add another.`:'That prospect is no longer in the class.';
+   notice=out.ok?'':out.reason==='underdog'?UNDERDOG_RULE:out.reason==='limit'?`Your watchlist is full (${WATCHLIST_LIMIT}). Unwatch someone to add another.`:'That prospect is no longer in the class.';
    render();
   });
  }
@@ -24899,11 +25251,11 @@ if(typeof module==='object'&&module.exports){
   posCounts:POS_COUNTS,eligibilityBase,staffVerdict:recruitStaffVerdict,pipelineStrength,distance:recruitDistance
  });
  function staffShortlistHTML(t){
-  const rows=staffShortlistSystem.shortlist(t,universe.recruits);
+  const rows=staffShortlistSystem.shortlist(t,universe.recruits.filter(r=>dynastyRecruitAllowed(t,r)));
   return `<div class="section-head"><div><div class="eyebrow">STAFF ROOM</div><h3>Staff shortlist</h3><div class="muted">Recommendations use projected openings and your current scouting information — never hidden ratings.</div></div></div><div class="staff-shortlist-grid">${rows.map((x,i)=>{const r=x.r,rec=recruitScoutingRecord(r,t,false);return `<article class="staff-shortlist-card${r.targeted?' targeted':''}"><div class="staff-shortlist-rank">${i+1}</div><div><button class="player-button" data-recruit="${r.id}">${r.pos} ${r.name}</button><div class="small muted">#${r.nationalRank} · ${'★'.repeat(r.stars)} · ${r.homeCity}, ${r.homeState}</div></div><div class="staff-shortlist-verdict"><strong>${x.verdict.label}</strong><span>${x.verdict.score} · ${x.verdict.conviction}</span></div><div class="small muted staff-shortlist-reason">${x.reason}</div><div class="staff-shortlist-actions"><button type="button" data-shortlist-target="${r.id}">${r.targeted?'On Board':'Add to Board'}</button>${scoutingActionButtonsHTML(r,t)}</div><div class="small muted">${rec.full?'Full evaluation complete':rec.quick?'Film reviewed':'Preliminary evaluation'} · ${x.verdict.confidence}% confidence</div></article>`}).join('')}</div>`;
  }
  function bindStaffShortlist(){
-  $$('[data-shortlist-target]').forEach(b=>b.onclick=()=>{const r=universe.recruits.find(x=>String(x.id)===String(b.dataset.shortlistTarget));if(!r)return;r.targeted=!r.targeted;if(r.targeted)firstRecruitEvaluation(r,selected());setStatus(`${r.name} ${r.targeted?'added to':'removed from'} the recruiting board.`);renderRecruiting()});
+  $$('[data-shortlist-target]').forEach(b=>b.onclick=()=>{const r=universe.recruits.find(x=>String(x.id)===String(b.dataset.shortlistTarget));if(!r||!dynastyRecruitAllowed(selected(),r))return;r.targeted=!r.targeted;if(r.targeted)firstRecruitEvaluation(r,selected());setStatus(`${r.name} ${r.targeted?'added to':'removed from'} the recruiting board.`);renderRecruiting()});
   bindScoutingActionButtons();attachRecruitLinks();
  }
  function renderStaffShortlist(){
@@ -25569,6 +25921,7 @@ function makeRecruitingActionSystem(env){
   }else if(r.committed)return{ok:false,reason:`${r.name} has already committed${r.committed===t.name?' to you':' elsewhere'}.`};
   const f=funnelState(r);
   if(kind!=='keep'&&f&&f.cut)return{ok:false,reason:`${r.name} cut ${t.name} from his Top ${f.cut.at==='top5'?TOP_WIDE:TOP_NARROW} in week ${f.cut.week}.`};
+  const block=env.challengeBlock?.(t,r);if(block)return{ok:false,reason:block};
   if(env.recruitBlocked&&env.recruitBlocked(t,r))return{ok:false,reason:`${r.name} will not consider ${t.name} again.`};
   const rec=record(r,t,false),left=hoursLeft(t);
   let cost=COSTS[kind],visitDate=null;
@@ -25691,7 +26044,7 @@ function makeRecruitingActionSystem(env){
  // The same question asked now: what happens to him if the week were played as it stands?
  function previewEffort(r,t){return effortFromSince(weeksSinceWorked(r,t,universe().week))}
  // An offer is necessary, and so is clearing his dealbreaker if he has one, told or not.
- function mayCommit(r,t){return!!t&&hasOffer(r,t)&&!dealbreakerUnmet(r,t)&&!funnelState(r)?.cut}
+ function mayCommit(r,t){return!!t&&!env.challengeBlock?.(t,r)&&hasOffer(r,t)&&!dealbreakerUnmet(r,t)&&!funnelState(r)?.cut}
  // How hard a recent check-in holds a commitment against a flip: full the weeks right after, half after that.
  function keepBoost(r,t){
   const k=record(r,t,false).keptWeek;if(k==null)return 0;
@@ -26094,6 +26447,7 @@ if(typeof module==='object'&&module.exports){
   unitStrength:(t,pos)=>unitCached(t,pos),
   schemeFit:(t,r)=>recruitSchemeFit(t,r),
   distance:(t,r)=>recruitDistance(t,r),
+  challengeBlock:(t,r)=>dynastyRecruitAllowed(t,r)?null:UNDERDOG_RULE,
   recruitBlocked:(t,r)=>recruitBlocked(t,r),
   growRecruiterRelationship:(r,t,gain)=>growRecruiterRelationship(r,t,gain),
   ensureTargeted:(r,t)=>{if(!r.targeted)r.targeted=true;firstRecruitEvaluation(r,t)},
@@ -26632,7 +26986,7 @@ function makePortalDeskSystem(env){
   if(!t||cycle().status!=='open')return null;
   const entries=env.entries(),incoming=entries.filter(e=>e.decision?.schoolId===t.id&&!e.placed);
   if(t.roster.length+incoming.length>=105)return null;
-  const available=entries.filter(e=>!e.decision&&e.fromSchoolId!==t.id&&!e.placed);
+  const available=entries.filter(e=>!e.decision&&e.fromSchoolId!==t.id&&!e.placed&&!env.challengeBlock?.(t,e.p));
   const vacancies=Object.keys(env.posCounts).map(pos=>{
    const r=room(t,pos),signed=incoming.filter(e=>e.p.pos===pos).length;
    return{pos,...r,signed,short:r.want-r.depth-signed};
@@ -26690,6 +27044,7 @@ function makePortalDeskSystem(env){
   if(!COSTS[action])return{ok:false,reason:'Unknown action.'};
   if(c.status!=='open')return{ok:false,reason:'Open the portal first.'};
   if(entry.decision)return{ok:false,reason:`${entry.p.name} has already decided.`};
+  const block=env.challengeBlock?.(t,entry.p);if(block)return{ok:false,reason:block};
   if(!(entry.finalists||[]).includes(t.id)&&!env.fit(entry,t))return{ok:false,reason:`${entry.p.name} is not considering your program (no roster room or no fit).`};
   const d=entry.desk||{};
   if(action==='call'&&d.call===c.round)return{ok:false,reason:'Already called him this round.'};
@@ -26802,7 +27157,7 @@ if(typeof module==='object'&&module.exports){
  const portalDesk=makePortalDeskSystem({
   getUniverse:()=>universe,clamp,posCounts:POS_COUNTS,rounds:PORTAL_ROUNDS,
   cycle:()=>ensurePortalCycle(),entries:()=>portalCandidates(),
-  fit:(entry,t)=>portalFit(entry,t),setInterest:(entry,id,v)=>portalSetInterest(entry,id,v),
+  challengeBlock:challengePortalBlock,fit:(entry,t)=>portalFit(entry,t),setInterest:(entry,id,v)=>portalSetInterest(entry,id,v),
   target:(id,attention)=>targetPortalCandidate(id,attention),targetFor:id=>portalTargetFor(id),eligibilityUsed:p=>eligibilityBase(p),commitChance:round=>portalCommitChance(round)
  });
  globalThis.DynastyPortalDesk=portalDesk;
@@ -30542,9 +30897,9 @@ function renderOffseasonRecap(){
  if(!host){host=document.createElement('section');host.id='offseasonRecap';host.className='card season-review offseason-recap';center.before(host)}
  host.hidden=false;
  if(!m){host.innerHTML='<h2>Offseason recap</h2><p class="muted">Roster accounting begins with season review. A starting roster was not recorded for an older offseason already in progress; its totals cannot be reconstructed reliably.</p>';return}
- const labels={eligibility:'eligibility exhausted',earlyDraft:'early draft declarations',portalOut:'portal departures',signees:'enrolled signees',portalIn:'portal arrivals',walkOns:'walk-ons added',cuts:'roster cuts'};
+ const labels={eligibility:'eligibility exhausted',earlyDraft:'early draft declarations',portalOut:'portal departures',signees:'enrolled signees',portalIn:m.portalReturns?'portal arrivals ('+m.portalReturns+' returning)':'portal arrivals',walkOns:'walk-ons added',cuts:'roster cuts'};
  const minus=new Set(['eligibility','earlyDraft','portalOut','cuts']);
- const list=(rows,empty)=>rows.length?rows.map(p=>'<div class="lineitem"><span>'+esc(p.pos)+' '+esc(p.name)+'<small class="muted"> · '+esc(labels[p.kind])+'</small></span><strong>'+esc(p.rating)+'</strong></div>').join(''):'<p class="muted">'+empty+'</p>';
+ const list=(rows,empty)=>rows.length?rows.map(p=>'<div class="lineitem"><span>'+esc(p.pos)+' '+esc(p.name)+'<small class="muted"> · '+esc(p.returned?'returned to the team':p.kind==='portalIn'?'incoming transfer':labels[p.kind])+'</small></span><strong>'+esc(p.rating)+'</strong></div>').join(''):'<p class="muted">'+empty+'</p>';
  const os=universe.offseason,phase=os?.phase,phases={review:['Run season review','season'],departures:['Process departures','season'],signing:['Enroll signing class','season'],portal:['Resolve transfer portal','season'],spring:['Run spring development','development'],fall:['Run fall camp','development'],preseason:['Open new season','season']};
  const next=m.complete?['Review opening-day depth chart','depth']:(universe.jobOffers||[]).length?['Choose your next coaching post','program']:phases[phase]||['Review roster','roster'];
  host.innerHTML='<div class="section-head"><div><div class="eyebrow">'+esc(m.year)+' → '+esc(Number(m.year)+1)+' OFFSEASON RECAP</div><h2>'+esc(m.team)+'</h2><p class="muted">'+(m.complete?'Opening-day roster':'Running totals — later phases are still pending')+'</p></div></div>'
@@ -31387,6 +31742,419 @@ function renderRecruitMap(){
 extendRender('recruiting',renderRecruitMap);
 globalThis.DynastyRecruitMap={model:recruitMapModel,project:recruitMapProject,setFilter:v=>{recruitMapFilter=v}};
 
+// Optional new-dynasty league creator. This extension owns the editable 120-school
+// template and never mutates DynastySchools or the live `schools` catalog.
+const DynastyLeagueCreator=(function(){
+'use strict';
+const FORMAT='call-sheet-league',VERSION=1,SCHOOL_COUNT=120;
+const CONFERENCE_COUNTS=[10,12],CONFERENCE_GAMES=[7,8];
+const SETTINGS={schoolCount:120,conferenceCount:10,conferenceGames:8,nonConferenceGames:4,regularSeasonGames:12,playoffTeams:16};
+const RATING_FIELDS=['prestige','resources','development','nil','academics','fan_support','facilities','admin_patience','program_ceiling'];
+const SCHOOL_FIELDS=new Set(['id','name','conference',...RATING_FIELDS,'city','state','lat','lon','primary','secondary','accent','rivalId']);
+const INVALID_TEXT=/[\u0000-\u001f\u007f<>"\\]/;
+const EXTRA_CONFERENCE_NAMES=['Continental','Coastal','Frontier','Pioneer','Commonwealth','Heritage','Summit','Gateway'];
+const COLOR_PALETTES=[
+ ['#1b3a63','#e8c45b'],['#7a1f2b','#f0d7a1'],['#123f35','#d8b45b'],
+ ['#2b2454','#9fc8ff'],['#083c4a','#e6f0ee'],['#702d13','#f1c76b'],
+ ['#42205d','#b8e0d2'],['#173f24','#f3efe3'],['#681b36','#b9d6f2'],
+ ['#293544','#d6a33d'],['#0b4b5a','#f3b95f'],['#4c3212','#dce8c6']
+];
+
+class LeagueTemplateError extends Error{
+ constructor(message){super(message);this.name='LeagueTemplateError'}
+}
+
+function clone(value){return JSON.parse(JSON.stringify(value))}
+function isRecord(value){return value!==null&&typeof value==='object'&&!Array.isArray(value)}
+function describe(value){return isRecord(value)?'an object':Array.isArray(value)?'an array':String(value)}
+function clamp(v,lo,hi){return Math.max(lo,Math.min(hi,v))}
+function escape(value){return describe(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function hashSeed(text){let h=2166136261>>>0;for(const ch of String(text)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0||0x6d2b79f5}
+function rngFor(text){
+ let state=hashSeed(text);
+ return function(){
+  state=(state+0x6d2b79f5)>>>0;
+  let t=state;
+  t=Math.imul(t^(t>>>15),t|1);
+  t^=t+Math.imul(t^(t>>>7),t|61);
+  return((t^(t>>>14))>>>0)/4294967296;
+ };
+}
+function shuffle(values,rng){
+ const out=values.slice();
+ for(let i=out.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
+ return out;
+}
+function createSeed(){
+ const values=new Uint32Array(2);
+ if(globalThis.crypto?.getRandomValues)globalThis.crypto.getRandomValues(values);
+ else{values[0]=Math.floor(Math.random()*0xffffffff);values[1]=Math.floor(Math.random()*0xffffffff)}
+ const word=n=>(n>>>0).toString(36).toUpperCase().padStart(7,'0').slice(-4);
+ return `CS-${word(values[0])}-${word(values[1])}`;
+}
+function normalizeSeed(value){
+ const seed=typeof value==='string'?value.normalize('NFKC').trim().toUpperCase().replace(/\s+/g,'-'):'';
+ if(!/^[A-Z0-9][A-Z0-9-]{2,46}[A-Z0-9]$/.test(seed))throw new LeagueTemplateError('Seed must be 4–48 letters, numbers, or hyphens, and must begin and end with a letter or number.');
+ if(seed.includes('--'))throw new LeagueTemplateError('Seed cannot contain consecutive hyphens.');
+ return seed;
+}
+function cleanText(value,label,min,max){
+ if(typeof value!=='string')throw new LeagueTemplateError(`${label} must be text.`);
+ const text=value.normalize('NFKC').trim().replace(/\s+/g,' ');
+ if(text.length<min||text.length>max)throw new LeagueTemplateError(`${label} must be ${min}–${max} characters.`);
+ if(INVALID_TEXT.test(text))throw new LeagueTemplateError(`${label} cannot contain control characters, angle brackets, double quotes, or backslashes.`);
+ if(!/^[A-Za-z0-9][A-Za-z0-9 .,'’&()\/-]*$/.test(text))throw new LeagueTemplateError(`${label} must begin with a letter or number and use plain school-name punctuation.`);
+ return text;
+}
+function safeLeagueName(value){return cleanText(value,'League name',2,48)}
+function safeSchoolName(value){return cleanText(value,'School name',2,48)}
+function safeConferenceName(value){return cleanText(value,'Conference name',2,32)}
+function normalizeName(value){return String(value??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase()}
+function cleanColor(value,label){
+ const color=typeof value==='string'?value.trim().toLowerCase():'';
+ if(!/^#[0-9a-f]{6}$/.test(color))throw new LeagueTemplateError(`${label} must be a six-digit hex color such as #123abc.`);
+ return color;
+}
+function integerInput(value){
+ if(Number.isInteger(value))return value;
+ return typeof value==='string'&&/^\d+$/.test(value.trim())?Number(value):NaN;
+}
+function conferenceNames(baseSchools,count,seed){
+ const names=new Map();
+ for(const value of [...baseSchools.map(s=>s.conference).filter(Boolean),...EXTRA_CONFERENCE_NAMES]){
+  const name=safeConferenceName(value),key=normalizeName(name);
+  if(!names.has(key))names.set(key,name);
+  if(names.size===count)break;
+ }
+ for(let i=1;names.size<count;i++){
+  const name=`League Conference ${i}`;
+  if(!names.has(normalizeName(name)))names.set(normalizeName(name),name);
+ }
+ return shuffle([...names.values()],rngFor(`${seed}|conference-names`));
+}
+function hslHex(h,s,l){
+ s/=100;l/=100;
+ const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;
+ let rgb=[0,0,0];
+ if(h<60)rgb=[c,x,0];else if(h<120)rgb=[x,c,0];else if(h<180)rgb=[0,c,x];
+ else if(h<240)rgb=[0,x,c];else if(h<300)rgb=[x,0,c];else rgb=[c,0,x];
+ return `#${rgb.map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('')}`;
+}
+function generatedColors(index,rng){
+ const palette=COLOR_PALETTES[(index+Math.floor(rng()*COLOR_PALETTES.length))%COLOR_PALETTES.length];
+ const hue=Math.floor(rng()*360);
+ return {primary:palette[0],secondary:palette[1],accent:hslHex(hue,58,62)};
+}
+function randomRating(value,rng,spread=10,min=10,max=100){return clamp(Math.round(value+(rng()*2-1)*spread),min,max)}
+function generatedSchool(base,ratingsRng,colorRng){
+ const prestige=randomRating(base.prestige,ratingsRng,15,10,99);
+ const resources=randomRating(base.resources,ratingsRng,14,10,99);
+ const colors=generatedColors(Number(base.id)-1,colorRng);
+ return {
+  id:base.id,
+  name:safeSchoolName(base.name),
+  conference:'',
+  prestige,
+  resources,
+  development:randomRating(base.development,ratingsRng,12,10,99),
+  nil:randomRating(Math.round(base.nil*.65+resources*.35),ratingsRng,13,10,99),
+  academics:randomRating(base.academics,ratingsRng,10,10,99),
+  fan_support:randomRating(base.fan_support,ratingsRng,12,10,99),
+  facilities:randomRating(base.facilities,ratingsRng,12,10,99),
+  admin_patience:randomRating(base.admin_patience,ratingsRng,15,10,99),
+  program_ceiling:randomRating(Math.max(base.program_ceiling||base.prestige,prestige),ratingsRng,8,prestige,100),
+  city:String(base.city||''),
+  state:String(base.state||''),
+  lat:Number(base.lat)||0,
+  lon:Number(base.lon)||0,
+  primary:colors.primary,
+  secondary:colors.secondary,
+  accent:colors.accent,
+  rivalId:null
+ };
+}
+function repairRivalriesInternal(template){
+ const schools=template.schools,byId=new Map(schools.map(s=>[s.id,s])),used=new Set();
+ for(const school of schools){
+  const rival=byId.get(school.rivalId);
+  if(!rival||rival.id===school.id||rival.conference!==school.conference||rival.rivalId!==school.id||used.has(school.id)||used.has(rival.id))school.rivalId=null;
+ }
+ for(const school of schools){
+  if(!school.rivalId)continue;
+  const rival=byId.get(school.rivalId);
+  if(!rival?.rivalId){school.rivalId=null;continue}
+  used.add(school.id);used.add(rival.id);
+ }
+ for(const conference of [...new Set(schools.map(s=>s.conference))].sort()){
+  const available=shuffle(schools.filter(s=>s.conference===conference&&!s.rivalId).sort((a,b)=>a.id-b.id),rngFor(`${template.seed}|rivals|${conference}`));
+  for(let i=0;i+1<available.length;i+=2){
+   available[i].rivalId=available[i+1].id;
+   available[i+1].rivalId=available[i].id;
+  }
+ }
+ return template;
+}
+function generateFromSeed(seed,options={}){
+ const normalizedSeed=normalizeSeed(seed);
+ const conferenceCount=integerInput(options.conferenceCount??SETTINGS.conferenceCount);
+ const conferenceGames=integerInput(options.conferenceGames??SETTINGS.conferenceGames);
+ if(!CONFERENCE_COUNTS.includes(conferenceCount))throw new LeagueTemplateError(`Conference count must be 10 or 12 so every league has balanced even conferences; received ${conferenceCount}.`);
+ if(!CONFERENCE_GAMES.includes(conferenceGames))throw new LeagueTemplateError(`Conference games must be 7 or 8; received ${conferenceGames}.`);
+ const base=(options.baseSchools||globalThis.DynastySchools||[]).slice().sort((a,b)=>Number(a.id)-Number(b.id));
+ if(base.length!==SCHOOL_COUNT)throw new LeagueTemplateError(`League creation requires exactly ${SCHOOL_COUNT} source schools; received ${base.length}.`);
+ const ratingsRng=rngFor(`${normalizedSeed}|ratings-v${VERSION}`),colorRng=rngFor(`${normalizedSeed}|colors-v${VERSION}`);
+ const schools=base.map(school=>generatedSchool(school,ratingsRng,colorRng));
+ const conferences=conferenceNames(base,conferenceCount,normalizedSeed),size=SCHOOL_COUNT/conferenceCount;
+ const membership=shuffle(schools.map(s=>s.id),rngFor(`${normalizedSeed}|membership-v${VERSION}`));
+ membership.forEach((id,index)=>{schools.find(s=>s.id===id).conference=conferences[Math.floor(index/size)]});
+ const proposedName=`${normalizedSeed} Fictional League`;
+ const template={
+  format:FORMAT,
+  version:VERSION,
+  seed:normalizedSeed,
+  name:proposedName.length<=48?proposedName:normalizedSeed,
+  settings:{...SETTINGS,conferenceCount,conferenceGames,nonConferenceGames:12-conferenceGames},
+  schools
+ };
+ repairRivalriesInternal(template);
+ const check=validate(template);
+ if(!check.ok)throw new LeagueTemplateError(check.errors.join(' '));
+ return template;
+}
+function validate(value){
+ const errors=[];
+ let template=null;
+ try{template=clone(value)}catch{errors.push('League template must be a JSON-safe object.');return{ok:false,errors,template:null,summary:null}}
+ if(!isRecord(template))return{ok:false,errors:['League template must be an object.'],template:null,summary:null};
+ if(template.format!==FORMAT)errors.push(`Template format must be "${FORMAT}".`);
+ if(template.version!==VERSION)errors.push(`Template version must be ${VERSION}; received ${describe(template.version)}.`);
+ try{template.seed=normalizeSeed(template.seed)}catch(error){errors.push(error.message)}
+ try{template.name=safeLeagueName(template.name)}catch(error){errors.push(error.message)}
+ const settings=template.settings;
+ let conferenceCount=null,conferenceGames=null;
+ if(!isRecord(settings))errors.push('League settings must be an object with the six schedule fields from an exported template.');
+ else{
+  const schoolCount=integerInput(settings.schoolCount),count=integerInput(settings.conferenceCount),games=integerInput(settings.conferenceGames);
+  const regular=integerInput(settings.regularSeasonGames),playoff=integerInput(settings.playoffTeams),nonConferenceGames=integerInput(settings.nonConferenceGames);
+  if(schoolCount!==SCHOOL_COUNT)errors.push(`School count must remain ${SCHOOL_COUNT}; received ${describe(settings.schoolCount)}.`);
+  if(CONFERENCE_COUNTS.includes(count))conferenceCount=count;
+  else errors.push(`Conference count must be 10 or 12; received ${describe(settings.conferenceCount)}.`);
+  if(CONFERENCE_GAMES.includes(games))conferenceGames=games;
+  else errors.push(`Conference games must be 7 or 8; received ${describe(settings.conferenceGames)}.`);
+  if(regular!==12)errors.push(`Regular season length must remain 12 games; received ${describe(settings.regularSeasonGames)}.`);
+  if(![4,5].includes(nonConferenceGames)||(conferenceGames&&nonConferenceGames!==12-conferenceGames))errors.push(`Nonconference games must equal 12 minus conference games; received ${describe(settings.nonConferenceGames)}.`);
+  if(playoff!==16)errors.push('Playoff field must remain 16 teams for the current bracket format.');
+  Object.assign(settings,{schoolCount,conferenceCount:count,conferenceGames:games,nonConferenceGames,regularSeasonGames:regular,playoffTeams:playoff});
+ }
+ if(!Array.isArray(template.schools))return{ok:false,errors:[...errors,'League template must include a schools array.'],template:null,summary:null};
+ if(template.schools.length!==SCHOOL_COUNT)errors.push(`League must contain exactly ${SCHOOL_COUNT} schools; received ${template.schools.length}.`);
+ const byId=new Map(),names=new Set(),conferenceMap=new Map();
+ template.schools.forEach((school,index)=>{
+  const where=`School ${index+1}`;
+  if(!isRecord(school)){errors.push(`${where} must be an object.`);return}
+  if(!Number.isInteger(school.id)||school.id<1||school.id>SCHOOL_COUNT)errors.push(`${where} id must be a whole number from 1 to ${SCHOOL_COUNT}.`);
+  else if(byId.has(school.id))errors.push(`${where} repeats school id ${school.id}.`);
+  else byId.set(school.id,school);
+  let label=where;
+  try{
+   school.name=safeSchoolName(school.name);
+   label=school.name;
+   const key=normalizeName(school.name);
+   if(names.has(key))errors.push(`${where} uses the duplicate name "${school.name}". School names must be unique ignoring capitalization.`);
+   names.add(key);
+  }catch(error){errors.push(`${where}: ${error.message}`)}
+  for(const field of Object.keys(school)){
+   if(!SCHOOL_FIELDS.has(field))errors.push(`${label} has an unsupported field "${field}". Remove it from the school entry.`);
+  }
+  try{
+   const conference=safeConferenceName(school.conference);
+   school.conference=conference;
+   conferenceMap.set(conference,(conferenceMap.get(conference)||0)+1);
+  }catch(error){errors.push(`${label}: ${error.message}`)}
+  for(const field of ['primary','secondary','accent']){
+   if(field==='accent'&&school.accent==null)continue;
+   try{school[field]=cleanColor(school[field],`${label} ${field} color`)}catch(error){errors.push(error.message)}
+  }
+  for(const field of RATING_FIELDS){
+   const min=field==='program_ceiling'&&Number.isInteger(school.prestige)?clamp(school.prestige,10,100):10;
+   const rating=school[field];
+   if(!Number.isInteger(rating)||rating<min||rating>100)errors.push(`${label} ${field.replaceAll('_',' ')} must be a whole number from ${min} to 100.`);
+  }
+  for(const field of ['city','state']){
+   const location=school[field];
+   if(location!=null&&(typeof location!=='string'||INVALID_TEXT.test(location)))errors.push(`${label} ${field} must be plain text.`);
+  }
+  if(!Number.isFinite(school.lat)||Math.abs(school.lat)>90)errors.push(`${label} latitude must be a number between -90 and 90.`);
+  if(!Number.isFinite(school.lon)||Math.abs(school.lon)>180)errors.push(`${label} longitude must be a number between -180 and 180.`);
+  if(school.rivalId==null)errors.push(`${label} needs a reciprocal conference rival.`);
+  else if(!Number.isInteger(school.rivalId)||school.rivalId<1)errors.push(`${label} rival id must be a whole number from 1 to ${SCHOOL_COUNT}.`);
+ });
+ if(byId.size!==SCHOOL_COUNT)errors.push(`School ids must cover 1 through ${SCHOOL_COUNT} exactly once.`);
+ const rivalUse=new Map();
+ for(const school of byId.values()){
+  if(!Number.isInteger(school.rivalId)||school.rivalId<1)continue;
+  const name=typeof school.name==='string'?school.name:`School ${school.id}`;
+  const rival=byId.get(school.rivalId);
+  if(!rival){errors.push(`${name} points to missing rival id ${school.rivalId}.`);continue}
+  const rivalName=typeof rival.name==='string'?rival.name:`School ${rival.id}`;
+  if(rival.id===school.id)errors.push(`${name} cannot rival itself.`);
+  if(rival.conference!==school.conference)errors.push(`${name} and ${rivalName} are rivals in different conferences. Move both to the same conference or choose another rival.`);
+  if(rival.rivalId!==school.id)errors.push(`Rivalry ${name} → ${rivalName} is not reciprocal.`);
+  rivalUse.set(rival.id,(rivalUse.get(rival.id)||0)+1);
+  if(rivalUse.get(rival.id)>1)errors.push(`${rivalName} is listed as the rival of more than one school.`);
+ }
+ const expectedSize=conferenceCount?SCHOOL_COUNT/conferenceCount:null;
+ if(expectedSize&&conferenceMap.size!==conferenceCount)errors.push(`League settings expect ${conferenceCount} conferences, but the schools use ${conferenceMap.size}.`);
+ const normalizedConferences=new Map();
+ for(const conference of conferenceMap.keys()){
+  const key=normalizeName(conference);
+  if(normalizedConferences.has(key))errors.push(`Conference names "${normalizedConferences.get(key)}" and "${conference}" differ only by capitalization; use one unique name.`);
+  normalizedConferences.set(key,conference);
+ }
+ for(const [conference,count]of conferenceMap){
+  if(expectedSize&&count!==expectedSize)errors.push(`${conference} has ${count} schools; every conference in this format must have exactly ${expectedSize}.`);
+  const needed=conferenceGames+2;
+  if(conferenceGames&&count<needed)errors.push(`${conference} has ${count} schools but needs at least ${needed} for ${conferenceGames} unique conference games plus a protected rivalry.`);
+  if(count%2)errors.push(`${conference} has an odd school count; every conference must be even so all teams can play each week.`);
+ }
+ const summary=expectedSize?`${template.schools.length} schools · ${conferenceMap.size} conferences · ${expectedSize} per conference`:'Invalid league';
+ return {ok:errors.length===0,errors,template:errors.length?clone(value):template,summary:errors.length?null:summary};
+}
+function assertValid(value){
+ const result=validate(value);
+ if(!result.ok)throw new LeagueTemplateError(result.errors.join(' '));
+ return result.template;
+}
+function setRivalryInternal(template,schoolId,rivalId){
+ const byId=new Map(template.schools.map(s=>[s.id,s])),school=byId.get(integerInput(schoolId)),rival=byId.get(integerInput(rivalId));
+ if(!school)throw new LeagueTemplateError(`Unknown school id ${schoolId}.`);
+ if(!rival)throw new LeagueTemplateError(`Choose a school in the same conference as ${school.name} to set its rival.`);
+ if(school.id===rival.id)throw new LeagueTemplateError('A school cannot be its own rival.');
+ if(school.conference!==rival.conference)throw new LeagueTemplateError(`${school.name} and ${rival.name} are in different conferences. Move them into the same conference before pairing them as rivals.`);
+ for(const other of template.schools){
+  if(other.id!==school.id&&other.rivalId===school.id)other.rivalId=null;
+  if(other.id!==rival.id&&other.rivalId===rival.id)other.rivalId=null;
+ }
+ school.rivalId=rival.id;rival.rivalId=school.id;
+ repairRivalriesInternal(template);
+ return template;
+}
+function updateSchool(value,id,field,nextValue){
+ const template=clone(value),school=template.schools?.find(s=>s.id===Number(id));
+ if(!school)throw new LeagueTemplateError(`Unknown school id ${id}.`);
+ if(!['name','conference','primary','secondary','accent','rivalId'].includes(field))throw new LeagueTemplateError(`School field "${field}" is not editable.`);
+ if(field==='name'){
+  const name=safeSchoolName(nextValue);
+  if(template.schools.some(s=>s.id!==school.id&&normalizeName(s.name)===normalizeName(name)))throw new LeagueTemplateError(`The name "${name}" is already used. Choose a unique school name.`);
+  school.name=name;
+ }else if(field==='conference'){
+  const conference=safeConferenceName(nextValue);
+  if(!template.schools.some(s=>normalizeName(s.conference)===normalizeName(conference)))throw new LeagueTemplateError(`Unknown conference "${conference}". Rename an existing conference or import a complete valid template.`);
+  school.conference=template.schools.find(s=>normalizeName(s.conference)===normalizeName(conference)).conference;
+  repairRivalriesInternal(template);
+ }else if(field==='rivalId')setRivalryInternal(template,school.id,nextValue);
+ else school[field]=cleanColor(nextValue,`${school.name} ${field} color`);
+ const result=validate(template);
+ return {template,validation:result};
+}
+function renameConference(value,oldName,newName){
+ const template=clone(value),oldKey=normalizeName(oldName),next=safeConferenceName(newName);
+ if(!template.schools.some(s=>normalizeName(s.conference)===oldKey))throw new LeagueTemplateError(`Unknown conference "${oldName}".`);
+ if(template.schools.some(s=>normalizeName(s.conference)===normalizeName(next))&&normalizeName(next)!==oldKey)throw new LeagueTemplateError(`The conference name "${next}" is already used.`);
+ for(const school of template.schools)if(normalizeName(school.conference)===oldKey)school.conference=next;
+ return {template,validation:validate(template)};
+}
+function realignConferences(template,count){
+ const schools=[...template.schools].sort((a,b)=>a.id-b.id);
+ const conferences=conferenceNames(schools,count,template.seed),size=SCHOOL_COUNT/count;
+ const conferenceSizes=new Map(conferences.map(name=>[name,0])),remaining=[];
+ for(const school of shuffle(schools,rngFor(`${template.seed}|membership-v${VERSION}`))){
+  const sizeInDraft=conferenceSizes.get(school.conference);
+  if(sizeInDraft!==undefined&&sizeInDraft<size)conferenceSizes.set(school.conference,sizeInDraft+1);
+  else remaining.push(school);
+ }
+ for(const [conference,sizeInDraft] of conferenceSizes){
+  for(const school of remaining.splice(0,size-sizeInDraft))school.conference=conference;
+ }
+ template.settings.conferenceCount=count;
+ repairRivalriesInternal(template);
+}
+function updateSettings(value,field,nextValue){
+ if(field==='name')return{template:{...clone(value),name:safeLeagueName(nextValue)},validation:null};
+ if(field==='seed')return{template:{...clone(value),seed:normalizeSeed(nextValue)},validation:null};
+ if(field==='conferenceGames'){
+  const games=integerInput(nextValue);
+  if(!CONFERENCE_GAMES.includes(games))throw new LeagueTemplateError('Conference games must be 7 or 8.');
+  const template=clone(value);template.settings.conferenceGames=games;template.settings.nonConferenceGames=12-games;
+  return{template,validation:validate(template)};
+ }
+ if(field==='conferenceCount'){
+  const count=integerInput(nextValue);
+  if(!CONFERENCE_COUNTS.includes(count))throw new LeagueTemplateError('Conference count must be 10 or 12.');
+  const template=clone(value),regenerated=count!==integerInput(template.settings.conferenceCount);
+  if(regenerated)realignConferences(template,count);
+  return{template,validation:validate(template),regenerated};
+ }
+ throw new LeagueTemplateError(`League setting "${field}" is not editable.`);
+}
+function exportTemplate(value,pretty=true){
+ const template=assertValid(value);
+ return JSON.stringify(template,null,pretty?2:0);
+}
+const MAX_TEXT_LENGTH=512*1024;
+function importTemplate(text){
+ if(typeof text!=='string'||text.length>MAX_TEXT_LENGTH)throw new LeagueTemplateError('Choose a league template under 512 KB.');
+ let parsed;
+ try{parsed=JSON.parse(String(text??''))}catch(error){throw new LeagueTemplateError(`Template JSON is not valid: ${error.message}`)}
+ return assertValid(parsed);
+}
+function download(value){
+ if(typeof document==='undefined'||typeof Blob==='undefined'||!globalThis.URL?.createObjectURL)throw new LeagueTemplateError('Template download is unavailable in this environment. Copy the JSON from the template panel instead.');
+ const text=exportTemplate(value),blob=new Blob([text],{type:'application/json'}),anchor=document.createElement('a');
+ anchor.href=URL.createObjectURL(blob);anchor.download=`call-sheet-league-${normalizeSeed(value.seed).toLowerCase()}.json`;anchor.click();
+ setTimeout(()=>URL.revokeObjectURL?.(anchor.href),1000);
+ return text;
+}
+function renderDisabled(){
+ return `<section class="league-creator league-creator--discover"><div><span>LEAGUE WORKSHOP</span><h2>Roll a new football world</h2><p>Shuffle all 120 schools, their talent, resources and conferences. Share the seed or customize the result.</p></div><button type="button" data-league-enable>Randomize &amp; Customize League</button></section>`;
+}
+function renderEditor(template){
+ const check=validate(template),current=check.template||{},settings=current.settings||SETTINGS;
+ const schools=Array.isArray(current.schools)?current.schools.filter(s=>isRecord(s)&&Number.isInteger(s.id)&&typeof s.name==='string'&&typeof s.conference==='string'):[];
+ const conferences=[...new Set(schools.map(s=>s.conference))].sort();
+ const errors=check.ok?'':`<div class="league-errors" role="alert"><strong>Fix before generating</strong><ul>${check.errors.slice(0,8).map(error=>`<li>${escape(error)}</li>`).join('')}${check.errors.length>8?`<li>${check.errors.length-8} more validation issue${check.errors.length-8===1?'':'s'}.</li>`:''}</ul></div>`;
+ const groups=conferences.map(conference=>{
+  const members=schools.filter(s=>s.conference===conference).sort((a,b)=>a.name.localeCompare(b.name));
+  const rows=members.map(school=>{
+   const rivals=members.filter(s=>s.id!==school.id);
+   const missingRival=!rivals.some(rival=>rival.id===school.rivalId&&rival.rivalId===school.id);
+   const rivalPlaceholder=missingRival?'<option value="" selected disabled>Choose a rival</option>':'';
+   return `<div class="league-school-row" data-league-school-row="${school.id}" style="--league-stripe:${/^#[0-9a-f]{6}$/i.test(school.primary)?school.primary:'#2b3d51'}">
+    <label><span>School name</span><input type="text" maxlength="48" value="${escape(school.name)}" data-league-school="${school.id}" data-league-field="name"></label>
+    <label><span>Primary</span><input type="color" value="${escape(school.primary)}" data-league-school="${school.id}" data-league-field="primary"></label>
+    <label><span>Secondary</span><input type="color" value="${escape(school.secondary)}" data-league-school="${school.id}" data-league-field="secondary"></label>
+    <label><span>Conference</span><select data-league-school="${school.id}" data-league-field="conference">${conferences.map(name=>`<option ${name===school.conference?'selected':''} value="${escape(name)}">${escape(name)}</option>`).join('')}</select></label>
+    <label><span>Rival</span><select data-league-school="${school.id}" data-league-field="rivalId">${rivalPlaceholder}${rivals.map(rival=>`<option ${!missingRival&&rival.id===school.rivalId?'selected':''} value="${rival.id}">${escape(rival.name)}</option>`).join('')}</select></label>
+   </div>`;
+  }).join('');
+  return `<details class="league-conference" data-conference-group="${escape(conference)}"><summary><span>${escape(conference)}</span><small>${members.length} schools</small></summary><div class="league-conference-body"><label class="league-conference-name"><span>Conference name</span><input type="text" maxlength="32" value="${escape(conference)}" data-league-conference="${escape(conference)}"></label><div class="league-school-list">${rows}</div></div></details>`;
+ }).join('');
+ const json=check.ok?exportTemplate(current):JSON.stringify(current,null,2);
+ return `<section class="league-creator" data-league-editor><header class="league-creator-head"><div><span>RANDOMIZED UNIVERSE</span><h2>League Workshop</h2><p>Friends can play the same original world with this seed. Export a template to share your edits, too.</p></div><button type="button" class="league-quiet" data-league-skip>Use Standard League</button></header>
+ <div class="league-control-grid"><label><span>League name</span><input id="leagueName" type="text" maxlength="48" value="${escape(current.name)}" data-league-setting="name"></label><label><span>Shareable seed</span><input id="leagueSeed" type="text" maxlength="48" value="${escape(current.seed)}"></label><label><span>Conferences</span><select id="leagueConferenceCount" data-league-setting="conferenceCount">${CONFERENCE_COUNTS.map(count=>`<option value="${count}" ${settings.conferenceCount===count?'selected':''}>${count} conferences · ${SCHOOL_COUNT/count} schools each</option>`).join('')}</select></label><label><span>Conference games</span><select id="leagueConferenceGames" data-league-setting="conferenceGames">${CONFERENCE_GAMES.map(count=>`<option value="${count}" ${settings.conferenceGames===count?'selected':''}>${count} games · ${12-count} nonconference</option>`).join('')}</select></label></div>
+ <div class="league-toolbar"><button type="button" data-league-generate>Regenerate from seed</button><button type="button" data-league-export>Export template</button><button type="button" data-league-file>Import file</button><input hidden type="file" accept="application/json,.json" id="leagueImportFile"><span>${escape(check.ok?`${current.schools.length} schools · ${conferences.length} conferences · 16-team playoff`:'Validation required')}</span></div>${errors}
+ <details class="league-template-io"><summary>Copy or paste a JSON template</summary><p>Paste a complete template to replace this draft. If validation fails, your draft stays intact.</p><textarea id="leagueTemplateJSON" aria-label="League template JSON" spellcheck="false">${escape(json)}</textarea><button type="button" data-league-import>Apply pasted template</button></details>
+ <div class="league-find"><label><span>Find a school or conference</span><input type="search" id="leagueFind" placeholder="Search 120 schools" autocomplete="off"></label><span id="leagueMatches" role="status">120 schools</span></div>
+ <div class="league-conferences">${groups}</div></section>`;
+}
+return Object.freeze({
+ FORMAT,VERSION,SCHOOL_COUNT,MAX_TEXT_LENGTH,CONFERENCE_COUNTS,CONFERENCE_GAMES,DEFAULT_SETTINGS:Object.freeze({...SETTINGS}),LeagueTemplateError,
+ createSeed,normalizeSeed,generateFromSeed,validate,assertValid,updateSchool,updateSettings,renameConference,repairRivalries(value){const template=clone(value);repairRivalriesInternal(template);return{template,validation:validate(template)}},
+ exportTemplate,importTemplate,download,renderDisabled,renderEditor
+});
+})();
+if(typeof globalThis!=='undefined')globalThis.DynastyLeagueCreator=DynastyLeagueCreator;
+
 // One-time new-dynasty setup. This extension is injected before app bootstrap so it
 // can use the simulation and persistence services without creating a second state model.
 const NEW_DYNASTY_SETUP_DRAFT_KEY='dynastyLabNewDynastySetupV1';
@@ -31397,7 +32165,8 @@ const NEW_DYNASTY_SCENARIOS=[
  {id:'standard',title:'Standard Season',copy:'Take over a healthy roster in the 2027 preseason.'},
  {id:'midseason-takeover',title:'Midseason Takeover',copy:'Take the Vermont State interim job in Week 8. Win three of the final five games to earn the permanent job.',program:MIDSEASON_TAKEOVER.program},
  {id:'next-man-up',title:'Next Man Up',copy:'Your starting quarterback is rehabbing a shoulder sprain. Prepare a backup for the opening weeks.'},
- {id:'conference-crown',title:'Conference Crown',copy:'The board expects a conference championship. The result will factor into your season review.'}
+ {id:'conference-crown',title:'Conference Crown',copy:'The board expects a conference championship. The result will factor into your season review.'},
+ ...CAREER_CHALLENGES
 ];
 let newDynastySetupDraft=null;
 let newDynastySetupCandidate=null;
@@ -31412,13 +32181,15 @@ function newDynastySetupSeed(){
  const values=new Uint32Array(1);crypto.getRandomValues(values);return values[0]||0x6d2b79f5;
 }
 function defaultNewDynastySetupDraft(){
- return {version:NEW_DYNASTY_SETUP_VERSION,active:true,step:0,coachName:'',program:'Chicago Metropolitan',offScheme:'Multiple',defScheme:'Split-Safety Control',trainingFocus:'Balanced',mode:'dynasty',scenario:'standard',seed:newDynastySetupSeed(),quickStart:false,startedAt:new Date().toISOString()};
+ return {version:NEW_DYNASTY_SETUP_VERSION,active:true,step:0,coachName:'',programId:1,program:'Chicago Metropolitan',offScheme:'Multiple',defScheme:'Split-Safety Control',trainingFocus:'Balanced',mode:'dynasty',scenario:'standard',seed:newDynastySetupSeed(),leagueEnabled:false,leagueTemplate:null,quickStart:false,startedAt:new Date().toISOString()};
 }
 function newDynastyScenario(id){return NEW_DYNASTY_SCENARIOS.find(s=>s.id===id)||NEW_DYNASTY_SCENARIOS[0]}
 function sanitizeNewDynastySetupDraft(value){
  const base=defaultNewDynastySetupDraft(),d=value&&typeof value==='object'?value:{};
- const program=schools.some(s=>s.name===d.program)?d.program:base.program;
- return {...base,active:d.active===true,step:clamp(Number.isInteger(d.step)?d.step:0,0,6),coachName:typeof d.coachName==='string'?d.coachName.slice(0,40):'',program,offScheme:OFF_SCHEMES[d.offScheme]?d.offScheme:base.offScheme,defScheme:DEF_SCHEMES[d.defScheme]?d.defScheme:base.defScheme,trainingFocus:TEAM_TRAINING[d.trainingFocus]?d.trainingFocus:base.trainingFocus,mode:d.mode==='commissioner'?'commissioner':'dynasty',scenario:newDynastyScenario(d.scenario).id,seed:Number.isInteger(d.seed)&&d.seed>=0&&d.seed<=0xffffffff?d.seed:base.seed,quickStart:d.quickStart===true,startedAt:typeof d.startedAt==='string'?d.startedAt:base.startedAt};
+ const leagueEnabled=d.leagueEnabled===true&&!!d.leagueTemplate&&typeof d.leagueTemplate==='object';
+ const catalog=leagueEnabled&&Array.isArray(d.leagueTemplate?.schools)?d.leagueTemplate.schools:schools;
+ const programSchool=catalog.find(s=>s.id===d.programId)||catalog.find(s=>s.name===d.program)||catalog[0]||schools[0];
+ return {...base,active:d.active===true,step:clamp(Number.isInteger(d.step)?d.step:0,0,6),coachName:typeof d.coachName==='string'?d.coachName.slice(0,40):'',programId:programSchool?.id||1,program:programSchool?.name||base.program,offScheme:OFF_SCHEMES[d.offScheme]?d.offScheme:base.offScheme,defScheme:DEF_SCHEMES[d.defScheme]?d.defScheme:base.defScheme,trainingFocus:TEAM_TRAINING[d.trainingFocus]?d.trainingFocus:base.trainingFocus,mode:d.mode==='commissioner'?'commissioner':'dynasty',scenario:newDynastyScenario(d.scenario).id,seed:Number.isInteger(d.seed)&&d.seed>=0&&d.seed<=0xffffffff?d.seed:base.seed,leagueEnabled,leagueTemplate:leagueEnabled?d.leagueTemplate:null,quickStart:d.quickStart===true,startedAt:typeof d.startedAt==='string'?d.startedAt:base.startedAt};
 }
 function readNewDynastySetupDraft(){
  try{const raw=localStorage.getItem(NEW_DYNASTY_SETUP_DRAFT_KEY);return raw?sanitizeNewDynastySetupDraft(JSON.parse(raw)):null}catch{return null}
@@ -31428,13 +32199,15 @@ function writeNewDynastySetupDraft(){
 }
 function clearNewDynastySetupDraft(){try{localStorage.removeItem(NEW_DYNASTY_SETUP_DRAFT_KEY)}catch{}newDynastySetupDraft=null}
 function validNewDynastyCoachName(name){return /^[A-Za-z0-9 .,'-]{2,40}$/.test(String(name||'').trim())}
-function newDynastySetupSchool(){const d=newDynastySetupDraft,name=newDynastyScenario(d?.scenario).program||d?.program;return schools.find(s=>s.name===name)||schools[0]}
+function newDynastySetupCatalog(){return newDynastySetupDraft?.leagueEnabled&&Array.isArray(newDynastySetupDraft.leagueTemplate?.schools)?newDynastySetupDraft.leagueTemplate.schools:schools}
+function newDynastySetupSchool(){const d=newDynastySetupDraft,catalog=newDynastySetupCatalog(),preset=newDynastyScenario(d?.scenario).program;return (preset&&catalog.find(s=>s.name===preset))||catalog.find(s=>s.id===d?.programId)||catalog.find(s=>s.name===d?.program)||catalog[0]||schools[0]}
 function newDynastyChallenge(s){return clamp(Math.round(100-((s.prestige+s.resources+s.facilities+s.development)/4)+(100-s.admin_patience)*.22),1,100)}
 function newDynastyChallengeLabel(s){const n=newDynastyChallenge(s);return n>=70?'Program builder':n>=48?'Competitive climb':n>=28?'Win-now pressure':'Championship mandate'}
 function newDynastyTrajectory(s){const gap=(s.program_ceiling||s.prestige)-s.prestige;return gap>=18?'Significant room to build':gap>=8?'Upside remains':s.prestige>=88?'National-title standard':'Stable foundation'}
 function newDynastySetupBrand(){
  const root=$('#dynastySetup'),s=newDynastySetupSchool();if(!root||!s)return;
- if(globalThis.DynastyProgramBranding?.applyVars)DynastyProgramBranding.applyVars(root,s.id);
+ if(s.primary&&s.secondary){root.style.setProperty('--program-primary',s.primary);root.style.setProperty('--program-secondary',s.secondary);if(s.accent)root.style.setProperty('--program-accent',s.accent)}
+ else if(globalThis.DynastyProgramBranding?.applyVars)DynastyProgramBranding.applyVars(root,s.id);
  else{const c=schoolColors(s);root.style.setProperty('--program-primary',c.primary);root.style.setProperty('--program-secondary',c.secondary)}
  root.dataset.programId=String(s.id);
 }
@@ -31446,7 +32219,7 @@ function newDynastySetupChoice(field,value,title,copy,selected){return `<label c
 function newDynastySetupHeader(kicker,title,copy){return `<div class="setup-screen-head"><span>${esc(kicker)}</span><h1 id="setupHeading">${esc(title)}</h1><p>${esc(copy)}</p></div>`}
 function newDynastySetupProgramRows(){
  const q=newDynastySetupProgramView.query.trim().toLowerCase(),conference=newDynastySetupProgramView.conference;
- let rows=schools.filter(s=>(conference==='ALL'||s.conference===conference)&&(!q||`${s.name} ${s.city} ${s.state} ${s.conference}`.toLowerCase().includes(q)));
+ let rows=newDynastySetupCatalog().filter(s=>(conference==='ALL'||s.conference===conference)&&(!q||`${s.name} ${s.city} ${s.state} ${s.conference}`.toLowerCase().includes(q)));
  if(newDynastySetupProgramView.sort==='prestige')rows.sort((a,b)=>b.prestige-a.prestige||a.name.localeCompare(b.name));
  else if(newDynastySetupProgramView.sort==='resources')rows.sort((a,b)=>(b.resources+b.nil)-(a.resources+a.nil)||a.name.localeCompare(b.name));
  else if(newDynastySetupProgramView.sort==='name')rows.sort((a,b)=>a.name.localeCompare(b.name));
@@ -31483,7 +32256,7 @@ function setupProgramEmblemHTML(school){
  return `<span class="setup-program-medallion">${helmet}${teamLogoHTML(id,32,'setup-program-logo')}</span>`;
 }
 function newDynastySetupProgram(){
- const selected=newDynastySetupSchool(),conferences=[...new Set(schools.map(s=>s.conference))].sort(),rows=newDynastySetupProgramRows(),preset=newDynastyScenario(newDynastySetupDraft.scenario).program;
+ const selected=newDynastySetupSchool(),catalog=newDynastySetupCatalog(),conferences=[...new Set(catalog.map(s=>s.conference))].sort(),rows=newDynastySetupProgramRows(),preset=newDynastyScenario(newDynastySetupDraft.scenario).program;
  return `${newDynastySetupHeader('STEP 3 · JOB BOARD','Choose the program',preset?'Midseason Takeover takes place at Vermont State. Pick another school to switch to Standard Season.':'Search all 120 programs and judge the institution before the generated roster enters the room.')}
  <div class="setup-program-layout"><section class="setup-program-browser"><div class="setup-program-tools"><input id="setupProgramSearch" type="search" placeholder="Search school, city, state…" value="${esc(newDynastySetupProgramView.query)}" aria-label="Search programs"><select id="setupProgramConference" aria-label="Filter conference"><option value="ALL">All conferences</option>${conferences.map(c=>`<option ${c===newDynastySetupProgramView.conference?'selected':''}>${esc(c)}</option>`).join('')}</select><select id="setupProgramSort" aria-label="Sort programs"><option value="challenge" ${newDynastySetupProgramView.sort==='challenge'?'selected':''}>Challenge</option><option value="prestige" ${newDynastySetupProgramView.sort==='prestige'?'selected':''}>Prestige</option><option value="resources" ${newDynastySetupProgramView.sort==='resources'?'selected':''}>Resources</option><option value="name" ${newDynastySetupProgramView.sort==='name'?'selected':''}>Name</option></select></div>
  <div class="setup-program-count">${rows.length} program${rows.length===1?'':'s'}</div><div class="setup-program-list" role="listbox" aria-label="Available programs">${newDynastySetupProgramListHTML(rows,selected)}</div></section>
@@ -31497,15 +32270,21 @@ function newDynastySetupIdentity(){
  <div class="setup-identity"><section><div class="setup-section-title"><span>OFFENSE</span><h2>How you move the ball</h2></div><div class="setup-choice-grid">${off}</div></section><section><div class="setup-section-title"><span>DEFENSE</span><h2>How you get off the field</h2></div><div class="setup-choice-grid">${def}</div></section><section><div class="setup-section-title"><span>PROGRAM DEVELOPMENT</span><h2>Where the offseason work goes</h2></div><div class="setup-choice-grid setup-choice-grid--training">${training}</div></section></div>`;
 }
 function newDynastySetupWorld(){
- const scenarios=NEW_DYNASTY_SCENARIOS.map(s=>newDynastySetupChoice('scenario',s.id,s.title,s.copy,newDynastySetupDraft.scenario===s.id)).join('');
- const midseason=newDynastySetupDraft.scenario==='midseason-takeover';
+ const d=newDynastySetupDraft;
+ const radio=s=>newDynastySetupChoice('scenario',s.id,s.title,s.copy,d.scenario===s.id);
+ const scenarios=NEW_DYNASTY_SCENARIOS.filter(s=>!CAREER_CHALLENGES.includes(s)&&(!d.leagueEnabled||!s.program)).map(radio).join('');
+ const challenges=CAREER_CHALLENGES.map(radio).join('');
+ const midseason=newDynastySetupDraft.scenario==='midseason-takeover',league=newDynastySetupDraft.leagueEnabled&&newDynastySetupDraft.leagueTemplate;
  return `${newDynastySetupHeader('STEP 5 · WORLD CONTROL','Configure the world','Set your starting scenario and decide how much control you have over the league.')}
  <div class="setup-mode-grid">${newDynastySetupChoice('mode','dynasty','Dynasty Mode','Control one program. Change jobs only through earned career opportunities.',newDynastySetupDraft.mode==='dynasty')}${newDynastySetupChoice('mode','commissioner','Commissioner Mode','Switch programs and edit institutional details across the fictional universe.',newDynastySetupDraft.mode==='commissioner')}</div>
  <section class="setup-scenarios" aria-labelledby="setupScenarioHeading"><div class="setup-section-title"><h2 id="setupScenarioHeading">Starting scenario</h2></div><div class="setup-choice-grid" role="radiogroup" aria-labelledby="setupScenarioHeading">${scenarios}</div></section>
- <div class="setup-world-facts"><div><span>UNIVERSE</span><strong>120 fictional programs</strong><small>Ten conferences with a national postseason.</small></div><div><span>CALENDAR</span><strong>12-game regular season</strong><small>${midseason?'Your dynasty opens in Week 8.':'Your dynasty opens in the 2027 preseason.'}</small></div><div><span>SIMULATION</span><strong>One shared football model</strong><small>Mode changes control access, not opponent difficulty.</small></div><div><span>SAVE MODEL</span><strong>Three local slots + JSON export</strong><small>The opening contract creates one durable save.</small></div></div>
- <div class="setup-deferred"><strong>Not exposed yet</strong><span>Custom playoff formats, transfer rules, conference realignment, and difficulty sliders require real simulation support before they belong here.</span></div>`;
+ <section class="setup-scenarios setup-long-careers" aria-labelledby="setupChallengeHeading"><div class="setup-section-title"><h2 id="setupChallengeHeading">Career challenges</h2><p>Choose a challenge to play in Dynasty Mode. Your progress appears on This Week.</p></div><div class="setup-choice-grid" role="radiogroup" aria-labelledby="setupChallengeHeading">${challenges}</div></section>
+ <div class="setup-world-facts"><div><span>UNIVERSE</span><strong>${league?'Custom '+esc(league.settings.conferenceCount)+'-conference league':'120 fictional programs'}</strong><small>${league?esc(league.name):'Ten conferences with a national postseason.'}</small></div><div><span>CALENDAR</span><strong>12-game regular season</strong><small>${midseason?'Your dynasty opens in Week 8.':league?`${esc(league.settings.conferenceGames)} conference games from seed ${esc(league.seed)}`:'Your dynasty opens in the 2027 preseason.'}</small></div><div><span>SIMULATION</span><strong>One shared football model</strong><small>Mode changes control access, not opponent difficulty.</small></div><div><span>SAVE MODEL</span><strong>Three local slots + JSON export</strong><small>The opening contract creates one durable save without replacing other slots.</small></div></div>
+ ${league&&globalThis.DynastyLeagueCreator?DynastyLeagueCreator.renderEditor(league):globalThis.DynastyLeagueCreator?.renderDisabled()||'<div class="setup-deferred"><strong>League creator unavailable</strong><span>The custom league module could not be loaded. Standard setup remains available.</span></div>'}
+ <div class="setup-deferred"><strong>Not exposed yet</strong><span>All leagues use the same 16-team playoff, transfer rules and difficulty.</span></div>`;
 }
 function applyNewDynastyScenario(t,id){
+ if(CAREER_CHALLENGES.some(c=>c.id===id)){startCareerChallenge(t,id);return}
  if(id==='next-man-up'){
   const qb=roleStarter(t,'QB1');if(!qb)throw new Error('A starting quarterback is needed for Next Man Up.');
   qb.injury='Shoulder sprain';qb.injuryWeeks=3;qb.health=Math.min(qb.health??100,70);
@@ -31542,10 +32321,136 @@ function prepareMidseasonTakeover(t){
  t.adminConfidence=55;
  t.mandate={year:universe.year,wins:inherited.w+targetWins,text:`${target}.`};
 }
+function newDynastySetupLeagueValidation(){
+ if(!newDynastySetupDraft?.leagueEnabled)return {ok:true,errors:[],template:null};
+ if(!globalThis.DynastyLeagueCreator)return {ok:false,errors:['The League Workshop module is unavailable. Choose Use Standard League or reload the application.'],template:null};
+ return DynastyLeagueCreator.validate(newDynastySetupDraft.leagueTemplate);
+}
+function syncNewDynastySetupProgramFromLeague(template){
+ if(!template?.schools?.length)return;
+ const school=template.schools.find(s=>s.id===newDynastySetupDraft.programId)||template.schools.find(s=>s.name===newDynastySetupDraft.program);
+ if(!school)return;
+ newDynastySetupDraft.programId=school.id;
+ newDynastySetupDraft.program=school.name;
+}
+function filterLeagueSchools(){
+ const find=$('#leagueFind');if(!find)return;
+ const query=find.value.trim().toLowerCase();let count=0;
+ for(const group of $$('#setupContent [data-conference-group]')){
+  let matches=0;
+  for(const row of group.querySelectorAll('[data-league-school-row]')){
+   const name=row.querySelector('[data-league-field="name"]').value;
+   const visible=!query||`${name} ${group.dataset.conferenceGroup}`.toLowerCase().includes(query);
+   row.hidden=!visible;if(visible)matches++;
+  }
+  group.hidden=!matches;
+  if(query)group.open=!!matches;
+  count+=matches;
+ }
+ $('#leagueMatches').textContent=count?`${count} school${count===1?'':'s'}`:'No matches. Try another name.';
+}
+function captureWorkshopView(){
+ const node=$('[data-league-editor]');
+ if(!node)return null;
+ const template=$('#leagueTemplateJSON');
+ return {query:$('#leagueFind').value,seed:$('#leagueSeed').value,
+  pasted:template.value===template.defaultValue?null:template.value,io:template.closest('details').open,
+  groups:Array.from(node.querySelectorAll('details[data-conference-group][open]'),g=>({
+   name:g.dataset.conferenceGroup,scroll:g.querySelector('.league-school-list').scrollTop,
+   first:g.querySelector('[data-league-school-row]')?.dataset.leagueSchoolRow
+  }))};
+}
+function restoreWorkshopView(view){
+ if(!view||!$('[data-league-editor]'))return;
+ for(const old of view.groups){
+  const group=Array.from($$('[data-conference-group]')).find(g=>g.dataset.conferenceGroup===old.name)||
+    (old.first&&$(`[data-league-school-row="${old.first}"]`)?.closest('details'));
+  if(group){group.open=true;group.querySelector('.league-school-list').scrollTop=old.scroll}
+ }
+ const template=$('#leagueTemplateJSON');template.closest('details').open=view.io;
+ if(view.pasted!=null)template.value=view.pasted;
+ $('#leagueSeed').value=view.seed;$('#leagueFind').value=view.query;
+ filterLeagueSchools();updateNewDynastySetupControls();
+}
+async function importNewLeagueFile(file){
+ const draft=newDynastySetupDraft,previous=draft?.leagueTemplate;
+ if(!file||!draft?.leagueEnabled)return;
+ try{
+  if(file.size>DynastyLeagueCreator.MAX_TEXT_LENGTH)throw new Error('Choose a league template under 512 KB.');
+  const incoming=DynastyLeagueCreator.importTemplate(await file.text());
+  if(draft!==newDynastySetupDraft||!draft.active||draft.step!==4||draft.leagueTemplate!==previous)return;
+  setNewDynastySetupLeagueTemplate(incoming,`Imported ${incoming.name}.`,{replace:true});
+ }catch(error){if(draft===newDynastySetupDraft)$('#setupStatus').textContent=error.message||'Could not read that template. Your draft is unchanged.'}
+}
+
+function setNewDynastySetupLeagueTemplate(template,message='',{replace=false}={}){
+ const view=replace?null:captureWorkshopView();
+ if(newDynastyScenario(newDynastySetupDraft.scenario).program)newDynastySetupDraft.scenario='standard';
+ newDynastySetupDraft.leagueEnabled=true;newDynastySetupDraft.leagueTemplate=template;newDynastySetupDraft.quickStart=false;
+ syncNewDynastySetupProgramFromLeague(template);invalidateNewDynastySetupCandidate();writeNewDynastySetupDraft();renderNewDynastySetup({workshop:view});
+ if(!view)$('#leagueSeed')?.scrollIntoView({block:'center'});
+ if(message)$('#setupStatus').textContent=message;
+}
+function enableNewDynastySetupLeague(){
+ if(!globalThis.DynastyLeagueCreator){$('#setupStatus').textContent='The League Workshop module is unavailable. Standard league setup still works.';return}
+ try{
+  const seed=DynastyLeagueCreator.createSeed(),template=DynastyLeagueCreator.generateFromSeed(seed,{baseSchools:schools});
+  setNewDynastySetupLeagueTemplate(template,'Random league generated. Edit any school, then regenerate the briefing.');
+ }catch(error){$('#setupStatus').textContent=error.message||'The custom league could not be generated.'}
+}
+function skipNewDynastySetupLeague(){
+ if(!newDynastySetupDraft?.leagueEnabled)return;
+ newDynastySetupDraft.leagueEnabled=false;newDynastySetupDraft.leagueTemplate=null;newDynastySetupDraft.quickStart=false;
+ syncNewDynastySetupProgramFromLeague({schools});
+ invalidateNewDynastySetupCandidate();writeNewDynastySetupDraft();renderNewDynastySetup();
+ $('#setupStatus').textContent='Using the standard 120-school league. Your regular setup choices are unchanged.';
+}
+function regenerateNewDynastySetupLeague(){
+ try{
+  const seed=DynastyLeagueCreator.normalizeSeed($('#leagueSeed')?.value||newDynastySetupDraft.leagueTemplate?.seed);
+  const current=newDynastySetupDraft.leagueTemplate||{},template=DynastyLeagueCreator.generateFromSeed(seed,{conferenceCount:current.settings?.conferenceCount,conferenceGames:current.settings?.conferenceGames,baseSchools:schools});
+  setNewDynastySetupLeagueTemplate(template,`League regenerated from ${template.seed}. Share the seed to replay this world.`,{replace:true});
+ }catch(error){$('#setupStatus').textContent=error.message||'That seed could not generate a league.'}
+}
+function updateNewDynastySetupLeagueSetting(field,value){
+ try{
+  const result=DynastyLeagueCreator.updateSettings(newDynastySetupDraft.leagueTemplate,field,value);
+  const ignoredValidation=result.regenerated?'League membership was regenerated for the new conference count.':'';
+  setNewDynastySetupLeagueTemplate(result.template,ignoredValidation);
+ }catch(error){renderNewDynastySetup();$('#setupStatus').textContent=error.message||'That league setting is invalid.'}
+}
+function updateNewDynastySetupLeagueSchool(id,field,value){
+ try{
+  const result=DynastyLeagueCreator.updateSchool(newDynastySetupDraft.leagueTemplate,Number(id),field,value),errors=result.validation.errors;
+  newDynastySetupDraft.leagueTemplate=result.template;syncNewDynastySetupProgramFromLeague(result.template);newDynastySetupDraft.quickStart=false;
+  invalidateNewDynastySetupCandidate();writeNewDynastySetupDraft();renderNewDynastySetup();
+  $('#setupStatus').textContent=errors.length?`League edit saved, but generation is blocked: ${errors[0]}`:'League school updated.';
+ }catch(error){renderNewDynastySetup();$('#setupStatus').textContent=error.message||'That school edit could not be applied.'}
+}
+function renameNewDynastySetupLeagueConference(oldName,newName){
+ try{
+  const result=DynastyLeagueCreator.renameConference(newDynastySetupDraft.leagueTemplate,oldName,newName);
+  setNewDynastySetupLeagueTemplate(result.template,'Conference renamed.');
+ }catch(error){renderNewDynastySetup();$('#setupStatus').textContent=error.message||'That conference name is invalid.'}
+}
+function exportNewDynastySetupLeague(){
+ try{
+  const text=DynastyLeagueCreator.download(newDynastySetupDraft.leagueTemplate),input=$('#leagueTemplateJSON');if(input)input.value=text;
+  $('#setupStatus').textContent='League template exported as validated JSON.';
+ }catch(error){$('#setupStatus').textContent=error.message||'The league template could not be exported.'}
+}
+function importNewDynastySetupLeague(){
+ try{
+  const template=DynastyLeagueCreator.importTemplate($('#leagueTemplateJSON')?.value);
+  setNewDynastySetupLeagueTemplate(template,`League template imported: ${template.name}.`,{replace:true});
+ }catch(error){$('#setupStatus').textContent=error.message||'The league template could not be imported. Nothing changed.'}
+}
 function buildNewDynastySetupCandidate(){
  if(newDynastySetupCandidate)return newDynastySetupCandidate;
  const d=newDynastySetupDraft;if(!d)throw new Error('Setup draft is unavailable.');
- const previous=universe,previousTeam=$('#userTeam').value,midseason=d.scenario==='midseason-takeover',program=newDynastySetupSchool().name,seed=midseason?MIDSEASON_TAKEOVER.seed:d.seed;
+ const leagueCheck=newDynastySetupLeagueValidation();if(!leagueCheck.ok)throw new Error(`League template needs attention: ${leagueCheck.errors.slice(0,3).join(' ')}`);
+ const league=leagueCheck.ok&&d.leagueEnabled?leagueCheck.template:null,leagueSchools=league?.schools||schools;
+ const previous=universe,previousTeam=$('#userTeam').value,midseason=d.scenario==='midseason-takeover',program=newDynastySetupSchool().name,seed=midseason?MIDSEASON_TAKEOVER.seed:league?.seed||d.seed;
  if(previous)syncGameplayRng(previous);
  const normalUid=uid;
  // IDs feed scouting hashes. Generate stable keys for this scripted opening, then
@@ -31554,9 +32459,9 @@ function buildNewDynastySetupCandidate(){
  try{
   // World generation must start before the live universe can reclaim its RNG.
   universe=null;clearUnitCache();
-  createNewDynasty(midseason?'dynasty':d.mode,{seed});const candidate=universe;
+  createNewDynasty(midseason?'dynasty':d.mode,{seed,schools:leagueSchools,league});const candidate=universe;
   refreshTeamOptions(program);const t=T(program);if(!t)throw new Error('The selected program could not be generated.');
-  universe.setup={version:NEW_DYNASTY_SETUP_VERSION,completed:false,source:'take-the-job',coachName:d.coachName.trim(),programId:t.id,programName:t.name,offScheme:d.offScheme,defScheme:d.defScheme,trainingFocus:d.trainingFocus,mode:d.mode,scenario:d.scenario,seed,quickStart:d.quickStart,startedAt:d.startedAt,completedAt:null,saveSlot:null};
+  universe.setup={version:NEW_DYNASTY_SETUP_VERSION,completed:false,source:'take-the-job',coachName:d.coachName.trim(),programId:t.id,programName:t.name,offScheme:d.offScheme,defScheme:d.defScheme,trainingFocus:d.trainingFocus,mode:d.mode,scenario:d.scenario,seed,quickStart:d.quickStart,startedAt:d.startedAt,completedAt:null,saveSlot:null,league:league?{name:league.name,seed:league.seed,settings:{...league.settings}}:null};
   universe.setupCompleted=false;
   if(midseason)prepareMidseasonTakeover(t);
   if(midseason&&typeof staffBuildBoard==='function')staffBuildBoard(t);
@@ -31564,7 +32469,7 @@ function buildNewDynastySetupCandidate(){
   setTeamScheme(t,'off',d.offScheme,'New head coach identity');setTeamScheme(t,'def',d.defScheme,'New head coach identity');
   t.staff.OC.preferredScheme=d.offScheme;t.staff.DC.preferredScheme=d.defScheme;t.trainingFocus=d.trainingFocus;
   t.staff.HC.name=d.coachName.trim();t.staff.HC.userControlled=true;
-  universe.coachProfile={name:d.coachName.trim(),programId:t.id,programName:t.name,startedYear:universe.year,...(midseason?{startedWeek:universe.week+1}:{})};
+  universe.coachProfile={name:d.coachName.trim(),coachId:t.staff.HC.id,programId:t.id,programName:t.name,startedYear:universe.year,...(midseason?{startedWeek:universe.week+1}:{})};
   universe.tenure={startYear:universe.year,school:t.name,seasons:[],ended:null,closed:false,...(midseason?{startWeek:universe.week+1}:{})};
   if(midseason)addCoachEvent('COACH_HIRED',t.staff.HC,null,t,{role:'HC',reason:'Midseason appointment'},`${t.name} hires ${t.staff.HC.name} as head coach ahead of Week ${universe.week+1}.`);
   applyNewDynastyScenario(t,d.scenario);
@@ -31590,11 +32495,14 @@ function newDynastySetupBriefing(){
  const nextGame=midseason?findUserGame():null,opponent=nextGame&&(nextGame.home===t.name?nextGame.away:nextGame.home);
  const scenarioBrief=takeover?`You inherit a ${takeover.inherited.w}–${takeover.inherited.l} record and five regular-season games. ${opponent?`First up: ${nextGame.home===t.name?'vs':'at'} ${opponent}. `:''}Three wins earn a permanent appointment. Fewer wins send you to the job board.`:qb?`${qb.name} is rehabbing a shoulder sprain. ${roleStarter(t,'QB1')?.name||'Your backup'} takes the opening reps while the starter recovers.`:scenario.copy;
  if(qb)priorities[0]='Set a depth chart and an opening game plan for the backup quarterback.';
+ if(scenario.id==='death-penalty')priorities[1]='Spend eight scholarships on your thinnest positions. Walk-ons can cover gaps.';
+ if(scenario.id==='underdog')priorities[1]='Look for three-star prospects with upside and a clear route to early snaps.';
+ if(scenario.id==='fallen-giant')priorities[0]='Review your new starters before setting the game plan. Your top players left.';
  if(scenario.id==='conference-crown')priorities[0]='Review your conference slate and the title objective in Season Goals.';
  if(takeover)priorities[0]='Review the inherited results and set a plan for the Week 8 opponent.';
  return `${newDynastySetupHeader('STEP 6 · PROGRAM BRIEFING','What You Inherited','Meet your roster, staff, and the expectations for your first season.')}
  <div class="setup-briefing-hero"><div>${setupProgramEmblemHTML(t)}<span>2027 PROGRAM DOSSIER</span><h2>${esc(t.name)}</h2><p>${esc(t.conference)} · ${esc(t.city)}, ${esc(t.state)}</p></div><div>${newDynastySetupMetric('Overall profile',grade(p.overall),`${Math.round(p.overall)}/100`)}${newDynastySetupMetric('Board target',`${seasonExpectation(t)} wins`,adminConfidenceLabel(t.adminConfidence))}${newDynastySetupMetric('Scholarships',`${sch.room} open`,`${sch.returning} projected returners`)}</div></div>
- ${scenario.id==='standard'?'':`<div class="setup-note"><strong>${esc(scenario.title)}</strong><p>${esc(scenarioBrief)}</p></div>`}
+ ${universe.careerChallenge?careerChallengeHTML():scenario.id==='standard'?'':`<div class="setup-note"><strong>${esc(scenario.title)}</strong><p>${esc(scenarioBrief)}</p></div>`}
  <div class="setup-briefing-grid"><section><div class="setup-section-title"><span>ROSTER READ</span><h2>Strengths and pressure points</h2></div><div class="setup-report-block"><strong>Foundation</strong>${strengths.map(x=>`<div><span>${esc(x[0])}</span><b>${grade(x[1])} · ${Math.round(x[1])}</b></div>`).join('')}</div><div class="setup-report-block warning"><strong>Needs attention</strong>${weaknesses.map(x=>`<div><span>${esc(x[0])}</span><b>${grade(x[1])} · ${Math.round(x[1])}</b></div>`).join('')}</div><div class="setup-report-block"><strong>Roster & scholarships</strong><p>${t.roster.length} players · ${sch.departing} projected departures · ${sch.capacity} recruiting capacity · ${sch.room} spots currently open.</p></div></section>
  <section><div class="setup-section-title"><span>FOOTBALL OPERATIONS</span><h2>Staff and recruiting position</h2></div><div class="setup-staff-list">${Object.values(t.staff).map(c=>`<div><span>${esc(c.role)}</span><strong>${esc(c.name)}</strong><small>Recruit ${grade(c.recruiting)} · Develop ${grade(c.development)} · Call ${grade(c.playCall)}</small></div>`).join('')}</div><div class="setup-report-block"><strong>Best pipelines</strong><p>${pipelines.slice(0,3).map(([name,value])=>`${esc(name)} ${value}`).join(' · ')}</p></div></section>
  <section class="setup-priorities"><div class="setup-section-title"><span>FIRST 30 DAYS</span><h2>Recommended priorities</h2></div><ol>${priorities.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></section></div>`;
@@ -31609,14 +32517,19 @@ function newDynastySetupReview(){
 function newDynastySetupHTML(){return [newDynastySetupWelcome,newDynastySetupCoach,newDynastySetupProgram,newDynastySetupIdentity,newDynastySetupWorld,newDynastySetupBriefing,newDynastySetupReview][newDynastySetupDraft.step]()}
 function updateNewDynastySetupControls(){
  const back=$('#setupBack'),next=$('#setupContinue'),step=newDynastySetupDraft.step;
+ const leagueInvalid=step===4&&newDynastySetupDraft.leagueEnabled&&(!newDynastySetupLeagueValidation().ok||
+  $('#leagueSeed')?.value!==newDynastySetupDraft.leagueTemplate.seed);
  back.disabled=step===0||newDynastySetupSubmitting;back.hidden=step===0;
- next.disabled=newDynastySetupSubmitting||(step===1&&!validNewDynastyCoachName(newDynastySetupDraft.coachName))||(step===5&&!newDynastySetupCandidate);
+ next.disabled=newDynastySetupSubmitting||(step===1&&!validNewDynastyCoachName(newDynastySetupDraft.coachName))||leagueInvalid||(step===5&&!newDynastySetupCandidate);
  next.textContent=newDynastySetupSubmitting?'Creating Dynasty…':step===6?'Accept the Job':step===4?'Generate Briefing':'Continue';
 }
-function renderNewDynastySetup(){
+function renderNewDynastySetup({workshop,keepScroll=false}={}){
+ const root=$('#dynastySetup'),view=workshop===undefined&&newDynastySetupDraft?.step===4?captureWorkshopView():workshop;
+ const scroll=(view||keepScroll)?root.scrollTop:0;
  if(!newDynastySetupDraft)return;$('#setupProgress').innerHTML=newDynastySetupProgress();$('#setupContent').innerHTML=newDynastySetupHTML();
  newDynastySetupBrand();updateNewDynastySetupControls();$('#setupStatus').textContent=`Step ${newDynastySetupDraft.step+1} of 7 · ${NEW_DYNASTY_SETUP_STEPS[newDynastySetupDraft.step]}`;
- $('#setupContent').focus({preventScroll:true});window.scrollTo?.(0,0);
+ restoreWorkshopView(view);root.scrollTop=scroll;
+ if(!view)$('#setupContent').focus({preventScroll:true});
  if(newDynastySetupDraft.step===5&&!newDynastySetupCandidate&&!newDynastySetupGenerating){
   const draft=newDynastySetupDraft;
   newDynastySetupGenerating=true;setTimeout(()=>{if(draft!==newDynastySetupDraft||!draft.active||draft.step!==5){newDynastySetupGenerating=false;return}try{buildNewDynastySetupCandidate();newDynastySetupGenerating=false;renderNewDynastySetup()}catch(e){newDynastySetupGenerating=false;$('#setupStatus').textContent=e.message||'The program briefing could not be generated.'}},0);
@@ -31638,7 +32551,9 @@ function restoreNewDynastySetupDraft(){
 function setNewDynastySetupField(field,value){
  if(!['offScheme','defScheme','trainingFocus','mode','scenario'].includes(field))return;
  if(field==='scenario')value=newDynastyScenario(value).id;
- if(newDynastySetupDraft[field]===value)return;newDynastySetupDraft[field]=value;newDynastySetupDraft.quickStart=false;invalidateNewDynastySetupCandidate();writeNewDynastySetupDraft();renderNewDynastySetup();
+ if(field==='scenario'&&CAREER_CHALLENGES.some(c=>c.id===value))newDynastySetupDraft.mode='dynasty';
+ if(field==='mode'&&value==='commissioner'&&CAREER_CHALLENGES.some(c=>c.id===newDynastySetupDraft.scenario))newDynastySetupDraft.scenario='standard';
+ if(newDynastySetupDraft[field]===value)return;newDynastySetupDraft[field]=value;newDynastySetupDraft.quickStart=false;invalidateNewDynastySetupCandidate();writeNewDynastySetupDraft();renderNewDynastySetup({keepScroll:true});
  if(field==='scenario')$('#setupContent [name="scenario"]:checked')?.focus({preventScroll:true});
 }
 async function acceptNewDynastySetup(){
@@ -31675,10 +32590,15 @@ function quickStartNewDynastySetup(){
 }
 function bindNewDynastySetup(){
  $('#setupExit').onclick=exitNewDynastySetup;$('#setupBack').onclick=backNewDynastySetup;$('#setupContinue').onclick=continueNewDynastySetup;
- $('#setupContent').addEventListener('click',e=>{const quick=e.target.closest('[data-setup-quick]');if(quick){quickStartNewDynastySetup();return}if(e.target.closest('[data-setup-full]')){continueNewDynastySetup();return}const program=e.target.closest('[data-setup-program]');if(program){const name=program.dataset.setupProgram,preset=newDynastyScenario(newDynastySetupDraft.scenario).program;if(preset&&name!==preset)newDynastySetupDraft.scenario='standard';newDynastySetupDraft.program=name;newDynastySetupDraft.quickStart=false;invalidateNewDynastySetupCandidate();writeNewDynastySetupDraft();renderNewDynastySetup()}});
- $('#setupContent').addEventListener('input',e=>{if(e.target.id==='setupCoachName'){newDynastySetupDraft.coachName=e.target.value.slice(0,40);newDynastySetupDraft.quickStart=false;invalidateNewDynastySetupCandidate();writeNewDynastySetupDraft();updateNewDynastySetupControls();$('#setupCoachError')?.classList.toggle('hidden',validNewDynastyCoachName(newDynastySetupDraft.coachName)||!newDynastySetupDraft.coachName)}else if(e.target.id==='setupProgramSearch'){newDynastySetupProgramView.query=e.target.value;filterNewDynastySetupPrograms()}});
- $('#setupContent').addEventListener('change',e=>{if(e.target.dataset.setupField)setNewDynastySetupField(e.target.dataset.setupField,e.target.value);else if(e.target.id==='setupProgramConference'){newDynastySetupProgramView.conference=e.target.value;filterNewDynastySetupPrograms()}else if(e.target.id==='setupProgramSort'){newDynastySetupProgramView.sort=e.target.value;filterNewDynastySetupPrograms()}});
- $('#dynastySetup').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();exitNewDynastySetup()}else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='TEXTAREA'&&!$('#setupContinue').disabled){e.preventDefault();continueNewDynastySetup()}});
+ $('#setupContent').addEventListener('click',e=>{const quick=e.target.closest('[data-setup-quick]');if(quick){quickStartNewDynastySetup();return}if(e.target.closest('[data-setup-full]')){continueNewDynastySetup();return}if(e.target.closest('[data-league-enable]')){enableNewDynastySetupLeague();return}if(e.target.closest('[data-league-skip]')){skipNewDynastySetupLeague();return}if(e.target.closest('[data-league-generate]')){regenerateNewDynastySetupLeague();return}if(e.target.closest('[data-league-export]')){exportNewDynastySetupLeague();return}if(e.target.closest('[data-league-file]')){$('#leagueImportFile').click();return}if(e.target.closest('[data-league-import]')){importNewDynastySetupLeague();return}const program=e.target.closest('[data-setup-program]');if(program){const name=program.dataset.setupProgram,school=newDynastySetupCatalog().find(s=>s.name===name),preset=newDynastyScenario(newDynastySetupDraft.scenario).program;if(preset&&name!==preset)newDynastySetupDraft.scenario='standard';newDynastySetupDraft.programId=school?.id||newDynastySetupDraft.programId;newDynastySetupDraft.program=name;newDynastySetupDraft.quickStart=false;invalidateNewDynastySetupCandidate();writeNewDynastySetupDraft();renderNewDynastySetup()}});
+ $('#setupContent').addEventListener('input',e=>{if(e.target.id==='leagueFind'){filterLeagueSchools();return}
+ if(e.target.id==='leagueSeed'){updateNewDynastySetupControls();$('#setupStatus').textContent=e.target.value===newDynastySetupDraft.leagueTemplate.seed?'Seed unchanged.':'Regenerate to use the new seed, or restore the previous seed to keep your edits.';return}
+ if(e.target.id==='setupCoachName'){newDynastySetupDraft.coachName=e.target.value.slice(0,40);newDynastySetupDraft.quickStart=false;invalidateNewDynastySetupCandidate();writeNewDynastySetupDraft();updateNewDynastySetupControls();$('#setupCoachError')?.classList.toggle('hidden',validNewDynastyCoachName(newDynastySetupDraft.coachName)||!newDynastySetupDraft.coachName)}else if(e.target.id==='setupProgramSearch'){newDynastySetupProgramView.query=e.target.value;filterNewDynastySetupPrograms()}});
+ $('#setupContent').addEventListener('change',e=>{if(e.target.id==='leagueImportFile'){const file=e.target.files?.[0];e.target.value='';importNewLeagueFile(file);return}const schoolId=e.target.dataset.leagueSchool,schoolField=e.target.dataset.leagueField,setting=e.target.dataset.leagueSetting,conference=e.target.dataset.leagueConference;if(schoolId&&schoolField){updateNewDynastySetupLeagueSchool(schoolId,schoolField,e.target.value);return}if(setting){updateNewDynastySetupLeagueSetting(setting,e.target.value);return}if(conference!=null&&e.target.value!==conference){renameNewDynastySetupLeagueConference(conference,e.target.value);return}if(e.target.dataset.setupField)setNewDynastySetupField(e.target.dataset.setupField,e.target.value);else if(e.target.id==='setupProgramConference'){newDynastySetupProgramView.conference=e.target.value;filterNewDynastySetupPrograms()}else if(e.target.id==='setupProgramSort'){newDynastySetupProgramView.sort=e.target.value;filterNewDynastySetupPrograms()}});
+ $('#dynastySetup').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[data-league-editor]')&&e.target.tagName!=='BUTTON'){
+ if(e.target.tagName==='INPUT'&&e.target.type!=='file'){e.preventDefault();if(e.target.id==='leagueSeed')regenerateNewDynastySetupLeague();else e.target.blur()}
+ return
+ }if(e.key==='Escape'){e.preventDefault();exitNewDynastySetup()}else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='TEXTAREA'&&!$('#setupContinue').disabled){e.preventDefault();continueNewDynastySetup()}});
 }
 function migrateNewDynastySetupState(target){
  if(!target||typeof target!=='object')return null;

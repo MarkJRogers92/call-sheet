@@ -467,6 +467,7 @@ function archiveSeason(){
   top10:ranked().slice(0,10).map(t=>({name:t.name,schoolId:t.id,record:`${t.w}-${t.l}`})),
   records:universe.teams.map(t=>({name:t.name,schoolId:t.id,conference:t.conference,w:t.w,l:t.l,cw:t.cw,cl:t.cl,pf:t.pf,pa:t.pa,prestige:t.prestige})),
   awards:universe.awards?.[universe.year]||projectedAwards(),userTeam:$('#userTeam').value});
+ challengeSeasonResult(champion);
 }
 // Per-dynasty game settings (engine side). The Program Lab card that edits them is game-settings.js.
 const GAME_SETTING_DEFS={
@@ -488,6 +489,7 @@ function recruitPitch(t,r){
 function scheduleVisit(r,week){
  const t=selected(),reschedule=!!r.visitWeek;
  if(reschedule&&week==null){r.visitWeek=null;r.visit=false;return}
+ if(!dynastyRecruitAllowed(t,r))return;
  const next=t.schedule.find(g=>!g.played&&g.home===t.name&&g.week>=universe.week+1);
  r.visitWeek=week??next?.week??Math.min(12,universe.week+1);
  r.visit=true;
@@ -523,7 +525,8 @@ function scholarshipCapacity(t){
  // 12.7, 22.7, 23.0, 12.4, 18.7, 15.5, 21.4. Blending toward the steady-state class
  // damps that echo so a thin or fat graduating class moves capacity halfway, not fully.
  const raw=SCHOLARSHIP_LIMIT-projectedReturning(t);
- return clamp(Math.round(raw*(1-CLASS_SMOOTHING)+CLASS_TARGET*CLASS_SMOOTHING),CLASS_FLOOR,25);
+ const normal=clamp(Math.round(raw*(1-CLASS_SMOOTHING)+CLASS_TARGET*CLASS_SMOOTHING),CLASS_FLOOR,25);
+ return Math.min(normal,challengeClassLimit(t)??normal);
 }
 function scholarshipRoom(t){return t?clamp(scholarshipCapacity(t)-classCommitCount(t.name),0,40):0}
 function scholarshipSummary(t){
@@ -558,7 +561,7 @@ function pulledOfferHubItems(t){
    sub:`${e.metadata.region||'His region'} pipeline took a hit. He will not consider ${t.name} again.`}));
 }
 // A recruit does not forget who pulled his offer.
-function recruitBlocked(t,r){return !!(r.pulledBy||[]).includes(t?.name)}
+function recruitBlocked(t,r){return !dynastyRecruitAllowed(t,r)||!!(r.pulledBy||[]).includes(t?.name)}
 // Any program that ends signing day over its limit has to let people go.
 // Signing day flips/stays can be given a `protect` set of recruit ids so a scholarship
 // cleanup moments later in the same cycle cannot undo what the board just told the

@@ -41,7 +41,7 @@ function portalOrigin(entry){return universe.teams.find(t=>t.id===entry.fromScho
 // explainable categories (prior, opportunity, relationship, follow) the packet asks for.
 function portalFit(entry,team){
  const from=portalOrigin(entry);
- if(!from||!team||team.id===entry.fromSchoolId||team.roster.length>=105)return null;
+ if(!from||!team||team.id===entry.fromSchoolId||team.roster.length>=105||challengePortalBlock(team,entry.p))return null;
  return transferFit(entry.p,team,from,entry.reason);
 }
 // The field is narrowed once, at open, then only the finalists (plus anyone the user
@@ -76,6 +76,7 @@ function targetPortalCandidate(candidateId,attention=1){
  const c=ensurePortalCycle(),entry=portalEntry(candidateId);
  if(!entry)return 'No such portal candidate.';
  if(entry.decision)return `${entry.p.name} has already decided.`;
+ const block=challengePortalBlock(portalUserTeam(),entry.p);if(block)return block;
  const want=clamp(Math.round(Number(attention)||0),1,PORTAL_ATTENTION_MAX);
  const existing=portalTargetFor(candidateId);
  if(!existing&&c.targets.length>=PORTAL_TARGET_CAP)return `You can only chase ${PORTAL_TARGET_CAP} players at once.`;
@@ -98,7 +99,7 @@ function untargetPortalCandidate(candidateId){
 // user gets at least one round to move interest before the field closes.
 function portalCommitChance(round){return round>=PORTAL_ROUNDS?1:.18*round}
 function portalResolveEntry(entry){
- const pool=entry.finalists.map(id=>({schoolId:id,interest:entry.interest[id]??0})).filter(x=>universe.teams.some(t=>t.id===x.schoolId));
+ const pool=entry.finalists.map(id=>({schoolId:id,interest:entry.interest[id]??0})).filter(x=>universe.teams.some(t=>t.id===x.schoolId&&!challengePortalBlock(t,entry.p)));
  if(!pool.length)return null;
  // Same bounded weighted choice chooseTransferDestination uses — never a deterministic winner.
  const best=Math.max(...pool.map(x=>x.interest));let total=0;
@@ -123,6 +124,7 @@ function offerPortalNil(candidateId){
  const entry=portalEntry(candidateId),blocked=portalRequireOpen(entry);
  if(blocked)return blocked;
  const u=portalUserTeam();if(!u)return 'No program selected.';
+ const block=challengePortalBlock(u,entry.p);if(block)return block;
  // signNilDeal owns the budget rule, so the portal can never overspend it.
  const res=signNilDeal(u,entry.p,false);
  if(!res.ok)return res.reason;
@@ -161,6 +163,7 @@ function promisePortalCandidate(candidateId,label){
   if(had)portalSetInterest(entry,u.id,(entry.interest[u.id]??0)-PORTAL_PROMISE_INTEREST);
   return null;
  }
+ const block=challengePortalBlock(u,entry.p);if(block)return block;
  entry.promiseOffer={type:PROMISE_TYPES[label],schoolId:u.id,coachId:u.staff.HC.id,coachName:u.staff.HC.name,
   seasonMade:universe.year,madeWeek:universe.week,targetPosition:entry.p.pos,expectedGames:8,expectedFocus:'Technique'};
  if(!entry.finalists.includes(u.id)&&portalFit(entry,u))entry.finalists.push(u.id);
@@ -266,7 +269,7 @@ function transferFit(p,t,from,reason){
 // Without this every entrant landed somewhere and the portal had no failure mode.
 function portalWanted(candidates){return candidates.filter(x=>x.prior>=55||(x.need>=2&&x.competitive&&x.opportunity>=40))}
 function chooseTransferDestination(p,from,reason){
- const candidates=universe.teams.filter(t=>t.id!==from.id&&t.roster.length<105).map(t=>({t,...transferFit(p,t,from,reason)}));
+ const candidates=universe.teams.filter(t=>t.id!==from.id&&t.roster.length<105&&!challengePortalBlock(t,p)).map(t=>({t,...transferFit(p,t,from,reason)}));
  const wanted=portalWanted(candidates);
  if(!wanted.length)return null;
  candidates.length=0;candidates.push(...wanted);
@@ -280,6 +283,7 @@ function releasePlayerPromises(p,t,reason){for(const q of p.promises||[])if(q.st
 function placeTransfer(entry,forced=null){
  const {p,reason}=entry,from=universe.teams.find(t=>t.id===entry.fromSchoolId)||T(entry.from);
  if(!from)throw new Error('Transfer origin is missing.');
+ if(forced&&challengePortalBlock(forced,p))return null;
  p.transferHistory??=[];
  // Defensive replay guard: never duplicate a transfer or a roster entry.
  if(p.transferHistory.some(h=>h.season===universe.year))return null;
@@ -445,6 +449,7 @@ function render(){
  $('#recordBig').textContent=`${u.w}–${u.l}`;$('#rankLine').textContent=preseason?`Preseason · #${u.rank} nationally`:u.rank<=25?`#${u.rank} nationally`:`#${u.rank} nationally · outside the top 25`;$('#weekLine').textContent=preseason?`${universe.year} · Preseason`:universe.phase!=='regular'&&SEASON_STAGE_LABELS[universe.phase]?`${universe.year} · ${universe.phase==='complete'&&universe.offseason?.year===universe.year&&(universe.offseason.completed||[]).includes('review')?'Offseason':SEASON_STAGE_LABELS[universe.phase]}`:`${universe.year} · Week ${universe.week+1}`;
  $('#top15').innerHTML=order.slice(0,15).map((t,i)=>`<div class="rankrow${t.name===u.name?' target':''}"><div><span class="rank">${i+1}.</span> ${teamLogoHTML(t.id,20,'team-logo--inline')} ${t.name}</div><div>${t.w}-${t.l}</div></div>`).join('');
  const leaders=u.roster.slice().sort((a,b)=>b.perceived-a.perceived).slice(0,5);$('#snapshot').innerHTML=`<div class="lineitem"><span>Roster</span><strong>${u.roster.length}</strong></div><div class="lineitem"><span>Protected redshirts</span><strong>${u.roster.filter(p=>p.redshirtActive).length}</strong></div><div class="lineitem"><span>Commits</span><strong>${u.commits.length}</strong></div><div class="lineitem"><span>Head Coach</span><strong>${u.staff.HC.name}</strong></div><div class="lineitem"><span>PF / PA</span><strong>${u.pf} / ${u.pa}</strong></div>`+leaders.map(x=>`<div class="lineitem compact"><span>${x.pos} ${x.name}</span><span>${playerGrade(x)} · ${x.style}</span></div>`).join('');
+ if($('#careerChallenge'))$('#careerChallenge').innerHTML=careerChallengeHTML();
  renderWeeklyDecisions();if(typeof renderGuidanceSystem==='function')renderGuidanceSystem();renderWeeklyHub();renderActiveTab();$('#simConf').disabled=universe.phase!=='confReady';$('#simBowls').disabled=universe.phase!=='bowlReady';$('#simPlayoff').disabled=universe.phase!=='playoffReady';
  let devState=ensureDevelopmentState(),offseason=normalizeOffseasonState(),advance=$('#runOffseason');if(advance){const labels={review:'Run Season Review',departures:'Process Departures',signing:'Enroll Signing Class',portal:'Resolve Transfer Portal',preseason:'Open New Season'},gate=guidanceActionEligibility('offseason-phase',u);advance.disabled=universe.phase!=='complete'||['spring','fall'].includes(offseason.phase)||!gate.allowed;advance.textContent=labels[offseason.phase]||'Advance Offseason Phase'}
  const detailedGate=guidanceActionEligibility('detailed-game',u);$('#simDetailedGame').disabled=!detailedGate.allowed;$('#watchDetailedGame').disabled=!detailedGate.allowed;if($('#coachLiveGame'))$('#coachLiveGame').disabled=!detailedGate.allowed;renderDetailedGateNote(detailedGate);renderProgressionControls()

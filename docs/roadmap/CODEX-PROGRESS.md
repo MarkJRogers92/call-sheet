@@ -4,7 +4,7 @@ Branch `work/dynasty-v1` · source verified at `f5f0a0b` (0.46.0) · last public
 
 ## Now
 
-The 0.52.0 build is ready for its local checkpoint. Next integrate V53 career challenges and the custom league builder, then protect new Ironman runs and exercise each scenario in the browser. The baseline matrix is complete. No publication.
+Career challenges and the League Workshop are integrated. Next isolate Ironman saves, test interrupted games, and run full release checks. Candidate simulation is running alongside this work.
 
 ## Milestones
 
@@ -43,9 +43,9 @@ The 0.52.0 build is ready for its local checkpoint. Next integrate V53 career ch
 - [x] V52.3 Coach contracts, job changes and program ownership
 
 ### V53 · Replay
-- [ ] V53.1 Fallen Giant, Death Penalty, Mercenary and Underdog
+- [x] V53.1 Fallen Giant, Death Penalty, Mercenary and Underdog
 - [ ] V53.2 Ironman recovery and isolated timelines
-- [ ] V53.3 Seeded world and validated custom leagues
+- [x] V53.3 Seeded world and validated custom leagues
 - [ ] V53.4 Setup, enforcement, completion, reload and isolation tests
 
 ### V1 · Release
@@ -92,3 +92,7 @@ The 0.52.0 build is ready for its local checkpoint. Next integrate V53 career ch
 - V52.3 · Program → Your contract offers a four-year guarantee or a two-year exit clause. An early move quotes the hiring board’s cost up front. The coach keeps the record and specializations. Playbooks, unopened packs, loans, earnings, offers, branded facilities and ongoing projects belong to the school. Decisions survived real browser save and reload at 390 and 1280 px.
 - Review confirmed that an automatic renewal incorrectly charged an exiting coach and found a way to swap out an unexpired guarantee. Both now have regressions. The ownership check also guards renewal, and a promoted interim receives all three years. After the fixes, 28 career, goal and ownership checks passed, with 15 reward checks and the desktop and phone deck journey. A combined run hit a timeout on reopening the final. Instrumented and standalone reruns passed, including the unclaimed pack and exactly-once game result.
 - Scope update · Existing user saves and migration or recovery of old dynasties are outside the requested release work. Keep existing automated coverage intact. Use disposable new careers for continue, reload, crash recovery, archive and isolation checks.
+
+- V53 in progress · 22 challenge and league checks passed. Full-runtime challenge soak completed six seasons. Chicago signed 8, 12 and 16 under sanctions and 25 in the fourth year, when seven wins completed the objective. A returning portal player is now reported separately. Open tryouts use a local talent pool. Two Underdog classes signed 17 and 21 legal prospects. The 12-conference leagues played seven conference games and sent 12 champions into each 16-team playoff.
+
+- V53.1 and V53.3 · New Dynasty → Configure the world. The 320px phone changed conferences, corrected an invalid move, edited a school and rival, exported the file, rejected a 119-school template, imported the valid file, then started Death Penalty. A 390px phone started Fallen Giant from RUN-2027 and staff selected 20 eligible Underdog targets. A 1280px desktop used a title fixture and accepted an actual Mercenary job offer. All four saved and resumed the same challenge and decision. The existing setup and Week 8 takeover checks also passed. The narrow footer now gives validation messages room above the actions.

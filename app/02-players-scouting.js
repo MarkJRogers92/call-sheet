@@ -210,7 +210,7 @@ function addDynastyEvent(type,p,t,q,metadata={}){
  universe.events.push(e);return e;
 }
 function setRecruitPromise(r,label,t=selected()){
- if(r.committed)return;
+ if(r.committed||!dynastyRecruitAllowed(t,r))return;
  r.promise=label;
  r.promiseOffer=label==='None'?null:{type:PROMISE_TYPES[label],schoolId:t.id,coachId:t.staff.RC.id,coachName:t.staff.RC.name,seasonMade:universe.year,madeWeek:universe.week,targetPosition:r.pos,expectedGames:8,expectedFocus:'Technique'};
 }
