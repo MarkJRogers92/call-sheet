@@ -24,3 +24,20 @@ test('saves keep only valid print finishes',async()=>{
   const copy=JSON.parse(JSON.stringify({callSheet:u.callSheet}));e.normalizeCallSheet(copy);
   assert.deepEqual(copy.callSheet.playbook.finishes,{draw:'gold',screen:'foil'});
 });
+
+test('reward previews read base, draw and reserve copies and identify the actual upgrade location',()=>{
+  const pb=P.newPlaybook(),upgrade=P.POOL.find(c=>c.id==='inside_zone_plus');
+  pb.off.tactics=['motion','motion'];pb.reserve.off.tactics=['motion'];
+  pb.def.wrinkles=['bear'];pb.reserve.def.wrinkles=['bear','bear'];
+  pb.off.base=['inside_zone'];pb.off.wrinkles=[];
+  const before=JSON.stringify(pb);
+  assert.match(P.rewardPreview(pb,{id:'motion'}),/2 in deck · 1 in collection/);
+  assert.match(P.rewardPreview(pb,{id:'bear'}),/1 in deck · 2 in collection/);
+  assert.match(P.rewardPreview(pb,upgrade),/in your deck/);
+  assert.equal(JSON.stringify(pb),before,'no opening, mutation or RNG in preview');
+  pb.off.base=[];pb.reserve.off.wrinkles=['inside_zone'];
+  assert.match(P.rewardPreview(pb,upgrade),/in your collection/);
+  P.applyPick(pb,{...upgrade,uid:'reserve-update'});
+  assert.deepEqual(pb.reserve.off.wrinkles,['inside_zone_plus']);
+  assert.equal(pb.packsOpened,1);
+});

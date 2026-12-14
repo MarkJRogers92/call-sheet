@@ -196,7 +196,15 @@ const PACK_CSS=`.cs-pack{--pack-light:#f9d68a;--pack-dark:#78552d;--pack-ink:#1d
 .cs-pack[data-skin="film"],.cs-pack[data-skin="signing"]{--pack-light:#bbdfef;--pack-dark:#3b697f;--pack-ink:#102231}
 .cs-pack[data-skin="conference"],.cs-pack[data-skin="bowl"],.cs-pack[data-skin="playoff"]{--pack-light:#d4dce6;--pack-dark:#626f81;--pack-ink:#151f2f}
 .cs-pack[data-skin="album"]{--pack-light:#e1caef;--pack-dark:#76608b;--pack-ink:#20112d}
-.cs-pack:focus-visible{outline:3px solid #9ad8ff;outline-offset:6px}
+.pack-school{font:700 13px/1.3 system-ui;letter-spacing:.08em;text-transform:uppercase;color:#f5d497;margin:8px auto 0;text-align:center}
+.pack-shortcuts:empty{display:none}
+.pack-shortcuts{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:0 auto 12px}
+.pack-shortcuts button,#rewardPack [data-pack-instant]{min-height:44px;color:#f5e4c3;background:#1c2635;padding:8px 16px;border:1px solid #516076;border-radius:7px;cursor:pointer;font:650 14px system-ui}
+#rewardPack [data-pack-instant]{display:block;margin:0 auto 12px}
+.cs-pack:focus-visible,.pack-shortcuts button:focus-visible,#rewardPack [data-pack-instant]:focus-visible{outline:3px solid #fff1bd;outline-offset:5px}
+#rv .slot:not(.chosen) .front .card.r-legendary,#rewardPack .rp-cards .cs-face.r-legendary{box-shadow:0 0 0 2px #ffd66e,0 0 28px #ffc84a75}
+#rv .slot:not(.chosen) .front .card.r-evolved,#rewardPack .rp-cards .cs-face.r-evolved{box-shadow:0 0 0 2px #78ffce,0 0 25px #3ceeb175}
+#rewardPack [data-card-inventory]{display:block;margin:6px 0;color:#c5deef;font:600 13px/1.35 system-ui}
 .cs-pack:disabled{cursor:default}
 .cs-pack-body,.cs-pack-seal{position:absolute;inset:0;pointer-events:none;background:var(--cs-pack-image,none) center/100% 100% no-repeat,linear-gradient(117deg,#141823 1%,var(--pack-dark) 34%,var(--pack-light) 51%,var(--pack-dark) 70%,#141823 99%);background-blend-mode:luminosity;mask:var(--cs-pack-image,linear-gradient(#000,#000)) center/100% 100% no-repeat;border-radius:5px}
 .cs-pack-seal{clip-path:polygon(0 0,100% 0,100% 9%,86% 10%,71% 8%,57% 10%,37% 9%,19% 11%,0 9%);transform-origin:50% 8%}
@@ -227,6 +235,32 @@ async function peelPack(button,{reduced=false,speed=1}={}){
     {transform:'none',opacity:1},{transform:'scaleX(.95) rotate(-2deg)',opacity:1,offset:.28},{transform:'translateY(22px) scale(.94) rotate(-4deg)',opacity:0}
   ],{duration:295*speed,easing:'ease-in-out',fill:'forwards'});
   await Promise.allSettled([seal.finished,body.finished]);
+}
+// One shortcut handles both the sealed pack and an active reveal. It never
+// chooses a destination. Keep the skip local so the next snap still animates.
+function bindPackReveal(button,quick,{reduced=false,speed=1,onStart,show,deal}){
+  let started=false,instant=reduced;
+  const open=async skip=>{
+    if(started||button.disabled)return;
+    started=true;instant=instant||skip;
+    onStart?.();
+    quick.textContent='Skip reveal';
+    quick.onclick=()=>{
+      instant=true;
+      for(const a of button.getAnimations?.({subtree:true})||[])a.finish();
+      for(const a of deal?.getAnimations?.({subtree:true})||[]){
+        if(Number.isFinite(a.effect?.getComputedTiming().endTime))a.finish();
+      }
+    };
+    if(!instant)quick.focus({preventScroll:true});
+    await peelPack(button,{reduced:instant,speed});
+    if(!button.isConnected)return;
+    button.remove();
+    await show(()=>instant);
+    quick.remove();
+  };
+  button.onclick=()=>open(false);
+  quick.onclick=()=>open(true);
 }
 // Presets store selections, never a second collection. Loading reconciles against today's inventory.
 const copyDeck=x=>JSON.parse(JSON.stringify(x));
@@ -848,5 +882,5 @@ ${ready.map(r=>`<section><h3>Ready to evolve · ${esc(P.cardDef(r.rootId).name)}
   if(target)$(focusBase>=0?at('[data-base',focusBase):at('[data-owned-card',focusId))?.focus();
   return dialog;
 }
-root.CallSheet.playbookUI={thirdDownHands,firstHandChance,openingScriptHTML,presetList,savePreset,loadPreset,deckAdvice,deckCounts,ownedRows,previewPlan,playSwaps,open,faceHTML,faceClass,diagramSVG,masteryBarHTML,wireCardTilt,injectFaceCSS,injectPackCSS,packWrapperHTML,peelPack,photograph,callArtHTML,signatureIllustrationHTML};
+root.CallSheet.playbookUI={thirdDownHands,firstHandChance,openingScriptHTML,presetList,savePreset,loadPreset,deckAdvice,deckCounts,ownedRows,previewPlan,playSwaps,open,faceHTML,faceClass,diagramSVG,masteryBarHTML,wireCardTilt,injectFaceCSS,injectPackCSS,packWrapperHTML,peelPack,bindPackReveal,photograph,callArtHTML,signatureIllustrationHTML};
 })(typeof window==='object'?window:globalThis);

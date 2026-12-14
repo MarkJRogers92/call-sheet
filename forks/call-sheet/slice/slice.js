@@ -2621,20 +2621,19 @@ function packScreen(won){
   const m=$('#modal');
   UI.injectPackCSS();
   m.innerHTML=`<div class="mwrap"><p class="big ${won?'gold':''}" style="font-size:clamp(40px,7vw,80px)">${esc(pack.title.toUpperCase())}</p><p class="statline">${esc(pack.subtitle)}</p>
-    ${UI.packWrapperHTML(pack,{battle:true})}
+    <p class="pack-school">${esc(teamOf(b.user).name||teamOf(b.user).short||'')}</p>
+    ${UI.packWrapperHTML(pack,{battle:true})}<div class="pack-shortcuts"><button type="button" id="quickOpenPack">Open instantly</button></div>
     <div class="reveal" id="rv"></div><div id="pkMsg" class="statline" aria-live="polite"></div><div id="pkBtns">${bankButton()}</div></div>`;
   bindBank();
   const pk=$('#pk');
   pk.focus({preventScroll:true});
-  pk.onclick=async()=>{
-    $('#bankPack')?.remove();S.rip();
-    await UI.peelPack(pk,{reduced:FX.reduce||FX.skipping,speed:FX.speed});
-    if(!pk.isConnected)return;
-    pk.remove();
-    await revealCards(pack);
-  };
+  UI.bindPackReveal(pk,$('#quickOpenPack'),{
+    reduced:FX.reduce||FX.skipping,speed:FX.speed,
+    onStart:()=>{$('#bankPack')?.remove();S.rip()},
+    deal:$('#rv'),show:instant=>revealCards(pack,instant)
+  });
 }
-async function revealCards(pack){
+async function revealCards(pack,instant){
   const rv=$('#rv');rv.innerHTML='';
   // Card backs in your program's colors.
   const tc=b?.teams?.[b.user]?.colors||[],target=DYN?HOST.rewardContext().pursuit:null;
@@ -2642,16 +2641,16 @@ async function revealCards(pack){
   const slots=pack.cards.map(c=>{const s=document.createElement('div');s.className='slot';s.inert=true;s.innerHTML=`<div class="back" aria-hidden="true" style="${tc[0]?`--tb1:${esc(tc[0])};--tb2:${esc(tc[1]||tc[0])}`:''}">${DYN?esc(teamOf(b.user).short):'CALL<br>SHEET'}</div><div class="front"></div><div class="why"></div>`;
     const cDef=P.cardDef(c.id),targetHit=DYN?.targetPlays?.includes(cDef?.name);
     s.querySelector('.front').appendChild(card(c.id,{finish:null,teamColors:tc}));s.querySelector('.why').textContent=[c.why,target?.missing.includes(c.id)?'For your '+target.name+' album':'',targetHit?'★ Fits a targeted recruit':''].filter(Boolean).join(' · ');rv.appendChild(s);return s});
-  if(FX.reduce||FX.skipping)slots.forEach(s=>s.classList.add('flipped'));
+  if(instant())slots.forEach(s=>s.classList.add('flipped'));
   else await Promise.all(slots.map(async(s,i)=>{
-    if(i)await FX.wait(i*55);
-    await FX.anim(s.querySelector('.back'),[{transform:'rotateY(0)'},{transform:'rotateY(90deg)'}],{duration:125,easing:'ease-in'});
+    await FX.anim(s.querySelector('.back'),[{transform:'rotateY(0)'},{transform:'rotateY(90deg)'}],{duration:125,delay:i*55*FX.speed,easing:'ease-in'});
     s.classList.add('flipped');
+    if(instant()||!s.isConnected)return;
     await FX.anim(s.querySelector('.front'),[{transform:'rotateY(-90deg)'},{transform:'none'}],{duration:165,easing:'ease-out'});
   }));
   if(!rv.isConnected)return;
   const legendary=pack.cards.findIndex(c=>c.rarity==='legendary');
-  if(legendary>=0){S.fanfare();const r=slots[legendary].getBoundingClientRect();PT.burst(r.left+r.width/2,r.top+r.height/2,{n:50,speed:7,colors:['#f4daa4','#9fd9f6','#cba8fa','#fff']})}
+  if(legendary>=0){S.fanfare();const r=slots[legendary].getBoundingClientRect();if(!instant())PT.burst(r.left+r.width/2,r.top+r.height/2,{n:50,speed:7,colors:['#f4daa4','#9fd9f6','#cba8fa','#fff']})}
   else if(pack.cards.some(c=>c.rarity==='rare'))S.chime();
   else S.tick(8);
   if(fit){
@@ -2665,7 +2664,8 @@ async function revealCards(pack){
     const c=pack.cards[i],name=P.cardDef(c.id).name;
     slots.forEach((s,j)=>s.querySelector('.front button').setAttribute('aria-pressed',String(i===j)));
     const wants=c.kind==='upgrade'?['upgrade']:['deck','collection'];
-    $('#pkMsg').innerHTML=`<b>${esc(name)}</b> · ${c.exchangeFor?esc(c.why)+' ':''}${c.kind==='upgrade'?'Replaces the original copy.':'Add it to your deck to draw it in games, or keep it in your collection for later.'}`;
+    const preview=P.rewardPreview(save.playbook,c);
+    $('#pkMsg').innerHTML=`<b>${esc(name)}</b> · ${c.exchangeFor?esc(c.why)+' ':''}<span data-card-inventory>${esc(preview)}</span>`;
     bar.innerHTML=wants.map(want=>{
       const full=P.rewardDestination(save.playbook,c,true,limit,want)==='full',label=want==='upgrade'?'Upgrade '+P.cardDef(c.replaces).name:want==='deck'?(full?'Deck limit reached':'Add to deck'):(full?'Collection limit reached':'Add to collection');
       return `<button type="button" class="btn" data-pack-destination="${want}"${full?' disabled':''}>${esc(label)}</button>`;

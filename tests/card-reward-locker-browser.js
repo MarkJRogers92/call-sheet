@@ -24,7 +24,7 @@ const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/ch
     await page.locator('[data-card-fold="albums"] > summary').click();await page.click('[data-track-album="trick"]');
     assert.match(await page.locator('#cardBinder').innerText(),/Tracking: Trick Bag/);
     await page.click('[data-game-pack]');
-    await page.click('#rewardPack [data-rip]');const take=page.locator('#rewardPack [data-take]');await take.first().waitFor();
+    await page.click('#rewardPack [data-pack-instant]');await page.waitForSelector('#rewardPack [data-card-inventory]');const take=page.locator('#rewardPack [data-take]');await take.first().waitFor();
     const persisted=await page.evaluate(()=>window.DynastyCardGameDay.meta().playbook.gamePacks[0]);assert.deepEqual(persisted,offer,'unchanged offer after week advance and real cold reload');
     const eligible=await page.evaluate(()=>{const pb=window.DynastyCardGameDay.meta().playbook;return window.CallSheet.packs.gamePackChoices(pb,pb.gamePacks[0],window.__callSheetDynasty.rewardContext().worldTaken).map(c=>c.id)});
     assert.deepEqual(await take.evaluateAll(els=>[...new Set(els.map(el=>el.dataset.take))]),eligible);

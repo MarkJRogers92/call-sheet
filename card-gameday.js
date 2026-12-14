@@ -1161,7 +1161,7 @@ function normalizeCallSheet(u){
         return `<button type="button" data-take="${escH(c.id)}" data-destination="${want}" aria-label="${escH(label+' · '+cardName(c.id))}"${full?' disabled':''}>${escH(label)}</button>`;
       }).join('');
       const note=c.exchangeFor?`Alternate for ${cardName(c.exchangeFor)}: ${c.why}`:c.why;
-      const footer=`${fit?.id===c.id?`<small data-pack-fit="${escH(c.id)}"><b>Coach’s pick:</b> ${escH(fit.reason)}</small>`:target?.missing.includes(c.id)?`<small>For your ${escH(target.name)} album</small>`:''}${note?`<small>${escH(note)}</small>`:''}<div class="rp-actions">${actions}${game?`<button type="button" data-try-card="${escH(c.id)}" aria-label="${escH('Try '+cardName(c.id))}">Try this card</button>`:''}</div>`;
+      const footer=`<small data-card-inventory>${escH(CS.packs.rewardPreview(pb,c))}</small>${fit?.id===c.id?`<small data-pack-fit="${escH(c.id)}"><b>Coach’s pick:</b> ${escH(fit.reason)}</small>`:target?.missing.includes(c.id)?`<small>For your ${escH(target.name)} album</small>`:''}${note?`<small>${escH(note)}</small>`:''}<div class="rp-actions">${actions}${game?`<button type="button" data-try-card="${escH(c.id)}" aria-label="${escH('Try '+cardName(c.id))}">Try this card</button>`:''}</div>`;
       return UI.faceHTML(c.id,{footer,teamColors});
     };
     dialog.innerHTML=`<style>#rewardPack{width:min(900px,94vw);padding:22px;border:1px solid #66592e;border-radius:16px;background:#10151f;color:#f2efe5;font:15px system-ui}#rewardPack::backdrop{background:#03060bd9}#rewardPack h2{margin:0 0 4px;color:#ffd76a}
@@ -1170,7 +1170,7 @@ function normalizeCallSheet(u){
 .rp-hint{grid-column:1/-1;margin:0}.rp-actions{display:grid;gap:2px}.rp-actions button:disabled{opacity:.6;cursor:not-allowed}.rp-cards .cs-face button,#rewardPack [data-later]{margin-top:6px;padding:9px;border-radius:8px;border:1px solid #66592e;background:#2a2412;color:#ffd76a;cursor:pointer;font-weight:700}.rp-cards .cs-face button:focus-visible,#rewardPack [data-later]:focus-visible{outline:2px solid #ffd76a;outline-offset:2px}
 .rp-no-motion .rp-cards .cs-face{animation:none!important}
 @media(prefers-reduced-motion:reduce){.rp-cards .cs-face{animation:none!important}}</style>
-      <h2>${escH(pack.title)}</h2><p>${game?`${pack.year} · ${escH(pack.source)}<br>`:''}${escH(pack.subtitle||'')}</p>${UI.packWrapperHTML(pack)}<div class="rp-cards" hidden><p class="rp-hint">Add to deck to make a card available next game. Add to collection to keep it for later.${game?' Upgrades replace the original card.':''}</p>${choices.map(card).join('')}</div><p role="status" data-pack-status></p><button type="button" data-later>Open later</button>`;
+      <h2>${escH(pack.title)}</h2><p>${game?`${pack.year} · ${escH(pack.source)}<br>`:''}${escH(pack.subtitle||'')}</p><p class="pack-school">${escH(team.name)}</p>${UI.packWrapperHTML(pack)}<button type="button" data-pack-instant>Open instantly</button><div class="rp-cards" hidden><p class="rp-hint">Add to deck to make a card available next game. Add to collection to keep it for later.${game?' Upgrades replace the original card.':''}</p>${choices.map(card).join('')}</div><p role="status" data-pack-status></p><button type="button" data-later>Open later</button>`;
     document.body.appendChild(dialog);
     const close=(claimed=false)=>{
       dialog.close();dialog.remove();paintCardProgram();
@@ -1179,12 +1179,13 @@ function normalizeCallSheet(u){
     };
     dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
     dialog.querySelector('[data-later]').onclick=()=>close();
-    const rip=dialog.querySelector('[data-rip]');rip.onclick=async()=>{
-      await UI.peelPack(rip,{reduced});
+    const rip=dialog.querySelector('[data-rip]');
+    UI.bindPackReveal(rip,dialog.querySelector('[data-pack-instant]'),{reduced,show:instant=>{
       if(!dialog.open)return;
-      rip.remove();dialog.querySelector('.rp-cards').hidden=false;
+      if(instant())dialog.classList.add('rp-no-motion');
+      dialog.querySelector('.rp-cards').hidden=false;
       (dialog.querySelector('[data-take]:not(:disabled)')||dialog.querySelector('[data-later]')).focus({preventScroll:true});
-    };
+    }});
     dialog.querySelectorAll('[data-try-card]').forEach(el=>el.onclick=()=>{
       const id=el.dataset.tryCard;
       dialog.querySelector('[data-pack-status]').textContent=pack.tryouts?.[id]||CS.battle.tryRewardCard({team:CS.adapter.battleTeam(selected(),null,availabilityFor(selected())),seed:pack.key},id);

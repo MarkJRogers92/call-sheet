@@ -270,6 +270,25 @@ function rewardDestination(pb,c,game,reserveLimit,want='auto'){
   if(want==='deck')return 'full';
   return (pb.reserve?.[side]?.[pile]?.length||0)<reserveLimit?'stored':'full';
 }
+// A preview reads the same piles as applyPick, including copies left in
+// storage. Opening, previewing and skipping never grant or reroll a card.
+function rewardPreview(pb,c){
+  const def=cardDef(c?.id);
+  if(!def||!pb?.[def.side])return '';
+  const pile=D.TACTICS[c.id]?'tactics':'wrinkles',deck=pb[def.side];
+  const id=c.kind==='upgrade'?c.replaces:c.id;
+  const count=xs=>(xs||[]).filter(x=>x===id).length;
+  const active=count(deck[pile])+(pile==='wrinkles'?count(deck.base):0);
+  const stored=count(pb.reserve?.[def.side]?.[pile]);
+  if(c.kind==='upgrade'){
+    const old=cardDef(c.replaces);
+    if(!old||!active&&!stored)return 'Original card unavailable';
+    return `Replaces ${old.name} in your ${active?'deck':'collection'}. No extra slot needed.`;
+  }
+  const inventory=active||stored?`${active} in deck · ${stored} in collection`:'New to your collection';
+  const free=pb.capacity[pile]-deck[pile].length;
+  return inventory+' · '+(free>0?free+' open '+(free===1?'slot':'slots'):'Deck full');
+}
 // Read the actual offer after any exchanges. One optional suggestion, never a pick or a reroll.
 function packFit(pb,cards,{game=true,target=null,reserveLimit=Infinity}={}){
   let best=null,score=0;
@@ -440,5 +459,5 @@ function freeBaseCall(id){
   return card?.cost===0&&!card.trick&&!card.signature&&!card.drill&&!card.needs&&!card.maxDistance&&!card.thirdOnly&&!card.fourthOnly;
 }
 
-return{updateStarterBook,opponentIdentity,packStakes,lossSwap,lastGameCard,reconcileAwards,awardedId,packFit,rewardDestination,freezeGamePack,cleanGamePack,gamePackChoices,claimGamePack,clearStaleOpener,setOpeningScript,setComboPlan,repairComboPlans,rollFinish,rewardPack,grantCard,categoryOf,STAGE_PACKS,ensureCollection,moveCard,setBase,ACHIEVEMENTS,awardAchievements,POOL,COUNTERS,CAPACITY,MIN_CAPACITY,newPlaybook,decksOf,openPack,applyPick,overCapacity,underMinimum,repairMinimum,cut,cardDef,freeBaseCall};
+return{updateStarterBook,opponentIdentity,packStakes,lossSwap,lastGameCard,reconcileAwards,awardedId,packFit,rewardPreview,rewardDestination,freezeGamePack,cleanGamePack,gamePackChoices,claimGamePack,clearStaleOpener,setOpeningScript,setComboPlan,repairComboPlans,rollFinish,rewardPack,grantCard,categoryOf,STAGE_PACKS,ensureCollection,moveCard,setBase,ACHIEVEMENTS,awardAchievements,POOL,COUNTERS,CAPACITY,MIN_CAPACITY,newPlaybook,decksOf,openPack,applyPick,overCapacity,underMinimum,repairMinimum,cut,cardDef,freeBaseCall};
 });

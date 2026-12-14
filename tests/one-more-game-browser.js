@@ -52,9 +52,41 @@ async function checkCalls(browser,width){
  }catch(e){await capture(p,width+'-failed').catch(()=>{});console.log(errors.slice(0,4));throw e}
  finally{await p.close()}
 }
+async function checkPack(browser,method){
+ const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'no-preference'});
+ const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(12000);
+ try{
+  await p.setContent(bundle({document:true}));
+  await p.locator('[data-team]').first().click();
+  await p.evaluate(()=>{
+   const C=window.CallSheet,A=window.__slice;
+   const b=C.battle.simulate({seed:'owned-deck-postgame-8',home:C.roster.preset('ground'),away:C.roster.preset('aerial')});
+   b.user='home';b._recorded=true;b._breakoutResolved=true;b.weather='clear';
+   A.save().activeBattle={seed:b.seed,battle:C.battle.save(b)};
+   window.SliceFX.speed=2;A.resumeBattle();
+  });
+  await p.click('#openPack');
+  const before=await p.evaluate(()=>JSON.stringify(window.__slice.save().playbook));
+  if(method==='during')await p.click('#pk');
+  await p.locator('#quickOpenPack').evaluate(el=>{el.click();el.click()});
+  await p.waitForSelector('.slot.pickable .front button');
+  assert.equal(await p.locator('#quickOpenPack').count(),0);
+  const cards=p.locator('.slot.pickable .front button');
+  assert(await cards.count()>=3);await cards.first().click();
+  await p.waitForSelector('#pkMsg [data-card-inventory]');
+  assert.equal(await p.evaluate(()=>JSON.stringify(window.__slice.save().playbook)),before);
+  if(method==='before')await capture(p,'pack-choice');
+  await p.locator('[data-pack-destination]:enabled').first().evaluate(el=>{el.click();el.click()});
+  await p.waitForFunction(()=>window.__slice.b._packPicked);
+  assert.equal(await p.evaluate(()=>window.__slice.save().playbook.packsOpened),JSON.parse(before).packsOpened+1);
+  assert.deepEqual(errors,[]);console.log('Skip '+method+' reveal, inspect, confirm one reward passed');
+ }catch(e){await capture(p,'pack-failed').catch(()=>{});console.log(errors.slice(0,4));throw e}
+ finally{await p.close()}
+}
 (async()=>{
  const browser=await chromium.launch({executablePath:chromiumPath(),args:['--no-sandbox']});
  try{
+  for(const method of ['before','during'])await checkPack(browser,method);
   for(const width of [390,320,1280])await checkCalls(browser,width);
  }finally{await browser.close()}
 })().catch(err=>{console.error(err.stack);process.exitCode=1});
