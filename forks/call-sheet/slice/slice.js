@@ -2925,7 +2925,7 @@ function standingsHTML(compact){
   if(!save.world)return'';
   const all=W.standings(save.world,save.playbook,specOf(save.team).name);
   const rows=compact?all.filter((r,i)=>i<4||r.you):all;
-  return`<table class="stand"><tr><th></th><th>Program</th><th>W-L</th><th>Notable</th></tr>${rows.map(r=>`<tr class="${r.you?'you':''}" ${r.you?'':`data-prog="${r.id}"`}><td>${all.indexOf(r)+1}</td><td>${r.you?`<b>${esc(r.name)}</b> <span class="mini">(you)</span>`:`<button class="scout-program" aria-label="Scout ${esc(r.name)}">${esc(r.name)}</button>`}</td><td>${r.w}-${r.l}</td><td class="mini">${r.legendaries.map(id=>`<span class="leg">★ ${esc(P.cardDef(id).name)}</span>`).join(' ')} ${r.evolved.length?`${r.evolved.length} evolved`:''}</td></tr>`).join('')}</table>`;
+  return`<table class="stand"><tr><th scope="col" aria-label="Rank">#</th><th scope="col">Program</th><th scope="col">W-L</th><th scope="col">Notable</th></tr>${rows.map(r=>`<tr class="${r.you?'you':''}" ${r.you?'':`data-prog="${r.id}"`}><td>${all.indexOf(r)+1}</td><td>${r.you?`<b>${esc(r.name)}</b> <span class="mini">(you)</span>`:`<button class="scout-program" aria-label="Scout ${esc(r.name)}">${esc(r.name)}</button>`}</td><td>${r.w}-${r.l}</td><td class="mini">${r.legendaries.map(id=>`<span class="leg">★ ${esc(P.cardDef(id).name)}</span>`).join(' ')} ${r.evolved.length?`${r.evolved.length} evolved`:''}</td></tr>`).join('')}</table>`;
 }
 function challengeSticker(award){
   return `<span class="challenge-sticker" data-sticker="${esc(award.id)}" data-challenge-earned>${esc(award.name)}</span>`;

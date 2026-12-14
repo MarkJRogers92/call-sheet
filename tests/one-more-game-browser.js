@@ -125,6 +125,7 @@ async function checkEntry(browser){
   assert.equal(await p.evaluate(()=>document.activeElement.id),'directKick');
   assert((await p.locator('#directKick').boundingBox()).y<360,'kickoff is visible after picking the last team');
   await p.locator('.qb-league summary').press('Enter');
+  assert.equal(await p.getByRole('columnheader',{name:'Rank',exact:true}).count(),1,'rank should be announced for the first standings column');
   await p.locator('.stand .scout-program').first().press('Enter');
   await p.waitForSelector('.pbgrid');
   await p.click('#back');
