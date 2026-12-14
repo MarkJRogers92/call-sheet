@@ -164,7 +164,7 @@
     const txt=sel=>document.querySelector(sel)?.textContent?.trim()||'';
     pause.querySelector('.hud-pause-title').textContent=txt('#teamName')||'Front Office';
     pause.querySelector('.hud-pause-meta').textContent=[txt('#recordBig'),txt('#rankLine'),txt('#weekLine')].filter(Boolean).join(' · ');
-    pauseMenu.replaceChildren(...ACTIONS.filter(a=>!a[3]||document.querySelector(a[3])).map(([label,icon,fn],i)=>{
+    pauseMenu.replaceChildren(...ACTIONS.filter(a=>!a[3]||document.querySelector(a[3]+':not([hidden])')).map(([label,icon,fn],i)=>{
       const b=document.createElement('button');b.type='button';b.className='hud-pause-item';b.style.setProperty('--i',i);
       b.innerHTML='<span aria-hidden="true"></span><strong></strong>';
       b.firstChild.textContent=icon;b.lastChild.textContent=label;

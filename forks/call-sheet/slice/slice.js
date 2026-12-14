@@ -1773,8 +1773,11 @@ function markCopies(el,n){
   el.setAttribute('aria-label',`${el.getAttribute('aria-label')} ${n} copies in hand.`);
 }
 function renderHand(){
-  const h=$('#hand'),live=req?.kind==='snap';
-  if(req?.kind==='audible'){
+  const h=$('#hand'),live=req?.kind==='snap',audible=req?.kind==='audible';
+  // Resume can land directly on the audible without a preceding snap view.
+  $('#battleSettings').hidden=!(live||audible);
+  $('#sheetToggle').hidden=!live;
+  if(audible){
     const look=req.look,shell=['no high safety','one high','two high'][look.shell.value]||'unclear shell';
     const shown=look.shell.confirmed?shell:shell+' shown';
     const rush=look.pressure.confirmed?(look.pressure.value?'pressure confirmed':'no extra rushers'):(look.pressure.value?'pressure shown':'no pressure shown');
@@ -1792,8 +1795,8 @@ function renderHand(){
   }
   $('#root').classList.toggle('quick-snap',live&&!fullSheet);
   $('#root').classList.toggle('full-snap',live&&fullSheet);
-  h.inert=!live;$('#battleSettings').hidden=!live;
-  const toggle=$('#sheetToggle');toggle.hidden=!live;toggle.textContent=fullSheet?'Quick calls':'Full call sheet';toggle.setAttribute('aria-expanded',String(live&&fullSheet));
+  h.inert=!live;
+  const toggle=$('#sheetToggle');toggle.textContent=fullSheet?'Quick calls':'Full call sheet';toggle.setAttribute('aria-expanded',String(live&&fullSheet));
   if(!live){h.classList.add('away');return}
   if(!fullSheet){renderQuickHand(h);return}
   markSpotlight();

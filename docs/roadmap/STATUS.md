@@ -1,10 +1,10 @@
 # Roadmap execution status
 
-Last reconciled: 2026-12-13, source `669f188` (`v0.52.0`).
+Last reconciled: 2026-12-13, source `d5ecc3b` (`v0.53.0`).
 
 ## Current source and publication
 
-The local working build is v0.52.0 · Build the program. The last public release at handoff was v0.45.0. Changes on this branch are local.
+The local working build is v0.53.0 · Career challenges and League Workshop. The last public release at handoff was v0.45.0. Changes on this branch are local.
 
 ## Next action
 

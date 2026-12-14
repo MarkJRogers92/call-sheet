@@ -13,7 +13,58 @@
   const DEFAULT_SLOT = 'main';
   const SLOT_IDS = [DEFAULT_SLOT, 'dynasty-2', 'dynasty-3'];
   const slotKey = (slot, i) => `${slot}:${i}`;
-  const defaultLabel = id => `Dynasty ${SLOT_IDS.indexOf(id) + 1}`;
+  const IRONMAN_SLOT = 'ironman';
+  const defaultLabel = id => id === IRONMAN_SLOT ? 'Ironman' : `Dynasty ${SLOT_IDS.indexOf(id) + 1}`;
+  // Both storage engines check the same timeline against the committed row inside
+  // the write transaction or per-slot queue. No UI check can close a two-tab race.
+  function checkStamp(slot, snapshot) {
+    const u = snapshot?.universe;
+    const present = !!u && Object.prototype.hasOwnProperty.call(u, 'ironman');
+    if (slot !== IRONMAN_SLOT) {
+      if (present) throw new Error('Ironman stamps are only allowed in the Ironman slot.');
+      return null;
+    }
+    const stamp = present && u.ironman;
+    if (!stamp || typeof stamp !== 'object' || Array.isArray(stamp)
+      || Object.keys(stamp).sort().join() !== 'id,step,version' || stamp.version !== 1
+      || typeof stamp.id !== 'string' || !/^[0-9a-f]{32}$/.test(stamp.id)
+      || !Number.isSafeInteger(stamp.step) || stamp.step < 1)
+      throw new Error('Invalid Ironman stamp.');
+    return stamp;
+  }
+  function checkTimelineWrite(slot, snapshot, prior, options) {
+    const stamp = checkStamp(slot, snapshot);
+    const {expectedRevision = null, replaceIronman = false, archiveRef, gameRef} = options;
+    if (typeof replaceIronman !== 'boolean' || (replaceIronman && !stamp))
+      throw new Error('Invalid Ironman replacement flag.');
+    if (!stamp) return null;
+    if (!prior) {
+      if (expectedRevision !== null || replaceIronman || archiveRef || gameRef || stamp.step !== 1)
+        throw new Error('A new Ironman run must start at step 1 with no previous save.');
+    } else {
+      if (!expectedRevision || expectedRevision !== prior.revision)
+        throw new Error('Another session changed this Ironman run. Reopen the game to continue the latest checkpoint.');
+      const previous = checkStamp(slot, prior);
+      if (replaceIronman) {
+        if (stamp.step !== 1 || archiveRef || gameRef || stamp.id === previous.id)
+          throw new Error('Replacing Ironman requires a new run at step 1 with no previous history.');
+      } else if (stamp.id !== previous.id || stamp.step !== previous.step + 1) {
+        throw new Error('Ironman saves must continue the same run one step at a time.');
+      } else {
+        if (prior.archiveRef?.count && !archiveRef)
+          throw new Error('Ironman cannot discard archived careers.');
+        // At the offseason boundary the engine may replace every detailed game
+        // with its compact record. It must still preserve the whole schedule.
+        if (prior.gameRef?.count && !gameRef && !(options.rewriteGames === true
+          && Array.isArray(options.gameAdditions) && options.gameAdditions.length >= prior.gameRef.count))
+          throw new Error('Ironman cannot discard archived games.');
+      }
+    }
+    return stamp;
+  }
+  function ironmanSummary(stamp, revision) {
+    return {label: 'Ironman', revision, ironmanId: stamp.id, ironmanStep: stamp.step};
+  }
   function previewScope(pathname) {
     try {
       const p = pathname === undefined ? (root.location?.pathname || '') : pathname;
@@ -134,6 +185,7 @@
             return fail(new Error('The saved archive reference is invalid. Use a complete JSON backup.'));
           if (d?.storageVersion === 3 && !validRef(d.gameRef))
             return fail(new Error('The saved game archive reference is invalid. Use a complete JSON backup.'));
+          try { if (d) checkStamp(slot, d); } catch (error) { return fail(error); }
           done(d);
         };
       });
@@ -141,23 +193,28 @@
 
     // Slot summaries are intentionally separate from the save rows. The title screen can
     // list three careers without hydrating a league or either archive.
-    function listSlots() {
+    function listSlots(options = {}) {
+      const ids = options.includeIronman === true ? [...SLOT_IDS, IRONMAN_SLOT] : SLOT_IDS;
       return transact(['saves', 'meta'], 'readonly', (tx, done) => {
         const saves = tx.objectStore('saves'), meta = tx.objectStore('meta');
-        const rows = new Array(SLOT_IDS.length);
-        let remaining = SLOT_IDS.length * 2;
-        const found = SLOT_IDS.map(() => ({save: null, meta: null}));
+        const rows = new Array(ids.length);
+        let remaining = ids.length * 2;
+        const found = ids.map(() => ({save: null, meta: null}));
         const finish = () => {
           if (--remaining) return;
-          for (let i = 0; i < SLOT_IDS.length; i++) {
-            const id = SLOT_IDS[i], saved = found[i].save, summary = found[i].meta;
+          for (let i = 0; i < ids.length; i++) {
+            const id = ids[i], saved = found[i].save, summary = found[i].meta;
             rows[i] = summary || (saved ? summaryFromSnapshot(id, saved, null) : {
               slot: id, label: defaultLabel(id), empty: true,
             });
+            if (id === IRONMAN_SLOT && saved) {
+              try { Object.assign(rows[i], ironmanSummary(checkStamp(id, saved), saved.revision)); }
+              catch { rows[i] = {slot: id, label: 'Ironman', empty: false, storageError: 'Invalid Ironman checkpoint.'}; }
+            }
           }
           done(rows);
         };
-        SLOT_IDS.forEach((id, i) => {
+        ids.forEach((id, i) => {
           const s = saves.get(id), m = meta.get(id);
           s.onsuccess = () => { found[i].save = s.result || null; finish(); };
           m.onsuccess = () => { found[i].meta = m.result || null; finish(); };
@@ -166,6 +223,7 @@
     }
 
     function rename(label) {
+      if (slot === IRONMAN_SLOT) return Promise.reject(new Error('The Ironman slot cannot be renamed.'));
       const clean = String(label || '').trim().replace(/\s+/g, ' ');
       if (!clean || clean.length > 40) return Promise.reject(new Error('Save slot names must be 1–40 characters.'));
       return transact(['meta'], 'readwrite', (tx, done) => {
@@ -255,7 +313,7 @@
     // A new/imported universe replaces both stores atomically; a loaded universe
     // must still match its last saved revision to avoid overwriting another tab.
     function save(snapshot, {expectedRevision = null, archiveRef = null, additions = [],
-                             gameRef = null, gameAdditions = [], checkpointType = 'manual'} = {}) {
+                             gameRef = null, gameAdditions = [], checkpointType = 'manual', replaceIronman = false, rewriteGames = false} = {}) {
       if (archiveRef && !validRef(archiveRef)) return Promise.reject(new Error('Invalid archive reference.'));
       if (gameRef && !validRef(gameRef)) return Promise.reject(new Error('Invalid game archive reference.'));
       return transact(['saves', 'archives', 'games', 'meta'], 'readwrite', (tx, done, fail) => {
@@ -265,6 +323,7 @@
           const metaReq = meta.get(slot);
           metaReq.onsuccess = () => {
           try {
+            const stamp = checkTimelineWrite(slot, snapshot, req.result, {expectedRevision, replaceIronman, archiveRef, gameRef, gameAdditions, rewriteGames});
             if (expectedRevision !== null && revisionOf(req.result) !== expectedRevision)
               return fail(new Error('Another tab changed this browser save. Export this dynasty or reload before saving.'));
             if (archiveRef && (req.result?.archiveRef?.id !== archiveRef.id
@@ -289,6 +348,7 @@
             const archiveBytes = (archiveRef ? priorMeta?.archiveBytes || 0 : 0) + byteSize(additions);
             const gameBytes = (gameRef ? priorMeta?.gameBytes || 0 : 0) + byteSize(gameAdditions);
             const summary = summaryFromSnapshot(slot, snapshot, priorMeta, {archiveBytes, gameBytes, checkpointType});
+            if (stamp) Object.assign(summary, ironmanSummary(stamp, data.revision));
             saves.put(data, slot);
             meta.put(summary, slot);
             done({revision: data.revision, archiveRef: ref, gameRef: gRef, meta: summary});
@@ -342,13 +402,13 @@
     return migrationPromises.get(slot);
   }
 
-  async function listDesktopSlots(bridge) {
+  async function listDesktopSlots(bridge, options) {
     const failed = new Set();
     for (const id of SLOT_IDS) {
       try { await ensureLegacyMigration(bridge, id); }
       catch { failed.add(id); }
     }
-    const rows = await bridge.listSlots();
+    const rows = await bridge.listSlots(options);
     return rows.map(row => failed.has(row.slot) && row.empty
       ? {...row, empty: false, migrationError: MIGRATION_ERROR}
       : row);
@@ -413,15 +473,15 @@
   }
 
   function createDesktop(bridge, slot) {
-    if (typeof slot !== 'string' || !SLOT_IDS.includes(slot))
+    if (typeof slot !== 'string' || (slot !== IRONMAN_SLOT && !SLOT_IDS.includes(slot)))
       throw new Error(`Invalid save slot "${slot}".`);
-    const afterMigration = action => ensureLegacyMigration(bridge, slot).then(action);
+    const afterMigration = action => slot === IRONMAN_SLOT ? action() : ensureLegacyMigration(bridge, slot).then(action);
     return {
       load: () => afterMigration(() => bridge.load({slot})),
       readArchive: ref => afterMigration(() => bridge.readArchive({slot, ref})),
       readGames: ref => afterMigration(() => bridge.readGames({slot, ref})),
       save: (snapshot, options = {}) => afterMigration(() => saveInBatches(bridge, slot, snapshot, options)),
-      listSlots: () => listDesktopSlots(bridge),
+      listSlots: options => listDesktopSlots(bridge, options),
       rename: label => afterMigration(() => bridge.rename({slot, label})),
       slot,
     };
@@ -441,7 +501,7 @@
     storageScopeKey,
     revisionOf,
     planCoreParts,
-    SLOT_IDS,
+    SLOT_IDS, IRONMAN_SLOT, checkStamp, checkTimelineWrite,
     get kind() { return root.DynastyDesktopStorage ? 'desktop' : 'browser'; },
   };
   if (typeof module === 'object' && module.exports) module.exports = api;

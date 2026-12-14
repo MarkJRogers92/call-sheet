@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.53.0 — Career challenges and League Workshop
+
+- Choose Fallen Giant, Death Penalty, Mercenary or Underdog in New Dynasty. Track the rules and your progress on This Week.
+- Generate a league by seed, edit schools, colors, conferences and rivals, then export a validated template. Ten or twelve conferences share the 120-school calendar and 16-team playoff.
+- Opt into Ironman for one continuing local checkpoint, separate from the three regular saves. Resume even during a card decision. A new run requires confirmation before replacing an existing one.
+- Preserve deferred history when copying a dynasty to another slot. Keep active decisions consistent through rapid autosaves, including pregame package changes.
+
 ## v0.52.0 — Build the program
 
 - Fund a stadium, training facilities or football operations. Choose staff retention, recruiting time or player support from the same campus budget, and decide which booster pledges you can keep.

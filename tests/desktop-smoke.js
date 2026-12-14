@@ -182,10 +182,41 @@ async function startAndSave(page, profile) {
   assert.equal(nativeWrapper.core.userTeam, 'Chicago Metropolitan');
   assert.equal(nativeWrapper.core.universe.phase, 'preseason',
     'native saves preserve the opening preseason phase');
+
+  // Exercise the same protected timeline through the actual preload/IPC boundary.
+  await page.reload({waitUntil: 'domcontentloaded'});
+  await page.waitForSelector('#titleContinue:enabled');
+  await page.click('#titleNew');
+  await page.click('#setupContinue');
+  await page.fill('#setupCoachName', 'Jules Rivers');
+  for (let i = 0; i < 3; i++) await page.click('#setupContinue');
+  await page.check('#setupIronman');
+  await page.click('#setupContinue');
+  await page.waitForSelector('#setupContinue:enabled', {timeout: 60000});
+  await page.click('#setupContinue');
+  await page.click('#setupContinue');
+  await page.waitForSelector('#app:not([hidden])', {timeout: 120000});
+  await page.click('#hubAdvance');
+  await page.waitForFunction(() => {
+    const status = window.DynastySessionStatus.read();
+    return status.slot === 'ironman' && status.state === 'saved' && status.week === 0;
+  }, null, {timeout: 120000});
+  const ironFile = path.join(profile, 'Saves', 'Ironman', 'dynasty.json');
+  const iron = JSON.parse(fs.readFileSync(ironFile, 'utf8'));
+  assert.equal(iron.core.universe.phase, 'regular');
+  assert.ok(iron.core.universe.ironman.step >= 2);
+  assert.equal(iron.meta.ironmanId, iron.core.universe.ironman.id);
+  assert.equal(JSON.parse(fs.readFileSync(nativeSave, 'utf8')).core.revision, nativeWrapper.core.revision);
 }
 
 async function restoreSave(page) {
   await page.waitForFunction(() => !document.querySelector('#titleContinue')?.disabled, {timeout: 60000});
+  await page.click('#titleIronman');
+  await page.waitForSelector('#app:not([hidden])', {timeout: 90000});
+  assert.match(await page.locator('#weekLine').innerText(), /Week 1/);
+  assert.equal(await page.locator('#saveSlot').isVisible(), false);
+  assert.equal(await page.evaluate(() => DynastySessionStatus.read().slot), 'ironman');
+  await page.locator('#newUniverse').evaluate(button => button.click());
   await page.click('#titleContinue');
   await page.locator('#app').waitFor({state: 'visible', timeout: 30000});
   assert.match(await page.locator('#teamName').textContent(), /Chicago Metropolitan/i);

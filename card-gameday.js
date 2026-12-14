@@ -1995,7 +1995,7 @@ function normalizeCallSheet(u){
     if(di<0||ri<0)return{ok:false,reason:'missing'};
     deck.splice(di,1,s.addId);res.splice(ri,1,s.removeId);
     meta.pregameSwap={seed:s.seed,side:s.side,slot:s.slot,addId:s.addId,removeId:s.removeId,addName:s.addName,removeName:s.removeName,reason:s.reason};
-    try{autosaveAfter('card-pregame-swap')}catch(err){}
+    autosaveAfter('game')
     return{ok:true,swap:meta.pregameSwap};
   }
   function revertPregameSwap(){
@@ -2008,7 +2008,7 @@ function normalizeCallSheet(u){
     if(di<0||ri<0){meta.pregameSwap=null;return{ok:false,reason:'missing'}}
     deck.splice(di,1,sw.removeId);res.splice(ri,1,sw.addId);
     meta.pregameSwap=null;
-    try{autosaveAfter('card-pregame-swap')}catch(err){}
+    autosaveAfter('game')
     return{ok:true};
   }
   // The matchup: their four best starters as cards (nemeses marked).

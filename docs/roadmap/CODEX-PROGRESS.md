@@ -4,7 +4,7 @@ Branch `work/dynasty-v1` · source verified at `f5f0a0b` (0.46.0) · last public
 
 ## Now
 
-Career challenges and the League Workshop are integrated. Next isolate Ironman saves, test interrupted games, and run full release checks. Candidate simulation is running alongside this work.
+The 0.53.0 browser and Mac desktop scenarios are integrated. Next complete the release comparison, investigate the Vertical Strike matchup results, exercise offline use and package a local candidate. The longer career and paired simulations are in progress.
 
 ## Milestones
 
@@ -44,9 +44,9 @@ Career challenges and the League Workshop are integrated. Next isolate Ironman s
 
 ### V53 · Replay
 - [x] V53.1 Fallen Giant, Death Penalty, Mercenary and Underdog
-- [ ] V53.2 Ironman recovery and isolated timelines
+- [x] V53.2 Ironman recovery and isolated timelines
 - [x] V53.3 Seeded world and validated custom leagues
-- [ ] V53.4 Setup, enforcement, completion, reload and isolation tests
+- [x] V53.4 Setup, enforcement, completion, reload and isolation tests
 
 ### V1 · Release
 - [ ] V1.1 Paired baseline and candidate matrix, long save and full-runtime cards
@@ -96,3 +96,8 @@ Career challenges and the League Workshop are integrated. Next isolate Ironman s
 - V53 in progress · 22 challenge and league checks passed. Full-runtime challenge soak completed six seasons. Chicago signed 8, 12 and 16 under sanctions and 25 in the fourth year, when seven wins completed the objective. A returning portal player is now reported separately. Open tryouts use a local talent pool. Two Underdog classes signed 17 and 21 legal prospects. The 12-conference leagues played seven conference games and sent 12 champions into each 16-team playoff.
 
 - V53.1 and V53.3 · New Dynasty → Configure the world. The 320px phone changed conferences, corrected an invalid move, edited a school and rival, exported the file, rejected a 119-school template, imported the valid file, then started Death Penalty. A 390px phone started Fallen Giant from RUN-2027 and staff selected 20 eligible Underdog targets. A 1280px desktop used a title fixture and accepted an actual Mercenary job offer. All four saved and resumed the same challenge and decision. The existing setup and Week 8 takeover checks also passed. The narrow footer now gives validation messages room above the actions.
+
+- V53.2 and V53.4 · In New Dynasty → Configure the world, check Ironman. This opts into a local Dynasty Mode timeline, stored separately from three ordinary slots. Browser and native storage validate the run ID, checkpoint number and previous revision. Resume from Continue Ironman. A fresh run in the same slot requires typing REPLACE. Client storage remains under the device owner's control.
+- V53 verification · Browser and desktop tests covered simultaneous starts, stale writes, failed commits and retries, history preservation, and a fresh protected career beside a regular dynasty. Chromium resumed the same card hand, clock, random state, defensive read and options after an interrupted audible. Fixed the missing settings button on that screen. The Mac desktop shell restored a Week 1 Ironman and an ordinary preseason after a real process restart in an isolated profile. Setup, the four challenge journeys and the wristband browser test passed again.
+- V53 review · Two new-game regressions reproduced and fixed. Copying slots before looking at the archives now includes every alumnus and game. A checkpoint held in flight preserves the original staff while the next one records a coaching change. Current user saves remain out of scope.
+- V53 close · The 61-check session and persistence run, release version checks, test registry and final Ironman browser journey passed after the fixes.

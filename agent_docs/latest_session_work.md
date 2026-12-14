@@ -1,5 +1,9 @@
 # Latest session work
 
+## v0.53.0 · Career challenges and League Workshop
+
+Integrated four careers, 120-school custom leagues, and a reserved Ironman timeline on browser and desktop. The storage adapters share revision and step checks. Career and league fixtures, browser journeys, card interruption, desktop restart, and a six-season challenge soak passed. Next measure balance and prepare the release. See [the progress tracker](../docs/roadmap/CODEX-PROGRESS.md) for validation and remaining work.
+
 ## v0.52.0 · Build the program
 
 Tested three viewport sizes, a dated championship after a rename and reload, project funding, a voluntary move and a negotiated contract. Annual renewals leave expiring coaches free to change jobs. Contract offers and board forecasts share the same calculation. The next milestone covers new careers and leagues. See [the progress tracker](../docs/roadmap/CODEX-PROGRESS.md) for validation and remaining work.

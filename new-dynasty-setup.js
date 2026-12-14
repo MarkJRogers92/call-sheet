@@ -18,13 +18,14 @@ let newDynastySetupPreviousTeam=null;
 let newDynastySetupGenerating=false;
 let newDynastySetupSubmitting=false;
 let newDynastySetupSaveCount=0;
+let reviewedSetupSlot=null;
 let newDynastySetupProgramView={query:'',conference:'ALL',sort:'challenge'};
 
 function newDynastySetupSeed(){
  const values=new Uint32Array(1);crypto.getRandomValues(values);return values[0]||0x6d2b79f5;
 }
 function defaultNewDynastySetupDraft(){
- return {version:NEW_DYNASTY_SETUP_VERSION,active:true,step:0,coachName:'',programId:1,program:'Chicago Metropolitan',offScheme:'Multiple',defScheme:'Split-Safety Control',trainingFocus:'Balanced',mode:'dynasty',scenario:'standard',seed:newDynastySetupSeed(),leagueEnabled:false,leagueTemplate:null,quickStart:false,startedAt:new Date().toISOString()};
+ return {version:NEW_DYNASTY_SETUP_VERSION,active:true,step:0,coachName:'',programId:1,program:'Chicago Metropolitan',offScheme:'Multiple',defScheme:'Split-Safety Control',trainingFocus:'Balanced',mode:'dynasty',scenario:'standard',seed:newDynastySetupSeed(),leagueEnabled:false,leagueTemplate:null,ironman:false,quickStart:false,startedAt:new Date().toISOString()};
 }
 function newDynastyScenario(id){return NEW_DYNASTY_SCENARIOS.find(s=>s.id===id)||NEW_DYNASTY_SCENARIOS[0]}
 function sanitizeNewDynastySetupDraft(value){
@@ -32,7 +33,7 @@ function sanitizeNewDynastySetupDraft(value){
  const leagueEnabled=d.leagueEnabled===true&&!!d.leagueTemplate&&typeof d.leagueTemplate==='object';
  const catalog=leagueEnabled&&Array.isArray(d.leagueTemplate?.schools)?d.leagueTemplate.schools:schools;
  const programSchool=catalog.find(s=>s.id===d.programId)||catalog.find(s=>s.name===d.program)||catalog[0]||schools[0];
- return {...base,active:d.active===true,step:clamp(Number.isInteger(d.step)?d.step:0,0,6),coachName:typeof d.coachName==='string'?d.coachName.slice(0,40):'',programId:programSchool?.id||1,program:programSchool?.name||base.program,offScheme:OFF_SCHEMES[d.offScheme]?d.offScheme:base.offScheme,defScheme:DEF_SCHEMES[d.defScheme]?d.defScheme:base.defScheme,trainingFocus:TEAM_TRAINING[d.trainingFocus]?d.trainingFocus:base.trainingFocus,mode:d.mode==='commissioner'?'commissioner':'dynasty',scenario:newDynastyScenario(d.scenario).id,seed:Number.isInteger(d.seed)&&d.seed>=0&&d.seed<=0xffffffff?d.seed:base.seed,leagueEnabled,leagueTemplate:leagueEnabled?d.leagueTemplate:null,quickStart:d.quickStart===true,startedAt:typeof d.startedAt==='string'?d.startedAt:base.startedAt};
+ return {...base,active:d.active===true,step:clamp(Number.isInteger(d.step)?d.step:0,0,6),coachName:typeof d.coachName==='string'?d.coachName.slice(0,40):'',programId:programSchool?.id||1,program:programSchool?.name||base.program,offScheme:OFF_SCHEMES[d.offScheme]?d.offScheme:base.offScheme,defScheme:DEF_SCHEMES[d.defScheme]?d.defScheme:base.defScheme,trainingFocus:TEAM_TRAINING[d.trainingFocus]?d.trainingFocus:base.trainingFocus,mode:d.mode==='commissioner'?'commissioner':'dynasty',scenario:newDynastyScenario(d.scenario).id,seed:Number.isInteger(d.seed)&&d.seed>=0&&d.seed<=0xffffffff?d.seed:base.seed,leagueEnabled,leagueTemplate:leagueEnabled?d.leagueTemplate:null,ironman:d.mode!=='commissioner'&&d.ironman===true,quickStart:d.quickStart===true,startedAt:typeof d.startedAt==='string'?d.startedAt:base.startedAt};
 }
 function readNewDynastySetupDraft(){
  try{const raw=localStorage.getItem(NEW_DYNASTY_SETUP_DRAFT_KEY);return raw?sanitizeNewDynastySetupDraft(JSON.parse(raw)):null}catch{return null}
@@ -112,6 +113,22 @@ function newDynastySetupIdentity(){
  return `${newDynastySetupHeader('STEP 4 · FOOTBALL IDENTITY','Set the program identity','These choices affect scheme fit, installation, staff alignment, and offseason development.')}
  <div class="setup-identity"><section><div class="setup-section-title"><span>OFFENSE</span><h2>How you move the ball</h2></div><div class="setup-choice-grid">${off}</div></section><section><div class="setup-section-title"><span>DEFENSE</span><h2>How you get off the field</h2></div><div class="setup-choice-grid">${def}</div></section><section><div class="setup-section-title"><span>PROGRAM DEVELOPMENT</span><h2>Where the offseason work goes</h2></div><div class="setup-choice-grid setup-choice-grid--training">${training}</div></section></div>`;
 }
+function newDynastySetupIronman(){
+ const d=newDynastySetupDraft,occupied=ironmanMeta&&!ironmanMeta.empty;
+ return `<section class="setup-ironman${d.ironman?' selected':''}" aria-label="Ironman">
+  <label><input id="setupIronman" type="checkbox" ${d.ironman?'checked':''} aria-describedby="setupIronmanRules"><span><strong>Ironman</strong><small>One continuing career</small></span></label>
+  <p id="setupIronmanRules">Dynasty Mode only. Decisions and plays autosave in a separate slot. After an interruption, resume the last completed checkpoint. No importing, exporting or rewinding. This device holds the save and its owner can modify it.</p>
+  ${occupied?`<p class="ironman-current">On this device · ${esc(titleSummary(ironmanMeta)||'Ironman checkpoint')}. Starting over requires confirmation.</p>`:''}
+ </section>`;
+}
+function newIronmanStamp(){
+ const bytes=crypto.getRandomValues(new Uint8Array(16));
+ return {version:1,id:Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join(''),step:0};
+}
+function setupSaveDestination(){
+ if(newDynastySetupDraft.ironman)return ironmanMeta||{slot:IRONMAN_SLOT,label:'Ironman',empty:true};
+ return titleSaveSlots.find(s=>s.empty)||activeSlotMeta()||{slot:activeSaveSlot,label:'Dynasty 1',empty:true};
+}
 function newDynastySetupWorld(){
  const d=newDynastySetupDraft;
  const radio=s=>newDynastySetupChoice('scenario',s.id,s.title,s.copy,d.scenario===s.id);
@@ -120,6 +137,7 @@ function newDynastySetupWorld(){
  const midseason=newDynastySetupDraft.scenario==='midseason-takeover',league=newDynastySetupDraft.leagueEnabled&&newDynastySetupDraft.leagueTemplate;
  return `${newDynastySetupHeader('STEP 5 · WORLD CONTROL','Configure the world','Set your starting scenario and decide how much control you have over the league.')}
  <div class="setup-mode-grid">${newDynastySetupChoice('mode','dynasty','Dynasty Mode','Control one program. Change jobs only through earned career opportunities.',newDynastySetupDraft.mode==='dynasty')}${newDynastySetupChoice('mode','commissioner','Commissioner Mode','Switch programs and edit institutional details across the fictional universe.',newDynastySetupDraft.mode==='commissioner')}</div>
+ ${newDynastySetupIronman()}
  <section class="setup-scenarios" aria-labelledby="setupScenarioHeading"><div class="setup-section-title"><h2 id="setupScenarioHeading">Starting scenario</h2></div><div class="setup-choice-grid" role="radiogroup" aria-labelledby="setupScenarioHeading">${scenarios}</div></section>
  <section class="setup-scenarios setup-long-careers" aria-labelledby="setupChallengeHeading"><div class="setup-section-title"><h2 id="setupChallengeHeading">Career challenges</h2><p>Choose a challenge to play in Dynasty Mode. Your progress appears on This Week.</p></div><div class="setup-choice-grid" role="radiogroup" aria-labelledby="setupChallengeHeading">${challenges}</div></section>
  <div class="setup-world-facts"><div><span>UNIVERSE</span><strong>${league?'Custom '+esc(league.settings.conferenceCount)+'-conference league':'120 fictional programs'}</strong><small>${league?esc(league.name):'Ten conferences with a national postseason.'}</small></div><div><span>CALENDAR</span><strong>12-game regular season</strong><small>${midseason?'Your dynasty opens in Week 8.':league?`${esc(league.settings.conferenceGames)} conference games from seed ${esc(league.seed)}`:'Your dynasty opens in the 2027 preseason.'}</small></div><div><span>SIMULATION</span><strong>One shared football model</strong><small>Mode changes control access, not opponent difficulty.</small></div><div><span>SAVE MODEL</span><strong>Three local slots + JSON export</strong><small>The opening contract creates one durable save without replacing other slots.</small></div></div>
@@ -351,11 +369,14 @@ function newDynastySetupBriefing(){
  <section class="setup-priorities"><div class="setup-section-title"><span>FIRST 30 DAYS</span><h2>Recommended priorities</h2></div><ol>${priorities.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></section></div>`;
 }
 function newDynastySetupReview(){
- const d=newDynastySetupDraft,s=newDynastySetupSchool(),slot=titleSaveSlots.find(x=>x.empty)||activeSlotMeta(),occupied=slot&&!slot.empty,scenario=newDynastyScenario(d.scenario),takeover=newDynastySetupCandidate?.setup?.takeover;
+ const d=newDynastySetupDraft,s=newDynastySetupSchool(),slot=reviewedSetupSlot={...setupSaveDestination()},occupied=!slot.empty,scenario=newDynastyScenario(d.scenario),takeover=newDynastySetupCandidate?.setup?.takeover;
  return `${newDynastySetupHeader('STEP 7 · CONTRACT REVIEW','Accept the contract',takeover?'Accept the job to save your dynasty and take control in Week 8.':'Accept the job to save your dynasty and begin preseason.')}
  <div class="setup-contract"><div class="setup-contract-top">${setupProgramEmblemHTML(s)}<div><span>HEAD FOOTBALL COACH</span><h2>${esc(d.coachName)}</h2><p>${esc(s.name)} · ${esc(s.conference)}</p></div></div>
- <div class="setup-contract-grid">${newDynastySetupMetric('Offense',d.offScheme,'Your players will learn this scheme through practice')}${newDynastySetupMetric('Defense',d.defScheme,'Your players will learn this scheme through practice')}${newDynastySetupMetric('Development',d.trainingFocus,'Your team’s offseason training emphasis')}${newDynastySetupMetric('Control',d.mode==='commissioner'?'Commissioner':'Dynasty',d.mode==='commissioner'?'Program switching and institutional editing enabled':'Career movement only')}${newDynastySetupMetric('Opening checkpoint',takeover?'2027 Week 8':'2027 Preseason',takeover?`${takeover.inherited.w}–${takeover.inherited.l} inherited · five regular-season games left`:'Choose Begin Season when your team is ready')}${newDynastySetupMetric('Save destination',slot?.label||'Dynasty 1',occupied?'Confirmation required: this slot is occupied':'First available empty slot')}</div>
- <div class="setup-contract-note"><strong>${esc(scenario.title)}</strong><span>${esc(scenario.copy)}</span></div></div>`;
+ <div class="setup-contract-grid">${newDynastySetupMetric('Offense',d.offScheme,'Your players will learn this scheme through practice')}${newDynastySetupMetric('Defense',d.defScheme,'Your players will learn this scheme through practice')}${newDynastySetupMetric('Development',d.trainingFocus,'Your team’s offseason training emphasis')}${newDynastySetupMetric('Control',d.mode==='commissioner'?'Commissioner':'Dynasty',d.mode==='commissioner'?'Program switching and institutional editing enabled':'Career movement only')}${newDynastySetupMetric('Opening checkpoint',takeover?'2027 Week 8':'2027 Preseason',takeover?`${takeover.inherited.w}–${takeover.inherited.l} inherited · five regular-season games left`:'Choose Begin Season when your team is ready')}${newDynastySetupMetric('Save destination',slot?.label||'Dynasty 1',d.ironman?(occupied?'Replaces the existing Ironman career':'Protected slot · autosave always on'):occupied?'Confirmation required: this slot is occupied':'First available empty slot')}</div>
+ <div class="setup-contract-note"><strong>${esc(scenario.title)}</strong><span>${esc(scenario.copy)}</span></div>
+ ${!d.ironman?'':occupied?`<section class="setup-ironman ironman-replace"><h3>Replace this Ironman run?</h3><p>${esc(slotStorageError(slot)||titleSummary(slot))}</p>
+ <label for="confirmIronman">Type REPLACE to permanently end this career.</label>
+ <input type="text" id="confirmIronman" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="7"></section>`:'<p class="setup-ironman">Ironman will save automatically in its own slot. You can resume the latest checkpoint from the title screen.</p>'}</div>`;
 }
 function newDynastySetupHTML(){return [newDynastySetupWelcome,newDynastySetupCoach,newDynastySetupProgram,newDynastySetupIdentity,newDynastySetupWorld,newDynastySetupBriefing,newDynastySetupReview][newDynastySetupDraft.step]()}
 function updateNewDynastySetupControls(){
@@ -363,8 +384,10 @@ function updateNewDynastySetupControls(){
  const leagueInvalid=step===4&&newDynastySetupDraft.leagueEnabled&&(!newDynastySetupLeagueValidation().ok||
   $('#leagueSeed')?.value!==newDynastySetupDraft.leagueTemplate.seed);
  back.disabled=step===0||newDynastySetupSubmitting;back.hidden=step===0;
- next.disabled=newDynastySetupSubmitting||(step===1&&!validNewDynastyCoachName(newDynastySetupDraft.coachName))||leagueInvalid||(step===5&&!newDynastySetupCandidate);
- next.textContent=newDynastySetupSubmitting?'Creating Dynasty…':step===6?'Accept the Job':step===4?'Generate Briefing':'Continue';
+ const replace=step===6&&newDynastySetupDraft.ironman&&!reviewedSetupSlot?.empty;
+ const blocked=replace&&(!!slotStorageError(reviewedSetupSlot)||$('#confirmIronman')?.value!=='REPLACE');
+ next.disabled=blocked||newDynastySetupSubmitting||(step===1&&!validNewDynastyCoachName(newDynastySetupDraft.coachName))||leagueInvalid||(step===5&&!newDynastySetupCandidate);
+ next.textContent=newDynastySetupSubmitting?'Creating Dynasty…':step===6?(replace?'Replace & Start':newDynastySetupDraft.ironman?'Start Ironman':'Accept the Job'):step===4?'Generate Briefing':'Continue';
 }
 function renderNewDynastySetup({workshop,keepScroll=false}={}){
  const root=$('#dynastySetup'),view=workshop===undefined&&newDynastySetupDraft?.step===4?captureWorkshopView():workshop;
@@ -378,7 +401,9 @@ function renderNewDynastySetup({workshop,keepScroll=false}={}){
   newDynastySetupGenerating=true;setTimeout(()=>{if(draft!==newDynastySetupDraft||!draft.active||draft.step!==5){newDynastySetupGenerating=false;return}try{buildNewDynastySetupCandidate();newDynastySetupGenerating=false;renderNewDynastySetup()}catch(e){newDynastySetupGenerating=false;$('#setupStatus').textContent=e.message||'The program briefing could not be generated.'}},0);
  }
 }
-function openNewDynastySetup(){
+async function openNewDynastySetup(){
+ if(ironmanActive()||activeSaveSlot===IRONMAN_SLOT)return;
+ if(universe&&!await finishSessionCheckpoints())return;
  if(universe&&!newDynastySetupCandidate&&!confirm('Start a new dynasty setup? Your current session stays intact unless you accept a new job.'))return;
  if(!newDynastySetupDraft)newDynastySetupDraft=readNewDynastySetupDraft()||defaultNewDynastySetupDraft();
  if(newDynastySetupDraft.scenario==='midseason-takeover'&&newDynastySetupDraft.step===6&&!newDynastySetupCandidate)newDynastySetupDraft.step=5;
@@ -395,6 +420,7 @@ function setNewDynastySetupField(field,value){
  if(!['offScheme','defScheme','trainingFocus','mode','scenario'].includes(field))return;
  if(field==='scenario')value=newDynastyScenario(value).id;
  if(field==='scenario'&&CAREER_CHALLENGES.some(c=>c.id===value))newDynastySetupDraft.mode='dynasty';
+ if(field==='mode'&&value==='commissioner')newDynastySetupDraft.ironman=false;
  if(field==='mode'&&value==='commissioner'&&CAREER_CHALLENGES.some(c=>c.id===newDynastySetupDraft.scenario))newDynastySetupDraft.scenario='standard';
  if(newDynastySetupDraft[field]===value)return;newDynastySetupDraft[field]=value;newDynastySetupDraft.quickStart=false;invalidateNewDynastySetupCandidate();writeNewDynastySetupDraft();renderNewDynastySetup({keepScroll:true});
  if(field==='scenario')$('#setupContent [name="scenario"]:checked')?.focus({preventScroll:true});
@@ -402,23 +428,35 @@ function setNewDynastySetupField(field,value){
 async function acceptNewDynastySetup(){
  if(newDynastySetupSubmitting)return false;if(!validNewDynastyCoachName(newDynastySetupDraft.coachName))return false;
  if(!newDynastySetupCandidate)buildNewDynastySetupCandidate();
- const empty=titleSaveSlots.find(s=>s.empty),target=empty||activeSlotMeta()||{slot:activeSaveSlot,label:'the selected slot',empty:true};
- if(!target.empty&&!confirm(`Replace ${target.label}? Its current dynasty will be overwritten.`))return false;
+ const target=reviewedSetupSlot,iron=newDynastySetupDraft.ironman;
+ if(!target||iron!==(target.slot===IRONMAN_SLOT)||slotStorageError(target)){
+  $('#setupStatus').textContent=slotStorageError(target)||'Review the destination before starting.';return false;
+ }
+ if(iron&&!target.empty&&($('#confirmIronman')?.value!=='REPLACE'||!target.revision))return false;
+ if(!iron&&!target.empty&&!confirm(`Replace ${target.label}? Its current dynasty will be overwritten.`))return false;
  newDynastySetupSubmitting=true;updateNewDynastySetupControls();$('#setupStatus').textContent='Creating the opening checkpoint…';
- const prevSlot=activeSaveSlot,prevUniverse=universe,prevTeam=newDynastySetupPreviousTeam;
+ const prevSlot=activeSaveSlot,prevUniverse=newDynastySetupPreviousUniverse,prevTeam=newDynastySetupPreviousTeam,prevSession=sessionSaveRecord;
  try{
-  if(prevUniverse&&target.slot!==prevSlot&&typeof runAutosave==='function')await runAutosave();
-  if(target.slot!==activeSaveSlot)setActiveSaveSlot(target.slot);
-  universe=newDynastySetupCandidate;refreshTeamOptions(universe.setup.programName);
+  await yieldToUserAction();
+  if(target.slot!==activeSaveSlot)activateSessionSlot(target.slot);
+  universe=newDynastySetupCandidate;clearUnitCache();ensureGameplayRng();rebuildIndexes();refreshTeamOptions(universe.setup.programName);
+  if(iron)universe.ironman=newIronmanStamp();
   // v0.20: a new coach starts with the staff running recruiting (an untouched board costs a class) and with the
   // administration behind the hire they just made, whatever their usual patience.
   if(newDynastySetupDraft.mode!=='commissioner'){try{universe.recruitingActions={version:1,year:universe.year,week:universe.week,...(universe.recruitingActions||{}),auto:true};const mine=selected();if(mine&&!universe.setup.takeover)mine.adminConfidence=Math.max(Number(mine.adminConfidence)||0,60)}catch(err){console.error(err)}}
   universe.setup.completed=true;universe.setupCompleted=true;universe.setup.completedAt=new Date().toISOString();universe.setup.saveSlot=activeSaveSlot;
-  await yieldToUserAction();await writeBrowserSave('setup');newDynastySetupSaveCount++;
+  await writeBrowserSave('setup',iron?{replaceIronman:!target.empty,revision:target.revision||null}:null);newDynastySetupSaveCount++;
   const {programName,mode,takeover}=universe.setup;clearNewDynastySetupDraft();newDynastySetupCandidate=null;newDynastySetupPreviousUniverse=null;newDynastySetupPreviousTeam=null;newDynastySetupSubmitting=false;enterDynasty();setStatus(`${programName} accepted. Your ${mode==='commissioner'?'commissioner universe':'dynasty'} is saved and ready for ${takeover?'Week 8':'the 2027 preseason'}.`);return true;
  }catch(e){
-  if(universe?.setup){universe.setup.completed=false;universe.setupCompleted=false;universe.setup.completedAt=null;universe.setup.saveSlot=null}
-  activeSaveSlot=prevSlot;universe=prevUniverse;if(prevUniverse)refreshTeamOptions(prevTeam);
+  if(newDynastySetupCandidate?.setup){
+   const failed=newDynastySetupCandidate;
+   failed.setup.completed=false;failed.setupCompleted=false;failed.setup.completedAt=null;failed.setup.saveSlot=null;
+   delete failed.ironman;
+  }
+  universe=prevUniverse;sessionSaveRecord=prevSession;clearUnitCache();ensureGameplayRng();
+  if(prevUniverse){rebuildIndexes();refreshTeamOptions(prevTeam)}
+  if(activeSaveSlot!==prevSlot)activateSessionSlot(prevSlot);
+  renderSaveSlotControls();
   newDynastySetupSubmitting=false;updateNewDynastySetupControls();$('#setupStatus').textContent=e.message||'The dynasty could not be saved. Nothing was replaced.';return false;
  }
 }
@@ -434,10 +472,17 @@ function quickStartNewDynastySetup(){
 function bindNewDynastySetup(){
  $('#setupExit').onclick=exitNewDynastySetup;$('#setupBack').onclick=backNewDynastySetup;$('#setupContinue').onclick=continueNewDynastySetup;
  $('#setupContent').addEventListener('click',e=>{const quick=e.target.closest('[data-setup-quick]');if(quick){quickStartNewDynastySetup();return}if(e.target.closest('[data-setup-full]')){continueNewDynastySetup();return}if(e.target.closest('[data-league-enable]')){enableNewDynastySetupLeague();return}if(e.target.closest('[data-league-skip]')){skipNewDynastySetupLeague();return}if(e.target.closest('[data-league-generate]')){regenerateNewDynastySetupLeague();return}if(e.target.closest('[data-league-export]')){exportNewDynastySetupLeague();return}if(e.target.closest('[data-league-file]')){$('#leagueImportFile').click();return}if(e.target.closest('[data-league-import]')){importNewDynastySetupLeague();return}const program=e.target.closest('[data-setup-program]');if(program){const name=program.dataset.setupProgram,school=newDynastySetupCatalog().find(s=>s.name===name),preset=newDynastyScenario(newDynastySetupDraft.scenario).program;if(preset&&name!==preset)newDynastySetupDraft.scenario='standard';newDynastySetupDraft.programId=school?.id||newDynastySetupDraft.programId;newDynastySetupDraft.program=name;newDynastySetupDraft.quickStart=false;invalidateNewDynastySetupCandidate();writeNewDynastySetupDraft();renderNewDynastySetup()}});
- $('#setupContent').addEventListener('input',e=>{if(e.target.id==='leagueFind'){filterLeagueSchools();return}
+ $('#setupContent').addEventListener('input',e=>{if(e.target.id==='confirmIronman'){updateNewDynastySetupControls();return}
+ if(e.target.id==='leagueFind'){filterLeagueSchools();return}
  if(e.target.id==='leagueSeed'){updateNewDynastySetupControls();$('#setupStatus').textContent=e.target.value===newDynastySetupDraft.leagueTemplate.seed?'Seed unchanged.':'Regenerate to use the new seed, or restore the previous seed to keep your edits.';return}
  if(e.target.id==='setupCoachName'){newDynastySetupDraft.coachName=e.target.value.slice(0,40);newDynastySetupDraft.quickStart=false;invalidateNewDynastySetupCandidate();writeNewDynastySetupDraft();updateNewDynastySetupControls();$('#setupCoachError')?.classList.toggle('hidden',validNewDynastyCoachName(newDynastySetupDraft.coachName)||!newDynastySetupDraft.coachName)}else if(e.target.id==='setupProgramSearch'){newDynastySetupProgramView.query=e.target.value;filterNewDynastySetupPrograms()}});
- $('#setupContent').addEventListener('change',e=>{if(e.target.id==='leagueImportFile'){const file=e.target.files?.[0];e.target.value='';importNewLeagueFile(file);return}const schoolId=e.target.dataset.leagueSchool,schoolField=e.target.dataset.leagueField,setting=e.target.dataset.leagueSetting,conference=e.target.dataset.leagueConference;if(schoolId&&schoolField){updateNewDynastySetupLeagueSchool(schoolId,schoolField,e.target.value);return}if(setting){updateNewDynastySetupLeagueSetting(setting,e.target.value);return}if(conference!=null&&e.target.value!==conference){renameNewDynastySetupLeagueConference(conference,e.target.value);return}if(e.target.dataset.setupField)setNewDynastySetupField(e.target.dataset.setupField,e.target.value);else if(e.target.id==='setupProgramConference'){newDynastySetupProgramView.conference=e.target.value;filterNewDynastySetupPrograms()}else if(e.target.id==='setupProgramSort'){newDynastySetupProgramView.sort=e.target.value;filterNewDynastySetupPrograms()}});
+ $('#setupContent').addEventListener('change',e=>{if(e.target.id==='setupIronman'){
+  newDynastySetupDraft.ironman=e.target.checked;
+  if(e.target.checked)newDynastySetupDraft.mode='dynasty';
+  newDynastySetupDraft.quickStart=false;invalidateNewDynastySetupCandidate();writeNewDynastySetupDraft();
+  renderNewDynastySetup({keepScroll:true});$('#setupIronman').focus({preventScroll:true});return;
+ }
+ if(e.target.id==='leagueImportFile'){const file=e.target.files?.[0];e.target.value='';importNewLeagueFile(file);return}const schoolId=e.target.dataset.leagueSchool,schoolField=e.target.dataset.leagueField,setting=e.target.dataset.leagueSetting,conference=e.target.dataset.leagueConference;if(schoolId&&schoolField){updateNewDynastySetupLeagueSchool(schoolId,schoolField,e.target.value);return}if(setting){updateNewDynastySetupLeagueSetting(setting,e.target.value);return}if(conference!=null&&e.target.value!==conference){renameNewDynastySetupLeagueConference(conference,e.target.value);return}if(e.target.dataset.setupField)setNewDynastySetupField(e.target.dataset.setupField,e.target.value);else if(e.target.id==='setupProgramConference'){newDynastySetupProgramView.conference=e.target.value;filterNewDynastySetupPrograms()}else if(e.target.id==='setupProgramSort'){newDynastySetupProgramView.sort=e.target.value;filterNewDynastySetupPrograms()}});
  $('#dynastySetup').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[data-league-editor]')&&e.target.tagName!=='BUTTON'){
  if(e.target.tagName==='INPUT'&&e.target.type!=='file'){e.preventDefault();if(e.target.id==='leagueSeed')regenerateNewDynastySetupLeague();else e.target.blur()}
  return

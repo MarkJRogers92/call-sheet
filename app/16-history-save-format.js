@@ -102,7 +102,10 @@ function savedDynastyLabel(){return storageKind()==='desktop'?'desktop save':'br
 function setStatus(x){if($('#saveStatus'))$('#saveStatus').textContent=x}
 // Browser persistence state is deliberately outside the portable universe.
 const SAVE_SLOT_IDS=DynastyStorage.SLOT_IDS||['main','dynasty-2','dynasty-3'];
-let activeSaveSlot=SAVE_SLOT_IDS[0];
+const IRONMAN_SLOT=DynastyStorage.IRONMAN_SLOT||'ironman';
+let activeSaveSlot=SAVE_SLOT_IDS[0],lastOrdinarySlot=activeSaveSlot,ironmanMeta=null;
+function ironmanActive(){return !!universe?.ironman}
+function autosaveOn(){return autosaveEnabled||ironmanActive()}
 const browserArchives=new Map();
 let storageBusy = false;
 let titleBrowserSave = null;
@@ -125,11 +128,11 @@ function readSessionSaveStatus(){
   state=record.state;message=record.message;
   if(state==='saved'&&(record.stamp!==guidanceCalendarStamp()||record.version!==sessionCheckpointVersion)){state=autosaveKind?'pending':'unsaved';message=autosaveKind?'Checkpoint waiting to save…':'Changes since the last checkpoint. Use Save.'}
  }
- if(!autosaveEnabled&&!['saving','failed'].includes(state)){
+ if(!autosaveOn()&&!['saving','failed'].includes(state)){
   if(state==='saved')message='Saved manually. Autosave is off.';
   else{state='unsaved';message='Autosave is off. Use Save to preserve your progress.'}
  }
- return {...context,state,message,autosaveEnabled};
+ return {...context,state,message:ironmanActive()?`Ironman · ${message}`:message,autosaveEnabled:autosaveOn()};
 }
 function emitSessionSaveStatus(){
  const status=readSessionSaveStatus();
@@ -189,12 +192,19 @@ function restoreSessionViewContext(){
  }finally{sessionViewRestoring=false}
 }
 function currentArchiveState(){const state=browserArchives.get(activeSaveSlot);return state?.universe===universe?state:null}
-function activeSlotMeta(){return titleSaveSlots.find(s=>s.slot===activeSaveSlot)||null}
+function activeSlotMeta(){return activeSaveSlot===IRONMAN_SLOT?ironmanMeta:titleSaveSlots.find(s=>s.slot===activeSaveSlot)||null}
 function slotStorageError(meta=activeSlotMeta()){return meta?.storageError||meta?.migrationError||''}
 function loadableSlotMeta(){const meta=activeSlotMeta();return !meta?.empty&&!slotStorageError(meta)?meta:null}
 function setActiveSaveSlot(slot){
  if(!SAVE_SLOT_IDS.includes(slot))throw new Error('Unknown save slot.');
- cancelQueuedAutosave();activeSaveSlot=slot;browserStore=DynastyStorage.create({slot});sessionViewRestoredFor=null;emitSessionSaveStatus();
+ if(ironmanActive()||activeSaveSlot===IRONMAN_SLOT)throw new Error('Return to the title screen to leave Ironman.');
+ return activateSessionSlot(slot);
+}
+// The reserved slot can only be entered during setup or through Continue Ironman.
+function activateSessionSlot(slot){
+ const store=DynastyStorage.create({slot});
+ if(slot!==IRONMAN_SLOT)lastOrdinarySlot=slot;
+ cancelQueuedAutosave();activeSaveSlot=slot;browserStore=store;sessionViewRestoredFor=null;emitSessionSaveStatus();
  if($('#saveSlot'))$('#saveSlot').value=slot;if($('#titleSaveSlot'))$('#titleSaveSlot').value=slot;
  titleBrowserSave=loadableSlotMeta();
  renderTitleState();return slot;
