@@ -1,5 +1,9 @@
 # Latest session work
 
+## v0.51.0 · Saturday in the stands
+
+The home stadium, local portrait renderer, card materials, animated stage and optional celebration queue share the existing game state. The ceremony queue uses heading labels, returns focus and waits for other modal dialogs. Existing identities and gameplay RNG stay unchanged. See [the progress tracker](../docs/roadmap/CODEX-PROGRESS.md) for validation and remaining work.
+
 ## v0.50.0 · Call it at the line
 
 The playbook can now carry optional formation choices. Coaching specialties and an in-progress audible follow the saved career and battle respectively. The move to a different call reuses the original defense. Review covered the reserve exchange, old battles, the optional read, distinct coaching branches and offseason retraining. See [the progress tracker](../docs/roadmap/CODEX-PROGRESS.md) for validation and remaining work.

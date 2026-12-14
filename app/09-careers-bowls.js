@@ -229,14 +229,15 @@ function signingDayHTML(){
   const good=(x.flipped&&x.challenger===u?.name)||(!x.flipped&&x.from===u?.name);
   const tone=mine(x)?(good?'good':'bad'):'muted';
   return `<div class="lineitem signing-row signing-${tone}">
-   <span>${'★'.repeat(x.stars)} ${x.pos} ${x.name}</span>
-   <strong>${x.flipped?`flips to ${x.challenger}`:`stays with ${x.from}`}</strong></div>`;
+   <span><span class="signing-stars">${'★'.repeat(clamp(Math.round(Number(x.stars)||0),0,5))}</span> ${gameEscape(x.pos)} ${gameEscape(x.name)}</span>
+   <strong>${x.flipped?`flips to ${gameEscape(x.challenger)}`:`stays with ${gameEscape(x.from)}`}</strong></div>`;
  }).join('');
  const left=signingDayPending();
- return `<div class="decision-card"><div class="decision-kicker">SIGNING DAY</div>
+ return `<div class="decision-card signing-stage"><div class="decision-kicker">SIGNING DAY</div>
+  <progress aria-label="Commitments announced" value="${s.revealed}" max="${s.board.length}"></progress>
   <div class="decision-title">${s.board.length} contested commitment${s.board.length===1?'':'s'}</div>
   <div class="decision-summary">${left?`${left} still to announce.`:`All ${s.board.length} announced — ${s.board.filter(x=>x.flipped).length} flipped.`}</div>
-  <div class="signing-board">${rows||'<div class="muted">Nothing announced yet.</div>'}</div>
+  <div class="signing-board" tabindex="0" role="region" aria-label="Commitments announced">${rows||'<div class="muted">Nothing announced yet.</div>'}</div>
   ${left?`<div class="decision-options"><button class="decision-option" data-signing="next"><strong>Announce the next name</strong></button><button class="decision-option" data-signing="all"><strong>Announce the rest</strong></button></div>`:classRecap(u)}</div>`;
 }
 function renderSigningDay(){
@@ -245,6 +246,9 @@ function renderSigningDay(){
  $$('[data-signing]').forEach(b=>b.onclick=()=>{
   if(b.dataset.signing==='all')revealAllSigning();else revealNextSigning();
   autosaveAfter('management');renderSigningDay();
+  const results=el.querySelector('.signing-board');
+  if(results)results.scrollTop=results.scrollHeight;
+  (el.querySelector('[data-signing="next"]')||results)?.focus({preventScroll:true});
  });
 }
 function signingDayHubItems(){

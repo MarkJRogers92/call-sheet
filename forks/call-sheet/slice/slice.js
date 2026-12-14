@@ -102,6 +102,11 @@ function drawMidfield(home){
   mk('path',{d:'M-19 21 H19 L0 40Z',fill:'#f6f4da'},crest);
 }
 function drawField(){
+  const venue=document.getElementById('venueBackdrop');
+  if(venue&&window.DynastyVenue){
+    const snapshot=DYN?.venue||window.DynastyVenue.snapshot(teamOf('home'),{weather:b.weather,conditions:b.conditions,rivalry:b.rivalry,week:save.world?.week||1});
+    venue.innerHTML=window.DynastyVenue.render({...snapshot,prefix:'fieldVenue'});
+  }
   svg.innerHTML='';
   wideCamera();
   const defs=mk('defs',{},svg);
@@ -513,19 +518,22 @@ function placeDot(k,x,y,running=false){
   pos[k]={x,y};
 }
 // Follow the actual snap on a narrower field. No lookup of the result or the
-// intended target. Staff simulation and reduced motion use the static wide view.
+// intended target. Staff snaps can use it on a narrow pitch. Reduced motion keeps the static view.
 function fieldWindow(shot,x){
   const left=x+shot.dir*shot.width*.08-shot.width/2;
   return Math.max(0,Math.min(1200-shot.width,left));
 }
 function startLiveShot(f,e){
-  if(!e?.userCalled||e.penalty||FX.reduce||FX.skipping||!svg.clientWidth||!svg.clientHeight)return;
+  if(!e||(!e.userCalled&&svg.clientWidth>600)||e.penalty||FX.reduce||FX.skipping||!svg.clientWidth||!svg.clientHeight)return;
   liveShot={dir:f.dir,width:clamp(FIELD_H*svg.clientWidth/svg.clientHeight,370,1030)};
   layer.focus.setAttribute('visibility','visible');
 }
+let ballScale=1;
 function placeBall(x,y,h=0){
   layer.ball.setAttribute('cx',x);layer.ball.setAttribute('cy',y-h);
-  layer.ball.setAttribute('rx',8*(1+h/120));layer.ball.setAttribute('ry',5*(1+h/120));
+  // Hold the ball near eleven screen pixels on the wide phone camera.
+  const scale=ballScale*(1+h/120);
+  layer.ball.setAttribute('rx',8*scale);layer.ball.setAttribute('ry',5*scale);
   layer.shadow.setAttribute('cx',x);layer.shadow.setAttribute('cy',y+6);
   if(!liveShot)return;
   const left=fieldWindow(liveShot,x);
@@ -543,7 +551,7 @@ function setMarkers(st,instant){
 }
 async function setFormation(st,ms=380,e=null){
   if(layer.trail)layer.trail.replaceChildren();
-  const close=!e&&!busy&&req?.kind==='snap'&&!DYN?.classicDrive;
+  const close=!e&&!busy&&['snap','audible','mesh'].includes(req?.kind)&&!DYN?.classicDrive;
   if(close)formationCamera(st);else wideCamera();
   const f=formation(st,e);if(!f){layer.players.style.opacity=0;layer.ball.style.opacity=0;layer.shadow.style.opacity=0;return}
   layer.players.style.opacity=1;layer.ball.style.opacity=1;layer.shadow.style.opacity=1;
@@ -553,9 +561,15 @@ async function setFormation(st,ms=380,e=null){
     art.style.removeProperty('transform');
   }
   if(!close)startLiveShot(f,e);
+  const sx=svg.clientWidth/(liveShot?.width||svg.viewBox.baseVal.width||1200);
+  const pitch=close?sx:Math.min(sx,svg.clientHeight/FIELD_H);
+  ballScale=pitch>0?clamp(.7/pitch,1,3):1;
+  // Prime the camera at the snap before the first animation frame.
+  const ballX=close?f.los:f.los-1.2*YD*f.dir;
+  placeBall(ballX,MIDY);
   ensureDots(f,e);setMarkers(st);
   const from={};for(const k of Object.keys(f.dots))from[k]=pos[k]||{x:f.dots[k].x,y:f.dots[k].y+(k[0]==='o'?40:-40)};
-  await FX.tween(ms,t=>{for(const[k,d]of Object.entries(f.dots))placeDot(k,from[k].x+(d.x-from[k].x)*t,from[k].y+(d.y-from[k].y)*t);placeBall(close?f.los:f.los-1.2*YD*f.dir,MIDY)},FX.ease.out);
+  await FX.tween(ms,t=>{for(const[k,d]of Object.entries(f.dots))placeDot(k,from[k].x+(d.x-from[k].x)*t,from[k].y+(d.y-from[k].y)*t)},FX.ease.out);
 }
 // Fit the chalkboard concept to the actual personnel and result. The logged yard line stays authoritative.
 function conceptTracks(e,play,starts,dir,endX){

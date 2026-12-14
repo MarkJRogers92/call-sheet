@@ -714,6 +714,9 @@ function normalizeCallSheet(u){
       walkoutStakes:stakes.elevated?stakes.text:'',
       label:g.postseason?g.label:`Week ${g.week} · ${g.conf?'Conference':'Non-conference'}`,record:{w:me.w||0,l:me.l||0},
       weather:battleWeather(conditions),conditions,rivalry:(me.protectedRivalIds||[]).includes(opp.id),
+      venue:globalThis.DynastyVenue?.snapshot(home,{week:g.week,conditions,postseason:!!g.postseason,stage:g.stage,neutral:!!g.neutral,
+        rivalry:(me.protectedRivalIds||[]).includes(opp.id),capacity:globalThis.DynastyFacilities?.stadiumCapacity?.(home),
+        level:globalThis.DynastyFacilities?.level?.(home,'stadium')}),
       activeBattle:meta.activeBattle?.seed===seed?meta.activeBattle:null,playbook:meta.playbook,combos:meta.combos,settings:meta.settings,games:meta.games,seenHelp:meta.seenHelp,
       seed,moves:[],practiceReps:{},worldTaken:takenLegendaries(),program:{home:{enabled:false},away:{enabled:false}},
       filmMemory:filmMemoryFor(userSide,universe.year,g.week)};
@@ -1589,7 +1592,7 @@ function normalizeCallSheet(u){
     const nem=selected()&&String(team.id)!==String(selected().id)&&isNemesis(p,team,selected());
     const badge=nem?'NEMESIS':sig?.legacy?'LEGACY':sig?'SIGNATURE':isWalkOn(p)&&r.role&&battleRoleOf(p,team)?.depth===0?'WALK-ON':'';
     return`<button type="button" class="cs-mini${sig?' sig':''}${nem?' nem':''}" data-card-player="${escH(p.id)}" style="--tc:${escH(team?.primary||'#2a3550')};--tc2:${escH(team?.secondary||'#e8e2d0')}" title="${escH(p.name)} · card OVR ${bp.ovr}">
-      <span class="cs-mini-ovr">${bp.ovr}</span>${uniformArt(p)}<b>${escH(p.name)}</b><small>${escH(roleLabel(r.role,p))}</small><small>${escH(bp.archetype||p.pos)}</small>
+      <span class="cs-mini-ovr">${bp.ovr}</span>${year?'<span class="roster-likeness">'+portraitTag(p,94,'card')+uniformArt(p)+'</span>':uniformArt(p)}<b>${escH(p.name)}</b><small>${escH(roleLabel(r.role,p))}</small><small>${escH(bp.archetype||p.pos)}</small>
       ${year?`<span class="cs-year">${escH(p.year||'')}</span>`:''}${badge?`<em>${badge}</em>`:''}${stamp?`<i class="${stamp.now>stamp.was?'up':'down'}">${stamp.now>stamp.was?'▲':'▼'} ${Math.abs(stamp.now-stamp.was)}</i>`:''}${note?`<small class="cs-mini-note">${escH(note)}</small>`:''}</button>`;
   }
   function prospectMiniHTML(r,u){
@@ -1673,7 +1676,9 @@ function normalizeCallSheet(u){
           card.hidden=!matches||!(card.textContent+' '+p.pos+' #'+(p.jerseyNumber??'')).toLowerCase().includes(term);
           if(!card.hidden)visible++;
         }
-        section.hidden=!visible;section.querySelector('h4').textContent=`${section.dataset.pos} · ${visible}`;
+        section.hidden=!visible;section.dataset.visible=String(visible);
+        section.style.setProperty('--position-width',Math.max(1,visible)*168-10+'px');
+        section.querySelector('h4').textContent=`${section.dataset.pos} · ${visible}`;
         count+=visible;
       }
       grid.querySelector('[role=status]').textContent=count?`${count} of ${players.length} players`:'No match. Clear search or change filters.';

@@ -1,0 +1,182 @@
+/* Midnight & Brass. Keep the same rhythm on the phone, desktop and game day. */
+:root{
+ --broadcast-paper:#fff7e7;--broadcast-type:#dfe9f3;--broadcast-sub:#b5c7d8;
+ --broadcast-ink:#08111c;--broadcast-surface:#111e2d;--broadcast-edge:#33485c;
+ --broadcast-gold:#ffd181;--broadcast-accent:#99d7bd;
+ --broadcast-title:var(--sport,'Barlow Condensed',Impact,system-ui,sans-serif);
+ --broadcast-space:clamp(12px,1.4vw,20px);--broadcast-radius:9px;--broadcast-ease:cubic-bezier(.2,.68,.22,1);
+}
+html.bi-brand :is(#titleScreen,#app,#dynastySetup) :is(button,a,input,summary,select,textarea,[tabindex]):focus-visible,
+.ceremony [data-ceremony-close]:focus-visible{
+ outline:3px solid var(--broadcast-gold);outline-offset:3px;box-shadow:0 0 0 5px #0a121d;scroll-margin-block:92px
+}
+html.bi-brand #app :is(.panel.tab,.client-rail,.cpn,.cs-coach,.story-file) :is(h1,h2,h3,h4,p,summary){overflow-wrap:anywhere}
+html.bi-brand #app :is(.panel.tab,.client-rail,.cs-coach,.story-file) :is(h1,h2,h3){text-wrap:balance}
+html.bi-brand #app :is(.panel.tab,.cpn) :is(p,li){text-wrap:pretty}
+html.bi-brand #app :is(.panel.tab,.cpn,.client-rail) :is(button,summary){touch-action:manipulation}
+html.bi-brand #app :is(.panel.tab,.cpn) details>summary{cursor:pointer}
+html.bi-brand #app :is(.panel.tab,.cpn) details>summary::marker{color:#a8bfd3}
+html.bi-brand #app .tab :where(.lineitem,.card,.panel,.table-wrap,.button-row,.statline,.section-head)>*{min-width:0}
+html.bi-brand #app .tab :is(.metric .value,.statline,.record,.match-facts,td,.score,.stat-value){font-variant-numeric:tabular-nums}
+#app .tab :where(.muted,.small.muted){color:var(--broadcast-sub)}
+/* The only animation on navigation is an entrance for the page heading. */
+@keyframes cs-take{from{transform:translateY(5px);opacity:.6}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.motion-reduced) #app .panel.active>.section-head{animation:cs-take .23s var(--broadcast-ease)}
+ body:not(.motion-reduced) :is(#titleNew,#titleContinue,.title-play .title-action,.bi-primary){transition:transform .17s var(--broadcast-ease),border-color .17s ease,background-color .17s ease}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ body:not(.motion-reduced) :is(#titleNew,#titleContinue,.title-play .title-action):enabled:hover{transform:translateY(-2px)}
+}
+.title-screen .title-play .title-action{background:linear-gradient(122deg,#192739ee,#0d1b2ce6);border-color:#3e5267;border-top-color:#d6a865}
+.title-screen .title-play small{color:#dae5ed;line-height:1.32}
+.title-screen .title-play strong{letter-spacing:.005em}
+.title-screen :is(.title-footer,.title-links) button{min-height:44px}
+.title-screen :is(.title-menu,.title-play) :is(button,a){touch-action:manipulation}
+#dynastySetup .setup-program-dossier{overflow:hidden;border-color:var(--broadcast-edge);border-radius:var(--broadcast-radius)}
+#dynastySetup .setup-venue{margin:-24px -24px 16px;height:clamp(90px,11vw,140px);border-bottom:2px solid #d7aa65;overflow:hidden}
+#dynastySetup .setup-venue svg{height:100%;width:100%;display:block}
+#dynastySetup .setup-program-dossier>p{color:var(--broadcast-sub);font-size:13px}
+#dynastySetup .setup-program-dossier h2{overflow-wrap:anywhere}
+#dynastySetup :is(.setup-choice,.setup-program-row,.setup-nav button,.setup-actions button){min-height:44px}
+#dynastySetup :is(.setup-screen-head,.setup-dossier-grid,.setup-report-block) p{line-height:1.45}
+/* Frame each fixture with the home stadium. Cropping the stands into the
+   background keeps the primary decision in reach. */
+html.bi-brand #app #dashboard .program-masthead:has(.broadcast-stands){position:relative;background:#0b1622;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#app #dashboard .program-masthead .broadcast-stands{
+ grid-column:1/-1;grid-row:1;position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden
+}
+#app #dashboard .broadcast-stands svg{width:100%;height:100%;display:block}
+#app #dashboard .broadcast-stands:after{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(90deg,#07131eeb 0%,#081525c4 25%,#10172642 50%,#081525c4 75%,#07131eeb),linear-gradient(0deg,#05112277,transparent 72%)
+}
+html.bi-brand #app #dashboard .program-masthead:not(.has-fixture) .masthead-identity{grid-column:1/-1}
+#app #dashboard .program-masthead .masthead-copy h2{text-shadow:0 2px 4px #030a10;letter-spacing:-.008em}
+html.bi-brand #app #dashboard .program-masthead .match-location{border:1px solid #b8955a;background:#071421de;color:#ffda98;box-shadow:0 3px 14px #040b1388}
+html.bi-brand #app #dashboard .masthead-copy .eyebrow{color:#ffda99;text-shadow:0 1px 5px #030b15;letter-spacing:.085em}
+#app .program-masthead #programDetails{background:#0c1928;border-top:1px solid #405162}
+#app .program-masthead #programDetails>summary{min-height:44px;color:#d1dfec}
+#app #dashboard .dash-views{gap:clamp(12px,2.4vw,32px)}
+#app #dashboard .dash-views button{min-height:44px}
+#app #dashboard .bi-primary{border-radius:6px}
+@media(max-width:720px){
+ #app #dashboard .broadcast-stands:after{background:linear-gradient(180deg,#09152733,#0613209c 40%,#04101dcc),linear-gradient(90deg,#0713205e,transparent 52%,#0713205e)}
+ html.bi-brand #app #dashboard .program-masthead .masthead-copy :is(h2,#teamName){font-size:clamp(19px,5.8vw,25px);line-height:1.04}
+ html.bi-brand #app #dashboard .program-masthead .match-location{top:46px;font-size:18px}
+ #app #dashboard .program-masthead .masthead-copy .eyebrow{font-size:11px;line-height:1.27;margin-bottom:4px}
+ #app #dashboard .dash-views{gap:6px;justify-content:space-between}
+ #dynastySetup .setup-venue{height:94px}
+}
+/* Roster portraits use the player seed. Keep a separate, readable jersey
+   plate at the lower right so the same number can be found on the field. */
+#app #rosterCards .cs-mini .roster-likeness{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;height:102px;margin:-5px 0 5px}
+#app #rosterCards .cs-mini .roster-likeness canvas{display:block;width:94px;height:94px;border-radius:48% 48% 8px 8px;box-shadow:0 2px 0 #ffffff35,0 5px 14px #0004}
+#app #rosterCards .roster-likeness .nb-uniform{position:absolute;right:0;bottom:-4px;width:52px;height:47px;margin:0}
+#app #rosterCards .roster-likeness .nb-uniform svg{width:100%;filter:drop-shadow(0 2px 2px #040e18);overflow:visible}
+#app #rosterCards .roster-likeness .nb-uniform .cs-film{display:none}
+#app #rosterCards .cs-mini :is(.cs-mini-ovr,.cs-year,i){z-index:1;text-shadow:0 2px 3px #000,0 0 5px #000}
+#app #rosterCards .cs-mini .cs-mini-note{font-size:13px}
+#app #rosterCards .cs-mini small{line-height:1.28;white-space:normal}
+#app #rosterCards .cs-roster-group .cs-mini-row{grid-template-columns:repeat(auto-fill,minmax(min(156px,100%),1fr))}
+#app #rosterCards .cs-roster-group>h4{margin:16px 0 8px;font-size:13px;letter-spacing:.08em}
+#app #rosterCards .roster-likeness canvas[data-portrait-painted="1"]+.nb-uniform{display:none}
+#app #rosterCards .roster-likeness canvas:not([data-portrait-painted="1"]){display:none}
+#app #rosterCards .roster-likeness canvas:not([data-portrait-painted="1"])+.nb-uniform{position:static;width:94px;height:90px}
+@media(min-width:701px){
+ #app #rosterCards:not([hidden]){display:flex;flex-wrap:wrap;align-items:start;gap:0 14px}
+ #app #rosterCards .cs-roster-tools{flex:1 0 100%}
+ #app #rosterCards .cs-roster-group{flex:0 1 min(100%,var(--position-width));min-width:0;max-width:100%}
+ #app #rosterCards .cs-roster-group .cs-mini-row{gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(156px,100%),1fr))}
+}
+@media(max-width:700px){
+ #app #rosterCards .cs-roster-group .cs-mini-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #app #rosterCards .cs-roster-group[data-visible="1"] .cs-mini:not([hidden]){
+  grid-column:1/-1;display:grid;grid-template-columns:minmax(112px,40%) minmax(0,1fr);align-items:center;text-align:left;padding:9px 12px 9px 6px;column-gap:13px;row-gap:1px
+ }
+ #app #rosterCards .cs-mini:has(.roster-likeness) .cs-year{font-size:13px}
+ #app #rosterCards .cs-roster-group[data-visible="1"] .roster-likeness{grid-row:1/8;grid-column:1;margin:0}
+ #app #rosterCards .cs-roster-group[data-visible="1"] .cs-mini>b{align-self:end;margin:4px 15px 0 0;font-size:22px}
+ #app #rosterCards .cs-roster-group[data-visible="1"] .cs-mini>small{font-size:13px}
+ #app #rosterCards .cs-roster-group[data-visible="1"] .cs-mini em{width:max-content}
+}
+@media(max-width:370px){
+ #app #rosterCards .cs-mini .roster-likeness canvas{width:82px;height:82px}
+ #app #rosterCards .cs-mini .roster-likeness{height:88px}
+ #app #rosterCards .roster-likeness .nb-uniform{width:46px;height:39px}
+}
+@media(max-width:760px),(pointer:coarse){
+ html.bi-brand #app :is(.client-mobile-nav,.client-actions,.client-topbar) button{min-height:44px;min-width:44px}
+ html.bi-brand #app :is(.panel.tab,.cpn,.story-file,.decision-options,.button-row,.cs-roster-tools) :is(button,select,summary,input:not([type=checkbox],[type=radio],[type=range],[type=color])){min-height:44px}
+ #app :is(.panel,.cpn,.story-file) .table-wrap{overscroll-behavior-inline:contain}
+ html.bi-brand #app :is(.panel,.cpn,.story-file) :is(input[type=text],input[type=search],input[type=number],textarea){font-size:max(16px,1em)}
+ #app .client-mobile-nav button{touch-action:manipulation}
+}
+:is(.ceremony,.cer-card,.cer-card h2,.cer-card p){overflow-wrap:anywhere}
+.ceremony .cer-card{max-height:calc(100dvh - 44px);overflow:auto;overscroll-behavior:contain;border-radius:12px}
+.ceremony .cer-card .cer-continue{min-height:46px}
+:is(.is-national,.is-conference,.is-bowl) .cer-card{background:radial-gradient(ellipse at center top,#59412188 0%,transparent 58%),linear-gradient(170deg,#152437,#09111c);border-color:#c89e60}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.motion-reduced) .signing-board .signing-row:last-child{animation:cs-take .3s var(--broadcast-ease)}
+}
+@media(prefers-reduced-motion:reduce){
+ html:focus-within{scroll-behavior:auto}
+ :is(.title-screen,#dynastySetup,.ceremony,#app) *{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+}
+body.motion-reduced :is(.title-screen,#dynastySetup,.ceremony,#app) *{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+
+/* Ceremonies keep the title and the winning program together. */
+.ceremony .cer-stands{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ceremony .cer-stands svg{width:100%;height:100%;opacity:.62;mask-image:linear-gradient(0deg,transparent 0%,#000 42%,#000 80%,#0004)}
+.ceremony .cer-skip{display:block;width:100%;min-height:44px;background:none;border:none;color:#d3dfec;font-size:14px;margin-top:6px}
+.ceremony .cer-skip:is(:hover,:focus-visible){text-decoration:underline;color:#fff}
+.ceremony .cer-stands~.cer-card{position:relative;box-shadow:0 16px 120px #010915de}
+#app .signing-stage{position:relative;isolation:isolate;overflow:hidden;border-top:2px solid var(--broadcast-gold);background:linear-gradient(155deg,#17293c,#101a28)}
+#app .signing-stage progress{display:block;width:100%;height:6px;accent-color:var(--broadcast-gold);margin:10px 0 12px}
+#app .signing-stage .signing-board{max-height:min(36dvh,350px);overflow:auto;overscroll-behavior-y:contain;scrollbar-color:#8496ae transparent}
+#app .signing-stage .signing-row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;font-size:14px;line-height:1.4;padding:11px 6px}
+#app .signing-stage .signing-row :is(strong,span){overflow-wrap:anywhere}
+#app .signing-stars{color:#ffda8c;white-space:nowrap}
+#app .signing-stage .signing-good{border-left:3px solid #70d9b5;background:#1b3736}
+#app .signing-stage .signing-bad{border-left:3px solid #ed967c;background:#382936}
+#app .signing-stage .signing-row:last-child{box-shadow:inset 0 -1px #c89a59;color:#fff7e7}
+/* The dossier owns the grade ranges and the portrait header owns identity.
+   Keep the older header as the fallback when there is no current dossier. */
+#playerDialog.player-identity-enhanced:has(#playerIdentityHero .pi-evaluation) .dialog-head :is(.player-hero-team-mark,.player-hero-rail),
+#playerDialog #playerIdentityHero :is(.pi-teamline,.pi-chip-role,.pi-chip-style,.pi-role-card>div){display:none}
+#playerDialog .dialog-identity>div:has(#playerDialogName){min-width:0}
+#playerDialog #playerDialogName{overflow-wrap:anywhere;text-wrap:balance}
+#playerDialog #playerDialogMeta{line-height:1.38;font-size:13px}
+#playerDialog #playerIdentityHero{background:transparent;padding:12px 0;border:0;box-shadow:none}
+#playerDialog #playerIdentityHero .pi-grid{gap:9px}
+#playerDialog #playerIdentityHero :is(.pi-role-card,.pi-production,.pi-evaluation){min-height:auto;border-radius:8px;padding:12px;background:#101e2d;border-color:#30465b}
+#playerDialog #playerIdentityHero .pi-chip{font-size:12px;color:var(--broadcast-type)}
+#playerDialog #playerIdentityHero .eyebrow{font-size:11px;letter-spacing:.1em;color:#f1cf93}
+#playerDialog #playerIdentityHero .pi-stat span{font-size:10px;letter-spacing:.045em}
+#playerDialog #playerIdentityHero .pi-stat strong{font:800 20px/1.2 var(--broadcast-title);white-space:normal}
+#playerDialog #playerIdentityHero :is(.pi-role-card,.pi-evaluation,.pi-production) small{font-size:12px;line-height:1.36;color:#bdccdc}
+#playerDialog #playerIdentityHero .pi-production strong{font-size:15px}
+#playerDialog :is(.dialog-close,.nb-follow){min-height:44px}
+@media(max-width:720px){
+ #playerDialog #playerIdentityHero .pi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #playerDialog #playerIdentityHero .pi-role-card{grid-column:1;grid-row:1}
+ #playerDialog #playerIdentityHero .pi-production{grid-column:2;grid-row:1}
+ #playerDialog #playerIdentityHero .pi-evaluation{grid-column:1/-1;grid-row:2}
+ #playerDialog #playerIdentityHero .pi-stat{padding:7px 4px}
+ #playerDialog #playerIdentityHero .pi-eval-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #playerDialog #playerIdentityHero .pi-stat span{overflow-wrap:anywhere}
+ #playerDialog #playerIdentityHero .pi-stat strong{font-size:clamp(15px,4.6vw,20px)}
+ #playerDialog #playerIdentityHero .pi-role-card strong{font-size:16px}
+}
+#app #recruiting.active #announcementDesk{order:0;min-height:46px;border:1px solid #efc275;border-radius:6px;background:#ffd68f;color:#121b25;font-size:15px;font-weight:750}
+#app #recruiting.active[data-recruit-class-view=summary] #signingDay:has(progress){order:1;scroll-margin-block:95px}
+#app #recruiting:has([data-signing=next]) #signingClassFeature{display:none}
+#playerDialog #playerIdentityHero .pi-devline span{font-size:10px;letter-spacing:.07em}
+#playerDialog #playerIdentityHero .pi-devline strong{font-size:13px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+#playerDialog #playerIdentityHero .pi-devline>div{padding:10px}
+@media(max-width:720px){
+ #playerDialog #playerIdentityHero .pi-devline{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #playerDialog #playerIdentityHero .pi-devline>div:first-child{grid-column:1/-1}
+ #playerDialog #playerIdentityHero .pi-devline>div:not(:first-child){padding-inline:7px;overflow-wrap:anywhere}
+ #playerDialog #playerIdentityHero .pi-devline:has(>div:nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+}

@@ -4,7 +4,7 @@ Branch `work/dynasty-v1` · source verified at `f5f0a0b` (0.46.0) · last public
 
 ## Now
 
-V50 gameplay and deck work passed focused and broader tests. Next integrate the portrait and venue art, improve the main screens, and compare V51 in the browser. V1 baseline runs continue separately. No publication.
+V51 is ready for its local checkpoint. Next integrate V52 project costs, coordinator retention, school identity, a linked museum and job changes. Continue the baseline simulation alongside feature work. No publication.
 
 ## Milestones
 
@@ -33,9 +33,9 @@ V50 gameplay and deck work passed focused and broader tests. Next integrate the 
 - [x] V50.4 Mode parity, depleted rosters, rewards, simulation and replay checks
 
 ### V51 · Presentation
-- [ ] V51.1 Shared visual system and identity across views
-- [ ] V51.2 Stadiums, cards, broadcast, packs and trophies
-- [ ] V51.3 Phone and desktop comparisons, keyboard, motion, accessibility and performance
+- [x] V51.1 Shared visual system and identity across views
+- [x] V51.2 Stadiums, cards, broadcast, packs and trophies
+- [x] V51.3 Phone and desktop comparisons, keyboard, motion, accessibility and performance
 
 ### V52 · Program
 - [ ] V52.1 School projects, operating costs, allocation, staff and boosters
@@ -76,3 +76,8 @@ V50 gameplay and deck work passed focused and broader tests. Next integrate the 
 - V50 · Fourteen focused checks passed, plus a full legal AI battle and three further checks covering earned and saved coaching edges, two Inside Zone runs into Boot against a run fit and a robber, and the headset without a QB, back, end or linebacker. The power specialist beat a higher-rated back downhill and lost to him on a screen. A 390×844 Dynasty wired a package, learned a specialty, crafted a card, paid for a check and saved. After resuming with the same defense, random state, clock, hand and draw pile, the 1280×800 view completed the switch.
 
 - V50 review · All 97 checks in the wider card run passed, including eligibility, legacy saves, real substitutions, combo frequency over 60 seeded games, replay, Quick Calls, practice, the five Gauntlet drives, overtime and one-time postseason rewards. Independent review identified a stale evolution choice that could overwrite a branch. A second choice is now rejected, combo payoffs and formation plans follow valid evolution and retraining, and a new kickoff test confirms lost depth does not delete the original plan. All 17 follow-up checks passed. Quick Battle and the published-page navigation flows get another browser run after presentation integration.
+
+- V51 · Updated the shared presentation, illustrated player portraits and identity cache, home stadiums with four architecture families and game conditions, score and ball treatment, card finishes, announcement board and skippable celebrations. Existing v1 portrait seeds are unchanged. Twelve portrait and stadium tests and 14 brand and ceremony checks passed. The Saturday flow passed at 320, 390 and 1280. Additional hub and roster checks passed at 320, 390, 768, 1280 and 1536. A rehearsal at 125% with bright colors and a long school name retained the primary decision and a scrollable trophy presentation. The first signing test showed the queue was hidden under Class summary. Add a direct link and repeat the save attempt. Two paired 75-frame practice samples per build have 16.7 ms medians and 16.7–16.8 ms p95. Machine load varied considerably. Repeat on the release build before interpreting speed or heap deltas.
+
+- V51 review · The announcement link restored the same four decisions after saving two reveals, then skipped the remaining two correctly. Five widths, bright colors, large text, keyboard, touch, reduced motion, 28 profile checks, 16 accessibility screens at two widths, and the phone floor passed. The classic table check now waits for the actual folding control. The review prompted escaped legacy fields, separated stadium references, spoken trophy titles, focus restoration and a working skip through queued celebrations. Escape no longer opens Pause. Twelve focused ceremony and venue checks passed.
+- V51 field · Measured the real score, hand, staff and snap controls, then tracked the ball during a staff snap. The first 320px transition briefly measured 4.27px. Priming the camera before the first frame kept it 13.8px or wider on phones in the repeat at 320/390/1280. All sampled ball centers stayed on the field, with 44px primary actions. Story, card and roster photos are stored outside the repository. The hand slides in at a new decision. Measure the settled layout after this transition.

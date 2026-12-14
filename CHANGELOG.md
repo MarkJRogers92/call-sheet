@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.51.0 — Saturday in the stands
+
+- Carry familiar illustrated faces from the roster into a player’s dossier. Home venues reflect the school, light and weather.
+- Follow live drives with a clearer score, ball camera and jersey numbers. See different card finishes in the hand and in packs.
+- Reopen the Signing Day desk after a save and skip the remaining announcements or celebrations.
+
 ## v0.50.0 — Call it at the line
 
 - Build formation-specific wristbands with actual eligible players. Rotate tired receivers and keep a starter in when needed.

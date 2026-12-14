@@ -89,3 +89,13 @@ test('Ring of Honor celebrates an earned induction quietly and never replays on 
  assert.equal(C.newMilestones({...next,milestones:[]},next).length,1);
  assert.deepEqual(C.newMilestones(next,next),[]);
 });
+
+test('old save fields render as text and incomplete draft ceremonies never block the queue',()=>{
+ const text='<untrusted>',team={id:7,name:'Lakes',w:text,l:text};
+ const moments=[{kind:'national'},{kind:'signing',stars:[text,text,text],count:text},{kind:'honor',alumni:[{name:'A',proBowls:text,allPros:text,rings:text}]}];
+ for(const moment of moments){
+  const {html}=C.bodyHTML({year:text,team,...moment});
+  assert.doesNotMatch(html,/<untrusted>/);assert.match(html,/&lt;untrusted&gt;/);
+ }
+ assert.equal(C.bodyHTML({kind:'draft',team}),null);
+});

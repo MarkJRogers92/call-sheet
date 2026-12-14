@@ -95,6 +95,12 @@ function same(key,sig){if(sigs.get(key)===sig)return true;sigs.set(key,sig);retu
 
 function paintMasthead(team){
  const mast=document.querySelector('#dashboard .program-masthead');if(!mast||!team)return;
+ if(team.venue&&globalThis.DynastyVenue&&!same('venue',JSON.stringify(team.venue))){
+  let art=mast.querySelector('.broadcast-stands');
+  if(!art){art=document.createElement('div');art.className='broadcast-stands';mast.prepend(art)}
+  art.setAttribute('aria-hidden','true');
+  art.innerHTML=globalThis.DynastyVenue.render({...team.venue,prefix:'weekVenue'});
+ }
  const ident=mast.querySelector('.masthead-identity');
  if(ident){
   let h=ident.querySelector(':scope > .bi-helmet');

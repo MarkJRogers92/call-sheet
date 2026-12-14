@@ -2,7 +2,7 @@
 'use strict';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let lastPlayerId=null,lastSig='';
-function chips(snap){return (snap.chips||[]).map(c=>`<span class="pi-chip pi-chip-${esc(c.kind)}">${esc(c.label)}</span>`).join('')}
+function chips(snap){return (snap.chips||[]).map(c=>`<span class="pi-chip pi-chip-${esc(c.kind)}">${c.kind==='status'&&c.label===snap.player?.academicLabel?'Academics · ':''}${esc(c.label)}</span>`).join('')}
 function stat(label,value,detail=''){return `<div class="pi-stat"><span>${esc(label)}</span><strong>${esc(value||'—')}</strong>${detail?`<small>${esc(detail)}</small>`:''}</div>`}
 function render(){
  const dialog=document.querySelector('#playerDialog'),api=globalThis.DynastyLabPlayerIdentity;

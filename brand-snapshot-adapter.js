@@ -29,8 +29,18 @@ function brandSnapshotTeam(t){
   expectedWins:seasonExpectation(t),
   attributes:[['Prestige',t.prestige],['Resources',t.resources],['NIL',t.nil],['Development',t.development],['Facilities',t.facilities],['Academics',t.academics]].map(([label,value])=>({label,value:Number(value)||0})),
   goals:goals?{completed:goals.completed,total:goals.total,atRisk:goals.atRisk}:null,
-  schedule
+  venue:brandVenueSnapshot(t),schedule
  };
+}
+function brandVenueSnapshot(t){
+ const week=universe.week+1;
+ const game=universe.phase==='regular'?(t.schedule||[]).find(g=>Number(g.week)===week):null;
+ const home=game&&T(game.home)||t,away=game&&T(game.away),neutral=!!game?.neutral;
+ const rivalry=!!away&&home.protectedRivalIds?.some(id=>String(id)===String(away.id));
+ const conditions=globalThis.DynastyGameConditions?.forGame({home,year:universe.year,week,neutral});
+ return globalThis.DynastyVenue?.snapshot(home,{week,neutral,rivalry,conditions,
+  capacity:globalThis.DynastyFacilities?.stadiumCapacity?.(home),
+  level:globalThis.DynastyFacilities?.level?.(home,'stadium')});
 }
 globalThis.DynastyBrandSnapshot=Object.freeze({
  team(){try{if(!universe?.teams)return null;return brandSnapshotTeam(selected())}catch(e){return null}},

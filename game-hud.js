@@ -131,6 +131,7 @@
   trigger.addEventListener('click',open);
 
   document.addEventListener('keydown',ev=>{
+    if(ev.defaultPrevented||document.querySelector('.ceremony[aria-modal="true"]'))return;
     if(!pause.hidden){if(ev.key==='Escape'){ev.preventDefault();closePause()}return}
     if(!overlay.hidden||titleOpen()||document.querySelector('dialog[open]'))return;
     if(ev.key==='Escape'&&!typing(ev.target)){ev.preventDefault();openPause();return}
