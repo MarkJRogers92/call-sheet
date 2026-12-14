@@ -1246,7 +1246,7 @@ function snapSucceeded(e){
 }
 function snapEvidence(e){
   const reached=e.duelResults.slice(0,e.duelResults[0].won?Math.min(3,e.duels?.length||0):1);
-  const wlw=reached.length>=3&&!reached[1].won&&reached[2].won;
+  const wlw=!e.safetyHelp&&reached.length>=3&&!reached[1].won&&reached[2].won;
   const loss=reached.findIndex(r=>!r.won),index=wlw||loss<0?reached.length-1:loss;
   const result=snapResultLabel(e);
   return{reached,index,result,recovery:wlw&&snapSucceeded(e)&&!wasCheckdown(e)};
@@ -1286,6 +1286,7 @@ function snapVerdict(e,side=e?.offSide){
     else if(lead.credit==='none')detail=`${lead.name} did not change a matchup on this play. ${decisive}`;
     else detail=`${lead.name} cost a step on this play. ${decisive}`;
   }
+  if(e.safetyHelp)detail+=' The second safety closed the deep route.';
   return{result,detail,text:`${result}. ${detail}`,won:mineWon,decisive:{key:d.key,label:d.label,won:mineWon},tactics};
 }
 
@@ -1856,7 +1857,7 @@ function resolveSnap(b){
       const P=out.participants,O=b.teams[off].lineup.off,Df=b.teams[def].lineup.def,id=(lu,r)=>r&&lu[r]?String(lu[r].id):null;
       ev.card={lineups,play:play.id,call:call.id,category:out.category,actors:{qb:play.pass?id(O,'QB'):null,carrier:id(O,P.carrier),target:id(O,P.target),
         sacker:id(Df,P.sacker),...(out.kind==='sack'?{blockers:play.duels.G.protect?[...new Set(snap.duels[0].offRoles.map(r=>id(O,r)).filter(Boolean))]:[]}:{}),tackler:out.kind==='sack'||out.turnover==='interception'||ev.state.fieldPosition===100?null:id(Df,P.defender),interceptor:out.turnover==='interception'?id(Df,P.defender):null}};break}
-    Object.assign(result,{category:out.category,kind:out.kind,yards:out.yards,turnover:out.turnover||null,completed:out.completed,...(out.checkdown?{checkdown:true}:{}),duelResults:out.duels,participants:out.participants});
+    Object.assign(result,{category:out.category,kind:out.kind,yards:out.yards,turnover:out.turnover||null,completed:out.completed,...(out.checkdown?{checkdown:true}:{}),...(out.safetyHelp?{safetyHelp:true}:{}),duelResults:out.duels,participants:out.participants});
     b.workload??={};
     const active=new Set([...Object.values(b.teams[off].lineup.off),...Object.values(b.teams[def].lineup.def)].map(p=>p.id));
     for(const id of active)b.workload[id]=(b.workload[id]||0)+1;
@@ -1932,7 +1933,10 @@ function resolveSnap(b){
     evaluateVisitorShowcase(b,result,play,call,out,before);
   }
   result.after=situation(b);result.score={...g.score};
-  b.lastResult=result;b.log.push({type:'snap',...result});
+  b.lastResult=result;
+  // A whistle before the snap refunds both calls. Keep the flag in the
+  // timeline without teaching the opponent a play that was never run.
+  b.log.push(deadBall?{...result,type:'penalty',side:result.penalty.against,yards:result.penalty.yards}:{type:'snap',...result});
   chartDefenseCounter(b,result,play,call);
   b.snap=null;b.fourthGo=false;
   return result;
@@ -2275,7 +2279,7 @@ function callReason(req,c){
     if(fam==='run'&&c.box==='loaded')return 'Film shows run. The loaded box makes their first block harder.';
     if(fam==='run'&&c.box==='light')return 'Film shows run. The light box gives their blockers a head start.';
     if(c.counters?.includes(fam))return `Film shows ${fam}. This call is built to disrupt their Key duel.`;
-    if(fam==='deep'&&c.shell===2)return 'Film shows a deep pass. Two deep safeties make separation harder.';
+    if(fam==='deep'&&c.shell===2)return 'Film shows a deep pass. Win the Key with two safeties back to take away the deep route.';
     return '';
   }
   if(c.quickKick||c.id==='spike')return '';
@@ -2290,7 +2294,7 @@ function callReason(req,c){
   }
   if(c.family==='run'&&box==='light')return 'The light box helps your blockers at the Gate.';
   if(c.family==='run'&&box==='loaded')return 'The loaded box gives your blockers a tougher Gate.';
-  if(c.family==='deep'&&shell===2)return 'Two deep safeties make the Key matchup harder.';
+  if(c.family==='deep'&&shell===2)return 'Two deep safeties. Lose the Key and only a short throw is left.';
   if(c.family==='deep'&&shell===0)return 'No deep safety helps your receiver at the Key.';
   if(origin==='pa_boot'&&box==='loaded')return 'Crowded linebackers give the run fake help at the Key.';
   if(origin==='screen'&&rush===true)return 'The confirmed rush helps the screen at the Gate.';
@@ -2438,7 +2442,7 @@ function coachingRead(req,playId){
     if(l.box.confirmed&&l.box.value==='light')cues.push('Light box: a run gets help at the Gate.');
     if(l.heat&&l.pressure.confirmed&&!l.pressure.value)cues.push('They rushed often on film, but the current read confirms no extra rush.');
     else if(l.pressure.value||l.heat)cues.push(`${l.pressure.confirmed?'Confirmed pressure':l.heat?'Repeated pressure on film':'Pressure shown, not confirmed'}: protection or a screen may help.`);
-    if(l.shell.confirmed&&l.shell.value===2)cues.push('Two deep safeties: deep routes face a tougher Key duel.');
+    if(l.shell.confirmed&&l.shell.value===2)cues.push('Two deep safeties. A deep route must win the Key to get behind them.');
     if(l.shell.confirmed&&l.shell.value===0)cues.push('No deep safety: a deep shot has help at the Key, if protection holds.');
     if(!l.coverage?.confirmed&&l.covTend)cues.push(`${l.covTend==='man'?'Man':'Zone'} coverage tendency on film.`);
     if(cues.length===(play?1:0))cues.push('No clear tell yet. Motion can confirm coverage; an unconfirmed shell may be a disguise.');
@@ -2490,6 +2494,7 @@ function matchupStory(e){
     else if(sign*ratingEdge>0)detail='The winner had the player-rating edge in the traits this duel tested.';
   }
   if(e.kind==='inc'&&!e.turnover&&reached.every(r=>r.won))detail='The offense won every reached duel. The pass still fell incomplete. '+detail;
+  else if(e.safetyHelp)detail='Two deep safeties kept the receiver in front. Only a shorter throw was available. '+detail;
   else if(recovery)detail=`${d.label} recovered the play after losing ${e.duels[1].label.toLowerCase()}. ${detail}`;
   const duelSummary=`${d.label}: ${names.filter(Boolean).join(' & ')||'The winner'} beat ${losers.filter(Boolean).join(' & ')||'the matchup'}.`;
   return{result,duelSummary,summary:`${result}. ${duelSummary}`,detail,defense:defenseNote(e,d,offWon),key:d.key,winnerSide,winnerRoles:offWon?d.offRoles:d.defRoles,loserRoles:offWon?d.defRoles:d.offRoles,offWon,ratingEdge,setupEdge};
@@ -3045,7 +3050,7 @@ function snapDecisions(b,req=b?.pending,selection={},confidence){
       else if(c.family==='run')detail=`${actor} carries it. Repeating the run can make them lean in and open up play action.`;
       else if(c.family==='quick')detail=look.coverage?.confirmed&&look.coverage.value==='man'?`Find ${actor} quickly; tight man coverage makes the release harder.`:`Find ${actor} quickly; if they play tight man, the release gets harder.`;
       else if(c.family==='deep'){const sh=look.shell?.confirmed?look.shell.value:null;
-        detail=`Look deep for ${actor}; protection must hold, and ${sh===2?'two safeties limit the shot':sh===0?'no deep safety can help':'a deep safety can still take it away'}.`}
+        detail=`Look deep for ${actor}; protection must hold, and ${sh===2?'two safeties force a short throw if the Key is lost':sh===0?'no deep safety can help':'a deep safety can still take it away'}.`}
       else if(origin(c)==='screen')detail=`Screen to ${actor}; invite the rush, but risk calling into a bluff.`;
       else detail=`Use ${actor} off the fake; the setup still needs winning player matchups.`;
       const fit=callReason(req,c);if(fit)detail=`${actor}: ${fit}`;

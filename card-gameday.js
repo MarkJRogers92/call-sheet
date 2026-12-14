@@ -2082,8 +2082,13 @@ function normalizeCallSheet(u){
     const sub=head.querySelector('.muted'),row=head.querySelector('.button-row');
     if(sub){sub.dataset.classic??=sub.textContent;sub.textContent=on?'Coach your game as a card battle, or let your coordinators sim it with your playbook.':sub.dataset.classic}
     let btn=row?.querySelector('[data-coach-cards]');
-    if(on&&row&&!btn)row.insertAdjacentHTML('afterbegin','<button type="button" class="bi-primary" data-coach-cards id="gamelabCoachCards">Coach with Cards</button>');
-    else if(!on)btn?.remove();
+    if(!on){btn?.remove();return}
+    if(!row)return;
+    if(!btn){
+      row.insertAdjacentHTML('afterbegin','<button type="button" class="bi-primary" data-coach-cards id="gamelabCoachCards"></button>');
+      btn=row.querySelector('[data-coach-cards]');
+    }
+    btn.textContent=coachableGame()?.active?'Resume Battle':'Coach with Cards';
   }
 
   // ============================================================== 12. the dynasty's big moments, in cards

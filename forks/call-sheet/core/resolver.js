@@ -321,9 +321,18 @@ function buildSnap(ctx){
 
 // Share of matchup win chance a checkdown converts (the QB still has to find him). Tuned with tools/sim-report.js.
 const CHECKDOWN_RATE=Number(globalThis.__CS_CHECKDOWN_RATE)||.3;
+// Two deep safeties can close a covered route. Protection still buys the
+// quarterback time to find an outlet, but a late catch cannot win the route.
+function deepHelp(snap){
+  return snap.play?.family==='deep'&&snap.call?.shell===2&&!snap.flags.press;
+}
 function categoryProbs(snap){
   const [g,k,f]=snap.duels.map(d=>d.p);
   let fail=1-g,expl=g*k*f,succ=g*(k*(1-f)+(1-k)*f),short=g*(1-k)*(1-f);
+  if(deepHelp(snap)){
+    succ=g*k*(1-f);
+    short=g*(1-k);
+  }
   if(snap.flags.press){ // a release won through press is a bust: one step better
     expl=g*(k*f+k*(1-f)+(1-k)*f);succ=g*(1-k)*(1-f);short=0;
   }
@@ -332,10 +341,20 @@ function categoryProbs(snap){
 
 // Normal CDF for first-down odds.
 function phi(x){const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p}
-function resultList(snap,cat){
-  let list=snap.play.results[cat];
-  if(cat==='short'&&(snap.flags.outlet||snap.flags.checkRelease))list=[{w:1,kind:'catch',yards:[snap.flags.outlet||snap.flags.checkRelease,1]}];
-  return list;
+function resultList(snap,cat,finishWon){
+  const list=snap.play.results[cat];
+  if(cat!=='short')return list;
+  const outlet=snap.flags.outlet||snap.flags.checkRelease;
+  if(outlet)return [{w:1,kind:'catch',yards:[outlet,1]}];
+  if(!deepHelp(snap)||finishWon===true)return list;
+  // Winning Finish still gives the printed short catch a chance. Losing
+  // it forces a miss, with the usual interception and checkdown chances.
+  const miss=list.find(r=>r.kind==='inc');
+  if(!miss)return list;
+  if(finishWon===false)return [miss];
+  // The forecast mixes the same two branches before the duel is rolled.
+  const p=snap.duels[2].p,total=list.reduce((n,r)=>n+r.w,0);
+  return list.map(r=>({...r,w:r.w*p+(r===miss?total*(1-p):0)}));
 }
 const TAIL_FLOOR=8,TAIL_MEAN=16;
 function branchChances(snap,r,cat){
@@ -390,7 +409,9 @@ function resolve(snap,rng,situation){
   let cat;
   if(!wins[0])cat='fail';else{const n=(wins[1]?1:0)+(wins[2]?1:0);cat=n===2?'explosive':n===1?'success':'short'}
   if(snap.flags.press&&wins[0]&&cat!=='explosive')cat=cat==='short'?'success':'explosive';
-  const list=resultList(snap,cat),wsum=list.reduce((s,r)=>s+r.w,0);
+  const safetyHelp=wins[0]&&!wins[1]&&deepHelp(snap);
+  if(safetyHelp)cat='short';
+  const list=resultList(snap,cat,wins[2]),wsum=list.reduce((s,r)=>s+r.w,0);
   let pick=rng.next()*wsum,r=list[0];for(const x of list){pick-=x.w;if(pick<=0){r=x;break}}
   let kind=r.kind;const chance=branchChances(snap,r,cat);
   if(chance.escape&&rng.next()<chance.escape)kind='scramble';
@@ -405,6 +426,7 @@ function resolve(snap,rng,situation){
   // Only when the protection held (the first duel won): a pressured QB has no time to come back to the back.
   if(chance.check&&!firstReadPicked&&rng.next()<chance.check){kind='catch';yards=Math.max(0,Math.round(snap.checkdown.yards+1.5*rng.gauss()));checkdown=snap.checkdown}
   const play=snap.play,out={category:cat,kind,wins,duels:snap.duels.map((d,i)=>({key:d.key,label:d.label,won:wins[i],margin:d.margin,offNames:d.offNames,defNames:d.defNames}))};
+  if(safetyHelp)out.safetyHelp=true;
   if(kind==='inc'){
     if(firstReadPicked){out.turnover='interception';out.yards=clamp(Math.round(6+rng.gauss()*6),-2,30);out.clock=6}
     else{out.yards=0;out.clock=6}

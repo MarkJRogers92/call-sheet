@@ -162,7 +162,7 @@ const PLAYS={
 // look: what the offense sees before the snap (pressureShown can be a bluff).
 const CALLS={
   two_high:{id:'two_high',side:'def',name:'Quarters',family:'zone',cost:0,base:true,box:'light',shell:2,coverage:'zone',pressure:0,counters:['deep'],look:{pressureShown:false},
-    text:'Two deep safeties. Takes away the shot; light box against the run.'},
+    text:'Two safeties protect the deep route. A light box gives the run more room.'},
   cover1:{id:'cover1',side:'def',name:'Cover 1 Man',family:'man',cost:0,base:true,box:'normal',shell:1,coverage:'man',pressure:0,counters:['quick'],look:{pressureShown:true},
     text:'Man across the board with a deep safety. Tight on short throws.'},
   cover3:{id:'cover3',side:'def',name:'Cover 3 Sky',family:'zone',cost:0,base:true,box:'normal',shell:1,coverage:'zone',pressure:0,counters:['run'],look:{pressureShown:false},
@@ -250,9 +250,9 @@ Object.assign(PLAYS,{
     results:{fail:[R(1,'run',[-1,1.5])],short:[R(1,'run',[2.5,1.2])],success:[R(1,'run',[7,2])],explosive:[R(1,'run',[15,6],{tail:.18})]}},
   four_verts:{id:'four_verts',side:'off',name:'Four Verts',family:'deep',cost:1,target:'SLOT',pass:true,protection:true,
     matchups:[{when:'shell1',duel:'K',v:1,src:'Four routes, one safety'}],
-    text:'Everybody goes. The slot splits the lone deep safety.',
+    text:'Four long routes need time. The slot can split a single deep safety.',
     duels:{
-      G:{label:'Protection',off:['LT','RT'],ot:['technique','power'],def:['RUSH','SET'],dt:['speed','technique'],bias:1,protect:true},
+      G:{label:'Protection',off:['LT','RT'],ot:['technique','power'],def:['RUSH','SET'],dt:['speed','technique'],bias:0,protect:true},
       K:{label:'Seam',off:['SLOT'],ot:['speed','technique'],def:['FS'],dt:['speed','iq'],bias:0,separation:true},
       F:{label:'Throw the seam',off:['QB'],ot:['iq','composure'],def:['NICKEL'],dt:['iq','technique'],bias:0,qbRead:true}},
     results:{fail:[R(.34,'sack',[-7,2]),R(.46,'inc',[0,0],{int:.06}),R(.2,'catch',[4,2])],short:[R(.6,'inc',[0,0],{int:.06}),R(.4,'catch',[8,3])],success:[R(.65,'catch',[18,4]),R(.35,'inc',[0,0],{int:.04})],explosive:[R(1,'catch',[30,10],{tail:.25})]}},

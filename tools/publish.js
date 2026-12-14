@@ -181,7 +181,7 @@ function publish({ preview, remove }) {
     label = `remove preview ${remove}`;
   } else {
     target = preview ? path.join(PAGES, 'preview', preview) : PAGES;
-    require('./web-release').writeSite(target);
+    require('./web-release').updatePages(PAGES, target);
     label = preview ? `preview ${preview}` : 'production';
   }
 

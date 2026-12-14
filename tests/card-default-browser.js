@@ -50,6 +50,9 @@ const shots=process.env.CARD_SHOTS||'';
     await page.evaluate(()=>window.__callSheetDynasty.close());
     await page.evaluate(()=>window.DynastyCardGameDay.paint());
     assert.equal(await next.innerText(),'Resume game');
+    await page.evaluate(()=>window.__DL_TEST__.goToTab('gamelab'));
+    assert.equal(await page.locator('#gamelabCoachCards').innerText(),'Resume Battle');
+    await page.evaluate(()=>window.__DL_TEST__.goToTab('dashboard'));
     // Next resumes it; play it out; then Next advances the week.
     await next.click();await playCardBattle(page);
     const played=await page.evaluate(()=>window.__DL_TEST__.preseasonDebug());

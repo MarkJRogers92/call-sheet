@@ -51,3 +51,20 @@ test('checkdowns stay occasional and scoring stays realistic',()=>{
   assert.ok(pts/teams>22&&pts/teams<36,`points per team ${(pts/teams).toFixed(1)}`);
   assert.ok(comp/att>.58&&comp/att<.71,`completion ${(comp/att).toFixed(3)}`);
 });
+
+test('a delay before Jet Reverse stays in the timeline without counting a third copy',()=>{
+  const home=Ro.preset('aerial');
+  home.decks=structuredClone(D.DEFAULT_DECKS);
+  home.decks.off.wrinkles.push('jet_reverse','jet_reverse');
+  const b=B.simulate({home,away:Ro.preset('ground'),seed:'trick-6'});
+  const calls=b.log.filter(e=>e.offSide==='home'&&e.play==='jet_reverse');
+  assert.deepEqual(calls.map(e=>e.type),['snap','penalty','snap']);
+  const flag=calls[1];
+  assert.equal(flag.penalty.dead,true);
+  assert.equal(flag.side,'home');assert.equal(flag.yards,5);
+  assert.match(flag.text,/Delay of game/);
+  assert.equal(b.exhausted.home.filter(id=>id==='jet_reverse').length,2);
+  assert.equal(b.log.some(e=>e.type==='snap'&&e.penalty?.dead),false);
+  const saved=B.save(b);
+  assert.equal(B.save(B.load(saved)),saved,'the complete battle round-trips through its JSON format');
+});

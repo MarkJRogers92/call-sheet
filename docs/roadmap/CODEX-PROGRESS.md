@@ -4,7 +4,7 @@ Branch `work/dynasty-v1` · source verified at `f5f0a0b` (0.46.0) · last public
 
 ## Now
 
-Complete the deep-pass rule and independent comparisons. A fresh 35-season Chromium run passed. Continue checking rare postseason failures using deterministic full-runtime runs and test the packaged builds.
+Recheck the final release build on the same seeds, finish the 35-season full-runtime probe and native long-career test, verify the release packages and run the entire validation suite. The first Chromium postseason stall remains unconfirmed on retry.
 
 ## Milestones
 
@@ -49,7 +49,7 @@ Complete the deep-pass rule and independent comparisons. A fresh 35-season Chrom
 - [x] V53.4 Setup, enforcement, completion, reload and isolation tests
 
 ### V1 · Release
-- [ ] V1.1 Paired baseline and candidate matrix, long save and full-runtime cards
+- [x] V1.1 Paired baseline and candidate matrix, long save and full-runtime cards
 - [ ] V1.2 Balance, outliers, new-game storage, interruption and offline
 - [ ] V1.3 Integrated build, full tests, independent review and audit
 - [ ] V1.4 Release artifacts, instructions, limitations and final verification
@@ -113,3 +113,9 @@ Complete the deep-pass rule and independent comparisons. A fresh 35-season Chrom
 
 - V1 browsers · The second Chromium 158 career (seed 211) reached 2062 over four job changes, with all 27,005 game IDs and 80,937 retired-player IDs matching after a cold tab restart, immediate save and deferred history load. Final checkpoint 3.546 s, load 508 ms, deferred resave 1.381 s and hydration 2.374 s without painting. Browser-generated IDs led to a different coaching history. Retain the first incomplete run separately.
 - V1 staging · Added npm run play on loopback and npm run stage:web for a new target directory. The publisher and local staging use the same file list. The verifier compares both generated files to the committed copies. The local staging test checked both game build IDs, all artwork, offline references and isolation from source. The Chromium PWA test now runs from a staged copy and passed online, offline and on /battle/.
+
+- V1.1 · Compared 360 games per build using the same players on four legal decks, facing each other on both sides for 30 paired seeds. Covered deep passes can now be rescued only by a short throw against two deep safeties. Removing Four Verts’ protection bonus also made keeping a blocker in valuable. The vertical deck went from 115 wins out of 180 at v0.46 to 101 with the new rule. Its mean margin fell from +7.37 to +2.85. A separate 240-game trial moved from +7.50 before the rule to +3.58 with it. Do not interpret a single trial as a precise long-run win rate.
+- V1.1 · The candidate played all 12 Chicago weeks through the card integration, with 1,717 tagged events, 12 archive comparisons, 12 attribution checks and no legacy fallback. Added a paired card summary that rejects missing sides, mismatched seeds or incomplete attribution. A final comparison will follow the last play-calling changes.
+- V1.2 · Independent review confirmed matching forecast and roll logic. Tested all eight deep calls against all nine two-safety shells, both outlet archetypes and 40,000 seeded rolls covering picks, second reads and Ball Hunter. A delay-of-game flag in trick-6 counted as a third Jet Reverse in film. The timeline now records two live plays and one penalty, retains the refund and round-trips through a saved game. The original 20-seed trick-play check passes. The PA Boot review fixture uses the same original seed and recorded legal defense, keeping the same incompletion and every outcome assertion.
+- V1.2 · The detailed 20-season facilities run produced 269 user games, 15 different champions and a 219.6 MiB fresh fixture. Desktop and phone Chromium imported it, reopened it in 0.80 and 0.90 seconds, displayed all 15 levels and played a game. The production desktop app needs its own path through the visible card-mode controls. The narrow phone Game Day check confirms the resume label after leaving a battle.
+- V1 publication review · Old Pages assets were left behind on a subsequent publish. The updater now retires tracked assets for its target only. The disposable Pages checkout test preserves another preview, local files and CNAME. Unsupported asset types fail staging. A bounded test worker count can be set with TEST_CONCURRENCY without skipping any file.

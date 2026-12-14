@@ -39,3 +39,29 @@ test('web staging includes both builds, licensed assets and the exact offline re
     assert.equal((await fetch(base+route)).status,404,route);
   }
 });
+
+test('updating one Pages site retires only its own tracked assets', t=>{
+  const {updatePages}=require('../tools/web-release');
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'call-sheet-pages-test-'));
+  t.after(()=>fs.rmSync(tmp,{recursive:true,force:true}));
+  const git=(...args)=>require('node:child_process').execFileSync('git',['-C',tmp,...args],{stdio:'pipe'});
+  git('init','-q');
+  const old=['assets/old.webp','preview/test/assets/old.webp','preview/other/assets/old.webp','CNAME'];
+  for(const file of old){
+    fs.mkdirSync(path.dirname(path.join(tmp,file)),{recursive:true});
+    fs.writeFileSync(path.join(tmp,file),'previously published');
+  }
+  git('add','.');
+  git('-c','user.name=Local Test','-c','user.email=local@example.invalid','commit','-qm','fixture');
+  fs.writeFileSync(path.join(tmp,'assets','local-only.txt'),'keep');
+  const exists=file=>fs.existsSync(path.join(tmp,file));
+  assert.throws(()=>updatePages(tmp,path.dirname(tmp)),/Invalid Pages target/);
+  updatePages(tmp,path.join(tmp,'preview','test'));
+  assert.deepEqual(old.map(exists),[true,false,true,true]);
+  assert.ok(exists('preview/test/battle/index.html'));
+  updatePages(tmp,tmp);
+  assert.deepEqual(old.map(exists),[false,false,true,true]);
+  assert.ok(exists('assets/local-only.txt'));
+  assert.ok(exists('preview/test/index.html'));
+  assert.ok(exists('battle/index.html'));
+});

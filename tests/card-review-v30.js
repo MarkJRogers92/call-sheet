@@ -92,6 +92,18 @@ test('a PA Boot incompletion leads with the result even when the receiver won Fi
   pb.off.base[1]='pa_boot';home.decks=P.decksOf(pb);
   const b=B.create({home,away:Ro.preset('tempo'),user:'home',mode:'snap',control:'offense',seed:'review-verdict-40'});
   B.advance(b);
+  // Recreate the recorded pre-snap defense. AI tactics vary as the values
+  // of other plays change. Keep the live rolls, receiver and seed intact.
+  const defense=b.snap.def,receipt=defense.restore,tactics=['bracket','spy'];
+  assert.equal(defense.play,'robber');
+  assert.equal(receipt.discardTactics,0);
+  for(const id of tactics)assert.ok(receipt.hand.tactics.includes(id));
+  defense.tactics=tactics;
+  b.hands.away.tactics=receipt.hand.tactics.filter(id=>!tactics.includes(id));
+  b.hands.away.command=receipt.hand.command-D.CALLS.robber.cost-tactics.reduce((sum,id)=>sum+D.TACTICS[id].cost,0);
+  assert.ok(b.hands.away.command>=0);
+  b.piles.away.def.tactic.discard=[...tactics];
+  b.box.away.cardsPlayed=receipt.cardsPlayed+1+tactics.length;
   const start=b.log.length;
   B.submit(b,{type:'call',play:'pa_boot',tactics:[]});
   const e=b.log.slice(start).find(x=>x.type==='snap'&&x.userCalled);

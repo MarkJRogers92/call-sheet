@@ -24,7 +24,11 @@ function writeSite(target) {
     filter:src=>{
       const entry = fs.lstatSync(src);
       if (entry.isSymbolicLink()) throw Error('Unexpected link in release assets: '+src);
-      return !path.basename(src).startsWith('.') && (entry.isDirectory() || Object.hasOwn(types,path.extname(src)));
+      if (path.basename(src).startsWith('.')) return false;
+      if (!entry.isDirectory() && (!entry.isFile() || !Object.hasOwn(types,path.extname(src)))) {
+        throw Error('Unsupported release asset: '+src);
+      }
+      return true;
     }
   });
   const battle = path.join(target, 'battle');
@@ -33,7 +37,7 @@ function writeSite(target) {
 }
 
 // Local staging always gets a new directory. The Pages publisher owns its
-// existing worktree and uses writeSite directly to retain other previews.
+// existing worktree and uses updatePages to retain other previews.
 function stage(target) {
   const dest = path.resolve(target);
   fs.mkdirSync(path.dirname(dest), {recursive:true});
@@ -64,17 +68,37 @@ function preview(dir) {
   });
 }
 
-module.exports = {writeSite, stage, preview};
+// The publisher has verified that this is a clean Pages checkout. Remove
+// only tracked assets for the selected site. Other previews, local files,
+// CNAME and the repository itself are outside the managed asset tree.
+function updatePages(checkout, target) {
+  if (!fs.existsSync(path.join(checkout,'.git'))) throw Error('Expected a Pages checkout');
+  const relative = path.relative(checkout, target).split(path.sep).join('/');
+  if (relative && !/^preview\/[a-z0-9][a-z0-9._-]{0,39}$/i.test(relative)) throw Error('Invalid Pages target');
+  const assets = relative ? relative+'/assets' : 'assets';
+  require('node:child_process').execFileSync('git', [
+    '-C', checkout, 'rm', '-rq', '--ignore-unmatch', '--', assets,
+  ]);
+  writeSite(target);
+}
+
+module.exports = {updatePages, stage, preview};
 if (require.main === module) {
   const [target,...extra] = process.argv.slice(2);
   if (!target || extra.length) throw Error('Usage: node tools/web-release.js NEW_DIRECTORY or --play');
   if (target==='--play') {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(),'call-sheet-preview-'));
     process.on('exit',()=>fs.rmSync(dir,{recursive:true,force:true}));
-    for (const signal of ['SIGINT','SIGTERM']) process.once(signal,()=>process.exit(0));
+    for (const signal of ['SIGINT','SIGTERM','SIGHUP']) process.once(signal,()=>process.exit(0));
     writeSite(dir);
     const port = Number(process.env.PORT || 4610);
+    if (!Number.isInteger(port) || port < 0 || port > 65535) throw Error('PORT must be an integer from 0 to 65535.');
     const server = preview(dir);
+    server.on('error', error => {
+      if (error.code !== 'EADDRINUSE') throw error;
+      console.error(`Port ${port} is already in use. Stop the other preview or choose another PORT.`);
+      process.exitCode = 1;
+    });
     server.listen(port,'127.0.0.1',()=>{
       console.log(`Call Sheet is ready at http://127.0.0.1:${server.address().port}/  •  Ctrl+C to stop`);
     });
