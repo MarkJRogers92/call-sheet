@@ -141,7 +141,13 @@ test('the setup cue appears only when two runs have set up an affordable PA Boot
     for(let n=0;n<200&&req;n++){
       if(req.kind==='snap'&&req.role==='off'){
         const cue=req.setupCue,fams=b.drive?.key?.endsWith(':home')?b.drive.fams:[];
-        if(cue){
+        if(cue?.id==='red_zone_pa'){
+          // A separate recipe can become available even after Establish has paid out.
+          const run=b.drive.results.at(-1),card=D.PLAYS[cue.play];
+          assert.ok(req.situation.field>=80&&run.field>=80&&run.family==='run'&&run.yards>=2);
+          assert.ok(card.family==='constraint'||(card.pass&&['TE','RB'].includes(card.target)));
+          assert.ok(req.options.plays.some(p=>p.id===cue.play&&!p.blocked&&p.cost<=req.options.command));
+        }else if(cue){
           saw++;assert.equal(cue.id,'establish');assert.equal(cue.play,'pa_boot');
           assert.deepEqual(fams.slice(-2),['run','run'],'cue only after two runs on this drive');
           if(req.situation.down>=3&&req.situation.distance>=7)assert.match(cue.caution,/bonus helps one matchup/);else assert.equal(cue.caution,null);
@@ -149,7 +155,7 @@ test('the setup cue appears only when two runs have set up an affordable PA Boot
           const e=b.log.slice(before).find(x=>x.type==='snap'&&x.play==='pa_boot');
           if(e&&!e.penalty){
             assert.ok(e.duels.some(d=>d.mods.some(m=>m.src==='COMBO: Establish the Run')),'the cue named a combo that really applied');
-            if(b.game.period<=2&&b.pending?.kind==='snap'&&b.pending.role==='off')assert.equal(b.pending.setupCue,undefined,'paid out this half');
+            if(b.game.period<=2&&b.pending?.kind==='snap'&&b.pending.role==='off')assert.notEqual(b.pending.setupCue?.id,'establish','Establish paid out this half');
           }
           continue;
         }

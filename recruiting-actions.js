@@ -1268,7 +1268,7 @@ if(typeof module==='object'&&module.exports){
   if(!universe?.teams)return'';
   const t=selected();if(!t||!recruitingActions.isActive())return'';
   const work=recruitingActions.workload(universe.recruits,t),auto=recruitingActions.isAuto(universe);
-  return`<div class="ra-nav"><span class="eyebrow">RECRUITING HOURS</span><strong>${work.left} / ${work.budget} left</strong><small>${work.targets} on the board · ${work.worked} worked · ${auto?'staff cover the rest':`${work.cooling} cooling`} · ${work.ready} ready for an offer · ${work.offersOut}/${work.offerLimit} offers out</small>${weekendRecapHTML(t)}${decisionListHTML()}${rivalListHTML()}${staffControlsHTML(work)}${auto?'<small>Staff use your remaining hours. You still book visits.'+(selected()?.nilAllocation==='recruits'?' They can offer NIL and hold back '+(selected().recruitingPolicy==='portal'?'half the pool for transfers.':'two units for retention.'):'')+'</small>':''}</div>`;
+  return`<div class="ra-nav"><span class="eyebrow">RECRUITING HOURS</span><strong>${work.left} / ${work.budget} left</strong><small>${work.targets} on the board · ${work.worked} worked · ${auto?'staff cover the rest':`${work.cooling} cooling`} · ${work.ready} ready for an offer · ${work.offersOut}/${work.offerLimit} offers out</small>${weekendRecapHTML(t)}${decisionListHTML()}${rivalListHTML()}${staffControlsHTML(work)}${auto?'<small>Staff use your remaining hours but never book visits.'+(selected()?.nilAllocation==='recruits'?' They can offer NIL and hold back '+(selected().recruitingPolicy==='portal'?'half the pool for transfers.':'two units for retention.'):'')+'</small>':''}</div>`;
  }
  // A short line for a prospect card when a rival has made a move he has not been answered on.
  function badgeHTML(id){

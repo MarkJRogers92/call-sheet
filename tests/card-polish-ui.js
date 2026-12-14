@@ -26,7 +26,7 @@ test('postgame takeaway is optional, escapes evidence and never silently edits t
  assert.equal(run('takeawayHTML',{B:{postgameTakeaway:()=>null},b:{},esc}), '');
 });
 test('adaptation panel makes clues readable without declaring a guaranteed counter',()=>{
- const html=run('adaptationHTML',{B:{adaptationRead:()=>({summary:'They show <pressure>',detail:'A screen may punish it.',counterPlay:'screen'})},D:{PLAYS:{screen:{name:'HB Screen'}}},b:{},req:{},esc});
+ const html=run('adaptationHTML',{B:{filmStudyRead:()=>null,adaptationRead:()=>({summary:'They show <pressure>',detail:'A screen may punish it.',counterPlay:'screen'})},D:{PLAYS:{screen:{name:'HB Screen'}}},b:{},req:{},esc},[],['opponentFilmHTML']);
  assert.match(html,/Opponent adjustment/);assert.match(html,/&lt;pressure&gt;/);assert.match(html,/may/);assert.match(html,/Try HB Screen/);
 });
 test('field story leads with the recorded play outcome and keeps the duel secondary and fog-safe',()=>{
@@ -97,7 +97,7 @@ test('the last coaching review compares the shown estimate, result and matchup o
   assert.deepEqual(B.practiceCoachedSnap(B.load(saved),otherTactic),practice);
   assert.equal(B.practiceCoachedSnap(b,'unknown'),null);
   assert.equal(B.save(b),saved,'practice leaves the entire battle intact, including its score and RNG');
-  const html=run('coachedSnapReviewHTML',{B,b,esc});
+  const html=run('coachedSnapReviewHTML',{B,b,esc,D:require('../forks/call-sheet/core/data')},[],['setupReceipt','swingReviewHTML']);
   assert.ok(html.includes(estimate));
   assert.ok(html.includes(esc(review.actual))&&html.includes(esc(review.detail)));
   assert.match(html,/Practice the same look/);
@@ -107,7 +107,7 @@ test('a flag review shows the game’s enforcement and offers no alternate tacti
  const B=require('../forks/call-sheet/core/battle');
  const b={user:'home',coachedSnap:{index:0,role:'off',estimate:'<3 yd gain'},
   log:[{userCalled:true,play:'deep_cross',penalty:{label:'Holding'},text:'Flag: Holding on Home, 10 yards.'}]};
- const html=run('coachedSnapReviewHTML',{B,b,esc});
+ const html=run('coachedSnapReviewHTML',{B,b,esc,D:require('../forks/call-sheet/core/data')},[],['setupReceipt','swingReviewHTML']);
  assert.match(html,/&lt;3 yd gain.*Flag: Holding/s);
  assert.doesNotMatch(html,/Practice the same look/);
  assert.equal(B.practiceCoachedSnap(b,'max_protect'),null);
@@ -135,9 +135,9 @@ test('quick sheet compares offered calls and keeps the selected call, estimate a
  const req={role:'off',situation:{down:1},options:{command:2,plays:[{id:'screen',cost:1,card:{name:'Screen'}},{id:'draw',cost:0,card:{name:'Draw'}}]}};
  const forecast={yards:[1.5,5.2],first:[12,24],goal:'first',confidence:'Limited film'};
  const view={clue:'<Light box>',choices:[{id:'screen',label:'Screen',detail:'Look for Alex <West>.',aim:'Dependable gain',forecast}]};
- const html=run('quickSheetHTML',{req,b:{},B:{comboRead:()=>null,sidelineOptions:()=>null},callForecastHTML:(compact,estimate)=>{
+ const html=run('quickSheetHTML',{req,b:{},B:{comboRead:()=>null,sidelineOptions:()=>null,filmStudyRead:()=>null,audibleOptions:()=>[]},snapChoice:()=>({play:'screen'}),callForecastHTML:(compact,estimate)=>{
    assert.equal(compact,true);assert.equal(estimate,forecast);return '<div id="callForecast">Forecast</div>';
- },sel:{play:'screen',tac:[]},selCost:()=>1,selectedTactics:()=>[],blockedSelection:()=>null,assignmentHTML:()=>'',pinnedCallHTML:()=>'<p>Your last call</p>',matchupHTML:()=>'<b>Featured duel</b>',guidedDriveHTML:()=>'<button>Finish guided drive</button>',quickTacticsHTML:()=>'<p>Pair with a tactic</p>',forecastReadHTML:()=>'',redrawButton:()=>'',redrawText:()=>'',esc,err:''},[view],['rangeText','forecastNumbers','forecastObjective','quickEstimateHTML','comboReceiptHTML','equippedComboHTML','quickFeatureHTML','groupChoices']);
+ },sel:{play:'screen',tac:[]},selCost:()=>1,selectedTactics:()=>[],blockedSelection:()=>null,assignmentHTML:()=>'',pinnedCallHTML:()=>'<p>Your last call</p>',matchupHTML:()=>'<b>Featured duel</b>',guidedDriveHTML:()=>'<button>Finish guided drive</button>',quickTacticsHTML:()=>'<p>Pair with a tactic</p>',forecastReadHTML:()=>'',redrawButton:()=>'',redrawText:()=>'',esc,err:''},[view],['rangeText','forecastNumbers','forecastObjective','quickEstimateHTML','comboReceiptHTML','equippedComboHTML','quickFeatureHTML','groupChoices','opponentFilmHTML','audibleButton']);
  assert.match(html,/&lt;Light box&gt;/);assert.match(html,/Alex &lt;West&gt;/);assert.match(html,/aria-pressed="true"/);
  assert.match(html,/Dependable gain.*<b>1–6 yd<\/b>.*<b>10–25%<\/b>.*Limited film/);
  assert.match(html,/class="quick-footer">\s*<div class="quick-receipt"><strong>Screen<\/strong>[\s\S]*id="callForecast"[\s\S]*Snap · 1 CMD/);
@@ -324,7 +324,7 @@ test('replay uses the logged lineup and field and leaves the live simulation unt
    const {positions,ball}=diagram.frame(t);
    for(const p of [...Object.values(positions),ball])assert.ok(Number.isFinite(p.x)&&Number.isFinite(p.y));
   }
-  assert.match(run('coachedSnapReviewHTML',{B,b,esc}),/Watch replay/);
+  assert.match(run('coachedSnapReviewHTML',{B,b,esc,D:require('../forks/call-sheet/core/data')},[],['setupReceipt','swingReviewHTML']),/Watch replay/);
   assert.equal(B.save(b),saved);
  }
 });

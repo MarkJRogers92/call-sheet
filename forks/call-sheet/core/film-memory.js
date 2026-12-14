@@ -60,6 +60,8 @@ function record(history,sample,year,week){
 }
 function observe(b,side){
   if(b?.game?.status!=='final'||!['home','away'].includes(side)||b.replayDrive!=null)return null;
+  // A final box and its snaps still support a rivalry recap without a complete scouting sample.
+  if(!b.teams?.home||!b.teams.away)return null;
   const rows=new Map(),opp=side==='home'?'away':'home';
   for(const e of b.log||[]){
     if(e.type!=='snap'||e.offSide!==side||e.penalty||e.category==='kick')continue;

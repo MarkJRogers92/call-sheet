@@ -142,7 +142,11 @@ html.bi-brand #app .tab>.nb-cover h2{font:800 34px/1.03 var(--sport);letter-spac
 #recruitDialog.sports-recruit-dialog .dialog-head .recruit-hero-rail{max-width:45%;margin:0}
 #recruitDialog.sports-recruit-dialog .nb-follow{margin-left:0}
 @media(max-width:960px){
- #recruitDialog.sports-recruit-dialog .dialog-head .recruit-hero-rail{display:none}
+ #recruitDialog.sports-recruit-dialog .dialog-head .recruit-hero-rail{width:100%;max-width:none;flex:1 1 100%;grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #recruitDialog.sports-recruit-dialog .recruit-hero-rail>.recruit-position-chip{display:none}
+ #recruitDialog.sports-recruit-dialog .recruit-hero-rail>div{min-width:0;min-height:46px;padding:6px}
+ #recruitDialog.sports-recruit-dialog .recruit-hero-rail span{font-size:10px;letter-spacing:.03em}
+ #recruitDialog.sports-recruit-dialog .recruit-hero-rail strong{font-size:13px;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
 }
 @media(max-width:600px){
  #recruitDialog.sports-recruit-dialog .dialog-head{padding:12px;gap:6px}

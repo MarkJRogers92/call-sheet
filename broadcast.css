@@ -142,7 +142,11 @@ body.motion-reduced :is(.title-screen,#dynastySetup,.ceremony,#app) *{animation-
 #app .signing-stage .signing-row:last-child{box-shadow:inset 0 -1px #c89a59;color:#fff7e7}
 /* The dossier owns the grade ranges and the portrait header owns identity.
    Keep the older header as the fallback when there is no current dossier. */
-#playerDialog.player-identity-enhanced:has(#playerIdentityHero .pi-evaluation) .dialog-head :is(.player-hero-team-mark,.player-hero-rail),
+#playerDialog.player-identity-enhanced .dialog-identity{position:relative}
+#playerDialog.player-identity-enhanced .player-hero-team-mark{position:absolute;top:-5px;left:-5px;margin:0;z-index:1;pointer-events:none}
+#playerDialog.player-identity-enhanced .player-hero-team-mark .coverage-real-logo{background-color:#e0e7ea!important;box-shadow:0 1px 4px #070f1a88}
+#playerDialog.player-identity-enhanced .player-hero-team-mark small,
+#playerDialog.player-identity-enhanced:has(#playerIdentityHero .pi-evaluation) .dialog-head .player-hero-rail,
 #playerDialog #playerIdentityHero :is(.pi-teamline,.pi-chip-role,.pi-chip-style,.pi-role-card>div){display:none}
 #playerDialog .dialog-identity>div:has(#playerDialogName){min-width:0}
 #playerDialog #playerDialogName{overflow-wrap:anywhere;text-wrap:balance}

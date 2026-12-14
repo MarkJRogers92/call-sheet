@@ -2302,7 +2302,7 @@ function callReason(req,c){
   }
   if(c.family==='run'&&box==='light')return 'The light box helps your blockers at the Gate.';
   if(c.family==='run'&&box==='loaded')return 'The loaded box gives your blockers a tougher Gate.';
-  if(c.family==='deep'&&shell===2)return 'Two deep safeties. Lose the Key and only a short throw is left.';
+  if(c.family==='deep'&&shell===2)return 'Two deep safeties make the deep ball harder. Lose the Key and only a short throw is left.';
   if(c.family==='deep'&&shell===0)return 'No deep safety helps your receiver at the Key.';
   if(origin==='pa_boot'&&box==='loaded')return 'Crowded linebackers give the run fake help at the Key.';
   if(origin==='screen'&&rush===true)return 'The confirmed rush helps the screen at the Gate.';

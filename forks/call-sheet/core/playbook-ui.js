@@ -35,7 +35,7 @@ const ACTION_SHOT={
 };
 const POSITION_SHOT={qb:2,'qb-keeper':11,rb:0,wr:10,te:1,ol:13,dl:4,lb:6,cb:5,s:14};
 function photograph(n){
-  return `<span class="cs-film" aria-hidden="true" data-shot="${n}" style="--film:var(--film-${n<9?'a':'b'});--fx:${n%3*50}%;--fy:${Math.floor(n%9/3)*50}%"></span>`;
+  return `<span class="cs-film" aria-hidden="true" data-shot="${n}" style="--film:var(--film-${n<9?'a':'b'});--column:${1-n%3};--row:${1-Math.floor(n%9/3)}"></span>`;
 }
 function callArtHTML(c,diagram,used){
   const key=c.evolvedFrom||c.upgradeOf||c.id;

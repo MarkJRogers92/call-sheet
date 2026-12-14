@@ -2,7 +2,11 @@
    Fit a 3:2 tile to any window without stretching it or bleeding into the next shot. */
 :root{--film-a:url('../../../assets/card-art/game-night.webp');--film-b:url('../../../assets/card-art/trenches.webp')}
 .cs-film{position:absolute;inset:0;overflow:hidden;display:block;container-type:size;pointer-events:none}
-.cs-film::before{content:"";position:absolute;left:50%;top:50%;width:105%;height:105%;width:max(105cqw,157.5cqh);height:max(105cqh,70cqw);transform:translate(-50%,-50%);background:var(--film) var(--fx) var(--fy) / 300% 300% no-repeat}
+/* Center the chosen tile in the artwork slot. Only the background is cropped,
+   so the decorative layer never expands a Game Day panel's scroll bounds. */
+.cs-film::before{content:"";position:absolute;inset:0;--tile-w:max(105cqw,157.5cqh);--tile-h:max(105cqh,70cqw);
+ background:var(--film) no-repeat;background-size:calc(3 * var(--tile-w)) calc(3 * var(--tile-h));
+ background-position:calc(50% + var(--column) * var(--tile-w)) calc(50% + var(--row) * var(--tile-h))}
 .call-art,.cs-signature-illustration{isolation:isolate;position:relative;display:block;overflow:hidden;width:100%;height:100%;background:#0b111a}
 .call-art .cs-film{left:28%;mask-image:linear-gradient(90deg,transparent,#000 40%)}
 .call-art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#080e17 0%,#0c1720bd 30%,#1829330a 75%),linear-gradient(0deg,#07101980,transparent 65%)}
@@ -26,7 +30,7 @@ article.cs-face .cs-face-type{letter-spacing:.05em;text-transform:uppercase;font
 #root .fan .card .art .cs-signature-label{font-size:22px}
 @media(prefers-reduced-motion:no-preference) and (hover:hover){
  html:not(.motion-reduced) .cs-film::before{transition:transform .36s ease-out}
- html:not(.motion-reduced) :is(.cs-face,.de-card,.card,.quick-choice):hover .cs-film::before{transform:translate(-50%,-50%) scale(1.05)}
+ html:not(.motion-reduced) :is(.cs-face,.de-card,.card,.quick-choice):hover .cs-film::before{transform:scale(1.05)}
  html:not(.motion-reduced) .quick-choice[aria-pressed=true] .cs-route{animation:trace-route .44s ease-out both}
 }
 @keyframes trace-route{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
