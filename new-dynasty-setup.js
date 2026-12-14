@@ -179,6 +179,8 @@ function buildNewDynastySetupCandidate(){
   universe.tenure={startYear:universe.year,school:t.name,seasons:[],ended:null,closed:false,...(midseason?{startWeek:universe.week+1}:{})};
   if(midseason)addCoachEvent('COACH_HIRED',t.staff.HC,null,t,{role:'HC',reason:'Midseason appointment'},`${t.name} hires ${t.staff.HC.name} as head coach ahead of Week ${universe.week+1}.`);
   applyNewDynastyScenario(t,d.scenario);
+  // The preview is the first point with the chosen program, scenario and schemes all in force.
+  if(!midseason){ranked();delete universe.saturdayDesk;deskForecast()}
   if(midseason)buildWeeklyHub();else buildPreseasonHub();
   syncGameplayRng();newDynastySetupCandidate=candidate;return candidate;
  }catch(e){universe=previous;clearUnitCache();ensureGameplayRng();if(universe){rebuildIndexes();refreshTeamOptions(previousTeam)}throw e}

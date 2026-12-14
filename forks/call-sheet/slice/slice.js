@@ -1229,10 +1229,15 @@ function bindGuide(root){
   const finish=root.querySelector('#finishGuide');if(!finish)return;
   finish.onclick=()=>{if(busy)return;O.skip(b);save.settings.guidedDriveDone=true;save.settings.guidedDrivePending=false;writeSave();refresh();$('#sheetToggle').focus()};
 }
+function opponentFilmHTML(){
+  const clue=B.filmStudyRead(b,req);if(!clue)return '';
+  const answer=clue.counterPlay?` Try ${D.PLAYS[clue.counterPlay]?.name} from your call sheet.`:'';
+  return `<section class="box" data-opponent-film><h3>Opponent film</h3><p class="mini">${esc(clue.summary)}</p><p class="mini">${esc(clue.detail+answer)}</p></section>`;
+}
 function adaptationHTML(){
   const clue=B.adaptationRead(b,req),plan=req?.defensePlan;
   const planHTML=plan?`<section class="box" id="opponentDefense"><h3>${plan.adjusted?'Defense adjusted':'Opponent game plan'}</h3><p class="mini">${esc(plan.text)}</p></section>`:'';
-  return planHTML+(clue?`<section class="box" id="opponentAdjustment"><h3>Opponent adjustment</h3><p class="mini">${esc(clue.summary)}</p><details><summary>Your possible answer</summary><p class="mini">${esc(clue.detail)}${clue.counterPlay?` Try ${esc(D.PLAYS[clue.counterPlay]?.name||clue.counterPlay)} from your hand.`:''}</p></details></section>`:'');
+  return opponentFilmHTML()+planHTML+(clue?`<section class="box" id="opponentAdjustment"><h3>Opponent adjustment</h3><p class="mini">${esc(clue.summary)}</p><details><summary>Your possible answer</summary><p class="mini">${esc(clue.detail)}${clue.counterPlay?` Try ${esc(D.PLAYS[clue.counterPlay]?.name||clue.counterPlay)} from your hand.`:''}</p></details></section>`:'');
 }
 // The one snap that decided it, with the duel that won it. The same text is recorded on the dynasty's game
 // archive, so This Week's Last Final card shows the identical line.
@@ -1536,6 +1541,7 @@ function quickSheetHTML(view,detailsOpen){
     ${b?.gauntlet?`<p class="challenge-objective">${esc(B.SATURDAY_GAUNTLET.stages[b.gauntlet.stage].name)} · ${b.gauntlet.goal==='stop'?'Keep them out of the end zone.':'Score a touchdown.'}</p>`:''}
     ${b?.challenge?`<p class="challenge-objective">${esc(challengeLabel())}${b.challengeLook?' · '+esc(activeChallenge.alternate?.name||''):''} · ${esc(activeChallenge.objective)}</p>${challengeRunNote()}`:''}
     <div class="quick-read-strip"><p id="quickClue">${esc(view.clue)}</p>${chipsHTML}</div>
+    ${opponentFilmHTML()}
     <section class="quick-choices" aria-label="Contrasting calls">${cards||'<p>No available quick call. Open the full sheet or delegate this snap.</p>'}</section>
     <div class="call-support">${view.quickBarHTML||''}${quickTacticStrip?`<details class="tactic-fold"><summary>Tactics · ${playableTactics.length}</summary>${quickTacticStrip}</details>`:''}${notesFold}</div>
     ${b?.coachedSnap&&typeof coachedSnapReviewHTML==='function'?coachedSnapReviewHTML():''}
@@ -2489,7 +2495,7 @@ function finalScreen(){
     }
     b._recorded=true;b._breakout=SG.candidate(b,b.user,save.playbook);save.playbook.record[won?'w':'l']++;save.games++;save.playbook.gamesPlayed=(save.playbook.gamesPlayed||0)+1;
     if(DYN){for(const [root,n] of Object.entries(DYN.practiceReps||{}))EV.addReps(save.playbook,root,n)}
-    else{CL.recordCareers(save.world.userLineup,b.players);const op=save.world.programs[oppId()];if(op?.lineup)CL.recordCareers(op.lineup,b.players);save.pending={won,userTendency:B.tendencyCounts(b,b.user)}}
+    else{CL.recordCareers(save.world.userLineup,b.players);const op=save.world.programs[oppId()];if(op?.lineup)CL.recordCareers(op.lineup,b.players);save.pending={won,userTendency:B.tendencyCounts(b,b.user),opponentStudy:B.callFilm(b)?.opponentStudy}}
     if(!DYN&&b.driveCoach)save.playtest=[...(save.playtest||[]),{seed:b.seed,score:{...b.game.score},user:b.user,drives:B.driveLog(b)}].slice(-30);
     b._gained=EV.recordReps(save.playbook,b.log,b.user,b._trainingRates||DYN?.trainingRates||{});b._achievements=P.awardAchievements(save.playbook,b,b.user);if(DYN)b._gamePack=freezeReward(won);writeSave()}
   if(DYN&&!b._gamePack){b._gamePack=freezeReward(won);writeSave()} // older final, not yet opened
@@ -3169,7 +3175,7 @@ function dynastyStart(){
   const opp=DYN.oppPlaybook?sanitizePlaybook(DYN.oppPlaybook):null;if(opp)SG.registerAll(opp);
   const deckFor=side=>DYN.userSide===side?P.decksOf(save.playbook):(opp?P.decksOf(opp):null);
   b=B.create({coachingWindows:true,defensivePlan:'auto',openingDrive:B.headsetSettings(save.settings.headset).openingDrive,home:AD.battleTeam(DYN.home,deckFor('home'),DYN.program?.home),away:AD.battleTeam(DYN.away,deckFor('away'),DYN.program?.away),
-    classicSide:DYN.userSide,user:DYN.userSide,mode:save.settings.mode,control:save.settings.control,headset:save.settings.headset,seed:DYN.seed,weather:DYN.weather||'clear',rivalry:!!DYN.rivalry,rivalryPlan:DYN.rivalryPlan,conditions:DYN.conditions||null,visitors:DYN.visitors||[]});
+    classicSide:DYN.userSide,user:DYN.userSide,mode:save.settings.mode,control:save.settings.control,headset:save.settings.headset,seed:DYN.seed,weather:DYN.weather||'clear',rivalry:!!DYN.rivalry,rivalryPlan:DYN.rivalryPlan,conditions:DYN.conditions||null,visitors:DYN.visitors||[],filmMemory:DYN.filmMemory});
   b._trainingRates=DYN.trainingRates||{};
   setWeather(b.weather);seen=0;sel={play:null,tac:[]};err='';lastLook={};b._lastScore={home:0,away:0};
   drawField();renderBug();setMarkers(null);$('#ticker').innerHTML='';
@@ -3227,7 +3233,8 @@ function resumeBattle(){
 }
 async function startGame(){
   const oid=oppId(),me=W.teamFor(save.team,save.playbook,save.world.userLineup),opp=W.teamFor(oid,save.world.programs[oid].playbook,save.world.programs[oid].lineup);
-  b=B.create({coachingWindows:true,defensivePlan:'auto',openingDrive:B.headsetSettings(save.settings.headset).openingDrive,home:me,away:opp,user:'home',mode:save.settings.mode,control:save.settings.control,headset:save.settings.headset,seed:`slice:${save.team}:${save.games}`,weather:weatherFor(),rivalry:W.isRivalry(save.world)});
+  const world=save.world,filmMemory={history:world.opponentStudy,side:'home',year:world.season,week:world.week%world.order.length+1};
+  b=B.create({coachingWindows:true,defensivePlan:'auto',openingDrive:B.headsetSettings(save.settings.headset).openingDrive,home:me,away:opp,user:'home',mode:save.settings.mode,control:save.settings.control,headset:save.settings.headset,seed:`slice:${save.team}:${save.games}`,weather:weatherFor(),rivalry:W.isRivalry(world),filmMemory});
   if(save.settings.guidedDrivePending)O.start(b);
   setWeather(b.weather);
   seen=0;staffFrom=0;staffRecaps=[];sel={play:null,tac:[]};err='';lastLook={};b._lastScore={home:0,away:0};

@@ -309,6 +309,10 @@ function simulateUserDetailed(){const g=findUserGame();if(!g)return;const gate=g
 function completeScheduledGame(g,r,detailed=false){
  if(g.played)return;
  g.gameId=r.gameId;g.played=true;g.score=[r.ap,r.hp];g.winner=r.winner;
+ const record=universe.gameArchive?.at(-1),me=selected();
+ if(record?.id===r.gameId&&me&&(record.home.id===me.id||record.away.id===me.id)){
+  g.deskNote={homeRank:record.home.rank,awayRank:record.away.rank,star:deskHighlight(record)?.star||null};
+ }
  if(r.firstStart)g.firstStart=r.firstStart; // The schedule is available before saved box scores load.
  if(detailed)g.detailed=true;
  settleRivalryGame(g);
@@ -318,7 +322,7 @@ function hasPendingCareerChoice(){return !!(universe.jobOffers||[]).length}
 function simWeek(skipDecisions=false){
  const gate=guidanceActionEligibility(skipDecisions===true?'simulate-season':'advance-week');
  if(!gate.allowed){if(gate.blockers[0])setStatus(gate.blockers[0].message);return}
- recoverWeek();const u=selected(),beforeRank=u.rank;advanceAcademicsForWeek(u);
+ deskForecast();recoverWeek();const u=selected(),beforeRank=u.rank;advanceAcademicsForWeek(u);
  const results=[],pb=globalThis.DynastyPlaybook;
  // Record the controlled game first so a failed transaction can be retried before other matchups settle.
  const customGame=u.playbook&&pb&&!pb.isDefault(pb.get(u))?findUserGame():null;
@@ -329,7 +333,8 @@ function simWeek(skipDecisions=false){
   const r=gameSim(T(g.home),T(g.away),false,g.conf);completeScheduledGame(g,r);results.push(r);
   if(g.home===u.name||g.away===u.name)universe.lastDetailedGame=null;
  }
- const userGame=universe.schedule[universe.week].find(g=>g.played&&(g.home===u.name||g.away===u.name));universe.week++;if(results.length)universe.latest=results;ranked();advanceRecruiting();buildWeeklyHub(beforeRank);if(universe.week===12)universe.phase='confReady';setStatus(weekResultStatus(universe.week,u,userGame));autosaveAfter('week');render()}
+ const userGame=universe.schedule[universe.week].find(g=>g.played&&(g.home===u.name||g.away===u.name));universe.week++;if(results.length)universe.latest=results;
+ leagueMidseasonTick();ranked();deskFinishWeek();advanceRecruiting();deskForecast();buildWeeklyHub(beforeRank);if(universe.week===12)universe.phase='confReady';setStatus(weekResultStatus(universe.week,u,userGame));autosaveAfter('week');render()}
 // Postseason games never reach weekResultStatus, so the status line (and the ticker that mirrors it)
 // kept showing the Week 12 final through championship weekend, bowls and the playoff.
 function announceUserPostseason(fromIndex){const u=selected(),games=universe.gameArchive||[];if(!u)return;let r=null;for(let i=games.length-1;i>=Math.max(0,fromIndex);i--){const g=games[i];if(g?.home?.id===u.id||g?.away?.id===u.id){r=g;break}}if(!r?.label)return;const home=r.home?.id===u.id,us=Number(r.score?.[home?'home':'away'])||0,them=Number(r.score?.[home?'away':'home'])||0,opp=(home?r.away:r.home)?.name||'opponent',won=us>them;setStatus(`${r.label} final: ${won?'W':'L'} ${us}-${them} ${home||r.venue==='Neutral site'?'vs':'at'} ${opp}.${won&&r.label==='National Championship'?' National champions!':''}`)}
@@ -453,6 +458,7 @@ function championshipOpponent(year,champion){
  return latest?(latest.home===champion?latest.away:latest.home):null;
 }
 function archiveSeason(){
+ deskTitleResult();
  if(universe.history.some(h=>h.year===universe.year&&h.type==='season'))return;
  const champion=T(universe.champion),runnerUp=championshipOpponent(universe.year,universe.champion);
  universe.history.unshift({type:'season',year:universe.year,champion:universe.champion,championId:champion?.id??null,

@@ -10,20 +10,35 @@ function freshCandidate(t,slot){const c=generateCoach(COACH_SLOT_ROLES[slot],t,g
 function internalCandidates(t,slot){if(slot!=='HC')return[];return ['OC','DC'].map(s=>t.staff[s]).filter(Boolean).map(c=>({candidateId:`CAND_${c.id}`,source:'internal',coachId:c.id,fromSlot:coachSlot(t,c),name:c.name,age:c.age,recruiting:c.recruiting,development:c.development,evaluation:c.evaluation,playCall:c.playCall,adaptability:c.adaptability,ambition:c.ambition,loyalty:c.loyalty,specialties:c.specialties||coachSpecialties(c),askSalary:Math.round(candidateAskSalary(c.salary,c.ambition)*1.15*10)/10,askYears:gi(3,5),wantsAuthority:'full',fitScore:candidateFitScore(t,'HC',c)+8}))}
 function externalCandidates(t,slot,n=2){const eligibleRoles=slot==='HC'?['HC','OC','DC']:[slot];let pool=[];for(const other of universe.teams){if(other.id===t.id)continue;for(const [oslot,c] of Object.entries(other.staff||{})){if(!eligibleRoles.includes(oslot)||c.interim||(c.ambition||0)<58)continue;pool.push({c,other,oslot})}}pool=pool.map(x=>({...x,score:candidateFitScore(t,slot,x.c)+((x.c.ambition||60)-60)*.3+gauss()*4})).sort((a,b)=>b.score-a.score).slice(0,Math.max(n*3,6));return sample(pool,n).map(x=>{const c=x.c;return {candidateId:`CAND_${c.id}`,source:'external',coachId:c.id,fromSlot:x.oslot,fromSchoolId:x.other.id,fromSchoolName:x.other.name,name:c.name,age:c.age,recruiting:c.recruiting,development:c.development,evaluation:c.evaluation,playCall:c.playCall,adaptability:c.adaptability,ambition:c.ambition,loyalty:c.loyalty,specialties:c.specialties||coachSpecialties(c),askSalary:candidateAskSalary(c.salary,c.ambition),askYears:gi(2,4),wantsAuthority:c.ambition>=70?'full':'shared',fitScore:candidateFitScore(t,slot,c)}})}
 function generateCandidatePool(t,slot){return [freshCandidate(t,slot),freshCandidate(t,slot),...internalCandidates(t,slot),...externalCandidates(t,slot,2)].map(c=>({...c,interviewed:false,status:'AVAILABLE'}))}
-function createOpening(t,slot,reason,status='DEPARTED'){
+function createOpening(t,slot,reason,status='DEPARTED',options={}){
  universe.openings??=[];universe.candidateMarket??={};
  const current=t.staff[slot],existing=universe.openings.find(o=>o.schoolId===t.id&&o.slot===slot&&o.status==='OPEN');
+ const promotedFrom=options.interimCoach?coachSlot(t,options.interimCoach):null,promoted=promotedFrom&&promotedFrom!==slot?options.interimCoach:null;
  if(current&&!current.interim){applyCoachRelationshipChange(current,t,null,reason);archiveCoach(current,t,reason,status,universe.year);addCoachEvent(status==='RETIRED'?'COACH_RETIRED':status==='FIRED'?'COACH_FIRED':'COACH_DEPARTED',current,t,null,{role:current.role,reason})}
- const interim=generateCoach(COACH_SLOT_ROLES[slot],t,0);interim.interim=true;
- for(const k of ['recruiting','development','evaluation','playCall','adaptability'])interim[k]=clamp(Math.round(interim[k]*.82),20,90);
- interim.salary=Math.round((interim.salary||1.2)*.5*10)/10;
- openCoachStint(interim,t,slot,universe.year,'Interim appointment');
+ let interim;
+ if(promoted){
+  t.staff[promotedFrom]=null;
+  closeCoachStint(promoted,t,universe.year,`Promoted from ${COACH_SLOT_ROLES[promotedFrom]} to interim ${COACH_SLOT_ROLES[slot]}`);
+  promoted.interim=true;promoted.contractYears=1;
+  openCoachStint(promoted,t,slot,universe.year,reason);
+  interim=promoted;
+ }else{
+  interim=generateCoach(COACH_SLOT_ROLES[slot],t,0);interim.interim=true;
+  for(const k of ['recruiting','development','evaluation','playCall','adaptability'])interim[k]=clamp(Math.round(interim[k]*.82),20,90);
+  interim.salary=Math.round((interim.salary||1.2)*.5*10)/10;
+  openCoachStint(interim,t,slot,universe.year,'Interim appointment');
+ }
  t.staff[slot]=interim;
  if(existing){existing.reason=reason;existing.seasonOpened=universe.year;existing.interimCoachId=interim.id;universe.candidateMarket[existing.id]=generateCandidatePool(t,slot);return existing}
- const id=`OPEN_${t.id}_${slot}_${universe.year}`,o={id,schoolId:t.id,schoolName:t.name,slot,role:COACH_SLOT_ROLES[slot],reason,seasonOpened:universe.year,status:'OPEN',interimCoachId:interim.id};
- universe.openings.push(o);universe.candidateMarket[id]=generateCandidatePool(t,slot);return o
+ const id=`OPEN_${t.id}_${slot}_${universe.year}`,o={id,schoolId:t.id,schoolName:t.name,slot,role:COACH_SLOT_ROLES[slot],reason,seasonOpened:universe.year,status:'OPEN',interimCoachId:interim.id,...(options.managedBy?{managedBy:options.managedBy}:{}),...(promoted?{promotedCoachId:promoted.id,promotedFromSlot:promotedFrom}:{})};
+ universe.openings.push(o);universe.candidateMarket[id]=generateCandidatePool(t,slot);
+ if(promoted&&promotedFrom){
+  const deputy=createOpening(t,promotedFrom,`Vacancy after ${promoted.name} became interim ${COACH_SLOT_ROLES[slot]}`,status,{managedBy:options.managedBy});
+  o.deputyOpeningId=deputy.id;deputy.parentOpeningId=o.id;deputy.managedBy=options.managedBy||deputy.managedBy;
+ }
+ return o
 }
-function interviewCandidate(openingId,candidateId){const cand=(universe.candidateMarket?.[openingId]||[]).find(c=>c.candidateId===candidateId);if(!cand||cand.status!=='AVAILABLE')return null;cand.interviewed=true;return cand}
+function interviewCandidate(openingId,candidateId){if(leagueSearchPaused(leagueOpeningById(openingId)))return null;const cand=(universe.candidateMarket?.[openingId]||[]).find(c=>c.candidateId===candidateId);if(!cand||cand.status!=='AVAILABLE')return null;cand.interviewed=true;return cand}
 function candidateAcceptChance(cand,offer){let chance=.35+((cand.fitScore||60)-55)/140;chance+=cand.interviewed?.12:0;const salaryRatio=offer.salary/(cand.askSalary||1);chance+=clamp((salaryRatio-1)*.6,-.35,.35);if(offer.years<Math.min(2,cand.askYears||2))chance-=.15;if(offer.authority==='full'&&cand.wantsAuthority==='full')chance+=.08;if(offer.authority==='shared'&&cand.wantsAuthority==='full')chance-=.12;if(cand.source==='internal')chance+=.20;if(cand.source==='external')chance-=((cand.loyalty||60)-50)/300;return clamp(chance,.05,.95)}
 function materializeCandidateCoach(t,slot,cand){const c=generateCoach(COACH_SLOT_ROLES[slot],t,gi(0,4));c.name=cand.name;c.age=cand.age;c.recruiting=cand.recruiting;c.development=cand.development;c.evaluation=cand.evaluation;c.playCall=cand.playCall;c.adaptability=cand.adaptability;c.loyalty=cand.loyalty;c.ambition=cand.ambition;c.specialties=cand.specialties;return c}
 function hireCandidate(o,cand,offer){
@@ -52,7 +67,8 @@ function applyCoachScheme(coach,slot,t,reason){
 }
 function extendOffer(openingId,candidateId,offer){
  const o=(universe.openings||[]).find(x=>x.id===openingId);if(!o||o.status!=='OPEN')return{ok:false,accepted:false,reason:'Opening is no longer available.'};
- const t=T(o.schoolName);if(!t)return{ok:false,accepted:false,reason:'Team not found.'};
+ if(leagueSearchPaused(o))return{ok:false,accepted:false,reason:'The interim staff will finish the season. Search opens after season review.'};
+ const t=teamById(o.schoolId)||T(o.schoolName);if(!t)return{ok:false,accepted:false,reason:'Team not found.'};
  const cand=(universe.candidateMarket?.[openingId]||[]).find(c=>c.candidateId===candidateId);
  if(!cand||cand.status!=='AVAILABLE')return{ok:false,accepted:false,reason:'Candidate is no longer available.'};
  if(!cand.interviewed)return{ok:false,accepted:false,reason:'Interview the candidate before extending an offer.'};
@@ -345,6 +361,7 @@ function recruitSchemePriority(t,r){return clamp((recruitSchemeFit(t,r)-60)*.3,-
 // changing floating-point addition order can change seeded recruiting outcomes.
 function recruitPitchBreakdown(t,r){
  const items=[['Program prestige',t.prestige*.42],['NIL resources',t.nil*.16],['Development',t.development*.15],['Academics',t.academics*.06],['Facilities',t.facilities*.07],['Recruiting staff',t.staff.RC.recruiting*.10],['Head coach',t.staff.HC.recruiting*.05],['Season record',(t.w-t.l)*.7],['Pipeline',pipelineStrength(t,r.homeRegion)*.10],['Distance',distancePitch(t,r)],['Coach relationship',recruitCoachRelationshipBoost(t,r)],['NIL deal',(nilDealActive(r,t)?.amount||currentBid(r,t)?.amount||0)*3]];
+ if(t.programMomentum&&t.programPowerYear===universe.year-1)items.push(['Program trajectory',clamp(t.programMomentum,-1,1)]);
  const move=recruitDeparture(r,t.id);
  if(move?.season===universe.year&&move.fromSchoolId===t.id)
   items.push(['Recruiter departure',-clamp(Math.round(move.strength/12),1,5)]);

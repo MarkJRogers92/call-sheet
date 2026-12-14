@@ -20,6 +20,8 @@
   "app/17-save-validation.js",
   "app/18-persistence-session.js",
   "app/19-player-stories.js",
-  "app/21-recruiting-races.js"
+  "app/20-league.js",
+  "app/21-recruiting-races.js",
+  "app/22-saturday-desk.js"
  ]
 }

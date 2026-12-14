@@ -74,7 +74,7 @@ function seasonStageLabel(target=universe){
 }
 function beginSeason(){
  const gate=guidanceActionEligibility('begin-season');if(!gate.allowed){setStatus('The season can begin only from the opening preseason at Week 0.');return false}
- universe.phase='regular';buildWeeklyHub();autosaveAfter('preseason');setStatus('Season begun. Week 1 is ready.');render();return true
+ universe.phase='regular';deskForecast();buildWeeklyHub();autosaveAfter('preseason');setStatus('Season begun. Week 1 is ready.');render();return true
 }
 // Rivals are derived, never authored: the nearest school in your own conference. Weeks 4-11 are a
 // conference round-robin, so a same-conference rival is guaranteed on the schedule every season
@@ -196,7 +196,9 @@ function takeoverRegularRecord(t,takeover){
  return record;
 }
 function coachSeasonRecord(t,coach=t.staff?.HC){
- const takeover=takeoverSeason(t),inherited=takeover&&takeover.coachId===coach?.id?takeover.inherited:null;
+ const takeover=takeoverSeason(t),prior=coach?.inheritedRecord;
+ const inherited=takeover&&takeover.coachId===coach?.id?takeover.inherited:
+  prior?.year===universe.year&&prior.schoolId===t.id?prior:null;
  return {w:Math.max(0,(t.w||0)-(inherited?.w||0)),l:Math.max(0,(t.l||0)-(inherited?.l||0))};
 }
 function regularSeasonExpectation(t){return clamp(Math.round(((t?.prestige??60)-30)/8),4,10)}

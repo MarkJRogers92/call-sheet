@@ -1,10 +1,10 @@
 # Roadmap execution status
 
-Last reconciled: 2026-12-13, source `cf39bd2` (`v0.48.0`).
+Last reconciled: 2026-12-13, source `782914a` (`v0.49.0`).
 
 ## Current source and publication
 
-The local working build is v0.48.0 · Signing Day. The last public release at handoff was v0.45.0. Changes on this branch are local.
+The local working build is v0.49.0 · Saturday Desk and familiar rivals. The last public release at handoff was v0.45.0. Changes on this branch are local.
 
 ## Next action
 

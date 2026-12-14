@@ -19,6 +19,7 @@ function takeLatePlayer(pool,t,pos,controlled){
 }
 function offseasonEnrollment(){
  const os=normalizeOffseasonState();
+ if(universe.league?.lastSettledSeason!==universe.year)leagueOffseasonTransition();
  if(offseasonPhaseDone('signing')){if(os.phase==='signing')os.phase='portal';return true}
  const controlled=$('#userTeam').value,teams={};
  for(const t of universe.teams){
@@ -210,7 +211,7 @@ function offseasonPreseason(){
  universe.teams.forEach(t=>{t.w=t.l=t.cw=t.cl=t.pf=t.pa=t.sos=0;t.rank=null;t.champ=false;t.commits=[];while(t.roster.length<85){const need=criticalPosition(t)||scarcePosition(t)||pick(POS),p=takeLatePlayer(latePool,t,need,lateControlled)||generateFreshman(t,need);t.roster.push(p);recordRosterMove(t,p,'walkOns',os.reports.roster?.[t.id])}repairRosterShape(t,os.reports.roster?.[t.id]);if(t.roster.length>105){const keep=t.roster.sort((a,b)=>b.trueNow-a.trueNow).slice(0,105),cut=t.roster.filter(p=>!keep.includes(p));for(const p of cut){addToArchive(p,t,'Roster cut');recordRosterMove(t,p,'cuts',os.reports.roster?.[t.id])}t.roster=keep}autoRedshirts(t);if(t===controlled&&t.depthChart){assignTeamJerseys(t);ensureRoleDepth(t)}else autoDepthTeam(t,false)});applyEarlyCommitments();
  if(os.reports.roster)universe.lastOffseasonRecap={year:os.year,teams:Object.fromEntries(universe.teams.filter(t=>os.reports.roster[t.id]).map(t=>[t.id,offseasonReceiptView(t,os.reports.roster[t.id],os.year,true)]))};
  universe.lateMarket={year:universe.year,pool:latePoolSize,placed:latePoolSize-latePool.length};
- normalizePromiseState();universe.developmentState={year:universe.year,springRun:false,fallRun:false,springReport:[],fallReport:[],battles:[]};universe.offseasonDone=false;buildSchedule();ranked();buildPreseasonHub();autosaveAfter('preseason');
+ normalizePromiseState();universe.developmentState={year:universe.year,springRun:false,fallRun:false,springReport:[],fallReport:[],battles:[]};universe.offseasonDone=false;buildSchedule();ranked();deskForecast();buildPreseasonHub();autosaveAfter('preseason');
  return true;
 }
 function advanceOffseasonPhase(){

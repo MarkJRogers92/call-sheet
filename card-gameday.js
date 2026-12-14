@@ -203,6 +203,7 @@ function normalizeCallSheet(u){
   const plan=cs.rivalryPrep;
   if(plan&&typeof plan.match==='string'&&plan.match.length<=240&&typeof plan.id==='string'&&plan.id.length<=64)cs.rivalryPrep={match:plan.match,id:plan.id};
   else delete cs.rivalryPrep;
+  if(cs.opponentStudy!==undefined&&globalThis.CallSheet?.filmMemory)cs.opponentStudy=globalThis.CallSheet.filmMemory.cleanLedger(cs.opponentStudy);
   // Last three card meetings per opponent, with one studied call and at most two remembered catches per rivalry meeting.
   const fc=(o,keys)=>Object.fromEntries(keys.map(k=>[k,ci(o?.[k])]));
   cs.oppFilm=Object.fromEntries(Object.entries(cs.oppFilm&&typeof cs.oppFilm==='object'?cs.oppFilm:{}).filter(([k,v])=>k.length<64&&Array.isArray(v)).slice(-80)
@@ -655,6 +656,7 @@ function normalizeCallSheet(u){
     }
   }
   // Everything a battle needs for this week's game, from the dynasty, after every integration has had its say.
+  function filmMemoryFor(side,year,week){return{history:cardMeta().opponentStudy,side,year,week}}
   function buildLaunch(){
     const g=currentCardGame(),home=T(g.home),away=T(g.away),me=selected(),meta=cardMeta(),seed=battleSeed(g);
     if(meta.activeBattle&&meta.activeBattle.seed!==seed)meta.activeBattle=null;
@@ -670,7 +672,8 @@ function normalizeCallSheet(u){
       label:g.postseason?g.label:`Week ${g.week} · ${g.conf?'Conference':'Non-conference'}`,record:{w:me.w||0,l:me.l||0},
       weather:battleWeather(conditions),conditions,rivalry:(me.protectedRivalIds||[]).includes(opp.id),
       activeBattle:meta.activeBattle?.seed===seed?meta.activeBattle:null,playbook:meta.playbook,combos:meta.combos,settings:meta.settings,games:meta.games,seenHelp:meta.seenHelp,
-      seed,moves:[],practiceReps:{},worldTaken:takenLegendaries(),program:{home:{enabled:false},away:{enabled:false}}};
+      seed,moves:[],practiceReps:{},worldTaken:takenLegendaries(),program:{home:{enabled:false},away:{enabled:false}},
+      filmMemory:filmMemoryFor(userSide,universe.year,g.week)};
     runHook('launch',{cfg,g,home,away,me,opp,userSide:cfg.userSide});
     applyRivalryPrep(cfg,opp);
     // Eligibility is a game rule, not an optional program bonus. Apply after hooks replace program info.
@@ -684,7 +687,7 @@ function normalizeCallSheet(u){
     CS.signatures.registerAll(pb);for(const p of Object.values(cardMeta().ai))CS.signatures.registerAll(p);
     const mine=CS.packs.decksOf(pb),theirs=cfg.oppPlaybook?CS.packs.decksOf(cfg.oppPlaybook):null;
     const team=(t,side)=>AD.battleTeam(t,side===cfg.userSide?mine:theirs,cfg.program?.[side]);
-    const b=CS.battle.simulate({home:team(cfg.home,'home'),away:team(cfg.away,'away'),seed:`${cfg.seed}:sim`,user:cfg.userSide,headset:cardMeta().settings.headset,classicSide:cfg.userSide,weather:cfg.weather,conditions:cfg.conditions,rivalry:cfg.rivalry,rivalryPlan:cfg.rivalryPlan});
+    const b=CS.battle.simulate({home:team(cfg.home,'home'),away:team(cfg.away,'away'),seed:`${cfg.seed}:sim`,user:cfg.userSide,headset:cardMeta().settings.headset,classicSide:cfg.userSide,weather:cfg.weather,conditions:cfg.conditions,rivalry:cfg.rivalry,rivalryPlan:cfg.rivalryPlan,filmMemory:cfg.filmMemory||filmMemoryFor(cfg.userSide,cfg.season,cfg.week)});
     return{cfg,b};
   }
   function simWithCardsOn(){return!!universe?.callSheet&&integrationOn(SIM_WITH_CARDS)&&!!globalThis.CallSheet?.battle}
@@ -718,6 +721,10 @@ function normalizeCallSheet(u){
     const opp=teamById(oppId),theirs=new Set((opp?.roster||[]).map(p=>String(p.id)));
     const star=Object.entries(tally&&typeof tally==='object'?tally:{}).filter(([id,t])=>theirs.has(String(id))&&(t.w|0)>=4).sort((a,c)=>((c[1].w|0)-(c[1].l|0))-((a[1].w|0)-(a[1].l|0))||(c[1].w|0)-(a[1].w|0))[0];
     const me=selected(),play=cleanRivalryPlay(film.rivalryPlay);
+    const observation=film.opponentStudy;
+    if(observation?.offense?.school===String(me?.id)&&observation.defense?.school===key){
+      meta.opponentStudy=CS.filmMemory.record(meta.opponentStudy,observation,universe.year,week);
+    }
     if((me?.protectedRivalIds||[]).includes(oppId)){
       if(play&&theirs.has(play.id))entry.rivalryPlay=play;
       // The compact film ledger is available when permanent box scores are still deferred.

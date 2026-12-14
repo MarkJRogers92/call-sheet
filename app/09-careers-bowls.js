@@ -386,6 +386,7 @@ function creditCoachingTree(t){
  const gain=Math.min(2,fresh.length);
  for(const x of fresh)t.coachTreeCredited.push(x.coachId);
  t.prestige=clamp((t.prestige||60)+gain,10,t.program_ceiling??100);
+ if(typeof leagueRecordPowerSource==='function')leagueRecordPowerSource(t,'coaching_tree',gain,{coaches:fresh.map(x=>x.coachId)});
  const order=universe.nextEventId++;universe.events??=[];
  universe.events.push({id:`EVT_${order}`,season:universe.year,week:universe.week,timestampOrder:order,
   type:'COACH_TREE',importance:64,schoolIds:[t.id],playerIds:[],coachIds:fresh.map(x=>x.coachId),

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.49.0 — Saturday Desk and familiar rivals
+
+- Watch one optional weekly report with advance picks, a changing playoff picture and highlights linked to recorded box scores.
+- Check program trends, track an interim head coach through the offseason and see which assistants carry a playbook to their next job.
+- Returning opponents can prepare for a favorite play or formation. Change personnel or call a different concept to exploit the adjustment.
+
 ## v0.48.0 — Signing Day
 
 - Set the staff’s recruiting focus and decide who can reserve NIL. Renegotiate from a prospect’s dossier and see how a rival responds. A shared pool pays for recruiting, retention and transfers.

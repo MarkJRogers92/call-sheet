@@ -4,7 +4,7 @@ Branch `work/dynasty-v1` · source verified at `f5f0a0b` (0.46.0) · last public
 
 ## Now
 
-V47 review checkpoint `cf39bd2` and V48 integrated. Verify the V48 committed build, then integrate the league and its optional weekly show. Baseline simulations continue. No publication.
+V48 verified at 782914a. V49 integrated, awaiting the paired league comparison in V1. Next integrate formation plans, checks at the line, coaching development and card crafting. Baseline simulations are still running. No publication.
 
 ## Milestones
 
@@ -21,9 +21,9 @@ V47 review checkpoint `cf39bd2` and V48 integrated. Verify the V48 committed bui
 - [x] V48.4 Skippable signing day, class recap, review and tests
 
 ### V49 · League
-- [ ] V49.1 Power movement and realignment history
-- [ ] V49.2 Coach lineages, hot seats, interim changes, continuity and film
-- [ ] V49.3 Weekly show, dated picks and archived highlights
+- [x] V49.1 Power movement and realignment history
+- [x] V49.2 Coach lineages, hot seats, interim changes, continuity and film
+- [x] V49.3 Weekly show, dated picks and archived highlights
 - [ ] V49.4 Long-run mobility, review and tests
 
 ### V50 · Cards
@@ -67,3 +67,7 @@ V47 review checkpoint `cf39bd2` and V48 integrated. Verify the V48 committed bui
 
 - V48 · Recruiting → choose a prospect → NIL terms. Hold 1–5 units, change the amount or release it, and discuss eight first-year appearances or another role. The staff control is explicit. The portal approach saves half the budget and seeks three fits during delegated rebuilding. Regional outcomes can earn up to four points before enrollment. Three junior reports use a separate seeded stream and public grades. Signing outcomes are fixed before reveal.
 - V48 · 103 NIL, staff and rising-class checks passed. Six integration cases include the original pin and projection, a rival loss and flip, duplicate pressure, class caps, skip parity and a legacy transfer offer. Five targeted portal, pitch and pin tests passed. Browser checks passed on phone for negotiations, role, reload and refund, and on phone and desktop for scouting tools. First prospect moved from y=608 to y=578 at 390×844. The review fixed legacy portal refunds and simultaneous recruiter departures. Original saved deals remain honored. A NIL priority label alone adds no money or pitch advantage.
+
+- V49 · Open Saturday Desk on This Week or News for one lead, advance picks, a score-linked recap and program history. Check the staff of a struggling school at weeks 7 and 10. Midseason replacements preserve coordinator identity, recruiting fallout and split records. Former assistants can teach the system they ran to a successor or another school. An established play caller can keep his own offense or defense. Program strength is bounded to four points per season and the recruiting effect lasts one season.
+- V49 · Completed 44 coaching, realignment, news and opponent film checks plus 12 succession and alumni tests and the recorded-film bridge check. Identical rematches changed the defense from Cover 1 to Run Fit after repeated Inside Zone calls. A quick pass avoids the film penalty. The optional ledger keeps up to 64 games and stops using observations after three years. Two Desk tests and browser checks at 390 and 1280 passed. Review led to four further passing cases covering an early final after the archive is deferred, the Game Engine 2 championship, one season across two roles and commissioner job changes. Additional guards protect existing searches and refiling before kickoff after a school change.
+- V1 measurement · The live catalog contains generated player signatures missing from the CommonJS catalog. Compare event references against the live catalog. Match career totals to the actual resolved duel ledger, including a receiver who was a possible target but whose matchup never occurred after a lost block. This is separate from box score and individual actor reconciliation. V49.4 remains open until the candidate comparison.

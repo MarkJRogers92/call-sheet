@@ -12,11 +12,11 @@
 //   sim    — the coordinators play everything
 (function(root,factory){
   const node=typeof module==='object'&&module.exports;
-  const deps=node?[require('./data.js'),require('./resolver.js'),require('../../../rng.js'),require('../../../game-engine-v2.js'),require('./roster.js')]
-    :[root.CallSheet.data,root.CallSheet.resolver,root.DynastyRng,root.DynastyGameEngineV2,root.CallSheet.roster];
+  const deps=node?[require('./data.js'),require('./resolver.js'),require('../../../rng.js'),require('../../../game-engine-v2.js'),require('./roster.js'),require('./film-memory.js')]
+    :[root.CallSheet.data,root.CallSheet.resolver,root.DynastyRng,root.DynastyGameEngineV2,root.CallSheet.roster,root.CallSheet.filmMemory];
   const api=factory(...deps);
   if(node)module.exports=api;else root.CallSheet.battle=api;
-})(typeof window==='object'?window:globalThis,function(D,R,DynastyRng,Engine,Ro){
+})(typeof window==='object'?window:globalThis,function(D,R,DynastyRng,Engine,Ro,Film){
 'use strict';
 const VERSION=1;
 const other=s=>s==='home'?'away':'home';
@@ -43,6 +43,11 @@ function create(opts){
     telemetry:{decisions:{plan:0,snap:0,info:0,fourth:0},snaps:0,series:0,userSnaps:0,lineCounts:{},cardsPlayed:0},
     rng:DynastyRng.create(`${seed}:cards`).snapshot()};
   if(opts.classicSide==='home'||opts.classicSide==='away')b.classicSide=opts.classicSide;
+  const film=opts.filmMemory;
+  if(film){
+    const study=Film.study(film.history,b.teams,film.side,film.year,film.week,b.mode);
+    if(study)b.opponentStudy=study;
+  }
   if(opts.openingDrive&&b.user)b.driveCoach={opening:'pending',next:false,history:{}};
   if(b.user&&b.mode!=='sim'){
     const discipline=b.teams[other(b.user)].coach?.discipline;
@@ -562,6 +567,26 @@ function rivalryFilmPlay(b,side){
   const memory=b.rivalryPlan;
   return b.rivalry&&memory?.side===other(side)&&Object.hasOwn(D.PLAYS,memory.play)?D.PLAYS[memory.play]:null;
 }
+function studiedPlay(b,side){
+  const study=b.opponentStudy;
+  return study?.side===other(side)&&(!study.formation||study.formation===b.snap?.grouping)?D.PLAYS[study.play]:null;
+}
+function filmStudyRead(b,req=b?.pending){
+  const study=b?.opponentStudy;
+  if(!study||req?.role!=='off'||req.side!==study.side||!['snap','plan'].includes(req.kind))return null;
+  const play=D.PLAYS[study.play];if(!play)return null;
+  const group=Film.GROUP_NAMES[study.formation];
+  const call=group?`${group}, especially ${play.family==='run'?'runs':play.family==='deep'?'deep routes':play.family==='quick'?'quick routes':'misdirection'}`:play.name;
+  const source=study.source?`${study.source} brought film from a previous meeting.`:'This defense remembers your previous meetings.';
+  const options=req.options,grouping=b.snap?.grouping||groupingFor(b,req.side);
+  const answers=options.plays.filter(p=>!p.blocked&&p.cost<=options.command&&!Film.matches(study,p.card,grouping)&&
+    !p.card.drill&&!p.card.quickKick).sort((a,c)=>a.cost-c.cost);
+  const answer=answers.find(p=>p.card.family!==play.family)||answers[0];
+  return {summary:`${source} They’re preparing for ${call}.`,
+    detail:group?(study.formation===grouping?'Change your personnel package or attack with a different play family.':'Your current personnel package avoids this read.'):
+      'Mix in a different concept to keep their film edge off your Key matchup.',
+    counterPlay:answer?.id||null};
+}
 function defensePlanBonus(b,side,call,sit){
   const plan=b.opponentDefense;
   if(!plan||b.user!==other(side))return 0;
@@ -679,6 +704,8 @@ function aiDefense(b,side,opts={}){
   const threat=revealedThreat(b,other(side));
   const remembered=rivalryFilmPlay(b,side);
   const studied=remembered&&(!opts.revealedFamily||remembered.family===opts.revealedFamily)&&!R.playBlocked(remembered,offTeam.lineup.off,sit)?remembered:null;
+  const forecast=studiedPlay(b,side);
+  const familiar=forecast&&(!opts.revealedFamily||forecast.family===opts.revealedFamily)&&!R.playBlocked(forecast,offTeam.lineup.off,sit)?forecast:null;
   const tacs=uniqTactics(o.tactics.filter(t=>!t.card.info&&!R.signatureBlocked(t.card,team.lineup[b.hands[side].role])));
   // A drive challenge's alternate look restricts the coordinator to calls with the documented shape, when it has one.
   const bias=b.aiBias?.[side],shaped=bias&&o.plays.filter(p=>!p.blocked&&p.cost<=cap&&Object.entries(bias).every(([k,v])=>p.card[k]===v));
@@ -691,12 +718,13 @@ function aiDefense(b,side,opts={}){
       const context={weather:b.weather,...edgesFor(b,other(side)),off:offTeam.lineup.off,def:team.lineup.def,call:p.card,bracketRole:o.bracketPlan?.role,
         defTactics:activeTactics(b,'def',ts.map(t=>t.id)),offTactics:b.snap?.offLook?.protection?.confirmed&&b.snap.offLook.protection.value?['max_protect']:[],read:autoRead(sit),situation:sit,lean,heat};
       const project=play=>utility(R.evaluate(R.buildSnap({...context,play,...knownEffects(b,play,p.card)}),sit),sit);
-      let u=0,rematchValue=null;
+      let u=0,rematchValue=null,filmValue=null;
       for(const f of OFF_FAMILIES){
         if(weights[f]<.02)continue;const reps=REP_PLAYS[f].filter(id=>!R.playBlocked(D.PLAYS[id],offTeam.lineup.off));let best=-99;
         for(const id of reps){
           const value=project(D.PLAYS[id]);
           if(id===studied?.id)rematchValue=value;
+          if(id===familiar?.id)filmValue=value;
           best=Math.max(best,value);
         }
         u+=weights[f]*(best===-99?0:best);
@@ -709,7 +737,8 @@ function aiDefense(b,side,opts={}){
       const film=(counters||doubles)?Math.min(1.25,threatWeight(threat)*.28):0;
       // Tilt the same legal call evaluation toward the actual card from the prior meeting, even if it wasn't a base representative.
       const rivalry=studied?Math.max(-2,Math.min(2,(u-(rematchValue??project(studied)))*.3)):0;
-      lines.push({play:p.id,tactics:ts.map(t=>t.id),u:-u+film+preference+rivalry-cost*(sit.down>=3?.2:.55)-(p.base?0:.15)});
+      const anticipated=familiar?Math.max(-1.6,Math.min(1.6,(u-(filmValue??project(familiar)))*.28+(p.card.counters?.includes(familiar.family)?.7:0))):0;
+      lines.push({play:p.id,tactics:ts.map(t=>t.id),u:-u+film+preference+rivalry+anticipated-cost*(sit.down>=3?.2:.55)-(p.base?0:.15)});
     }
   }
   const pick=withRng(b,rng=>softPick(rng,lines,sit.down>=3?.8:1.2));
@@ -1286,7 +1315,7 @@ function fillScripted(b,side,call){
   const role=b.hands[side].role;
   let res;try{res=commit(b,side,call)}catch(e){res=null}
   if(!res){fillAI(b,side);return}
-  if(role==='off')b.snap.off=res;else{b.snap.def=res;b.snap.look=lookFor(b,res)}
+  if(role==='off'){b.snap.off=res;b.snap.offScripted=true}else{b.snap.def=res;b.snap.look=lookFor(b,res)}
 }
 
 // ---------------------------------------------------------------- requests (what the sandbox renders)
@@ -1644,7 +1673,12 @@ function committedContext(b,sit,offCall,defCall,cornerRoll){
   const off=offSide(b),def=defSide(b),players=b.teams[off].lineup.off;
   const play=R.targetedPlay(D.PLAYS[offCall.play],offCall.target,players),call=D.CALLS[defCall.play];
   const read=offCall.read||(b.snap.userCalled&&isUser(b,off)?'auto':autoRead(sit,b.snap.twoDown));
-  return {weather:b.weather,cornerRoll,...edgesFor(b,off),off:players,def:b.teams[def].lineup.def,play,call,
+  const edges=edgesFor(b,off),study=b.opponentStudy;
+  if(study?.side===off&&Film.matches(study,play,b.snap.grouping)&&call.counters?.includes(play.family)){
+    const clue=study.formation?Film.GROUP_NAMES[study.formation]:D.PLAYS[study.play].name;
+    edges.defEdges.push({duel:'K',v:.75,src:`Opponent film: ${clue}`});
+  }
+  return {weather:b.weather,cornerRoll,...edges,off:players,def:b.teams[def].lineup.def,play,call,
     bracketRole:defCall.bracketRole,edgeAssignment:defCall.edgeAssignment,meshChoice:offCall.meshChoice,offTactics:activeTactics(b,'off',offCall.tactics),
     defTactics:activeTactics(b,'def',offCall.tactics.includes('hurry_up')?[]:defCall.tactics),
     situation:sit,lean:leanFor(b),heat:heatFor(b),motionConfirmed:b.snap.motionConfirmed,read,...knownEffects(b,play,call)};
@@ -1694,6 +1728,8 @@ function resolveSnap(b){
   }
   const lineups={off:Object.fromEntries(Object.entries(b.teams[off].lineup.off).map(([r,p])=>[r,p.id])),def:Object.fromEntries(Object.entries(b.teams[def].lineup.def).map(([r,p])=>[r,p.id]))};
   const result={drive:dkey,lineups,...(s.twoDown?{twoDown:true}:{}),...(snap.edgeAssignment?{edgeAssignment:snap.edgeAssignment,meshChoice:play.carrier==='QB'?'keep':'give'}:{}),primaryTarget:play.target||null,bracketRole:snap.bracketRole,grouping:s.grouping||groupingFor(b,off),userCalled:!!s.userCalled,sit,offSide:off,defSide:def,play:play.id,call:call.id,offTactics:[...s.off.tactics],defTactics:[...s.def.tactics],offInfo:[...s.offInfo],defInfo:[...s.defInfo],lean,heat,duels:snap.duels,look:s.look};
+  if(s.offScripted)result.offScripted=true;
+  if(b.grouping?.[off]===result.grouping)result.groupingExplicit=true;
   if(s.coachingReview){
     const {role,estimate,alternatives}=s.coachingReview;
     const practice=!pen&&!play.quickKick&&play.id!=='spike'&&alternatives.length?clone({
@@ -2615,6 +2651,7 @@ function callFilm(b,side=b?.user){
   if(memory){const {play,count,yards,combo}=memory;film.rivalryWin={play,count,yards,...(combo?{combo}:{})}}
   const tp=turningPointSnaps(b);
   if(tp.length)film.turningPoints=tp;
+  const observation=Film.observe(b,side);if(observation)film.opponentStudy=observation;
   return film.def.total||film.off.total||film.own.snaps||tp.length?film:null;
 }
 // A season of card battles summed by the dynasty: { games, snaps, mine, plays:{id:{n,yards,stops,mine}}, players:{id:{name,w,l}} }.
@@ -3017,6 +3054,9 @@ function decidingMoments(b){
 function save(b){return JSON.stringify(b)}
 function load(text){
   const b=JSON.parse(text);if(b.version!==VERSION)throw new Error('Unsupported battle version.');
+  const study=b.opponentStudy;
+  if(study&&(!['home','away'].includes(study.side)||!Object.hasOwn(D.PLAYS,study.play)||
+    study.formation&&!Object.hasOwn(Film.GROUP_NAMES,study.formation)||typeof study.source!=='string'))delete b.opponentStudy;
   // Older mid-snap saves hold a copy of the printed card. Keep the dealt slots and prices, but use
   // the registered definition the resolver will actually play. Do not deal again or reveal the opponent.
   const req=b.pending;
@@ -3312,5 +3352,5 @@ function momentumShare(b){
   return Math.max(8,Math.min(92,Math.round(share)));
 }
 
-return{driveSummary,delegatedRecap,driveLog,tendencyCounts,covTendFor,setupProgress,canRedraw,redrawCost,setupCue,equippedComboSetup,lookUncertain,lookCertainty,snapVerdict,coachedSnapReview,practiceCoachedSnap,practiceRoleReps,turningPointSnaps,DRIVE_CHALLENGES,THREE_DRIVE_CHALLENGE,SATURDAY_GAUNTLET,createGauntlet,gauntletDriveResult,gauntletStars,visitorMatchesCard,cardProgramEdges,momentumShare,createChallenge,challengeResult,setupLook,dressPackage,packageLineup,archivedDrive,replayDrive,tryRewardCard,sameLookPair,seasonRecap,callFilm,duelSum,filmFog,scoutedForecast,quickForecast,quickTactics,lastCallRecap,lastUserCall,VERSION,HEADSET_RULES,headsetSettings,sidelineOptions,setSideline,revealedThreat,GROUPINGS,setGrouping,groupingFor,groupingOptions,bracketOptions:R.bracketOptions,kickerEdge,punterEdge,decidingMoments,comboFor,comboRead,comboRadar,buildGameObjectives,evaluateGameObjectives,create,advance,submit,preview,save,load,simulate,offOptions,defOptions,leanFor,presumedCall,lookFor,duelTally,BACKFIELD_MODES,setBackfield,snapLineup,leanRead,counterBadge,callReason,tacticRead,coachingRead,explainSnap,matchupStory,postgameTakeaway,adaptationRead,snapDecisions};
+return{driveSummary,delegatedRecap,driveLog,tendencyCounts,covTendFor,setupProgress,canRedraw,redrawCost,setupCue,equippedComboSetup,lookUncertain,lookCertainty,snapVerdict,coachedSnapReview,practiceCoachedSnap,practiceRoleReps,turningPointSnaps,DRIVE_CHALLENGES,THREE_DRIVE_CHALLENGE,SATURDAY_GAUNTLET,createGauntlet,gauntletDriveResult,gauntletStars,visitorMatchesCard,cardProgramEdges,momentumShare,createChallenge,challengeResult,setupLook,dressPackage,packageLineup,archivedDrive,replayDrive,tryRewardCard,sameLookPair,seasonRecap,callFilm,duelSum,filmFog,scoutedForecast,quickForecast,quickTactics,lastCallRecap,lastUserCall,VERSION,HEADSET_RULES,headsetSettings,sidelineOptions,setSideline,revealedThreat,GROUPINGS,setGrouping,groupingFor,groupingOptions,bracketOptions:R.bracketOptions,kickerEdge,punterEdge,decidingMoments,comboFor,comboRead,comboRadar,buildGameObjectives,evaluateGameObjectives,create,advance,submit,preview,save,load,simulate,offOptions,defOptions,leanFor,presumedCall,lookFor,duelTally,BACKFIELD_MODES,setBackfield,snapLineup,leanRead,counterBadge,callReason,tacticRead,coachingRead,explainSnap,matchupStory,postgameTakeaway,adaptationRead,filmStudyRead,snapDecisions};
 });

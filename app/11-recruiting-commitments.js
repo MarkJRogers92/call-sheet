@@ -107,6 +107,12 @@ function handleControlledCoordinatorChange(t,slot,retired,changed,moved,log){
 }
 function carousel(){
  let log=[],trackedMoves=0,next=universe.year+1,moved=new Set(),changed=new Map(universe.teams.map(t=>[t.id,new Set()])),mark=(t,slot)=>changed.get(t.id).add(slot),did=(t,slot)=>changed.get(t.id).has(slot),controlled=$('#userTeam').value;
+ // League-managed searches have a separate evaluation. Do not fire, move or replace those coaches twice.
+ for(const o of universe.openings||[]){
+  if(o.managedBy!=='league'||o.status!=='OPEN')continue;
+  const school=teamById(o.schoolId);
+  if(school)mark(school,o.slot);
+ }
  for(const t of universe.teams){
   recordCoachSeason(t);
   const takeover=takeoverSeason(t);
@@ -116,6 +122,7 @@ function carousel(){
   }
  }
  for(const t of universe.teams){
+  if(did(t,'HC'))continue;
   const hc=t.staff.HC,takeover=takeoverSeason(t);
   if(takeover?.coachId===hc.id){
    if(takeover.appointment==='permanent')continue;
@@ -182,10 +189,13 @@ function offseasonReview(){
   recordSeasonInHistory(t,t.w,t.l,conferenceChampionIdsFor().includes(t.id),universe.champion===t.name);
   for(const p of t.roster)archivePlayerSeason(p,t,universe.year);
   const target=meanWins+(t.prestige-meanPrestige)/9,prestigeDelta=clamp(Math.round((t.w-target)*.35),-3,3);
+  const priorPrestige=t.prestige;
   t.prestige=clamp(t.prestige+prestigeDelta,10,t.program_ceiling);
+  if(priorPrestige!==t.prestige)leagueRecordPowerSource(t,'record',t.prestige-priorPrestige,{wins:t.w,expected:Math.round(target)});
   teams[t.id]={prestigeDelta,record:`${t.w}-${t.l}`};
  }
  finishOffseasonPhase('review','departures',{carouselLog,controlled,teams});
+ leagueOffseasonTransition();
  return true;
 }
 function offseasonDepartures(){

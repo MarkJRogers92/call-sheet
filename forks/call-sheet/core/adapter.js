@@ -130,8 +130,10 @@ function battleTeam(team,decks,info){
   const specialists={K:specialist('K'),P:specialist('P')};
   const programOn=info?.enabled!==false;
   coach.commandBonus=programOn?staffCommand(team):{off:0,def:0};
+  const staff=Object.fromEntries(['HC','OC','DC'].filter(role=>team.staff?.[role]?.id!=null)
+    .map(role=>[role,{id:team.staff[role].id,name:team.staff[role].name}]));
   return{id:team.id,name:team.name,short:String(team.name).slice(0,3).toUpperCase(),colors:[team.primary||'#2a3550',team.secondary||'#e8e2d0'],
-    ...(info?.rivalryBracketId?{rivalryBracketId:String(info.rivalryBracketId)}:{}),lineup,bench,backfield,packageDepth,coach,specialists,decks:decks||undefined,missing,edges:programOn?programEdges(team,info||{}):{off:[],def:[]}};
+    ...(info?.rivalryBracketId?{rivalryBracketId:String(info.rivalryBracketId)}:{}),lineup,bench,backfield,packageDepth,coach,staff,specialists,decks:decks||undefined,missing,edges:programOn?programEdges(team,info||{}):{off:[],def:[]}};
 }
 return{ROLE_MAP,POS_FALLBACK,toBattlePlayer,conditionsOf,lineupFromTeam,coachFromTeam,programEdges,staffCommand,battleTeam};
 });

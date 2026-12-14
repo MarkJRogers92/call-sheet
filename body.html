@@ -218,6 +218,7 @@
         <div id="seasonAdvanceReceipt" class="season-advance-receipt" role="status" tabindex="-1" hidden></div>
         <div id="weeklyDecisions"></div>
         <section id="weeklyWorldBriefing" class="lw-world" aria-label="Around your program"></section>
+        <div id="saturdayDeskLink" class="air-preview"></div>
         <details id="weeklyDeskDetails" class="desk-details weekly-desk-details">
           <summary>Scouting, staff advice &amp; league news</summary>
           <div class="command-grid">
@@ -291,6 +292,7 @@
           </select></label>
         </div>
       </div>
+      <div id="newsDeskLink" class="air-preview"></div>
       <div id="newsletterBody"></div>
     </section>
 
@@ -523,6 +525,12 @@
   </form>
 </dialog>
 
+<dialog id="saturdayDesk" class="air" aria-labelledby="airName">
+  <header><div><small>Call Sheet · Network</small><h2 id="airName">Saturday Desk</h2></div>
+    <button type="button" data-air-skip autofocus>Skip ×</button></header>
+  <nav aria-label="Saturday Desk"><button type="button" data-air-tab="recap">Finals</button><button type="button" data-air-tab="picks">Picks</button><button type="button" data-air-tab="programs">Programs</button></nav>
+  <div class="air-body"></div>
+</dialog>
 <dialog id="gameDialog" class="player-dialog game-dialog" aria-labelledby="gameDialogName">
  <form method="dialog" class="dialog-shell">
   <div class="dialog-head"><div><div class="eyebrow">GAME CENTER</div><h2 id="gameDialogName"></h2></div><button class="dialog-close" aria-label="Close Game Center">Close</button></div>

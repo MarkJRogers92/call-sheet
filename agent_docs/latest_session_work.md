@@ -1,5 +1,9 @@
 # Latest session work
 
+## v0.49.0 · Saturday Desk and familiar rivals
+
+Open Saturday Desk from This Week or News. Predictions are dated before play. Program changes carry an explanation and a one-year recruiting effect. Opponent film is drawn from completed meetings and decays with time and roster turnover. New fields are optional for older saves. See [the progress tracker](../docs/roadmap/CODEX-PROGRESS.md) for validation and remaining work.
+
 ## v0.48.0 · Signing Day
 
 Open Recruiting, pick a player and select NIL terms. Staff can focus on national stars, upside, regional ties or a portal rebuild. Delegation keeps a reserve for player support. Junior film and the signing-day class recap use public projections. Compatible saves start with no offers and coach-only spending. See [the progress tracker](../docs/roadmap/CODEX-PROGRESS.md) for validation and remaining work.
