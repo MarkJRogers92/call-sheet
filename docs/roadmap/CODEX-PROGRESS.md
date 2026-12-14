@@ -4,7 +4,7 @@ Branch `work/dynasty-v1` · source verified at `f5f0a0b` (0.46.0) · last public
 
 ## Now
 
-Finish the coordinator comparison and version checks. Validate the integrated release, test the packaged apps and export the web, desktop and visual review files. Keep the earlier unconfirmed browser stall separate from successful runs.
+Promote the measured game to 1.0.0 locally. Run the integrated validation suite and check the actual staged web files, packaged desktop builds and final comparison gallery. No push or public deployment.
 
 ## Milestones
 
@@ -50,7 +50,7 @@ Finish the coordinator comparison and version checks. Validate the integrated re
 
 ### V1 · Release
 - [x] V1.1 Paired baseline and candidate matrix, long save and full-runtime cards
-- [ ] V1.2 Balance, outliers, new-game storage, interruption and offline
+- [x] V1.2 Balance, outliers, new-game storage, interruption and offline
 - [ ] V1.3 Integrated build, full tests, independent review and audit
 - [ ] V1.4 Release artifacts, instructions, limitations and final verification
 
@@ -124,3 +124,6 @@ Finish the coordinator comparison and version checks. Validate the integrated re
 - V1.2 · In the actual macOS shell the fresh 20-year career imported in 6.55 s, first saved in 18.56 s and reopened from a new process in 4.46 s. All three facility tracks matched the file. Save & Leave in the production card UI kept an active game on disk. A subsequent save took 3.59 s. The production UI check uses a disposable profile with the test hooks off.
 - V1 balance · Repetition had been priced across the entire game, penalizing a coach for returning to a staple in the fourth quarter. A regression failed before the change. The coordinator now considers a dozen offensive snaps and leans toward its scheme on ordinary downs. Two 96-game experiments informed the choice. Stronger weighting overcorrected against vertical teams. Seven focused coaching, replay and penalty checks pass, including the unchanged 20-seed copy limit. The delay test controls the hand and cadence so it still exercises both copies when the AI strategy changes.
 - V1 desktop · A packaging review highlighted inconsistent Windows ZIP roots and missing checks for the exact application version. The native smoke test accepts the two supported layouts and checks the ASAR actually opened. Forge packages only tracked game assets and required files. Five package tests, lockfile installation dry run and CI YAML parsing passed. Installed distributions still need verification.
+
+- V1.2 · Final rules, seed 53116. In 360 paired games the four strategies won 96, 84, 95 and 85 out of 180 respectively. Vertical Strike moved from 63.9% of games at v0.46 to 52.8% and from +7.37 to +0.45 points per game. Median team score was 31, p90 45 and p99 56, with seven overtime games. The largest result was 79–28 in regulation on the reverse of vertical-strike versus multiple-control pair 19. The winner gained 598 passing and 131 rushing yards with 12 explosives, zero giveaways, 11 touchdowns and a field goal. No score cap was added. A separate 12-week card run recorded 1,711 tagged events with every archive and attribution check passing.
+- V1.2 · Local commit a6cf409 passed release verification and the four lint checks. Desktop review tightened the exact version and shipped paths. Existing user careers were excluded by request. The evidence uses newly generated careers.

@@ -1,5 +1,9 @@
 # Latest session work
 
+## v1.0.0 · Call Sheet
+
+Integrated V47 through V53, the measured card adjustments and release tooling. The initial paired study covered 240 seasons per build. All four equal-roster decks finished within four percentage points of even in the last 360-game comparison. The 35-season native and Chromium checkpoints passed on newly generated careers. An earlier browser simulation stopped during 2059 and has not repeated. The desktop builds remain alphas. The public version is unchanged. See [the progress tracker](../docs/roadmap/CODEX-PROGRESS.md) for validation and remaining work.
+
 ## v0.53.0 · Career challenges and League Workshop
 
 Integrated four careers, 120-school custom leagues, and a reserved Ironman timeline on browser and desktop. The storage adapters share revision and step checks. Career and league fixtures, browser journeys, card interruption, desktop restart, and a six-season challenge soak passed. Next measure balance and prepare the release. See [the progress tracker](../docs/roadmap/CODEX-PROGRESS.md) for validation and remaining work.

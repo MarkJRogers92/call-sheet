@@ -1,7 +1,7 @@
 {
   "name": "call-sheet",
   "productName": "Call Sheet",
-  "version": "0.53.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Play a college football card battle or build a dynasty across 120 fictional programs.",
   "main": "desktop/main.js",

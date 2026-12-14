@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.0.0 — Call Sheet
+
+- Make a promise to a player, follow his actual snaps and see how your decisions affect trust, development and transfers.
+- Recruit across several classes, answer rival pitches and choose where a shared NIL budget will have the biggest impact.
+- Scout returning opponents, follow the coaching carousel and see the league change through the Saturday Desk and season archives.
+- Build a formation deck, call an audible or practice a new play. Two deep safeties can take away a covered route. Coordinators adjust to recent calls without abandoning a staple all game.
+- See your team in illustrated player cards, home uniforms and stadiums. Relive a signing class or a championship, or skip straight to the next choice.
+- Fund campus projects, negotiate a contract and fill the school museum. Start a challenge, share a league template or commit to one Ironman timeline.
+- Install both game modes together for offline play. The desktop alpha uses a separate Call Sheet identity and local profile. Start a fresh career for this release.
+
 ## v0.53.0 — Career challenges and League Workshop
 
 - Choose Fallen Giant, Death Penalty, Mercenary or Underdog in New Dynasty. Track the rules and your progress on This Week.
