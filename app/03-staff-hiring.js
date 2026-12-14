@@ -283,13 +283,13 @@ function paintPortraits(scope){
 }
 globalThis.DynastyLabPortraits={paint:paintPortraits};
 function ensurePortrait(p){if(!p)return p;p.portraitSeed??=portraitSeedFor();p.portraitVersion??=PORTRAIT_VERSION;p.jerseyNumber??=jerseyFor(p.pos,p.portraitSeed);return p}
-const ARCHIVE_FIELDS=['id','name','pos','style','portraitSeed','portraitVersion','jerseyNumber','height','weight','year','eligibilityUsed','redshirtUsed','redshirtSeason','perceived','perceivedUpside','speed','power','technique','iq','health','wear','origin','recruitingMemory','primaryRecruiterCoachId','coachRelationships','transferHistory','promise','promises','staffTrust','currentSchoolId','trainingFocus','scoutConfidence','scoutingDomains','scoutingHistory','positionFamiliarity','requestedPositionChange','seasonHistory','campHistory','injuryHistory','awards'];
+const ARCHIVE_FIELDS=['moments','lastTrial','id','name','pos','style','portraitSeed','portraitVersion','jerseyNumber','height','weight','year','eligibilityUsed','redshirtUsed','redshirtSeason','perceived','perceivedUpside','speed','power','technique','iq','health','wear','origin','recruitingMemory','primaryRecruiterCoachId','coachRelationships','transferHistory','promise','promises','staffTrust','currentSchoolId','trainingFocus','scoutConfidence','scoutingDomains','scoutingHistory','positionFamiliarity','requestedPositionChange','seasonHistory','campHistory','injuryHistory','awards'];
 // v0.12.16 — measured: players who never took a snap are 30.5% of the archive and
 // 27.9% of its bytes (10.6 MB at season ten). Their scouting trails, relationships
 // are compacted for careers with no games. Recorded off-field events still count
 // as history: keep recruitment, seasons, camps, transfers, injuries and evaluations.
 // Played careers are archived exactly as before.
-const ARCHIVE_SUMMARY_FIELDS=['id','name','pos','style','portraitSeed','portraitVersion','jerseyNumber','height','weight','year','eligibilityUsed','redshirtUsed','redshirtSeason','perceived','perceivedUpside','origin','promise','promises','staffTrust'];
+const ARCHIVE_SUMMARY_FIELDS=['moments','lastTrial','id','name','pos','style','portraitSeed','portraitVersion','jerseyNumber','height','weight','year','eligibilityUsed','redshirtUsed','redshirtSeason','perceived','perceivedUpside','origin','promise','promises','staffTrust'];
 // v0.30: two lossless trims for newly archived players. coachDeparturePressure only feeds an active player's transfer
 // risk and portal choice, and nothing ever reads an archived record back into play, so it is not copied (above). The
 // recruit's home coordinates are kept to four decimals (about 11 m), which every map and distance reads the same.

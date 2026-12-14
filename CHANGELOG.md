@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.47.0 — An opening in the slot
+
+- In Week 2, decide whether a reserve receiver has earned 12 snaps. Trust follows the actual rotation. See snaps, targets and your quarterback’s timing in the player file and pin the player for later.
+- Follow competition, mentorship, breakouts and slumps. Open the box scores behind player milestones. Card battles credit the players on the field, including reserves.
+
 ## v0.46.0 — Coach’s Notebook
 
 - Track the season, open completed box scores and find recruiting needs by position. Pin players or prospects to a team’s save. Pins carry into enrollment and begin measuring staff grades instead of recruiting interest.

@@ -68,9 +68,13 @@ function buildCandidate({state,attribution,homeTeam,awayTeam,starterIds={},meta=
   const home=normalizeIdentity(homeTeam||state.home,'Home');
   const away=normalizeIdentity(awayTeam||state.away,'Away');
   const box={home:normalizeBox(attribution.teamStats?.home,hp),away:normalizeBox(attribution.teamStats?.away,ap)};
+  const starters=side=>{
+    const units=attribution.openingLineups?.[side];
+    return units?.off&&units?.def?[...new Set([...units.off,...units.def])]:starterIds[side];
+  };
   const playerStats={
-    home:mergePlayerDeltas(attribution.playerStats?.home,starterIds.home,homeTeam?.roster),
-    away:mergePlayerDeltas(attribution.playerStats?.away,starterIds.away,awayTeam?.roster)
+    home:mergePlayerDeltas(attribution.playerStats?.home,starters('home'),homeTeam?.roster),
+    away:mergePlayerDeltas(attribution.playerStats?.away,starters('away'),awayTeam?.roster)
   };
   const candidate={
     transactionVersion:VERSION,

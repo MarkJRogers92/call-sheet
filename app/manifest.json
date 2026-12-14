@@ -18,6 +18,7 @@
   "app/15-render-program-recruiting.js",
   "app/16-history-save-format.js",
   "app/17-save-validation.js",
-  "app/18-persistence-session.js"
+  "app/18-persistence-session.js",
+  "app/19-player-stories.js"
  ]
 }

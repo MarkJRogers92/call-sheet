@@ -204,7 +204,7 @@ function beginGame(home,away,neutral,context={}){
  const side=(t,opp)=>({id:t.id,name:t.name,rank:t.rank,record:`${t.w}-${t.l}`,gameplan:gameplanSnapshot(t,opp.name),players:new Map(t.roster.map(p=>[p.id,{stats:{...p.stats},injuries:p.injuryHistory?.length||0}]))});
  return {season:universe.year,week:context.week??universe.week+1,phase:universe.phase,label:context.label||'Regular season',venue:neutral?'Neutral site':`${home.name} · ${home.city||''}`,home:side(home,away),away:side(away,home)};
 }
-function finishGame(before,home,away,result){
+function finishGame(before,home,away,result,participation=null){
  universe.gameArchive??=[];universe.gameArchiveVersion??=1;universe.gameCounter=(universe.gameCounter||0)+1;
  const id=`G${before.season}_${universe.gameCounter}`,players={},injuries=[];
  for(const [side,t] of [['home',home],['away',away]]){
@@ -220,6 +220,7 @@ function finishGame(before,home,away,result){
  record.scoreAdjustment={};for(const s of ['home','away']){const b=record.teamStats[s];record.scoreAdjustment[s]=record.score[s]-((b.passTD+b.rushTD)*7+b.fgMade*3)}
  record.formerPlayers=[];for(const [side,t,opp] of [['home',home,away],['away',away,home]])for(const p of t.roster)if(record.playerStats[side].some(x=>x.id===p.id)&&(p.transferHistory||[]).some(x=>x.fromSchoolId===opp.id))record.formerPlayers.push({id:p.id,name:p.name,school:t.name,formerSchool:opp.name});
  const controlled=selected(),side=controlled===home?'home':controlled===away?'away':null;
+ if(side)recordPlayerStories(controlled,record,side,participation?.[side]);
  if(side&&globalThis.DynastyPlayerArcs){
   const first=DynastyPlayerArcs.firstStart(controlled,players[side]);
   if(first)record.firstStart=result.firstStart=first;

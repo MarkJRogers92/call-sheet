@@ -1,5 +1,9 @@
 # Latest session work
 
+## v0.47.0 · An opening in the slot
+
+A one-week slot change restores the previous order unless the coach edited it. Pair timing follows stable player IDs. Upgrade fields are optional. The card recorder reads dressed personnel and rolls back the trial with the game. See [the progress tracker](../docs/roadmap/CODEX-PROGRESS.md) for validation and remaining work.
+
 ## v0.46.0
 
 Built from the public v0.45.0 game day release at 06913be. Coach’s Notebook uses optional team-local pins with a visible baseline. Device-only news follows remain independent. The enrollment bridge converts the pin before the new player enters the roster. Training changes pass through the existing development controls. The replay reuses live play motion on its own SVG field.

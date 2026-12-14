@@ -49,6 +49,7 @@ function normalizeContext(ctx={},cardGame=false){
   return {
     cardRoster:cardGame?new Map((ctx.cardRoster||[]).filter(Boolean).map(p=>[String(p.id),playerRef(p)])):null,
     qb:playerRef(ctx.qb),
+    receivingUnit:(ctx.receivingUnit||[]).map(playerRef).filter(Boolean),
     rushers:normalizeList(ctx.rushers),
     receivers:normalizeList(ctx.receivers),
     defenders:normalizeList(ctx.defenders),
@@ -184,6 +185,49 @@ function creditReturn(result,side,e,rng,kind){
   }
   if(p)noteActors(result,e,{rt:p});
   result.lastPlay[side]=null;
+}
+// One participation record per real scrimmage event. A target is never a proxy for a snap.
+// The profile engine dresses its base unit and substitutes the actual targeted reserve.
+function recordPersonnel(result,e,side,def){
+  const ctx=result.contexts[side], units=e.card?.lineups, actors=result.playActors[e.seq]||{};
+  const byId=(team,id)=>result.contexts[team].cardRoster?.get(String(id));
+  let qb,receivers;
+  if(units){
+    const credit=(team,unit)=>{
+      const ids=[...new Set(Object.values(unit||{}))].filter(id=>byId(team,id));
+      for(const id of ids)ensureLine(result.lines[team],byId(team,id)).stats.snaps++;
+      return ids;
+    };
+    const offense=credit(side,units.off), defense=credit(def,units.def);
+    result.openingLineups[side]??={};
+    result.openingLineups[def]??={};
+    result.openingLineups[side].off??=offense;
+    result.openingLineups[def].def??=defense;
+    qb=byId(side,units.off?.QB);
+    receivers=offense.map(id=>byId(side,id)).filter(p=>p.pos==='WR'||p.pos==='TE');
+  }else if(e.card||!ctx.receivingUnit.length){
+    // Old suspended battles and imported profiles may have no lineup. Do not invent one.
+    return;
+  }else{
+    qb=ctx.qb;
+    receivers=[...new Set(ctx.receivingUnit.map(p=>p.id))].map(id=>ctx.receivingUnit.find(p=>p.id===id));
+    const reserve=ctx.receivers.find(x=>x.player.id===actors.tg)?.player;
+    if(reserve&&['WR','TE'].includes(reserve.pos)&&!receivers.some(p=>p.id===reserve.id)){
+      const i=receivers.findLastIndex(p=>p.pos===reserve.pos);
+      if(i>=0)receivers[i]=reserve;else receivers.push(reserve);
+    }
+    for(const p of [qb,...receivers])if(p)ensureLine(result.lines[side],p).stats.snaps++;
+  }
+  const score=e.state?.score, late=e.state?.period>=4&&Math.abs((score?.home||0)-(score?.away||0))>=24;
+  if(!qb)return;
+  for(const p of receivers){
+    const pairs=result.participation[side];
+    let pair=pairs.find(x=>x.qb===qb.id&&x.id===p.id);
+    if(!pair){pair={id:p.id,qb:qb.id,snaps:0,live:0,targets:0,catches:0};pairs.push(pair)}
+    pair.snaps++;
+    if(!late)pair.live++;
+    if(String(actors.tg)===String(p.id)){pair.targets++;if(e.completed)pair.catches++}
+  }
 }
 function eventIsSnap(e){
   return e.type==='scrimmage'||e.type==='interception'||e.type==='fumble';
@@ -333,6 +377,8 @@ function attributeGame(state,contexts={}){
     teamStats:{home:blankTeam(state.score?.home||0),away:blankTeam(state.score?.away||0)},
     lines:{home:new Map(),away:new Map()},
     lastPlay:{home:null,away:null},
+    participation:{home:[],away:[]},
+    openingLineups:{},
     playActors:{}
   };
   const rng=DynastyRng.create(`${result.stateSeed}:attribution:v${VERSION}`);
@@ -363,7 +409,7 @@ function attributeGame(state,contexts={}){
 
     if(eventIsSnap(e)){
       team.plays++;
-      addSnapToLine(result,side);
+      if(!e.card?.lineups)addSnapToLine(result,side);
     }
 
     if(e.type==='scrimmage'){
@@ -393,6 +439,7 @@ function attributeGame(state,contexts={}){
         p.stats.puntYds+=Number(e.net)||0;
       }
     }
+    if(eventIsSnap(e))recordPersonnel(result,e,side,def);
   }
 
   result.playerStats={

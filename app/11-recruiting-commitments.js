@@ -220,7 +220,7 @@ function offseasonDepartures(){
     return{...row,reason};
    });
   }
-  t.roster.forEach(p=>{ensurePlayerDevelopment(p,t);const old=p.perceived;p.morale=clamp(p.morale+gi(-5,9),15,99);p.promiseBaseline??=old;p.year=CLASS_NAMES[Math.min(3,eligibilityBase(p))]||'SR';p.positionFamiliarity[p.pos]=clamp(familiarity(p,p.pos)+gi(2,6),0,100);p.stats=newStats();p.campGrade=null});
+  t.roster.forEach(p=>{ensurePlayerDevelopment(p,t);const old=p.perceived;p.morale=clamp(p.morale+gi(-5,9),15,99);p.promiseBaseline??=old;p.year=CLASS_NAMES[Math.min(3,eligibilityBase(p))]||'SR';p.positionFamiliarity[p.pos]=clamp(familiarity(p,p.pos)+gi(2,6),0,100);p.stats=newStats();p.campGrade=null;delete p.storyForm;delete p.competition;delete p.trial;if(Array.isArray(p.timing))p.timing=p.timing.filter(x=>x.season===universe.year).map(x=>({...x,value:Math.max(0,x.value-1)}))});
   teams[t.id]={exits:exits.length,portal:portal.filter(x=>x.fromSchoolId===t.id).length};
  }
  universe.transferPortal=portal;

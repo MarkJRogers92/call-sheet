@@ -22,12 +22,13 @@ function toBattlePlayer(p,role){
   const strong=D.STYLE_TRAITS[p.style]||[];
   const ovr=Math.round(strong.reduce((a,t)=>a+traits[t],0)/Math.max(1,strong.length)*.6+Object.values(traits).reduce((a,v)=>a+v,0)/7*.4);
   return{id:String(p.id),dlId:p.id,name:p.name,role,pos:p.pos,archetype:p.style,traits,ovr,number:p.jerseyNumber??0,
-    portraitSeed:p.portraitSeed,year:YEAR_NUM[p.year]||1,height:p.height,weight:p.weight,cond:conditionsOf(p,role,traits)};
+    timingWith:Array.isArray(p.timing)?p.timing.filter(x=>x.value===3).map(x=>String(x.qbId)):[],portraitSeed:p.portraitSeed,year:YEAR_NUM[p.year]||1,height:p.height,weight:p.weight,cond:conditionsOf(p,role,traits)};
 }
 // Player conditions from Dynasty Lab: each is a labeled ±1 on that player's duels in one situation.
 //   when: 'late' (4th quarter and overtime), 'money' (3rd and 4th down), 'any'.
 function conditionsOf(p,role,traits){
   const out=[],health=Number(p.health??100),wear=Number(p.wear??0),morale=Number(p.morale??70),comp=traits.composure;
+  if(Math.abs(p.storyForm?.edge)===1)out.push({v:p.storyForm.edge,when:'money',src:p.storyForm.edge>0?'Breakout form':'Working through a slump'});
   if(health<80||wear>=60)out.push({v:-1,when:'late',src:health<80?`Worn down (health ${Math.round(health)})`:'Worn down (heavy load)'});
   if(comp>=85)out.push({v:1,when:'money',src:'Ice in his veins'});
   else if(comp<=50)out.push({v:-1,when:'money',src:'Tight on the money downs'});

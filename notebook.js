@@ -1,6 +1,6 @@
 // Only an explicit pin saves a baseline. Never store a player object or hidden grades.
 function notebookEntry(kind,person,year,week){
-  return {kind,id:person.id,name:person.name,pos:person.pos,year,week,
+  return {kind,...(kind==='player'&&Number.isFinite(person.staffTrust)?{trust:person.staffTrust}:{}),id:person.id,name:person.name,pos:person.pos,year,week,
     baseline:Math.round((kind==='recruit'?person.interest:person.perceived)??0)};
 }
 function notebookMatches(pin,kind,person){
@@ -28,7 +28,8 @@ function notebookPeople(t){
   const players=new Map(t.roster.map(p=>[p.id,p]));
   const recruits=pins.some(x=>x.kind==='recruit')?new Map(universe.recruits.map(r=>[r.id,r])):null;
   return pins.map(pin=>{
-    const p=(pin.kind==='player'?players:recruits)?.get(pin.id);
+    const p=(pin.kind==='player'?players:recruits)?.get(pin.id)||
+      (pin.kind==='player'&&typeof findPlayer==='function'?findPlayer(pin.id)?.p:null);
     return {pin,p:p&&notebookMatches(pin,pin.kind,p)?p:null};
   });
 }
@@ -158,8 +159,10 @@ function dynastySectionArt(tab){
           :[person.stars+'★',person.targeted?'On board':'Prospect','Interest'].join(' · ');
         badge=read.current+'%';
       }else{
-        const availability=person.injuryWeeks?'Out '+person.injuryWeeks+' wk':person.redshirtActive?'Redshirt':!gameAvailable(person)?'Unavailable':roleDesignations(t,person)[0]||'Reserve';
+        const availability=!t.roster.includes(person)?(person.exitReason||'Transferred'):person.injuryWeeks?'Out '+person.injuryWeeks+' wk':person.redshirtActive?'Redshirt':!gameAvailable(person)?'Unavailable':roleDesignations(t,person)[0]||'Reserve';
         detail=[entry.signed?'Signed':'',person.year,availability,'Staff read'].filter(Boolean).join(' · ');
+        if(entry.trust!=null)detail+=' · Trust '+((person.staffTrust??70)-entry.trust>=0?'+':'')+((person.staffTrust??70)-entry.trust);
+        if(person.lastTrial?.season>=entry.year)detail+=' · '+person.lastTrial.status;
         badge=read.current;
       }
     }

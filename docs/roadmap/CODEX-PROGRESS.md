@@ -4,14 +4,14 @@ Branch `work/dynasty-v1` · source verified at `f5f0a0b` (0.46.0) · last public
 
 ## Now
 
-Baseline and V47 are in progress. Next up is an underused receiver asking for a role. Follow one decision to the box score, pin and reload. No blocker.
+V47 is playable. The receiver, relationship and card integration changes are local. Final people regression suite is running. Next integrate V48 recruiting, check offer accounting through a flip and signing, and continue the baseline matrix. No publishing.
 
 ## Milestones
 
 ### V47 · People
-- [ ] V47.1 Actual participation and pair timing, role offer, refusal and delegation, one resolution
-- [ ] V47.2 Mentors, competition, recoverable form and development
-- [ ] V47.3 Career timeline, portraits, notebook, transfers and old saves
+- [x] V47.1 Actual participation and pair timing, role offer, refusal and delegation, one resolution
+- [x] V47.2 Mentors, competition, recoverable form and development
+- [x] V47.3 Career timeline, portraits, notebook, transfers and old saves
 - [ ] V47.4 Integrated playtest, review and regression checks
 
 ### V48 · Recruiting
@@ -57,3 +57,7 @@ Baseline and V47 are in progress. Next up is an underused receiver asking for a 
 ## Evidence and decisions
 
 - Verified the bundle checksum, base, 0.46.0 tree and remote branch tips before starting. No newer source. A separate local clone preserves existing checkouts.
+
+- 0.46.0 baseline · clean build and release check, 35 focused tests, 906 fast tests, 53 smoke checks. Chromium Saturday flow passed at 320, 390 and 1280. The paired matrix tool measures the standard engine. Full card results need separate evidence.
+- V47 · In Week 2, open the required receiver decision and pin the challenger. Offer 12 snaps, decline, or leave it to staff. A temporary slot assignment restores only if untouched. The profile, weekly result and box link show usage, trust and timing. Two different disposable 390×844 runs resumed a saved promise and finished the game with 59 snaps / 5 targets and 65 / 4 respectively. Confirmed the box score link on the second run.
+- V47 · The card path uses per-event lineups, profile games dress a base unit with target substitutions and legacy quick games allocate rotation counts. Prior battles without snapshots keep their original credit. Optional player fields hold the trial, last result, two QB relationships, recent form, mentor, competition and up to eight moments. Old saves begin without these. Transfer tests verify identity, lost local bonuses and a reunion. The original career timeline already covers signing, seasons, awards, draft and eligibility. A review found a dropped participation argument and missing legacy lineup handling. Both were corrected.

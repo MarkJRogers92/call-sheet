@@ -199,6 +199,8 @@ function buildSnap(ctx){
     if(ctx.heat&&origin==='screen'&&key==='K')add(1,'Blitz-happy defense');
     // Offensive tactics.
     const targetDuel=d.release||d.separation;
+    if(sit.down>=3&&play.pass&&d.separation&&d.off.includes(play.target)&&off.QB&&
+       off[play.target]?.timingWith?.includes(String(off.QB.id)))add(1,'Timing: '+off.QB.name+' and '+off[play.target].name);
     if(ot.has('motion')&&targetDuel&&d.off.includes(play.target))add(1,'Motion');
     if(ot.has('route_adjust')&&targetDuel&&d.off.includes(play.target)){add(1,'Route adjustment');if(ctx.motionConfirmed)add(1,'Adjusted to confirmed coverage')}
     if(ot.has('max_protect')){if(d.protect)add(2,'Max protect');if(key==='F')add(-1,'One fewer route')}

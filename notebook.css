@@ -160,3 +160,10 @@ html.bi-brand #app .tab>.nb-cover h2{font:800 34px/1.03 var(--sport);letter-spac
  #app .tab>.nb-cover button{min-height:44px}
  #recruitDialog .rc-race-name{white-space:normal;overflow-wrap:anywhere}
 }
+
+.story-file{margin-block:12px;padding:14px 16px;background:linear-gradient(100deg,#172638,#0c1624);border:1px solid #ffffff23;border-inline-start:3px solid #ecc67d;border-radius:8px;color:#eef3fa;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.story-file .eyebrow,.story-file small{color:#f3cd86}
+.story-file p{margin:5px 0}
+.story-file summary{cursor:pointer;padding-block:12px;font-weight:700}
+.story-file details>div{border-top:1px solid #ffffff24;padding-block:10px}
+.story-file button{min-height:44px}

@@ -30,7 +30,7 @@ function playerAgencyDecision(t,excluded=new Set()){
   decisionOption('preserve','Preserve the redshirt',noRs?'Protect the year, putting the existing promise at risk.':'Protect the year and remove him from weekly availability.',!noRs),
   decisionOption('continue','Keep playing',noRs?'Honor the existing promise and keep him available.':'Keep him in the rotation and accept the eligibility risk.',!!noRs),
   decisionOption('revisit','Revisit next week','Make no change; a small trust cost comes with delaying the answer.')],{source:'PLAYER',playerId:redshirt.id},noRs?92:84))}
- const role=available.map(p=>{const depth=orderedAt(t,p.pos),i=depth.indexOf(p);return{p,i,top:depth[0]}}).filter(x=>x.i>=1&&x.i<=2&&x.top&&x.p.perceived>=x.top.perceived-5&&(x.p.morale??60)<=65&&(x.p.stats?.games||0)<universe.week).sort((a,b)=>a.i-b.i||b.p.perceived-a.p.perceived)[0];
+ const role=available.map(p=>{const depth=orderedAt(t,p.pos),i=depth.indexOf(p);return{p,i,top:depth[0]}}).filter(x=>gameAvailable(x.p)&&x.i>=1&&x.i<=2&&x.top&&x.p.perceived>=x.top.perceived-5&&(x.p.morale??60)<=65&&(x.p.stats?.games||0)<universe.week).sort((a,b)=>a.i-b.i||b.p.perceived-a.p.perceived)[0];
  if(role)choices.push(decisionRecord('PLAYER_ROLE_REQUEST',t,role.p.id,`${role.p.name} asks for a larger role`,`${role.p.pos} depth position ${role.i+1} · ${role.p.stats?.games||0} appearances. His current evaluation is close to the player ahead of him.`,[
   decisionOption('grant','Grant the larger role','Move him up the depth structure and into the starter mix.'),
   decisionOption('rotation','Offer more rotation','Move him up one step without promising a start.',true),
@@ -69,7 +69,8 @@ function ensureWeeklyDecisions(t){
   decisionOption('hold','Hold the resource','Keep both recruitments unchanged.')],{recruitId:pair[0].id,recruitIds:pair.map(r=>r.id)},60))}
  const acad=academicDecision(t,new Set(candidates.map(d=>d.playerId).filter(Boolean)));if(acad)candidates.push(acad);
  const gameplan=weeklyGameplanDecision(t);if(gameplan)candidates.push(gameplan);
- const agency=playerAgencyDecision(t,new Set(candidates.map(d=>d.playerId).filter(Boolean)));if(agency)candidates.push(agency);
+ const excluded=new Set(candidates.map(d=>d.playerId).filter(Boolean));
+ const agency=receiverRequest(t,excluded)||playerAgencyDecision(t,excluded);if(agency)candidates.push(agency);
  const used=new Set(),made=candidates.sort((a,b)=>b.priority-a.priority).filter(d=>!d.playerId||(!used.has(d.playerId)&&used.add(d.playerId))).slice(0,3);universe.weeklyDecisions.push(...made);return made;
 }
 function currentWeeklyDecisions(t=selected()){return ensureWeeklyDecisions(t).filter(d=>!d.resolved)}
@@ -83,7 +84,7 @@ function delegatedWeeklyOption(d,t){
  if(d.type==='INJURED_STARTER'&&t?.weeklyStaffInstructions?.medical==='sit')return d.options?.find(o=>o.id==='sit')||null;
  const policy={INJURED_STARTER:['limited'],ACADEMIC_WATCH:['balance'],REDSHIRT_DECISION:['continue','preserve'],
   PLAYING_TIME_CONCERN:['rotation','keep'],PLAYER_PLAYING_TIME_COMPLAINT:['rotation','keep'],PLAYER_TRANSFER_CONCERN:['reassure','no_guarantees'],
-  PLAYER_ROLE_REQUEST:['rotation','decline'],PLAYER_REDSHIRT_DISCUSSION:['continue','preserve'],PLAYER_POSITION_CHANGE_REQUEST:['defer','decline'],
+  RECEIVER_TRIAL:['staff'],PLAYER_ROLE_REQUEST:['rotation','decline'],PLAYER_REDSHIRT_DISCUSSION:['continue','preserve'],PLAYER_POSITION_CHANGE_REQUEST:['defer','decline'],
   RECRUITING_PRIORITY:['hold'],WEEKLY_GAMEPLAN:['standard'],STARTER_CHALLENGE:['stay','split','promote']};
  let allowed=policy[d.type];if(!Array.isArray(allowed))return null;
  if(d.type==='RECRUITING_PRIORITY')allowed=[...(d.recruitIds||[]).map(id=>`prioritize_${id}`),'hold'];
@@ -103,7 +104,7 @@ function delegatedWeeklyCandidates(d,t){
  const first=delegatedWeeklyOption(d,t),ids=[first?.id];
  const policies={INJURED_STARTER:['limited','sit'],ACADEMIC_WATCH:['balance','study','practice'],REDSHIRT_DECISION:['continue','preserve'],
   PLAYING_TIME_CONCERN:['rotation','keep'],PLAYER_PLAYING_TIME_COMPLAINT:['rotation','keep'],PLAYER_TRANSFER_CONCERN:['reassure','no_guarantees'],
-  PLAYER_ROLE_REQUEST:['rotation','decline'],PLAYER_REDSHIRT_DISCUSSION:['continue','preserve','revisit'],PLAYER_POSITION_CHANGE_REQUEST:['defer','decline'],
+  RECEIVER_TRIAL:['staff'],PLAYER_ROLE_REQUEST:['rotation','decline'],PLAYER_REDSHIRT_DISCUSSION:['continue','preserve','revisit'],PLAYER_POSITION_CHANGE_REQUEST:['defer','decline'],
   RECRUITING_PRIORITY:['hold'],STARTER_CHALLENGE:['stay','split','promote'],WEEKLY_GAMEPLAN:['standard',...Object.keys(GAMEPLAN_TIERS)]};
  // Own keys only: a decision type such as 'constructor' must not reach Object.prototype.
  const policy=Object.hasOwn(policies,d.type)&&Array.isArray(policies[d.type])?policies[d.type]:[];
@@ -150,7 +151,7 @@ function applyWeeklyDecision(id,optionId,actor={}){
  const ctx=weeklyDecisionContext(id,optionId,actor);if(!ctx)return false;const {d,t,option,p}=ctx;
  const allowed={ACADEMIC_WATCH:['study','balance','practice'],INJURED_STARTER:['full','limited','sit'],REDSHIRT_DECISION:['preserve','continue'],
   PLAYING_TIME_CONCERN:['keep','rotation','promise'],PLAYER_PLAYING_TIME_COMPLAINT:['keep','rotation','opportunity'],PLAYER_TRANSFER_CONCERN:['reassure','opportunity','no_guarantees'],
-  PLAYER_ROLE_REQUEST:['grant','rotation','decline'],PLAYER_REDSHIRT_DISCUSSION:['preserve','continue','revisit'],PLAYER_POSITION_CHANGE_REQUEST:['approve','defer','decline'],
+  RECEIVER_TRIAL:['trial','decline','staff'],PLAYER_ROLE_REQUEST:['grant','rotation','decline'],PLAYER_REDSHIRT_DISCUSSION:['preserve','continue','revisit'],PLAYER_POSITION_CHANGE_REQUEST:['approve','defer','decline'],
   WEEKLY_GAMEPLAN:Object.keys(GAMEPLAN_TIERS),RECRUITING_PRIORITY:['hold',...(d.recruitIds||[]).map(rid=>`prioritize_${rid}`)]};
  if(!Array.isArray(allowed[d.type])||!allowed[d.type].includes(option.id))return false;
  if(d.type!=='WEEKLY_GAMEPLAN'&&d.type!=='RECRUITING_PRIORITY'&&!p)return false;
@@ -163,6 +164,7 @@ function applyWeeklyDecision(id,optionId,actor={}){
  else if(d.type==='PLAYING_TIME_CONCERN'&&p){if(option.id==='keep'){p.morale=clamp(p.morale-1,15,99);p.staffTrust=clamp((p.staffTrust??70)-1,0,100)}else if(option.id==='rotation'){p.role='Rotation';p.morale=clamp(p.morale+5,15,99);p.staffTrust=clamp((p.staffTrust??70)+3,0,100);promoteRotationPlayer(t,p)}else if(option.id==='promise'){promisePlayerOpportunity(t,p,'Made at the Coach\'s Desk after a playing-time concern.');p.morale=clamp(p.morale+3,15,99);p.staffTrust=clamp((p.staffTrust??70)+4,0,100)}}
  else if(d.type==='PLAYER_PLAYING_TIME_COMPLAINT'&&p){if(option.id==='keep'){p.morale=clamp(p.morale-4,15,99);p.staffTrust=clamp((p.staffTrust??70)-3,0,100)}else if(option.id==='rotation'){p.role='Rotation';promoteRotationPlayer(t,p);p.morale=clamp(p.morale+4,15,99);p.staffTrust=clamp((p.staffTrust??70)+3,0,100)}else{promisePlayerOpportunity(t,p,'Made after the player requested a clearer path to playing time.');p.morale=clamp(p.morale+3,15,99);p.staffTrust=clamp((p.staffTrust??70)+4,0,100)}}
  else if(d.type==='PLAYER_TRANSFER_CONCERN'&&p){if(option.id==='reassure'){p.morale=clamp(p.morale+5,15,99);p.staffTrust=clamp((p.staffTrust??70)+6,0,100)}else if(option.id==='opportunity'){promisePlayerOpportunity(t,p,'Made after the player raised a transfer concern.');p.morale=clamp(p.morale+4,15,99);p.staffTrust=clamp((p.staffTrust??70)+4,0,100)}else{p.morale=clamp(p.morale-3,15,99);p.staffTrust=clamp((p.staffTrust??70)+1,0,100)}}
+ else if(d.type==='RECEIVER_TRIAL'&&p){if(!setReceiverTrial(t,p,d,option.id))return false}
  else if(d.type==='PLAYER_ROLE_REQUEST'&&p){if(option.id==='grant'){p.role='Starter mix';promoteRotationPlayer(t,p);promoteRotationPlayer(t,p);p.morale=clamp(p.morale+4,15,99);p.staffTrust=clamp((p.staffTrust??70)+2,0,100)}else if(option.id==='rotation'){p.role='Rotation';promoteRotationPlayer(t,p);p.morale=clamp(p.morale+3,15,99);p.staffTrust=clamp((p.staffTrust??70)+2,0,100)}else{p.morale=clamp(p.morale-3,15,99);p.staffTrust=clamp((p.staffTrust??70)-2,0,100)}}
  else if(d.type==='PLAYER_REDSHIRT_DISCUSSION'&&p){if(option.id==='preserve'){p.redshirtActive=true;p.staffTrust=clamp((p.staffTrust??70)+2,0,100)}else if(option.id==='continue'){p.redshirtActive=false;p.morale=clamp(p.morale+2,15,99)}else p.staffTrust=clamp((p.staffTrust??70)-2,0,100)}
  else if(d.type==='PLAYER_POSITION_CHANGE_REQUEST'&&p){if(option.id==='approve'&&applyRequestedPositionChange(t,p,d.requestedPosition)){p.morale=clamp(p.morale+4,15,99);p.staffTrust=clamp((p.staffTrust??70)+3,0,100)}else if(option.id==='defer')p.requestedPositionChange={season:universe.year,week:universe.week,from:p.pos,to:d.requestedPosition,status:'DEFERRED'};else if(option.id==='decline'){p.requestedPositionChange={season:universe.year,week:universe.week,from:p.pos,to:d.requestedPosition,status:'DECLINED'};p.morale=clamp(p.morale-4,15,99);p.staffTrust=clamp((p.staffTrust??70)-3,0,100)}}
@@ -172,6 +174,10 @@ function applyWeeklyDecision(id,optionId,actor={}){
 // Keep the follow-up tied to saved choices and observations. A visit booking
 // does not prove attendance, and redshirt eligibility is settled at season end.
 function weeklyDecisionOutcome(d,t){
+ if(d.type==='RECEIVER_TRIAL'){
+  const result=t.roster.find(p=>p.id===d.playerId)?.lastTrial;
+  return result?.decisionId===d.id?result.text:null;
+ }
  if(d.type==='RECRUITING_PRIORITY'){
   const rid=String(d.resolvedOptionId).startsWith('prioritize_')?d.resolvedOptionId.slice(11):null;
   if(!rid)return null;
@@ -234,7 +240,7 @@ function weeklyDecisionFollowUp(t=selected()){
   if(!option)continue;
   const outcome=weeklyDecisionOutcome(d,t);
   if(!outcome)continue;
-  rows.push({id:d.id,title:d.title,choice:option.label,by:d.selectedBy==='staff'?'Staff':'You',outcome,medical:d.type==='INJURED_STARTER'});
+  rows.push({...(d.type==='RECEIVER_TRIAL'?{playerId:d.playerId}:{}),id:d.id,title:d.title,choice:option.label,by:d.selectedBy==='staff'?'Staff':'You',outcome,medical:d.type==='INJURED_STARTER'});
   if(rows.length===2)break;
  }
  return rows;
@@ -244,7 +250,7 @@ function weeklyDecisionFollowUpHTML(rows,next){
  const medical=rows.some(row=>row.medical)||next?.type==='INJURED_STARTER';
  return `<section class="weekly-follow-up" aria-labelledby="weeklyFollowUpTitle">
   <div class="weekly-follow-up-head"><h3 id="weeklyFollowUpTitle">Last week’s decisions</h3>${medical?'<button type="button" class="ghost" data-weekly-medical-policy>Staff medical instructions</button>':''}</div>
-  <ul>${rows.map(row=>`<li><strong>${gameEscape(row.title)}</strong><span>${gameEscape(row.by)} chose ${gameEscape(row.choice)}. ${gameEscape(row.outcome)}</span></li>`).join('')}</ul>
+  <ul>${rows.map(row=>`<li>${row.playerId?playerFaceChip(row.playerId,'Slot trial'):'<strong>'+gameEscape(row.title)+'</strong>'}<span>${gameEscape(row.by)} chose ${gameEscape(row.choice)}. ${gameEscape(row.outcome)}</span></li>`).join('')}</ul>
  </section>`;
 }
 // A face for every named player: portrait, jersey and position, linking to the canonical profile.

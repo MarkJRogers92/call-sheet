@@ -275,6 +275,7 @@ function placeTransfer(entry,forced=null){
  const dest=match.t;
  releasePlayerPromises(p,from,'Player left through the transfer portal; remaining obligation released.');
  const history={season:universe.year,fromSchoolId:from.id,toSchoolId:dest.id,fromSchool:from.name,toSchool:dest.name,reason,priorRelationship:match.relationship,coachId:match.coachId,recruiterCoachId:p.recruitingMemory?.recruiterCoachId||null,wasStarter:entry.wasStarter||false};
+ delete p.storyForm;delete p.competition;delete p.trial;delete p.timing;delete p.mentor;delete p.friend;delete p.friends;
  p.transferHistory.push(history);p.currentSchoolId=dest.id;p.origin=`Transfer from ${from.name}`;p.morale=clamp(70+gi(-5,12),30,95);p.staffTrust=70;p.promise=null;p.stats=newStats();p.campGrade=null;p.year=CLASS_NAMES[Math.min(3,eligibilityBase(p))]||'SR';
  if(from.roster.some(x=>x.id===p.id))recordRosterMove(from,p,'portalOut');
  from.roster=from.roster.filter(x=>x.id!==p.id);if(dest.roster.some(q=>q.jerseyNumber===p.jerseyNumber)||(dest.retiredNumbers||[]).some(x=>Number(x.number)===p.jerseyNumber))delete p.jerseyNumber;
