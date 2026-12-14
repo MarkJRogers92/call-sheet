@@ -110,9 +110,10 @@
     const player=id=>id==null?null:byId.get(String(id));
     if(last&&last.id!=null&&last.season===context.season){
       const trial=last.roleResult,receiver=player(trial?.playerId);
-      if(receiver&&trial.text)return feature(receiver,'Your decision',receiver.name+' in the slot',trial.text);
+      const rotation=(p,result)=>feature(p,result.staffManaged?'Staff rotation':'Your decision',p.name+' in the slot',result.text);
+      if(receiver&&trial.text)return rotation(receiver,trial);
       for(const p of players)if(sameId(p.lastTrial?.gameId,last.id)&&p.lastTrial.season===last.season&&p.lastTrial.text)
-        return feature(p,'Your decision',p.name+' in the slot',p.lastTrial.text);
+        return rotation(p,p.lastTrial);
       const first=last.firstStart,debut=player(first?.playerId);
       if(debut&&sameId(first.schoolId,teamId)&&first.text)return feature(debut,'First start',debut.name+' made the lineup',first.text);
       for(const old of Array.isArray(last.formerPlayers)?last.formerPlayers:[]){

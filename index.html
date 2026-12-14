@@ -17869,9 +17869,10 @@ return{guidanceMode,classifyAgenda,buildCarryForward,buildBriefing,buildPrepPath
     const player=id=>id==null?null:byId.get(String(id));
     if(last&&last.id!=null&&last.season===context.season){
       const trial=last.roleResult,receiver=player(trial?.playerId);
-      if(receiver&&trial.text)return feature(receiver,'Your decision',receiver.name+' in the slot',trial.text);
+      const rotation=(p,result)=>feature(p,result.staffManaged?'Staff rotation':'Your decision',p.name+' in the slot',result.text);
+      if(receiver&&trial.text)return rotation(receiver,trial);
       for(const p of players)if(sameId(p.lastTrial?.gameId,last.id)&&p.lastTrial.season===last.season&&p.lastTrial.text)
-        return feature(p,'Your decision',p.name+' in the slot',p.lastTrial.text);
+        return rotation(p,p.lastTrial);
       const first=last.firstStart,debut=player(first?.playerId);
       if(debut&&sameId(first.schoolId,teamId)&&first.text)return feature(debut,'First start',debut.name+' made the lineup',first.text);
       for(const old of Array.isArray(last.formerPlayers)?last.formerPlayers:[]){
@@ -24019,10 +24020,13 @@ function settleReceiver(t,p,game,s,shared){
   p.staffTrust=clamp(prior+change,0,100);
   const delta=p.staffTrust-prior;
   const connection=shared?.qb?' · '+shared.qb.name+' timing '+shared.value+'/3':'';
-  const text=status+' · '+snaps+' snaps, '+targets+' targets · trust '+(delta>0?'+':'')+delta+connection;
-  p.lastTrial={decisionId:trial.decisionId,season:game.season,gameId:game.id,status,snaps,targets,delta,text};
+  const count=(n,unit)=>n+' '+unit+(n===1?'':'s');
+  const trustChange=delta===0?'trust unchanged':'trust '+(delta>0?'+':'')+delta;
+  const text=status+' · '+count(snaps,'snap')+', '+count(targets,'target')+' · '+trustChange+connection;
+  const staffManaged=trial.choice==='staff';
+  p.lastTrial={decisionId:trial.decisionId,season:game.season,gameId:game.id,status,snaps,targets,delta,staffManaged,text};
   storyMoment(p,text,game);
-  game.roleResult={playerId:p.id,text};
+  game.roleResult={playerId:p.id,staffManaged,text};
   delete p.trial;
 }
 function noteTiming(t,p,pairs,game,line){

@@ -26,6 +26,7 @@ test('same roster, four answers, reload, receipts and no double resolution',asyn
   const pairs=[{id:p.id,qb:qb.id,snaps,live:snaps,targets:0,catches:0}];
   e.recordPlayerStories(saved,game,'home',pairs);
   assert.equal(wr.lastTrial.status,status);assert.equal(wr.lastTrial.snaps,snaps);
+  assert.equal(wr.lastTrial.staffManaged,choice==='staff');assert.equal(game.roleResult.staffManaged,choice==='staff');
   assert.equal(wr.staffTrust,prior+(status==='Promise kept'?5:status==='Promise broken'?-7:status==='Staff gave him a look'?1:0));
   assert.equal(wr.timing?.[0]?.qbId,snaps>=6?qb.id:undefined);
   assert.deepEqual(saved.roleDepth.SLOT,original);assert.equal(wr.trial,undefined);
@@ -34,6 +35,20 @@ test('same roster, four answers, reload, receipts and no double resolution',asyn
   assert.match(e.playerStoryHTML(wr,saved),/Box score/);
  }
 });
+test('staff-controlled slot rotations keep their attribution and distinguish unchanged trust from a zero rating',async()=>{
+ const {e,u,t,p,d}=await setup(false);
+ assert.ok(e.setReceiverTrial(t,p,d,'staff'));
+ const game={id:'staff-look',season:u.year,week:2,phase:'regular',home:{id:t.id},score:{home:24,away:20},
+  playerStats:{home:[{id:p.id,stats:{snaps:1,targets:1}}]}};
+ const trust=p.staffTrust??70;
+ e.recordPlayerStories(t,game,'home',[]);
+ assert.equal(p.lastTrial.staffManaged,true);
+ assert.equal(game.roleResult.staffManaged,true);
+ assert.equal(p.staffTrust,trust);
+ assert.match(game.roleResult.text,/1 snap, 1 target · trust unchanged/);
+ assert.equal(game.roleResult.text,p.lastTrial.text);
+});
+
 test('real card game records the dressed WR on every snap, rolls back, and links a single receipt',async()=>{
  const {e,u,t,p,d}=await setup(),original=t.roleDepth.SLOT.slice();
  assert.ok(e.resolveWeeklyDecision(d.id,'trial'));assert.equal(t.roleDepth.SLOT[0],p.id);

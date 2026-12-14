@@ -56,10 +56,13 @@ function settleReceiver(t,p,game,s,shared){
   p.staffTrust=clamp(prior+change,0,100);
   const delta=p.staffTrust-prior;
   const connection=shared?.qb?' · '+shared.qb.name+' timing '+shared.value+'/3':'';
-  const text=status+' · '+snaps+' snaps, '+targets+' targets · trust '+(delta>0?'+':'')+delta+connection;
-  p.lastTrial={decisionId:trial.decisionId,season:game.season,gameId:game.id,status,snaps,targets,delta,text};
+  const count=(n,unit)=>n+' '+unit+(n===1?'':'s');
+  const trustChange=delta===0?'trust unchanged':'trust '+(delta>0?'+':'')+delta;
+  const text=status+' · '+count(snaps,'snap')+', '+count(targets,'target')+' · '+trustChange+connection;
+  const staffManaged=trial.choice==='staff';
+  p.lastTrial={decisionId:trial.decisionId,season:game.season,gameId:game.id,status,snaps,targets,delta,staffManaged,text};
   storyMoment(p,text,game);
-  game.roleResult={playerId:p.id,text};
+  game.roleResult={playerId:p.id,staffManaged,text};
   delete p.trial;
 }
 function noteTiming(t,p,pairs,game,line){
