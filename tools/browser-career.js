@@ -15,6 +15,7 @@ assert.ok([seasons,every,seed].every(n=>Number.isSafeInteger(n)&&n>0));
     initUniverse, refreshTeamOptions, delegateWeeklyDecisions, simWeek,
     simConferenceChampionships, simPlayoff, v2PostseasonLastError,
     runSpringCamp, runFallCamp, runOffseason, hasPendingCareerChoice, acceptPost,
+    guidanceActionEligibility,
     saveBrowser, loadBrowser, activeSlotMeta, archiveIsDeferred, gamesAreDeferred,
     ensureGamesLoaded, ensureArchiveLoaded */
 function installProbe(){
@@ -37,7 +38,7 @@ function installProbe(){
    prepare();initUniverse('dynasty',{seed});refreshTeamOptions('Chicago Metropolitan');
    return universe.year;
   },
-  season(){
+  async season(){
    const year=universe.year,team=selected().name,started=performance.now(),weekMs=[];
    if(universe.phase!=='regular')throw new Error('Expected regular season at '+year);
    for(let i=0;i<12;i++){
@@ -52,19 +53,22 @@ function installProbe(){
     const detail={team,year,phase:universe.phase,week:universe.week,calendar:universe.offseason?.phase,
      status:document.querySelector('#saveStatus')?.textContent,postseason:v2PostseasonLastError?.stack,
      offers:universe.jobOffers?.length,playoffRound:universe.playoffProgress?.round,
+     deferred:{games:gamesAreDeferred(),players:archiveIsDeferred()},
+     spring:universe.developmentState?.springRun,fall:universe.developmentState?.fallRun,
+     blockers:guidanceActionEligibility('offseason-phase')?.blockers?.map(x=>x.message),
      champions:universe.confChamps?.length,field:universe.playoffFieldIds?.length};
     throw new Error(step+' did not complete: '+JSON.stringify(detail));
    };
-   simConferenceChampionships();requireStage(universe.phase==='bowlReady','Championship week');
-   simPlayoff();requireStage(universe.phase==='complete','Playoff');
-   runSpringCamp();runFallCamp();runOffseason();
+   await simConferenceChampionships();requireStage(universe.phase==='bowlReady','Championship week');
+   await simPlayoff();requireStage(universe.phase==='complete','Playoff');
+   await runSpringCamp();await runFallCamp();await runOffseason();
    let jobs=0;
    while(hasPendingCareerChoice()){
     if(++jobs>3)throw new Error('Career loop');
     const post=acceptPost(universe.jobOffers[0].schoolId);
     if(!post.ok)throw new Error(post.reason);
     refreshTeamOptions(post.team.name);
-    runSpringCamp();runFallCamp();runOffseason();
+    await runSpringCamp();await runFallCamp();await runOffseason();
    }
    requireStage(universe.year===year+1,'Offseason');
    return {type:'season',year,team,jobs,weekMs,ms:elapsed(started)};

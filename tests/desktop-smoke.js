@@ -3,6 +3,8 @@
 const assert = require('assert/strict');
 const {execFileSync} = require('child_process');
 const extract = require('extract-zip');
+const {fileURLToPath} = require('node:url');
+const {verifyArchive, windowsBundle} = require('../tools/verify-desktop-archive');
 const fs = require('fs');
 const {launchMacBundle} = require('./helpers/launch-mac-bundle');
 const os = require('os');
@@ -28,12 +30,12 @@ async function extractPackagedBundle(destinationRoot) {
   await extract(artifact, {dir: destinationRoot});
 
   if (process.platform === 'win32') {
-    // cross-zip uses CreateFromDirectory on Windows, which puts the packaged
-    // directory's contents at the archive root instead of retaining its name.
-    const executable = path.join(destinationRoot, 'Call Sheet.exe');
-    const asar = path.join(destinationRoot, 'resources', 'app.asar');
+    const bundle = windowsBundle(destinationRoot);
+    const executable = path.join(bundle, 'Call Sheet.exe');
+    const asar = path.join(bundle, 'resources', 'app.asar');
     assert.equal(fs.existsSync(executable), true, `packaged executable is required at ${executable}`);
     assert.equal(fs.existsSync(asar), true, `packaged ASAR is required at ${asar}`);
+    verifyArchive(asar);
     return executable;
   }
 
@@ -41,6 +43,7 @@ async function extractPackagedBundle(destinationRoot) {
   const executable = path.join(bundle, 'Contents', 'MacOS', 'Call Sheet');
   const plist = path.join(bundle, 'Contents', 'Info.plist');
   assert.equal(fs.existsSync(executable), true, `packaged executable is required at ${executable}`);
+  verifyArchive(path.join(bundle, 'Contents', 'Resources', 'app.asar'));
   const plistValue = key => execFileSync('/usr/libexec/PlistBuddy', ['-c', `Print :${key}`, plist],
     {encoding: 'utf8'}).trim();
   assert.equal(plistValue('CFBundleName'), 'Call Sheet', 'packaged app uses the Call Sheet name');
@@ -81,7 +84,7 @@ function watchPage(page, pageErrors, consoleErrors) {
 
 async function verifyRenderer(page) {
   await page.waitForFunction(() => document.querySelector('#titleTeam')?.options.length > 0, {timeout: 60000});
-  assert.match(await page.title(), /^Call Sheet v\d/);
+  assert.equal(await page.title(), 'Call Sheet v'+require('../package.json').version);
   assert.equal(await page.evaluate(() => location.protocol), 'file:');
   assert.equal(await page.evaluate(() => typeof window.require), 'undefined');
   const rendererStorage = await page.evaluate(() => ({
@@ -236,11 +239,13 @@ async function runPackaged(smokeRoot, profile, pageErrors, consoleErrors) {
     const firstBundle = await extractPackagedBundle(firstRoot);
     launched = await launchPackagedApplication(firstBundle, profile);
     watchPage(launched.page, pageErrors, consoleErrors);
-    const packagedUrl = decodeURIComponent(await launched.page.evaluate(() => location.href));
-    assert.equal(packagedUrl.startsWith(`file://${root}`), false,
-      'packaged app must run outside the repository');
-    assert.match(packagedUrl, /app\.asar\/index\.html$/,
-      'packaged app must load the game from its own ASAR');
+    const entry = fileURLToPath(await launched.page.evaluate(() => location.href));
+    const chosenArchive = process.platform === 'darwin'
+      ? path.join(firstBundle,'Contents','Resources','app.asar')
+      : path.join(path.dirname(firstBundle),'resources','app.asar');
+    assert.equal(path.basename(entry),'index.html');
+    assert.equal(fs.realpathSync(path.dirname(entry)),fs.realpathSync(chosenArchive),
+      'packaged app must open the ASAR extracted from this ZIP');
     await verifyRenderer(launched.page);
     await startAndSave(launched.page, profile);
     await launched.close();

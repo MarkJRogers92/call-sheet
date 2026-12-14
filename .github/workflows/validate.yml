@@ -64,7 +64,7 @@ jobs:
             else
               base="HEAD~1"
             fi
-            if git diff --name-only "$base" HEAD | grep -Eq '^(desktop/|forge\.config\.js$|package(-lock)?\.json$|tools/rename-desktop-zip\.js$|tests/desktop-)'; then
+            if git diff --name-only "$base" HEAD | grep -Eq '^(desktop/|forge\.config\.js$|package(-lock)?\.json$|tools/(rename-desktop-zip|verify-desktop-archive)\.js$|tests/helpers/launch-mac-bundle\.js$|tests/desktop-)'; then
               desktop="true"
             fi
           fi

@@ -55,8 +55,24 @@ test('checkdowns stay occasional and scoring stays realistic',()=>{
 test('a delay before Jet Reverse stays in the timeline without counting a third copy',()=>{
   const home=Ro.preset('aerial');
   home.decks=structuredClone(D.DEFAULT_DECKS);
-  home.decks.off.wrinkles.push('jet_reverse','jet_reverse');
-  const b=B.simulate({home,away:Ro.preset('ground'),seed:'trick-6'});
+  home.decks.off.wrinkles.splice(0,2,'jet_reverse','jet_reverse');
+  const b=B.create({home,away:Ro.preset('ground'),seed:'trick-6',user:'home',mode:'snap',control:'offense'});
+  // Put the two copies in hand, then replay the three calls ourselves.
+  // Coordinator preferences must not decide whether we encounter this flag.
+  b.piles.home.off.wrinkle.draw.sort((a,c)=>Number(a==='jet_reverse')-Number(c==='jet_reverse'));
+  require('../game-engine-v2').startGame(b.game);
+  Object.assign(b.game,{possession:'home',down:1,distance:10,fieldPosition:35});
+  B.advance(b);
+  function call(cadence){
+    b.rng=require('../rng').create(cadence).snapshot();
+    B.submit(b,{type:'call',play:'jet_reverse',tactics:[]});
+  }
+  call('cadence-0');
+  const before=structuredClone(b.hands.home);
+  call('cadence-502'); // First draw lands in the engine's delay-of-game interval.
+  assert.deepEqual(b.hands.home,before,'the flag returns the card and its Command');
+  assert.equal(b.exhausted.home.length,1);
+  call('cadence-1');
   const calls=b.log.filter(e=>e.offSide==='home'&&e.play==='jet_reverse');
   assert.deepEqual(calls.map(e=>e.type),['snap','penalty','snap']);
   const flag=calls[1];

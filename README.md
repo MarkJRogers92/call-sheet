@@ -16,11 +16,17 @@ web routes and offline installation, run `npm run play` with Node 24. Open
 Press Ctrl+C to stop the preview. Use the same address and browser profile
 each time to continue a career.
 
-**Start here.** Open Practice Field for a single snap with feedback. Quick Battle runs an eight-team league. New Dynasty gives you a coaching job and a full recruiting class. In Dynasty, Help or the ? key opens advice for the current screen. Recruiting → Needs & races shows where your next class is thin. Deck Room → Practice lets you work toward one new play over two weekly advances.
+## Your first Saturday
 
-The game includes the **One More Saturday** experience pass: a compact weekly desk, factual postgame stopping points, quieter football presentation, personal history, and safe saved-state/re-entry feedback. See `agent_docs/ONE_MORE_SATURDAY_PLAN.md` for scope and `agent_docs/latest_session_work.md` for verified delivery status.
+- **Practice Field** gives you a single snap with feedback. Watch who wins protection, whether the route opens and how the play finishes.
+- **Quick Battle** puts you in an eight-team league. Read the box and safeties, choose a play and try a tactic when you need an edge.
+- **New Dynasty** puts you in charge of a college program. Start with the decisions on This Week. You can hand routine choices to your staff, play the big downs or call every snap.
 
-v0.17.0 makes coached and simulated games play the same way, keeps elite programs elite through recruiting, names players in the play-by-play, gives rosters realistic names, numbers and class years, and makes recruiting effort matter. v0.16.0 added permanent homegrown first-start entries in player profiles and school history, a three-stop first-Saturday introduction (with the full desk tour still available), a saved instruction for delegated medical decisions, and optional **Coach big moments** navigation. Preparation choices expose their selected state and point budget to assistive technology; the yearbook keeps keyboard focus inside and returns it when closed. See `docs/DYNASTY_ENGAGEMENT_2026-11-08.md` for scope and validation limits.
+Try an underused receiver in a new role, then check his actual snaps in the notebook. In Recruiting, open Needs & races to see which prospects are slipping away. In Deck Room, pick a formation, practice a play or build an upgrade. Open Program to manage campus construction, negotiate a contract or revisit your trophies.
+
+For a different start, choose a challenge or customize the league in New Dynasty. Ironman is optional. It follows a single local timeline and requires confirmation before replacement. Standard careers keep their own slots. The desktop and browser versions use separate storage.
+
+See the [milestone tracker](docs/roadmap/CODEX-PROGRESS.md) for the rollout, tests and known limitations.
 
 ## Source layout
 
@@ -63,10 +69,12 @@ npm run validate:full         # build, verify, unit and browser suites, storage 
 npm run stage:web -- ../call-sheet-web  # new directory only, no upload
 ```
 
-Browser tests locate Chromium through `tests/helpers/chromium-path.js`; set
-`CHROMIUM_PATH` to point at a specific binary.
+Browser tests locate Chromium through `tests/helpers/chromium-path.js`. Set
+`CHROMIUM_PATH` to choose a specific binary. On a busy machine, use
+`TEST_CONCURRENCY=3 npm run validate:full` to limit parallel Node tests.
+This still runs every file.
 
-Desktop alpha:
+### Desktop alpha
 
 ```bash
 npm run desktop:dev           # build and launch in Electron

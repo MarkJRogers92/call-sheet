@@ -16,3 +16,36 @@ test('both coordinators finish a seeded game with legal plays, formations and ta
   for(const id of e.defTactics)assert.equal(R.signatureBlocked(D.TACTICS[id],def),null,`${id} fits the defense`);
  }
 });
+
+function lateCall(seed,oldPlay,recentPlay='screen',passRate=.5){
+  const home=Ro.preset('control');home.coach.passRate=passRate;
+  const b=B.create({home,away:Ro.preset('ground'),user:'away',mode:'snap',control:'defense',seed});
+  require('../game-engine-v2').startGame(b.game);
+  Object.assign(b.game,{possession:'home',down:1,distance:10,period:3,clock:460});
+  Object.assign(b.box.home,{rushAtt:15,passAtt:15});
+  for(let i=0;i<30;i++){
+    b.log.push({type:'snap',offSide:'home',defSide:'away',play:i<18?oldPlay:recentPlay,sit:{period:2,down:1}});
+    b.log.push({type:'snap',offSide:'away',defSide:'home',play:'power',sit:{period:2,down:1}});
+  }
+  const req=B.advance(b);assert.equal(req.role,'def');
+  return b.snap.off.play;
+}
+
+test('an opening script can come back after twelve more offensive plays, while current repeats matter',()=>{
+  let changed=0;
+  for(let i=0;i<20;i++){
+    const seed='playcycle-'+i,initial=lateCall(seed,'power');
+    assert.equal(lateCall(seed,initial),initial,'old calls cannot price a legitimate call out of the game');
+    if(lateCall(seed,'power',initial)!==initial)changed++;
+  }
+  assert.ok(changed>0,'a recent run of the same play still affects the coordinator');
+});
+
+test('the same roster and defense yield different call mixes under ground and passing coaches',()=>{
+  let ground=0,aerial=0;
+  for(let i=0;i<28;i++){
+    const choose=rate=>Number(!D.PLAYS[lateCall('scheme-'+i,'screen','screen',rate)].pass);
+    ground+=choose(.38);aerial+=choose(.60);
+  }
+  assert.ok(ground>aerial,'a ground coach should lean more heavily on the run');
+});

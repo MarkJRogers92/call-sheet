@@ -37,3 +37,32 @@ test('the desktop bundle and Forge output use a dedicated product identity',()=>
  assert.equal(forge.packagerConfig.appBundleId,'io.github.markjrogers92.callsheet');
  for(const ext of ['ico','icns'])assert.ok(require('node:fs').existsSync(forge.packagerConfig.icon+'.'+ext));
 });
+
+test('the desktop package includes the game and artwork while excluding development and personal files',()=>{
+  const {runtimeFiles}=require('../tools/verify-desktop-archive');
+  const ignore=require('../forge.config').packagerConfig.ignore;
+  const included=file=>!ignore('/'+file);
+  for(const file of runtimeFiles())assert.ok(included(file),file);
+  for(const file of ['assets','assets/fonts','desktop'])assert.ok(included(file),file);
+  for(const file of ['scratch.json','docs/notes.md','app.js','tests/fixture.json','desktop/sample.json',
+    'desktop/call-sheet.icns','out/game.zip','assets/.DS_Store','assets/untracked.webp','.git/config','tools/build.js']) {
+    assert.equal(included(file),false,file);
+  }
+});
+
+test('Windows smoke accepts both ZIP layouts and rejects an ambiguous executable',t=>{
+  const {windowsBundle}=require('../tools/verify-desktop-archive');
+  const fs=require('node:fs'),path=require('node:path');
+  const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'call-sheet-zip-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const nested=path.join(dir,'Call Sheet-win32-x64');
+  fs.mkdirSync(nested);
+  assert.throws(()=>windowsBundle(dir),/exactly one Windows bundle/);
+  const exe=path.join(dir,'Call Sheet.exe'),child=path.join(nested,'Call Sheet.exe');
+  fs.writeFileSync(exe,'fixture');
+  assert.equal(windowsBundle(dir),dir);
+  fs.renameSync(exe,child);
+  assert.equal(windowsBundle(dir),nested);
+  fs.writeFileSync(exe,'fixture');
+  assert.throws(()=>windowsBundle(dir),/exactly one Windows bundle/);
+});

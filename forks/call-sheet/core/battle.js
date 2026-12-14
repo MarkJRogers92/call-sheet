@@ -692,8 +692,16 @@ function aiOffense(b,side,look,opts={}){
   const tacs=uniqTactics(o.tactics.filter(t=>!(closing&&t.id==='hurry_up')&&!t.card.info&&!R.signatureBlocked(t.card,team.lineup[b.hands[side].role])));
   // Coordinators keep to their scheme's run/pass mix: the further off it, the stronger the pull back.
   const bx=b.box[side],calls=bx.rushAtt+bx.passAtt+bx.sacks,runShare=calls?bx.rushAtt/calls:1-(team.coach.passRate??.5);
-  const balance=sit.down>=3&&sit.distance>4?0:6*((1-(team.coach.passRate??.5))-runShare)+1.1;
-  const recentCalls=b.log.filter(e=>e.type==='snap'&&e.offSide===side);
+  const balance=sit.down>=3&&sit.distance>4?0:10*((1-(team.coach.passRate??.5))-runShare)+1.1;
+  // Repetition should discourage predictability for a drive or two. Don't
+  // make every staple in a small playbook unusable by the fourth quarter.
+  const recentCalls=new Map();
+  for(let i=b.log.length-1,left=12;i>=0&&left;i--){
+    const e=b.log[i];
+    if(e.type!=='snap'||e.offSide!==side||e.penalty?.dead)continue;
+    recentCalls.set(e.play,(recentCalls.get(e.play)||0)+1);
+    left--;
+  }
   const lines=[];
   const bias=b.aiBias?.[side],shaped=bias&&o.plays.filter(p=>!p.blocked&&p.cost<=cap&&Object.entries(bias).every(([k,v])=>p.card[k]===v));
   for(const p of shaped?.length?shaped:o.plays){
@@ -708,7 +716,7 @@ function aiOffense(b,side,look,opts={}){
       const clockValue=closing?((p.card.family==='run'&&(sit.down<3||sit.distance<=3)?4:0)-(p.card.clockStop?4:0)-20*ev.turnover):0;
       // A gain leaving fourth-and-one or two retains value when the coach intends to go.
       const shortFourth=b.snap?.twoDown&&sit.distance>2?R.evaluate(snap,{...sit,distance:sit.distance-2}).first-ev.first:0;
-      const repeats=recentCalls.filter(e=>e.play===p.id).length;
+      const repeats=recentCalls.get(p.id)||0;
       const passPref=team.coach?.passRate??.5,identityMatch=passPref>=.56?!!p.card.pass:passPref<=.44?!p.card.pass:(p.card.family==='pa'||!!p.card.tempo);
       const identityBonus=identityMatch?.55:0;
       lines.push({play:p.id,tactics:ts.map(t=>t.id),u:utility(ev,sit)+14*shortFourth+clockValue-cost*(sit.down>=3?.2:.55)-(p.base?0:.15)-.85*repeats+identityBonus+(isRun?balance:-balance)});
