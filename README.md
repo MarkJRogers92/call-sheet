@@ -1,4 +1,4 @@
-# Dynasty Lab
+# Call Sheet
 
 A fictional college-football dynasty simulator: 120 D-I programs, hidden player
 ability, role-based depth charts, recruiting with real geography, scouting and
@@ -85,7 +85,7 @@ change, a commit contains `[release-ci]` or `[desktop-ci]`, or on manual dispatc
 
 ## Publishing
 
-The manual **Publish Dynasty Lab** workflow (`.github/workflows/publish.yml`)
+The manual **Publish Call Sheet** workflow (`.github/workflows/publish.yml`)
 validates and then publishes the build to the `gh-pages` branch: choose `preview`
 plus a name, or `production` and confirm with `PUBLISH`. Local equivalents:
 

@@ -78,7 +78,7 @@
   }
   const defaultDbName = () => {
     const scope = previewScope();
-    return scope ? `DynastyLabDB-preview-${scope}` : 'DynastyLabDB';
+    return scope ? `CallSheetDB-preview-${scope}` : 'CallSheetDB';
   };
   const byteSize = value => {
     const text = JSON.stringify(value);
@@ -95,7 +95,7 @@
         let cancelled = false;
         request.onblocked = () => {
           cancelled = true;
-          reject(new Error('Close other Dynasty Lab tabs, then try again.'));
+          reject(new Error('Close other Call Sheet tabs, then try again.'));
         };
         request.onupgradeneeded = () => {
           if (cancelled) { request.transaction.abort(); return; }
@@ -372,7 +372,7 @@
   }
 
   const migrationPromises = new Map();
-  const MIGRATION_ERROR = 'An older desktop save could not be migrated. Restart Dynasty Lab or import a complete JSON backup.';
+  const MIGRATION_ERROR = 'An older desktop save could not be migrated. Restart Call Sheet or import a complete JSON backup.';
   async function migrateLegacyDesktopSlot(bridge, slot) {
     if (!root.indexedDB) return;
     const nativeSlots = await bridge.listSlots();

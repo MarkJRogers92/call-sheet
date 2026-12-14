@@ -48,8 +48,8 @@
       const quota=est.quota?` of about ${fmt(est.quota)} available`:'';
       const pct=est.quota?Math.round(est.usage/est.quota*100):0;
       line.dataset.level=pct>=70?'warn':'ok';
-      line.textContent=`Dynasty saves on this device use ${fmt(est.usage)}${quota}.`
-        + (pct>=70?' Export a JSON backup now — this device is close to its storage limit.':' Export a JSON backup before switching builds.');
+      line.textContent=`This site uses ${fmt(est.usage)}${quota} in browser storage, including saves and offline files.`
+        + (pct>=70?' This site is close to its storage limit. Export a backup now.':' Export a JSON backup before switching builds.');
     }catch{line.textContent='Save storage estimate is not available in this build.'}
   }
   document.addEventListener('click',event=>{
@@ -67,7 +67,7 @@
       if(!est?.quota||!Number.isFinite(est.usage)||est.usage/est.quota<.8)return;
       warned=true;
       const status=document.querySelector('#saveStatus');
-      if(status)status.textContent=`This device is nearly out of save storage (${fmt(est.usage)} of ${fmt(est.quota)}). Export a backup from Dynasty & Saves now.`;
+      if(status)status.textContent=`Browser storage for this site is nearly full (${fmt(est.usage)} of ${fmt(est.quota)}). Export a backup from Dynasty & Saves now.`;
     }catch{}
   }
   window.addEventListener('dynasty:save-status',event=>{if(event.detail?.state==='saved')setTimeout(warnIfNearlyFull,400)});
@@ -98,8 +98,8 @@
       line.replaceChildren();
       const button=document.createElement('button');
       button.type='button';button.className='desktop-update-link';
-      button.textContent=`Dynasty Lab ${tag} is available — download`;
-      button.addEventListener('click',()=>shell.openExternal(data.url||`https://github.com/MarkJRogers92/Football/releases/tag/${tag}`));
+      button.textContent=`Call Sheet ${tag} is available — download`;
+      button.addEventListener('click',()=>shell.openExternal(data.url||`https://github.com/MarkJRogers92/call-sheet/releases/tag/${tag}`));
       line.append(button);
     }catch{}
   }

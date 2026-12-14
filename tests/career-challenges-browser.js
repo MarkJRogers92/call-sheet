@@ -74,9 +74,9 @@ async function workshop(page,custom){
    await page.click('#setupContinue');await page.click('#setupContinue');
    await page.waitForSelector('#app:not([hidden])',{timeout:120000});
    const state=()=>page.evaluate(()=>{
-    const {u,selected}=__career,t=selected(),w=u.leagueTemplate;
+    const {u,selected}=window.__career,t=selected(),w=u.leagueTemplate;
     return {id:t.id,coach:t.staff.HC.id,name:t.staff.HC.name,challenge:u.careerChallenge,prestige:t.prestige,
-      week:u.week,mode:u.mode,plan:DynastyFacilities.operation(t)?.id,phase:u.phase,roster:t.roster.length,
+      week:u.week,mode:u.mode,plan:window.DynastyFacilities.operation(t)?.id,phase:u.phase,roster:t.roster.length,
       seed:w?.seed,school:u.teams.find(s=>s.id===1).name,conf:t.schedule.filter(g=>g.conf).length,
       targets:u.recruits.filter(r=>r.targeted).map(r=>r.stars).sort()};
    });
@@ -85,24 +85,24 @@ async function workshop(page,custom){
    if(world==='custom')assert.equal(start.school,'Copper Bay');
    if(id==='fallen-giant')assert.equal(start.prestige,55);
    if(id==='death-penalty')assert.ok(start.challenge.departed>=20);
-   await page.evaluate(()=>__DL_TEST__.setAutosave(false));
-   await page.click('#hubAdvance');await page.waitForFunction(()=>__career.u.phase==='regular');
+   await page.evaluate(()=>window.__DL_TEST__.setAutosave(false));
+   await page.click('#hubAdvance');await page.waitForFunction(()=>window.__career.u.phase==='regular');
    await frame(page,id,'#careerChallenge [data-career-challenge]');
    if(id==='mercenary'){
     // Supply only the title result. Let real history, job offers and the hiring UI handle the move.
     await page.evaluate(()=>{
-     const {u,selected,archiveSeason,makeOffseasonState,advanceOffseasonPhase,render}=__career,t=selected();
+     const {u,selected,archiveSeason,makeOffseasonState,advanceOffseasonPhase,render}=window.__career,t=selected();
      u.champion=t.name;t.w=14;t.l=1;u.awards[u.year]=[];u.phase='complete';u.week=12;
      u.offseason=makeOffseasonState(u.year,'review');archiveSeason();
      if(!advanceOffseasonPhase())throw Error('No season review');render();
-     __DL_TEST__.goToTab('program');
+     window.__DL_TEST__.goToTab('program');
     });
     await page.locator('#careerPost [data-post]').first().click();
     await page.waitForSelector('#dashboard.active');
    }else{
-    await page.evaluate(()=>__DL_TEST__.goToTab('program'));
+    await page.evaluate(()=>window.__DL_TEST__.goToTab('program'));
     await page.locator('[data-fb-operate=support]').tap();
-    if(id==='underdog')await page.evaluate(()=>__career.autoTarget());
+    if(id==='underdog')await page.evaluate(()=>window.__career.autoTarget());
    }
    const result=await state();
    if(id==='mercenary'){

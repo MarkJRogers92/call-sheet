@@ -36,7 +36,7 @@ const {clickShellUtility}=require('./helpers/client-shell');
   const record=await page.evaluate(()=>new Promise((resolve,reject)=>{
    // Open the app-created database at its current schema version. This check
    // validates stored data, not an obsolete historical version number.
-   const r=indexedDB.open('DynastyLabDB');r.onerror=()=>reject(r.error);r.onsuccess=()=>{
+   const r=indexedDB.open('CallSheetDB');r.onerror=()=>reject(r.error);r.onsuccess=()=>{
     const db=r.result,tx=db.transaction(['saves','archives','games'],'readonly');let main,first,gameChunks=[];
     const a=tx.objectStore('saves').get('main');a.onsuccess=()=>{main=a.result};
     const b=tx.objectStore('archives').get('main:0');b.onsuccess=()=>{first=b.result[0]};

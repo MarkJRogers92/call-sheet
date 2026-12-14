@@ -7,7 +7,7 @@ const {create, revisionOf} = storageApi;
 const player = i => ({id: `p${i}`, name: `Alumnus ${i}`, career: {passYds: i}, seasonHistory: [{year: 2027, team: 'Chicago Metropolitan', passYds: i}], awards: [{year: 2027, name: 'Award'}], draftResult: {year: 2028, round: 1, pick: i}});
 const snapshot = (year = 2028) => ({version: '0.8.1', savedAt: '2026-09-03', userTeam: 'Chicago Metropolitan', universe: {year, week: 0, teams: [], records: {nationalCareer: {passYds: 999}}}});
 function fixture(){const indexedDB=new IDBFactory();return {indexedDB, store:create({indexedDB})}}
-async function open(indexedDB, version){return new Promise((res,rej)=>{const r=indexedDB.open('DynastyLabDB',version);r.onupgradeneeded=()=>r.result.createObjectStore('saves');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function open(indexedDB, version){return new Promise((res,rej)=>{const r=indexedDB.open('CallSheetDB',version);r.onupgradeneeded=()=>r.result.createObjectStore('saves');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function transact(db,names,mode,work){return new Promise((res,rej)=>{const tx=db.transaction(names,mode);tx.oncomplete=res;tx.onabort=()=>rej(tx.error);work(tx)})}
 
  test('web target selects the IndexedDB adapter when no desktop bridge exists',()=>{
@@ -81,7 +81,7 @@ async function transact(db,names,mode,work){return new Promise((res,rej)=>{const
  });
  test('blocked upgrade rejects promptly and does not run later in the background',async()=>{
   const {indexedDB,store}=fixture();const db=await open(indexedDB,1);
-  await assert.rejects(store.load(),/Close other Dynasty Lab tabs/);db.close();
+  await assert.rejects(store.load(),/Close other Call Sheet tabs/);db.close();
   // Wait for the cancelled upgrade's abort before a fresh user retry.
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(await store.load(),undefined);
@@ -114,4 +114,23 @@ test('a missing checkpoint cannot appear playable just because its summary remai
   finally{db.close()}
   const [slot]=await store.listSlots();
   assert.equal(slot.empty,false);assert.match(slot.storageError,/missing/i);
+});
+
+test('fresh Call Sheet slots are isolated from the other game on the same web origin', async()=>{
+  const {indexedDB,store}=fixture();
+  const other=await new Promise((resolve,reject)=>{
+    const req=indexedDB.open('DynastyLabDB',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('saves');
+    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+  });
+  try{
+    const sentinel={marker:'separate application'};
+    await transact(other,['saves'],'readwrite',tx=>tx.objectStore('saves').put(sentinel,'main'));
+    assert.ok((await store.listSlots()).every(row=>row.empty));
+    await store.save(snapshot());
+    assert.deepEqual((await indexedDB.databases()).map(db=>db.name).sort(),['CallSheetDB','DynastyLabDB']);
+    let original;
+    await transact(other,['saves'],'readonly',tx=>{original=tx.objectStore('saves').get('main')});
+    assert.deepEqual(original.result,sentinel);
+  }finally{other.close()}
 });

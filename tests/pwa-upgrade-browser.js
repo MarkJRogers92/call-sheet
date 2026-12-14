@@ -20,7 +20,9 @@ const oldVersion = '0.45.0', nextVersion = '1.0.0';
     const path = url.pathname;
     if (path.endsWith('/sw.js')) {
       res.writeHead(200, {'Content-Type':'text/javascript', 'Cache-Control':'no-store'});
-      res.end(template.replace('__VERSION__', version).replace('__ASSETS__', '["mark.txt"]'));
+      // Use the prior public build's cache namespace for the first install.
+      const code = version === oldVersion ? template.replaceAll('call-sheet-', 'dynasty-lab-') : template;
+      res.end(code.replace('__VERSION__', version).replace('__ASSETS__', '["mark.txt"]'));
       return;
     }
     if (unavailable && path.endsWith('/battle/')) { res.writeHead(503); res.end(); return; }
@@ -62,16 +64,17 @@ const oldVersion = '0.45.0', nextVersion = '1.0.0';
     const keys = () => control.evaluate(() => caches.keys());
     const read = (name, url) => control.evaluate(async ({name, url}) =>
       (await caches.match(url,{cacheName:name}))?.text(), {name,url});
-    const old = 'dynasty-lab-'+oldVersion, current = 'dynasty-lab-'+nextVersion;
-    const sibling = 'dynasty-lab-preview-a-b-'+oldVersion;
-    const neighbor = 'unrelated-application';
-    await control.evaluate(names => Promise.all(names.map(async name => {
-      const cache = await caches.open(name);
-      await cache.put('/sentinel', new Response(name));
-    })), [sibling, neighbor, 'dynasty-lab-preview-a-'+oldVersion]);
+    const old = 'dynasty-lab-'+oldVersion, current = 'call-sheet-'+nextVersion;
+    const sibling = 'call-sheet-preview-a-b-'+oldVersion;
+    const neighbor = 'dynasty-lab-0.44.0';
     await install('initial');
     await activated('initial');
     for (const path of [scope, scope+'battle/']) assert.equal(await read(old, path), path+oldVersion);
+    // These entries are present on the origin when the upgrade starts.
+    await control.evaluate(names => Promise.all(names.map(async name => {
+      const cache = await caches.open(name);
+      await cache.put('/sentinel', new Response(name));
+    })), [sibling, neighbor, 'unrelated-application', 'call-sheet-preview-a-'+oldVersion]);
     version = nextVersion;
     unavailable = true;
     assert.equal(await install('partial'), 'redundant', 'an incomplete update must leave its predecessor active');
@@ -98,9 +101,9 @@ const oldVersion = '0.45.0', nextVersion = '1.0.0';
     await visiting.close();
     await install('preview', preview);
     await activated('preview', preview);
-    assert.ok(!(await keys()).includes('dynasty-lab-preview-a-'+oldVersion));
-    assert.equal(await read('dynasty-lab-preview-a-'+nextVersion, preview), preview+nextVersion);
-    for (const name of [sibling,neighbor]) assert.equal(await read(name,'/sentinel'), name);
+    assert.ok(!(await keys()).includes('call-sheet-preview-a-'+oldVersion));
+    assert.equal(await read('call-sheet-preview-a-'+nextVersion, preview), preview+nextVersion);
+    for (const name of [sibling,neighbor,'unrelated-application']) assert.equal(await read(name,'/sentinel'), name);
     await context.setOffline(true);
     const offline = await context.newPage();
     for (const path of [scope, scope+'battle/', preview, preview+'battle/']) {

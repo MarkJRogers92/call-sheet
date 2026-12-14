@@ -15,7 +15,7 @@ const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/ch
   await follow.click();
   await page.waitForFunction(k=>document.querySelector(`[data-lw-follow="${k}"]`)?.getAttribute('aria-pressed')==='true',key);
   assert.equal(await page.evaluate(()=>document.activeElement?.dataset.lwFollow),key,'follow retains keyboard focus');
-  assert.ok(await page.evaluate(()=>!!JSON.parse(localStorage.getItem('dynastyLabFollowing')).worlds));
+  assert.ok(await page.evaluate(()=>!!JSON.parse(localStorage.getItem('callSheetFollowing')).worlds));
   await page.locator(`#weeklyWorldBriefing [data-lw-open="${key}"]`).click();
   await page.waitForSelector('#playerDialog[open],#coachDialog[open]');
   await page.waitForSelector('.lw-profile-follow [aria-pressed="true"]');

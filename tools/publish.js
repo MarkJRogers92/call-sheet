@@ -82,8 +82,8 @@ function listPreviews() {
 function titleOf(file) {
   try {
     const head = fs.readFileSync(file, 'utf8').slice(0, 4096);
-    return (head.match(/<title>([^<]*)<\/title>/) || [, 'Dynasty Lab'])[1];
-  } catch { return 'Dynasty Lab'; }
+    return (head.match(/<title>([^<]*)<\/title>/) || [, 'Call Sheet'])[1];
+  } catch { return 'Call Sheet'; }
 }
 
 function validateSourceArtifact() {
@@ -141,7 +141,7 @@ function writePreviewIndex() {
   }).join('\n');
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dynasty Lab previews</title>
+<title>Call Sheet previews</title>
 <style>
   :root{color-scheme:dark}
   body{margin:0;background:#0e1116;color:#edf1f7;
@@ -158,7 +158,7 @@ function writePreviewIndex() {
   span{color:#96a3b7;font-size:13px}
   .prod{display:inline-block;margin-top:24px;color:#77d6a3}
 </style></head><body>
-  <h1>Dynasty Lab previews</h1>
+  <h1>Call Sheet previews</h1>
   <p>Unreleased builds. Each preview uses its own isolated save scope; export and import portable JSON to test existing dynasties.</p>
   <ul>
 ${rows}

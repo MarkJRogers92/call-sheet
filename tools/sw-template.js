@@ -4,7 +4,7 @@
 const VERSION='__VERSION__';
 const SCOPE_PATH=new URL(self.registration.scope).pathname.replace(/\/index\.html$/,'/');
 const PREVIEW=SCOPE_PATH.match(/\/preview\/([^/]+)\//)?.[1]||null;
-const PREFIX=PREVIEW?`dynasty-lab-preview-${PREVIEW}-`:'dynasty-lab-';
+const PREFIX=PREVIEW?`call-sheet-preview-${PREVIEW}-`:'call-sheet-';
 const CACHE=`${PREFIX}${VERSION}`;
 const ASSETS=__ASSETS__;
 const DYNASTY=new URL('./',self.registration.scope).href;
@@ -23,9 +23,21 @@ self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(requests)));
 });
 self.addEventListener('activate',event=>{
-  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>
-    key!==CACHE && key.startsWith(PREFIX) && /^\d+\.\d+\.\d+$/.test(key.slice(PREFIX.length))
-  ).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
+  event.waitUntil((async()=>{
+    for(const key of await caches.keys()){
+      if(key===CACHE)continue;
+      // Earlier releases shared a prefix with another game on the Pages
+      // origin. Retire a cache only when its contents belong to this scope.
+      const prior=PREFIX.replace('call-sheet-','dynasty-lab-');
+      const matches=prefix=>key.startsWith(prefix)&&/^\d+\.\d+\.\d+$/.test(key.slice(prefix.length));
+      if(matches(PREFIX))await caches.delete(key);
+      else if(matches(prior)){
+        const cache=await caches.open(key);
+        if(await cache.match(BATTLE) && (await cache.keys()).every(r=>r.url.startsWith(DYNASTY)))await caches.delete(key);
+      }
+    }
+    await self.clients.claim();
+  })());
 });
 self.addEventListener('fetch',event=>{
   const request=event.request,url=new URL(request.url);

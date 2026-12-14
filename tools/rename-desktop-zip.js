@@ -4,12 +4,12 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 const version = require(path.join(root, 'package.json')).version;
 const platform = process.argv[2] || 'darwin';
-const arch = process.argv[3] || 'arm64';
+const arch = process.argv[3] || (platform === 'darwin' ? 'universal' : 'x64');
 const artifactNames = {
-  'darwin-arm64': 'Dynasty-Lab-Desktop-Alpha-macOS-arm64.zip',
+  'darwin-arm64': 'Call-Sheet-Desktop-Alpha-macOS-arm64.zip',
   // One download for every Mac: Apple silicon and Intel slices in the same app.
-  'darwin-universal': 'Dynasty-Lab-Desktop-Alpha-macOS-universal.zip',
-  'win32-x64': 'Dynasty-Lab-Desktop-Alpha-Windows-x64.zip',
+  'darwin-universal': 'Call-Sheet-Desktop-Alpha-macOS-universal.zip',
+  'win32-x64': 'Call-Sheet-Desktop-Alpha-Windows-x64.zip',
 };
 const artifactName = artifactNames[`${platform}-${arch}`];
 
@@ -18,7 +18,7 @@ if (!artifactName) {
 }
 
 const outputDir = path.join(root, 'out', 'make', 'zip', platform, arch);
-const source = path.join(outputDir, `Dynasty Lab-${platform}-${arch}-${version}.zip`);
+const source = path.join(outputDir, `Call Sheet-${platform}-${arch}-${version}.zip`);
 const target = path.join(outputDir, artifactName);
 
 if (!fs.existsSync(source)) {

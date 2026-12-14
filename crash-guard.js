@@ -4,11 +4,11 @@
 (function(){
   'use strict';
   if(typeof window==='undefined'||window.DynastyCrashGuard)return;
-  const KEY='dynastyLabErrorLog',LIMIT=20;
+  const KEY='callSheetErrorLog',LIMIT=20;
   // Noise that is not a fault in the game: browser layout chatter and errors from other origins (extensions).
   const IGNORED=[/ResizeObserver loop/i,/^Script error\.?$/i];
   let shown=false,panel=null;
-  const version=()=>document.querySelector('[data-app-version]')?.textContent?.trim()||document.title.replace(/^Dynasty Lab\s*/,'')||'unknown';
+  const version=()=>document.querySelector('[data-app-version]')?.textContent?.trim()||document.title.replace(/^Call Sheet\s*/,'')||'unknown';
   function read(){try{const rows=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(rows)?rows:[]}catch{return[]}}
   function write(rows){try{localStorage.setItem(KEY,JSON.stringify(rows.slice(-LIMIT)))}catch{}}
   function record(kind,message,stack,where){
@@ -20,7 +20,7 @@
   }
   function report(entry){
     const rows=entry?[entry]:read().slice(-3);
-    return['Dynasty Lab problem report',`Version: ${version()}`,`Browser: ${navigator.userAgent}`,`Window: ${innerWidth}x${innerHeight}`,'',
+    return['Call Sheet problem report',`Version: ${version()}`,`Browser: ${navigator.userAgent}`,`Window: ${innerWidth}x${innerHeight}`,'',
       ...rows.map(r=>[`When: ${r.at}`,`Where in the game: ${[r.screen,r.status].filter(Boolean).join(' · ')||'starting up'}`,`Error: ${r.message}`,r.where?`Source: ${r.where}`:'',r.stack?`Detail:\n${r.stack}`:'',''].filter(Boolean).join('\n'))].join('\n');
   }
   function button(label,primary){

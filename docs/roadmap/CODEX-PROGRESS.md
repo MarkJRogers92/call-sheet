@@ -4,7 +4,7 @@ Branch `work/dynasty-v1` · source verified at `f5f0a0b` (0.46.0) · last public
 
 ## Now
 
-V1 release checks in progress. The stable web build now updates both routes together. Complete the storage and deep-pass runs, document the final measurements, stage production files and test the packaged apps from the integrated branch.
+Finish the 35-year Chromium retry and deep-pass change, run seeded release comparisons, then stage and verify the public files. The desktop shell remains an alpha. Neither an external upload nor a push is authorized.
 
 ## Milestones
 
@@ -107,3 +107,6 @@ V1 release checks in progress. The stable web build now updates both routes toge
 
 - V1 reliability · The offline upgrade test failed on the old worker when an interrupted Quick Battle download displaced a complete install. Installs now fetch both modes and artwork in one operation, keep a running game on its current release, and isolate similarly named previews. The upgrade test passed with a deliberately unavailable battle route, an open game, a long-lived HTTP cache and two offline relaunches. The actual game also passed the Chromium offline and policy test. An embedded icon removed Quick Battle’s failed offline favicon request and the test now accepts zero errors.
 - V1 reliability · Slot listing unnecessarily deserialized every league. The title picker now queries keys and summaries, with a full read only when a summary needs reconstruction. Missing checkpoints are marked unavailable. All 62 slot, Ironman, storage and session checks passed. Real saves are untouched. New-game continuity is the acceptance target as requested.
+
+- V1 publication prep · The inherited desktop shell still used the separate Football project’s updater, app identity and release paths. Switched to Call Sheet with a distinct bundle ID, desktop profile, Call Sheet issue and release links, the existing game icon in ICO and ICNS formats, matching download names and updated workflows. Kept distribution marked desktop alpha. All four workflow files parsed locally. No workflow was triggered. Tested 25 desktop-feed and storage checks, actual macOS desktop save, close and restart, plus fresh Chromium offline, preview upgrade and title tests. The browser also has a dedicated CallSheetDB, separate local preferences and independent cache names. A cross-game test proves the neighboring database stays untouched. Existing device careers will not appear in this fresh profile.
+- V1 verification · The 0.46 comparison disk career finished year 35 with 27,001 games and 80,750 players. The first Chromium run passed all checks through season 30 and completed the 32nd season, then the year did not change after the 2059 postseason. Logged it as incomplete and added checks after each stage, including the in-game reason and console errors, for the next run. The browser uses generated IDs so a matching seed does not guarantee an identical career. The full lint command identified undeclared references in the browser test drivers. Qualified the injected window APIs and declared the game-closure bindings. Lint passed.

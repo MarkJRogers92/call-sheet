@@ -5408,7 +5408,7 @@ article.cs-face .cs-face-type{letter-spacing:.05em;text-transform:uppercase;font
   <header class="topbar">
     <div>
       <div class="eyebrow">COLLEGE FOOTBALL UNIVERSE</div>
-      <h1>Dynasty Lab <span data-app-version>v0.53.0</span></h1>
+      <h1>Call Sheet <span data-app-version>v0.53.0</span></h1>
     </div>
     <div class="header-actions">
       <select id="userTeam" aria-label="Controlled program"></select>
@@ -5832,11 +5832,11 @@ article.cs-face .cs-face-type{letter-spacing:.05em;text-transform:uppercase;font
 (function(){
   'use strict';
   if(typeof window==='undefined'||window.DynastyCrashGuard)return;
-  const KEY='dynastyLabErrorLog',LIMIT=20;
+  const KEY='callSheetErrorLog',LIMIT=20;
   // Noise that is not a fault in the game: browser layout chatter and errors from other origins (extensions).
   const IGNORED=[/ResizeObserver loop/i,/^Script error\.?$/i];
   let shown=false,panel=null;
-  const version=()=>document.querySelector('[data-app-version]')?.textContent?.trim()||document.title.replace(/^Dynasty Lab\s*/,'')||'unknown';
+  const version=()=>document.querySelector('[data-app-version]')?.textContent?.trim()||document.title.replace(/^Call Sheet\s*/,'')||'unknown';
   function read(){try{const rows=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(rows)?rows:[]}catch{return[]}}
   function write(rows){try{localStorage.setItem(KEY,JSON.stringify(rows.slice(-LIMIT)))}catch{}}
   function record(kind,message,stack,where){
@@ -5848,7 +5848,7 @@ article.cs-face .cs-face-type{letter-spacing:.05em;text-transform:uppercase;font
   }
   function report(entry){
     const rows=entry?[entry]:read().slice(-3);
-    return['Dynasty Lab problem report',`Version: ${version()}`,`Browser: ${navigator.userAgent}`,`Window: ${innerWidth}x${innerHeight}`,'',
+    return['Call Sheet problem report',`Version: ${version()}`,`Browser: ${navigator.userAgent}`,`Window: ${innerWidth}x${innerHeight}`,'',
       ...rows.map(r=>[`When: ${r.at}`,`Where in the game: ${[r.screen,r.status].filter(Boolean).join(' · ')||'starting up'}`,`Error: ${r.message}`,r.where?`Source: ${r.where}`:'',r.stack?`Detail:\n${r.stack}`:'',''].filter(Boolean).join('\n'))].join('\n');
   }
   function button(label,primary){
@@ -7247,7 +7247,7 @@ return {render,snapshot};
   }
   const defaultDbName = () => {
     const scope = previewScope();
-    return scope ? `DynastyLabDB-preview-${scope}` : 'DynastyLabDB';
+    return scope ? `CallSheetDB-preview-${scope}` : 'CallSheetDB';
   };
   const byteSize = value => {
     const text = JSON.stringify(value);
@@ -7264,7 +7264,7 @@ return {render,snapshot};
         let cancelled = false;
         request.onblocked = () => {
           cancelled = true;
-          reject(new Error('Close other Dynasty Lab tabs, then try again.'));
+          reject(new Error('Close other Call Sheet tabs, then try again.'));
         };
         request.onupgradeneeded = () => {
           if (cancelled) { request.transaction.abort(); return; }
@@ -7541,7 +7541,7 @@ return {render,snapshot};
   }
 
   const migrationPromises = new Map();
-  const MIGRATION_ERROR = 'An older desktop save could not be migrated. Restart Dynasty Lab or import a complete JSON backup.';
+  const MIGRATION_ERROR = 'An older desktop save could not be migrated. Restart Call Sheet or import a complete JSON backup.';
   async function migrateLegacyDesktopSlot(bridge, slot) {
     if (!root.indexedDB) return;
     const nativeSlots = await bridge.listSlots();
@@ -23057,7 +23057,7 @@ let browserStore = DynastyStorage.create({slot:activeSaveSlot});
 // Session presentation observes real persistence. It never serializes a live game or
 // changes the portable save schema. Calendar and checkpoint versions guard late writes.
 let sessionSaveRecord=null,sessionCheckpointVersion=0;
-const SESSION_VIEW_KEY=(typeof DynastyStorage!=='undefined'&&DynastyStorage.storageScopeKey?.('dynastyLabSessionContextV1'))||'dynastyLabSessionContextV1';
+const SESSION_VIEW_KEY=(typeof DynastyStorage!=='undefined'&&DynastyStorage.storageScopeKey?.('callSheetSessionContextV1'))||'callSheetSessionContextV1';
 const SESSION_VIEW_SELECTS=['positionFilter','statsScope','newsScope','newsWeek','gameHistoryYear'];
 let sessionViewRestoredFor=null,sessionViewRestoring=false;
 function sessionSaveContext(target=universe,slot=activeSaveSlot){
@@ -23443,7 +23443,7 @@ function importSave(file){if(ironmanActive()||activeSaveSlot===IRONMAN_SLOT)retu
   return true;
 })}
 function refreshTeamOptions(sel){$('#userTeam').innerHTML='';universe.teams.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(s=>{let o=document.createElement('option');o.value=s.name;o.textContent=s.name;$('#userTeam').appendChild(o)});$('#userTeam').value=T(sel)?sel:universe.teams[0].name;renderControlMode()}
-const PREFS_STORAGE_KEY=(typeof DynastyStorage!=='undefined'&&DynastyStorage.storageScopeKey?.('dynastyLabPreferences'))||'dynastyLabPreferences';
+const PREFS_STORAGE_KEY=(typeof DynastyStorage!=='undefined'&&DynastyStorage.storageScopeKey?.('callSheetPreferences'))||'callSheetPreferences';
 function titlePreferences(){
  let prefs={motion:!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,watchSpeed:'850'};
  try{prefs={...prefs,...JSON.parse(localStorage.getItem(PREFS_STORAGE_KEY)||'{}')}}catch{}
@@ -32385,7 +32385,7 @@ if(typeof globalThis!=='undefined')globalThis.DynastyLeagueCreator=DynastyLeague
 
 // One-time new-dynasty setup. This extension is injected before app bootstrap so it
 // can use the simulation and persistence services without creating a second state model.
-const NEW_DYNASTY_SETUP_DRAFT_KEY='dynastyLabNewDynastySetupV1';
+const NEW_DYNASTY_SETUP_DRAFT_KEY='callSheetNewDynastySetupV1';
 const NEW_DYNASTY_SETUP_VERSION=1;
 const NEW_DYNASTY_SETUP_STEPS=['Take the Job','Your Coach','Choose a Program','Program Identity','Configure the World','What You Inherited','Accept the Contract'];
 const MIDSEASON_TAKEOVER={program:'Vermont State',seed:70824,completedWeeks:7,targetWins:3};
@@ -39962,7 +39962,7 @@ function applyConferenceVars(root=document){
 }
 function go(tab){document.querySelector(`.tabs button[data-tab="${tab}"]`)?.click()}
 const reducedMotion=()=>document.body.classList.contains('motion-reduced')||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-const preferredWatchSpeed=()=>{try{const v=String(JSON.parse(localStorage.getItem('dynastyLabPreferences')||'{}').watchSpeed||'850');return['1400','850','400'].includes(v)?v:'850'}catch{return'850'}};
+const preferredWatchSpeed=()=>{try{const v=String(JSON.parse(localStorage.getItem('callSheetPreferences')||'{}').watchSpeed||'850');return['1400','850','400'].includes(v)?v:'850'}catch{return'850'}};
 function animateNumber(el,target){
  if(!el)return;if(reducedMotion()){el.textContent=target;return}const started=performance.now(),duration=620;el.textContent='0';el.classList.add('score-counting');
  const tick=now=>{const p=Math.min(1,(now-started)/duration),eased=1-Math.pow(1-p,3);el.textContent=String(Math.round(target*eased));if(p<1)requestAnimationFrame(tick);else{el.textContent=target;el.classList.remove('score-counting')}};requestAnimationFrame(tick)
@@ -40979,7 +40979,7 @@ return{ARCS,detect,select,chapters,sectionHTML,raceHTML,mount};
  else{root.DynastyLegacy=api;api.mount?.()}
 })(typeof window!=='undefined'?window:this,function(){
 'use strict';
-const KEY=(typeof globalThis!=='undefined'&&globalThis.DynastyStorage?.storageScopeKey?.('dynastyLabLegacy'))||'dynastyLabLegacy',VERSION=1;
+const KEY=(typeof globalThis!=='undefined'&&globalThis.DynastyStorage?.storageScopeKey?.('callSheetLegacy'))||'callSheetLegacy',VERSION=1;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const all=f=>{const years=new Map((f.seasons||[]).map(s=>[s.year,s]));if(f.current?.regularDone&&!years.has(f.year))years.set(f.year,{year:f.year,...f.current});return [...years.values()].sort((a,b)=>a.year-b.year)};
 const ACHIEVEMENTS=[
@@ -41328,7 +41328,7 @@ return api;
  else{root.DynastySound=api;api.mount?.()}
 })(typeof window!=='undefined'?window:this,function(){
 'use strict';
-const KEY='dynastyLabSound';
+const KEY='callSheetSound';
 const automated=typeof navigator!=='undefined'&&!!navigator.webdriver;
 let prefs={enabled:true,volume:.6};
 try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')prefs={enabled:saved.enabled!==false,volume:Math.min(1,Math.max(0,Number(saved.volume??.6)))}}catch(e){}
@@ -42471,6 +42471,14 @@ queue();
     about.querySelector('[data-about-save-heading]').textContent = 'Desktop saves + complete exports';
   }
 
+  const issueLink = about.querySelector('[data-about-report] a');
+  if (window.DynastyDesktopShell?.isDesktop && issueLink) {
+    issueLink.addEventListener('click', async event => {
+      event.preventDefault();
+      try { await window.DynastyDesktopShell.openExternal(issueLink.href); }
+      catch { reportStatus.textContent = 'Open this address in a browser to report a problem. ' + issueLink.href; }
+    });
+  }
   const reportButton = about.querySelector('[data-about-copy-report]');
   const reportStatus = about.querySelector('[data-about-report-status]');
   reportButton.addEventListener('click', async () => {
@@ -43006,8 +43014,8 @@ attach();setTimeout(attach,0);setTimeout(attach,150);
       const quota=est.quota?` of about ${fmt(est.quota)} available`:'';
       const pct=est.quota?Math.round(est.usage/est.quota*100):0;
       line.dataset.level=pct>=70?'warn':'ok';
-      line.textContent=`Dynasty saves on this device use ${fmt(est.usage)}${quota}.`
-        + (pct>=70?' Export a JSON backup now — this device is close to its storage limit.':' Export a JSON backup before switching builds.');
+      line.textContent=`This site uses ${fmt(est.usage)}${quota} in browser storage, including saves and offline files.`
+        + (pct>=70?' This site is close to its storage limit. Export a backup now.':' Export a JSON backup before switching builds.');
     }catch{line.textContent='Save storage estimate is not available in this build.'}
   }
   document.addEventListener('click',event=>{
@@ -43025,7 +43033,7 @@ attach();setTimeout(attach,0);setTimeout(attach,150);
       if(!est?.quota||!Number.isFinite(est.usage)||est.usage/est.quota<.8)return;
       warned=true;
       const status=document.querySelector('#saveStatus');
-      if(status)status.textContent=`This device is nearly out of save storage (${fmt(est.usage)} of ${fmt(est.quota)}). Export a backup from Dynasty & Saves now.`;
+      if(status)status.textContent=`Browser storage for this site is nearly full (${fmt(est.usage)} of ${fmt(est.quota)}). Export a backup from Dynasty & Saves now.`;
     }catch{}
   }
   window.addEventListener('dynasty:save-status',event=>{if(event.detail?.state==='saved')setTimeout(warnIfNearlyFull,400)});
@@ -43056,8 +43064,8 @@ attach();setTimeout(attach,0);setTimeout(attach,150);
       line.replaceChildren();
       const button=document.createElement('button');
       button.type='button';button.className='desktop-update-link';
-      button.textContent=`Dynasty Lab ${tag} is available — download`;
-      button.addEventListener('click',()=>shell.openExternal(data.url||`https://github.com/MarkJRogers92/Football/releases/tag/${tag}`));
+      button.textContent=`Call Sheet ${tag} is available — download`;
+      button.addEventListener('click',()=>shell.openExternal(data.url||`https://github.com/MarkJRogers92/call-sheet/releases/tag/${tag}`));
       line.append(button);
     }catch{}
   }
@@ -43067,7 +43075,7 @@ attach();setTimeout(attach,0);setTimeout(attach,150);
 // Optional continuity: device preferences only. Reading stories never creates a coaching obligation.
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else{root.DynastyLivingWorld=api;api.mount()}})(typeof window!=='undefined'?window:this,function(){
 'use strict';
-const KEY='dynastyLabFollowing',LIMIT=24;
+const KEY='callSheetFollowing',LIMIT=24;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const emptyStore=()=>({version:1,worlds:{}});
 const followed=(store,snap)=>Array.isArray(store?.worlds?.[snap?.worldKey])?store.worlds[snap.worldKey].filter(x=>x&&typeof x.key==='string'&&typeof x.name==='string'):[];

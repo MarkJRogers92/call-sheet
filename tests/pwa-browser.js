@@ -43,7 +43,7 @@ function serve(){
   assert.equal(await page.locator('link[rel=manifest]').getAttribute('href'),'manifest.webmanifest');
   assert.match(await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content'),/default-src 'self'/);
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:30000});
-  assert.ok(await page.evaluate(async v=>(await caches.keys()).includes(`dynasty-lab-${v}`),version),
+  assert.ok(await page.evaluate(async v=>(await caches.keys()).includes(`call-sheet-${v}`),version),
     'the active worker installed this version');
   // Play: a new dynasty, every piece of art, a week. Nothing may be blocked.
   await startNewDynasty(page);

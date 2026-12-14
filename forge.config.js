@@ -1,10 +1,10 @@
 module.exports = {
   packagerConfig: {
-    // Keep the production web build inside the packaged app. The package's
-    // productName remains the existing "Dynasty Lab" identity so desktop
-    // userData and existing saves remain compatible.
+    // A distinct product name and bundle ID keep this application and
+    // its default profile independent from the separate Dynasty Lab game.
     asar: true,
-    appBundleId: 'com.electron.dynasty-lab',
+    appBundleId: 'io.github.markjrogers92.callsheet',
+    icon: require('node:path').join(__dirname, 'desktop', 'call-sheet'),
     ignore: [
       /^\/(?:\.git|\.github|\.pages|\.blender-venv|docs|tests|tools|node_modules)(?:\/|$)/,
     ],

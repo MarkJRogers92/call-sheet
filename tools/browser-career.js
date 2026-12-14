@@ -10,6 +10,13 @@ const seasons=Number(process.env.SEASONS||35),every=Number(process.env.EVERY||5)
 assert.ok([seasons,every,seed].every(n=>Number.isSafeInteger(n)&&n>0));
 
 // This function is installed inside the application closure only for the test.
+// Its bindings come from the built game. Nothing is exposed on production pages.
+/* global universe, selected, render:writable, autosaveEnabled:writable,
+    initUniverse, refreshTeamOptions, delegateWeeklyDecisions, simWeek,
+    simConferenceChampionships, simPlayoff, v2PostseasonLastError,
+    runSpringCamp, runFallCamp, runOffseason, hasPendingCareerChoice, acceptPost,
+    saveBrowser, loadBrowser, activeSlotMeta, archiveIsDeferred, gamesAreDeferred,
+    ensureGamesLoaded, ensureArchiveLoaded */
 function installProbe(){
  const elapsed=start=>Math.round(performance.now()-start);
  async function digest(list){
@@ -40,7 +47,16 @@ function installProbe(){
     if(universe.week!==i+1)throw new Error('Stalled before week '+(i+1)+' of '+year);
    }
    if(universe.phase!=='confReady')throw new Error('Missing conference games');
-   simConferenceChampionships();simPlayoff();
+   const requireStage=(pass,step)=>{
+    if(pass)return;
+    const detail={team,year,phase:universe.phase,week:universe.week,calendar:universe.offseason?.phase,
+     status:document.querySelector('#saveStatus')?.textContent,postseason:v2PostseasonLastError?.stack,
+     offers:universe.jobOffers?.length,playoffRound:universe.playoffProgress?.round,
+     champions:universe.confChamps?.length,field:universe.playoffFieldIds?.length};
+    throw new Error(step+' did not complete: '+JSON.stringify(detail));
+   };
+   simConferenceChampionships();requireStage(universe.phase==='bowlReady','Championship week');
+   simPlayoff();requireStage(universe.phase==='complete','Playoff');
    runSpringCamp();runFallCamp();runOffseason();
    let jobs=0;
    while(hasPendingCareerChoice()){
@@ -50,7 +66,7 @@ function installProbe(){
     refreshTeamOptions(post.team.name);
     runSpringCamp();runFallCamp();runOffseason();
    }
-   if(universe.year!==year+1)throw new Error('Missing season '+year);
+   requireStage(universe.year===year+1,'Offseason');
    return {type:'season',year,team,jobs,weekMs,ms:elapsed(started)};
   },
   async save(){
@@ -83,22 +99,23 @@ function installProbe(){
   const errors=[];
   async function open(){
    const p=await context.newPage();
-   p.on('pageerror',e=>{console.error(e.message);errors.push(e.message)});
+   p.on('pageerror',e=>{console.error(e.stack);errors.push(e.message)});
+   p.on('console',msg=>{if(msg.type()==='error')console.error(msg.text().slice(0,2000))});
    await p.route('**/index.html',r=>r.fulfill({contentType:'text/html',body:patched}));
    await p.goto(testPageURL());
    await p.waitForFunction(()=>document.querySelector('#titleTeam')?.options.length===120,null,{timeout:90000});
    return p;
   }
   let page=await open(),jobs=0;
-  const first=await page.evaluate(seed=>careerProbe.start(seed),seed);
+  const first=await page.evaluate(seed=>window.careerProbe.start(seed),seed);
   for(let i=1;i<=seasons;i++){
-   const season=await page.evaluate(()=>careerProbe.season());
+   const season=await page.evaluate(()=>window.careerProbe.season());
    assert.equal(season.year,first+i-1);jobs+=season.jobs;console.log(JSON.stringify(season));
    if(i!==1&&i%every&&i!==seasons)continue;
-   const saved=await page.evaluate(()=>careerProbe.save());
+   const saved=await page.evaluate(()=>window.careerProbe.save());
    await page.close();page=await open();
    await page.waitForSelector('#titleContinue:enabled',{timeout:90000});
-   const restored=await page.evaluate(()=>careerProbe.resume());
+   const restored=await page.evaluate(()=>window.careerProbe.resume());
    assert.deepEqual(restored.check,saved.check);
    assert.ok(saved.check.games>=i*720&&saved.check.players>0);
    assert.deepEqual(errors,[]);

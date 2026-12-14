@@ -132,7 +132,7 @@ function importSave(file){if(ironmanActive()||activeSaveSlot===IRONMAN_SLOT)retu
   return true;
 })}
 function refreshTeamOptions(sel){$('#userTeam').innerHTML='';universe.teams.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(s=>{let o=document.createElement('option');o.value=s.name;o.textContent=s.name;$('#userTeam').appendChild(o)});$('#userTeam').value=T(sel)?sel:universe.teams[0].name;renderControlMode()}
-const PREFS_STORAGE_KEY=(typeof DynastyStorage!=='undefined'&&DynastyStorage.storageScopeKey?.('dynastyLabPreferences'))||'dynastyLabPreferences';
+const PREFS_STORAGE_KEY=(typeof DynastyStorage!=='undefined'&&DynastyStorage.storageScopeKey?.('callSheetPreferences'))||'callSheetPreferences';
 function titlePreferences(){
  let prefs={motion:!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,watchSpeed:'850'};
  try{prefs={...prefs,...JSON.parse(localStorage.getItem(PREFS_STORAGE_KEY)||'{}')}}catch{}

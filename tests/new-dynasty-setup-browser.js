@@ -136,7 +136,7 @@ const {chromiumPath}=require('./helpers/chromium-path');
       mode: 'commissioner',
       scenario: 'conference-crown',
     }, 'the accepted contract writes every supported setup choice');
-    assert.equal(await page.evaluate(() => localStorage.getItem('dynastyLabNewDynastySetupV1')), null,
+    assert.equal(await page.evaluate(() => localStorage.getItem('callSheetNewDynastySetupV1')), null,
       'the completed draft is cleared only after the save succeeds');
 
     await page.reload();

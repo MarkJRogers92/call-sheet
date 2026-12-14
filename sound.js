@@ -7,7 +7,7 @@
  else{root.DynastySound=api;api.mount?.()}
 })(typeof window!=='undefined'?window:this,function(){
 'use strict';
-const KEY='dynastyLabSound';
+const KEY='callSheetSound';
 const automated=typeof navigator!=='undefined'&&!!navigator.webdriver;
 let prefs={enabled:true,volume:.6};
 try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')prefs={enabled:saved.enabled!==false,volume:Math.min(1,Math.max(0,Number(saved.volume??.6)))}}catch(e){}

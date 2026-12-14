@@ -26,7 +26,7 @@ function applyConferenceVars(root=document){
 }
 function go(tab){document.querySelector(`.tabs button[data-tab="${tab}"]`)?.click()}
 const reducedMotion=()=>document.body.classList.contains('motion-reduced')||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-const preferredWatchSpeed=()=>{try{const v=String(JSON.parse(localStorage.getItem('dynastyLabPreferences')||'{}').watchSpeed||'850');return['1400','850','400'].includes(v)?v:'850'}catch{return'850'}};
+const preferredWatchSpeed=()=>{try{const v=String(JSON.parse(localStorage.getItem('callSheetPreferences')||'{}').watchSpeed||'850');return['1400','850','400'].includes(v)?v:'850'}catch{return'850'}};
 function animateNumber(el,target){
  if(!el)return;if(reducedMotion()){el.textContent=target;return}const started=performance.now(),duration=620;el.textContent='0';el.classList.add('score-counting');
  const tick=now=>{const p=Math.min(1,(now-started)/duration),eased=1-Math.pow(1-p,3);el.textContent=String(Math.round(target*eased));if(p<1)requestAnimationFrame(tick);else{el.textContent=target;el.classList.remove('score-counting')}};requestAnimationFrame(tick)

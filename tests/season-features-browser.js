@@ -47,7 +47,7 @@ const simWeek=async page=>{for(let i=0;i<12;i++){const before=await page.evaluat
   const won=await page.evaluate(()=>window.__DL_TEST__.selected().w);
   assert.equal(await page.locator('.lg-ach.is-unlocked').filter({hasText:'First Win'}).count(),won>0?1:0,`[${label}] First Win matches the real record`);
   if(await page.locator('[data-legacy-accept]').count()){await page.locator('[data-legacy-accept]').first().click();await page.waitForSelector('.lg-ch .lg-bar')}
-  assert.ok(await page.evaluate(()=>!!JSON.parse(localStorage.getItem('dynastyLabLegacy')||'null')?.achievements),`[${label}] legacy lives outside the save`);
+  assert.ok(await page.evaluate(()=>!!JSON.parse(localStorage.getItem('callSheetLegacy')||'null')?.achievements),`[${label}] legacy lives outside the save`);
 
   // Yearbook opens with the real record and closes.
   await page.evaluate(()=>{const b=document.createElement('button');b.id='yearbookTestOpener';b.textContent='Open yearbook';document.body.append(b);b.focus();window.DynastySeasonMomentsUI.openYearbook()});

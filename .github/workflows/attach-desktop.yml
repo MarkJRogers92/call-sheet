@@ -12,7 +12,7 @@ on:
         required: true
         type: string
       run_id:
-        description: ID of a passed Validate Dynasty Lab run whose desktop artifacts to attach
+        description: ID of a passed Validate Call Sheet run whose desktop artifacts to attach
         required: true
         type: string
 
@@ -53,17 +53,17 @@ jobs:
             [ "$state" = "success" ] || { echo "$job did not pass in run $RUN_ID ($state)" >&2; exit 1; }
           done
           mkdir -p dl out
-          gh run download "$RUN_ID" --dir dl --pattern "dynasty-lab-desktop-alpha-*-${run_sha}"
+          gh run download "$RUN_ID" --dir dl --pattern "call-sheet-desktop-alpha-*-${run_sha}"
           # Universal (Apple silicon + Intel) builds since v0.17.1; older runs carry the arm64-only ZIP.
-          mac="$(find dl -name 'Dynasty-Lab-Desktop-Alpha-macOS-universal.zip' | head -1)"
+          mac="$(find dl -name 'Call-Sheet-Desktop-Alpha-macOS-universal.zip' | head -1)"
           mac_arch=universal
-          if [ -z "$mac" ]; then mac="$(find dl -name 'Dynasty-Lab-Desktop-Alpha-macOS-arm64.zip' | head -1)"; mac_arch=arm64; fi
-          win="$(find dl -name 'Dynasty-Lab-Desktop-Alpha-Windows-x64.zip' | head -1)"
+          if [ -z "$mac" ]; then mac="$(find dl -name 'Call-Sheet-Desktop-Alpha-macOS-arm64.zip' | head -1)"; mac_arch=arm64; fi
+          win="$(find dl -name 'Call-Sheet-Desktop-Alpha-Windows-x64.zip' | head -1)"
           [ -n "$mac" ] && [ -n "$win" ] || { echo "desktop ZIPs missing from run $RUN_ID" >&2; ls -R dl; exit 1; }
           # The macOS ZIP keeps the .app bundle's symlinks and modes, so it is attached unchanged.
-          cp "$mac" "out/Dynasty-Lab-v${VERSION}-macOS-${mac_arch}.zip"
+          cp "$mac" "out/Call-Sheet-v${VERSION}-macOS-${mac_arch}.zip"
           # The Windows ZIP is built on Windows; rewrite any backslash entry names as portable paths.
-          python3 - "$win" "out/Dynasty-Lab-v${VERSION}-Windows-x64.zip" <<'PY'
+          python3 - "$win" "out/Call-Sheet-v${VERSION}-Windows-x64.zip" <<'PY'
           import sys, zipfile
           src, dst = sys.argv[1], sys.argv[2]
           with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, 'w', zipfile.ZIP_DEFLATED) as zout:
@@ -74,10 +74,10 @@ jobs:
           PY
           for z in out/*.zip; do unzip -tq "$z"; done
           # Capture listings instead of piping into grep -q, which would SIGPIPE unzip under pipefail.
-          mac_list="$(unzip -l "out/Dynasty-Lab-v${VERSION}-macOS-${mac_arch}.zip")"
-          win_list="$(unzip -l "out/Dynasty-Lab-v${VERSION}-Windows-x64.zip")"
-          grep -q 'Dynasty Lab.app/' <<<"$mac_list" || { echo "macOS ZIP has no app bundle" >&2; exit 1; }
-          grep -qi 'Dynasty Lab.exe' <<<"$win_list" || { echo "Windows ZIP has no executable" >&2; exit 1; }
+          mac_list="$(unzip -l "out/Call-Sheet-v${VERSION}-macOS-${mac_arch}.zip")"
+          win_list="$(unzip -l "out/Call-Sheet-v${VERSION}-Windows-x64.zip")"
+          grep -q 'Call Sheet.app/' <<<"$mac_list" || { echo "macOS ZIP has no app bundle" >&2; exit 1; }
+          grep -qi 'Call Sheet.exe' <<<"$win_list" || { echo "Windows ZIP has no executable" >&2; exit 1; }
           (cd out && sha256sum *.zip > SHA256SUMS && cat SHA256SUMS)
           gh release upload "$tag" out/*.zip out/SHA256SUMS --clobber
           {

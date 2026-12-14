@@ -16,16 +16,16 @@ const {clickShellUtility}=require('./helpers/client-shell');
    await page.route('**/index.html',r=>r.fulfill({contentType:'text/html',body:patched}));
    await page.goto(testPageURL());await startNewDynasty(page,{cardGame:true,staffRecruiting:true});
    const fixture=await page.evaluate(()=>{
-    __DL_TEST__.setAutosave(false);
-    const {u,selected,makeOffseasonState,advanceOffseasonPhase,postTerms,teamById,render,nilRemaining}=__office,t=selected();
+    window.__DL_TEST__.setAutosave(false);
+    const {u,selected,makeOffseasonState,advanceOffseasonPhase,postTerms,teamById,render,nilRemaining}=window.__office,t=selected();
     t.prestige=40;t.w=11;t.l=1;t.adminConfidence=75;
     u.phase='complete';u.week=12;u.offseason=makeOffseasonState(u.year,'review');
     if(!advanceOffseasonPhase())throw Error('No season review');
     const next=teamById(u.careerInvitations.offers[0].schoolId),terms=postTerms(next,false);
-    const F=DynastyFacilities;F.state(t).fund=8;F.startProject(t,'stadium');
-    DynastyCardGameDay.enable();const cs=u.callSheet;
+    const F=window.DynastyFacilities;F.state(t).fund=8;F.startProject(t,'stadium');
+    window.DynastyCardGameDay.enable();const cs=u.callSheet;
     cs.games=4;cs.coachPath=['off','zone'];cs.playbook.mastery={inside_zone:23};cs.rewardPacks=[{year:u.year,key:'signing:'+u.year,cards:['inside_zone']}];cs.programPackKeys=['signing:'+u.year];
-    render();__DL_TEST__.goToTab('program');
+    render();window.__DL_TEST__.goToTab('program');
     return {id:t.id,year:u.year,school:t.name,next:next.id,terms,funds:nilRemaining(t),project:F.projectFor(t,'stadium')};
    });
    await page.waitForSelector('#careerContract [data-sign-contract=open]');
@@ -40,14 +40,14 @@ const {clickShellUtility}=require('./helpers/client-shell');
    // Changing employers returns to the new dashboard. Revisit Program to check its live offers.
    if(action==='move'){
     await page.waitForSelector('#dashboard.active');
-    await page.evaluate(()=>__DL_TEST__.goToTab('program'));
+    await page.evaluate(()=>window.__DL_TEST__.goToTab('program'));
     await page.waitForSelector('#program.active');
    }
    assert.equal(await buttons.count(),0);assert.equal(await page.locator('#careerContract [data-sign-contract]').count(),0);
    const check=()=>page.evaluate(id=>{
-    const {u,selected,teamById,nilRemaining}=__office,c=u.callSheet,t=selected(),old=teamById(id);
+    const {u,selected,teamById,nilRemaining}=window.__office,c=u.callSheet,t=selected(),old=teamById(id);
     return {id:t.id,book:c.schoolId,mastery:c.playbook.mastery?.inside_zone||0,previous:c.ai?.[id]?.mastery?.inside_zone||0,
-     project:DynastyFacilities.projectFor(old,'stadium'),nil:nilRemaining(old),skills:c.coachPath,packs:c.rewardPacks?.length||0,deal:u.tenure.contract,
+     project:window.DynastyFacilities.projectFor(old,'stadium'),nil:nilRemaining(old),skills:c.coachPath,packs:c.rewardPacks?.length||0,deal:u.tenure.contract,
      confidence:t.adminConfidence,moves:u.careerHistory?.length||0};
    },fixture.id);
    const after=await check();

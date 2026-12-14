@@ -1,7 +1,7 @@
 // Optional continuity: device preferences only. Reading stories never creates a coaching obligation.
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else{root.DynastyLivingWorld=api;api.mount()}})(typeof window!=='undefined'?window:this,function(){
 'use strict';
-const KEY='dynastyLabFollowing',LIMIT=24;
+const KEY='callSheetFollowing',LIMIT=24;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const emptyStore=()=>({version:1,worlds:{}});
 const followed=(store,snap)=>Array.isArray(store?.worlds?.[snap?.worldKey])?store.worlds[snap.worldKey].filter(x=>x&&typeof x.key==='string'&&typeof x.name==='string'):[];

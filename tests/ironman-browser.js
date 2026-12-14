@@ -9,7 +9,7 @@ const shot=async(page,name,selector)=>{
  if(process.env.CARD_SHOTS)await page.screenshot({path:path.join(process.env.CARD_SHOTS,`${page.viewportSize().width}-iron-${name}.jpg`),quality:88});
 };
 const disk=(page,slot='ironman')=>page.evaluate(async slot=>{
- const d=await DynastyStorage.create({slot}).load();
+ const d=await window.DynastyStorage.create({slot}).load();
  return d?{program:d.userTeam,revision:d.revision,stamp:d.universe.ironman,phase:d.universe.phase,active:!!d.universe.callSheet?.activeBattle}:null;
 },slot);
 async function prepare(page){
@@ -25,11 +25,11 @@ async function prepare(page){
 }
 async function latest(page,min=0){
  await page.waitForFunction(min=>{
-  const {state,slot,autosaveEnabled}=DynastySessionStatus.read();
-  return state==='saved'&&slot==='ironman'&&autosaveEnabled&&__iron.u?.ironman?.step>min;
+  const {state,slot,autosaveEnabled}=window.DynastySessionStatus.read();
+  return state==='saved'&&slot==='ironman'&&autosaveEnabled&&window.__iron.u?.ironman?.step>min;
  },min);
  const stored=await disk(page);
- assert.deepEqual(stored.stamp,await page.evaluate(()=>__iron.u.ironman));
+ assert.deepEqual(stored.stamp,await page.evaluate(()=>window.__iron.u.ironman));
  return stored;
 }
 async function resume(page){
@@ -74,8 +74,8 @@ const battleState=()=>{
   await page.click('#setupContinue');await page.waitForSelector('#app:not([hidden])');
   const first=await latest(page);assert.equal(first.stamp.step,1);assert.equal(first.phase,'preseason');
   assert.deepEqual(await disk(page,'main'),ordinary);
-  assert.deepEqual(await page.evaluate(async()=>await Promise.all([__iron.loadBrowser(),__iron.exportSave(),__iron.importSave('{}'),__iron.chooseSaveSlot('main')])),[false,false,false,false]);
-  await page.click('#hubAdvance');await page.waitForFunction(()=>__iron.u.phase==='regular');
+  assert.deepEqual(await page.evaluate(async()=>await Promise.all([window.__iron.loadBrowser(),window.__iron.exportSave(),window.__iron.importSave('{}'),window.__iron.chooseSaveSlot('main')])),[false,false,false,false]);
+  await page.click('#hubAdvance');await page.waitForFunction(()=>window.__iron.u.phase==='regular');
   const second=await latest(page,first.stamp.step);assert.equal(second.phase,'regular');
   console.log('PASS new Ironman keeps the other slots intact, enforces controls and saves the season start');
   const rival=await open();await resume(rival);
@@ -83,24 +83,24 @@ const battleState=()=>{
   await page.evaluate(()=>{
    const cg=window.DynastyCardGameDay,host=window.__callSheetDynasty;cg.enable();
    const cfg=host.launch();host.save({settings:{...cfg.settings,mode:'snap',control:'offense',fast:true,motion:'instant',sheetView:'quick'}});
-   __DL_TEST__.goToTab('dashboard');
+   window.__DL_TEST__.goToTab('dashboard');
   });
   const prior=await latest(page,second.stamp.step);
   // A second tab cannot replace the first tab's later decision or advance its own counter.
-  await rival.evaluate(()=>__iron.autosaveAfter('management'));
-  await rival.waitForFunction(()=>DynastySessionStatus.read().state==='failed');
-  assert.match(await rival.evaluate(()=>DynastySessionStatus.read().message),/another session/i);
-  assert.deepEqual(await disk(page),prior);assert.deepEqual(await rival.evaluate(()=>__iron.u.ironman),second.stamp);await rival.close();
+  await rival.evaluate(()=>window.__iron.autosaveAfter('management'));
+  await rival.waitForFunction(()=>window.DynastySessionStatus.read().state==='failed');
+  assert.match(await rival.evaluate(()=>window.DynastySessionStatus.read().message),/another session/i);
+  assert.deepEqual(await disk(page),prior);assert.deepEqual(await rival.evaluate(()=>window.__iron.u.ironman),second.stamp);await rival.close();
   console.log('PASS rejected a stale tab without advancing the live or committed timeline');
   let f=await coach(page);
   for(const card of await f.locator('[data-quick-call]:not([disabled])').all()){
    const play=await card.getAttribute('data-quick-call');
-   if(await f.evaluate(play=>window.CallSheet.battle.audibleOptions(__slice.b,__slice.req.side,{play,tactics:[]}).length>0,play)){
+   if(await f.evaluate(play=>window.CallSheet.battle.audibleOptions(window.__slice.b,window.__slice.req.side,{play,tactics:[]}).length>0,play)){
     if(await card.getAttribute('aria-pressed')!=='true')await card.click();break;
    }
   }
-  const preHold=await page.evaluate(()=>__iron.u.ironman.step);
-  await f.click('#holdCallBtn');await f.waitForFunction(()=>__slice.req?.kind==='audible'&&!__slice.busy);
+  const preHold=await page.evaluate(()=>window.__iron.u.ironman.step);
+  await f.click('#holdCallBtn');await f.waitForFunction(()=>window.__slice.req?.kind==='audible'&&!window.__slice.busy);
   const pending=await f.evaluate(battleState);
   const during=await latest(page,preHold);assert.equal(during.active,true);
   await shot(page,'interrupted');
@@ -133,7 +133,7 @@ const battleState=()=>{
   const fresh=await latest(page);assert.notEqual(fresh.stamp.id,first.stamp.id);assert.equal(fresh.stamp.step,1);assert.equal(fresh.active,false);
   await clickShellUtility(page,'#newUniverse');await page.waitForSelector('#titleContinue');await page.click('#titleContinue');
   await page.waitForSelector('#app:not([hidden])');
-  assert.equal(await page.evaluate(()=>DynastySessionStatus.read().slot),'main');
+  assert.equal(await page.evaluate(()=>window.DynastySessionStatus.read().slot),'main');
   assert.ok(await page.isEnabled('#saveSlot'));assert.deepEqual(await disk(page,'main'),ordinary);
   assert.deepEqual(await disk(page),fresh);assert.deepEqual(errors,[]);
   console.log('PASS replacement needs fresh confirmation, interrupted creation preserves both runs, ordinary controls work again');

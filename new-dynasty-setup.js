@@ -1,6 +1,6 @@
 // One-time new-dynasty setup. This extension is injected before app bootstrap so it
 // can use the simulation and persistence services without creating a second state model.
-const NEW_DYNASTY_SETUP_DRAFT_KEY='dynastyLabNewDynastySetupV1';
+const NEW_DYNASTY_SETUP_DRAFT_KEY='callSheetNewDynastySetupV1';
 const NEW_DYNASTY_SETUP_VERSION=1;
 const NEW_DYNASTY_SETUP_STEPS=['Take the Job','Your Coach','Choose a Program','Program Identity','Configure the World','What You Inherited','Accept the Contract'];
 const MIDSEASON_TAKEOVER={program:'Vermont State',seed:70824,completedWeeks:7,targetWins:3};

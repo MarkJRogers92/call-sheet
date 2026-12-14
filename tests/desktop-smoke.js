@@ -14,8 +14,8 @@ const root = path.join(__dirname, '..');
 const electronPath = require('electron');
 const packaged = process.argv.includes('--packaged');
 const packagedTarget = process.platform === 'win32'
-  ? {platform: 'win32', arch: 'x64', name: 'Dynasty-Lab-Desktop-Alpha-Windows-x64.zip'}
-  : {platform: 'darwin', arch: 'universal', name: 'Dynasty-Lab-Desktop-Alpha-macOS-universal.zip'};
+  ? {platform: 'win32', arch: 'x64', name: 'Call-Sheet-Desktop-Alpha-Windows-x64.zip'}
+  : {platform: 'darwin', arch: 'universal', name: 'Call-Sheet-Desktop-Alpha-macOS-universal.zip'};
 const artifact = path.join(root, 'out', 'make', 'zip', packagedTarget.platform,
   packagedTarget.arch, packagedTarget.name);
 const bridgeKeys = ['kind', 'listSlots', 'load', 'readArchive', 'readGames', 'rename', 'save'];
@@ -30,23 +30,23 @@ async function extractPackagedBundle(destinationRoot) {
   if (process.platform === 'win32') {
     // cross-zip uses CreateFromDirectory on Windows, which puts the packaged
     // directory's contents at the archive root instead of retaining its name.
-    const executable = path.join(destinationRoot, 'Dynasty Lab.exe');
+    const executable = path.join(destinationRoot, 'Call Sheet.exe');
     const asar = path.join(destinationRoot, 'resources', 'app.asar');
     assert.equal(fs.existsSync(executable), true, `packaged executable is required at ${executable}`);
     assert.equal(fs.existsSync(asar), true, `packaged ASAR is required at ${asar}`);
     return executable;
   }
 
-  const bundle = path.join(destinationRoot, 'Dynasty Lab.app');
-  const executable = path.join(bundle, 'Contents', 'MacOS', 'Dynasty Lab');
+  const bundle = path.join(destinationRoot, 'Call Sheet.app');
+  const executable = path.join(bundle, 'Contents', 'MacOS', 'Call Sheet');
   const plist = path.join(bundle, 'Contents', 'Info.plist');
   assert.equal(fs.existsSync(executable), true, `packaged executable is required at ${executable}`);
   const plistValue = key => execFileSync('/usr/libexec/PlistBuddy', ['-c', `Print :${key}`, plist],
     {encoding: 'utf8'}).trim();
-  assert.equal(plistValue('CFBundleName'), 'Dynasty Lab', 'packaged app keeps its established name');
-  assert.equal(plistValue('CFBundleExecutable'), 'Dynasty Lab', 'packaged executable keeps its established name');
-  assert.equal(plistValue('CFBundleIdentifier'), 'com.electron.dynasty-lab',
-    'packaged app keeps its established bundle identity');
+  assert.equal(plistValue('CFBundleName'), 'Call Sheet', 'packaged app uses the Call Sheet name');
+  assert.equal(plistValue('CFBundleExecutable'), 'Call Sheet', 'packaged executable uses the Call Sheet name');
+  assert.equal(plistValue('CFBundleIdentifier'), 'io.github.markjrogers92.callsheet',
+    'packaged app has a separate Call Sheet bundle identity');
   if (packagedTarget.arch === 'universal') {
     // One download serves every Mac: the executable must carry both Apple silicon and Intel code.
     const archs = execFileSync('lipo', ['-archs', executable], {encoding: 'utf8'}).trim().split(/\s+/);
@@ -215,7 +215,7 @@ async function restoreSave(page) {
   await page.waitForSelector('#app:not([hidden])', {timeout: 90000});
   assert.match(await page.locator('#weekLine').innerText(), /Week 1/);
   assert.equal(await page.locator('#saveSlot').isVisible(), false);
-  assert.equal(await page.evaluate(() => DynastySessionStatus.read().slot), 'ironman');
+  assert.equal(await page.evaluate(() => window.DynastySessionStatus.read().slot), 'ironman');
   await page.locator('#newUniverse').evaluate(button => button.click());
   await page.click('#titleContinue');
   await page.locator('#app').waitFor({state: 'visible', timeout: 30000});
@@ -312,7 +312,7 @@ async function runPackaged(smokeRoot, profile, pageErrors, consoleErrors) {
 }
 
 (async () => {
-  const smokeRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'dynasty-lab-desktop-smoke-'));
+  const smokeRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'call-sheet-desktop-smoke-'));
   const profile = path.join(smokeRoot, 'profile');
   const pageErrors = [];
   const consoleErrors = [];

@@ -4,7 +4,7 @@
 const VERSION='0.53.0';
 const SCOPE_PATH=new URL(self.registration.scope).pathname.replace(/\/index\.html$/,'/');
 const PREVIEW=SCOPE_PATH.match(/\/preview\/([^/]+)\//)?.[1]||null;
-const PREFIX=PREVIEW?`dynasty-lab-preview-${PREVIEW}-`:'dynasty-lab-';
+const PREFIX=PREVIEW?`call-sheet-preview-${PREVIEW}-`:'call-sheet-';
 const CACHE=`${PREFIX}${VERSION}`;
 const ASSETS=["assets/awards/balance-scale.webp","assets/awards/binoculars.webp","assets/awards/bowl-laurel.webp","assets/awards/bronze-medal.webp","assets/awards/campus-gate.webp","assets/awards/chalkboard.webp","assets/awards/championship-ring.webp","assets/awards/clipboard-blank.webp","assets/awards/coach-headset.webp","assets/awards/coach-legacy.webp","assets/awards/coaching-tree.webp","assets/awards/coin-toss.webp","assets/awards/compass.webp","assets/awards/conference-crown.webp","assets/awards/contract-pen.webp","assets/awards/cornerstone.webp","assets/awards/dumbbell.webp","assets/awards/endzone-pylon.webp","assets/awards/envelope-letter.webp","assets/awards/file-cabinet.webp","assets/awards/film-reel.webp","assets/awards/first-aid.webp","assets/awards/football.webp","assets/awards/game-ball.webp","assets/awards/globe.webp","assets/awards/goalposts.webp","assets/awards/gold-football-statue.webp","assets/awards/gold-medal.webp","assets/awards/gold-star.webp","assets/awards/graduation-cap.webp","assets/awards/hard-hat.webp","assets/awards/headset.webp","assets/awards/helmet-plain.webp","assets/awards/history-book.webp","assets/awards/kickoff-tee.webp","assets/awards/locker-room.webp","assets/awards/megaphone.webp","assets/awards/milestone-marker.webp","assets/awards/money-bag.webp","assets/awards/newspaper.webp","assets/awards/pennant.webp","assets/awards/plaque.webp","assets/awards/playbook-clipboard.webp","assets/awards/player-of-year.webp","assets/awards/podium.webp","assets/awards/practice-facility.webp","assets/awards/program-key.webp","assets/awards/ribbon-rosette.webp","assets/awards/rivalry-anvil.webp","assets/awards/rivalry-axe.webp","assets/awards/rivalry-barrel.webp","assets/awards/rivalry-bell.webp","assets/awards/rivalry-boot.webp","assets/awards/rivalry-bucket.webp","assets/awards/rivalry-cannon.webp","assets/awards/rivalry-jug.webp","assets/awards/rivalry-lantern.webp","assets/awards/rivalry-shield.webp","assets/awards/rivalry-spade.webp","assets/awards/roster-jersey.webp","assets/awards/scoreboard.webp","assets/awards/scouting-folio.webp","assets/awards/seedling.webp","assets/awards/signing-cap.webp","assets/awards/silver-medal.webp","assets/awards/stadium-lights.webp","assets/awards/stadium-miniature.webp","assets/awards/stopwatch.webp","assets/awards/training-cones.webp","assets/awards/transfer-duffel.webp","assets/awards/trophy-cup.webp","assets/awards/wall-calendar.webp","assets/awards/weight-room.webp","assets/awards/whistle.webp","assets/brand/dynasty-lab-primary-v1.png","assets/call-sheet-icon-192.png","assets/call-sheet-icon-512.png","assets/campus.webp","assets/card-art/blocking-sled.webp","assets/card-art/foil-pack.webp","assets/card-art/game-night.webp","assets/card-art/tackling-dummy.webp","assets/card-art/trenches.webp","assets/fonts/barlow-condensed-600.woff2","assets/fonts/barlow-condensed-800.woff2","assets/ring-turn-v1.webp","assets/saturday.webp","assets/team-helmets-meshy-atlas-128.webp","assets/team-logos-atlas-32.png","assets/trophy-still-v3.png","assets/turntables/player-of-year.webp","assets/turntables/rivalry-anvil.webp","assets/turntables/rivalry-axe.webp","assets/turntables/rivalry-barrel.webp","assets/turntables/rivalry-bell.webp","assets/turntables/rivalry-boot.webp","assets/turntables/rivalry-bucket.webp","assets/turntables/rivalry-cannon.webp","assets/turntables/rivalry-jug.webp","assets/turntables/rivalry-lantern.webp","assets/turntables/rivalry-shield.webp","assets/turntables/rivalry-spade.webp","manifest.webmanifest"];
 const DYNASTY=new URL('./',self.registration.scope).href;
@@ -23,9 +23,21 @@ self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(requests)));
 });
 self.addEventListener('activate',event=>{
-  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>
-    key!==CACHE && key.startsWith(PREFIX) && /^\d+\.\d+\.\d+$/.test(key.slice(PREFIX.length))
-  ).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
+  event.waitUntil((async()=>{
+    for(const key of await caches.keys()){
+      if(key===CACHE)continue;
+      // Earlier releases shared a prefix with another game on the Pages
+      // origin. Retire a cache only when its contents belong to this scope.
+      const prior=PREFIX.replace('call-sheet-','dynasty-lab-');
+      const matches=prefix=>key.startsWith(prefix)&&/^\d+\.\d+\.\d+$/.test(key.slice(prefix.length));
+      if(matches(PREFIX))await caches.delete(key);
+      else if(matches(prior)){
+        const cache=await caches.open(key);
+        if(await cache.match(BATTLE) && (await cache.keys()).every(r=>r.url.startsWith(DYNASTY)))await caches.delete(key);
+      }
+    }
+    await self.clients.claim();
+  })());
 });
 self.addEventListener('fetch',event=>{
   const request=event.request,url=new URL(request.url);
