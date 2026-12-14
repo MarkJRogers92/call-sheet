@@ -174,20 +174,34 @@ function possessionFallback(b, side) {
   return drives.size;
 }
 
-function battleMetrics(b, side) {
+function battleMetrics(b, side, usage = null) {
   const box = b.box?.[side] || {};
   const other = side === 'home' ? 'away' : 'home';
   let summary = null;
   try { summary = Adapter.eventSummary(b.game); } catch (err) {}
   const events = b.game?.events || [];
   const possessions = Number(summary?.[side]?.possessions);
-  const snaps = (b.log || []).filter(event => event.type === 'snap' && event.offSide === side);
+  const snaps = (b.log || []).filter(event => event.type === 'snap' && event.offSide === side
+    && !event.penalty && !D.PLAYS[event.play]?.quickKick);
+  failIf(snaps.length !== box.plays, 'Logged scrimmage plays disagree with the box for ' + side);
   const playFamilies = {};
   for (const event of snaps) {
     const family = D.PLAYS[event.play]?.family || 'other';
     const row = playFamilies[family] ||= { plays: 0, yards: 0 };
     row.plays++;
     row.yards += Number(event.yards) || 0;
+    if (usage) {
+      const shell = D.CALLS[event.call]?.shell;
+      const shellId = Number.isInteger(shell) ? String(shell) : 'other';
+      const coverage = (usage[event.play] ??= {});
+      const sample = (coverage[shellId] ??= {plays:0, yards:0, interceptions:0, sacks:0, gainsOf20:0, checkdowns:0});
+      sample.plays++;
+      sample.yards += Number(event.yards) || 0;
+      if (event.turnover === 'interception' || event.turnover === 'int') sample.interceptions++;
+      if (event.kind === 'sack') sample.sacks++;
+      if (event.yards >= 20) sample.gainsOf20++;
+      if (event.checkdown) sample.checkdowns++;
+    }
   }
   const turnovers = Number(box.ints || 0) + Number(box.fumbles || 0);
   return {
@@ -223,7 +237,7 @@ function battleMetrics(b, side) {
   };
 }
 
-function runBattle(homeStrategy, awayStrategy, seed) {
+function runBattle(homeStrategy, awayStrategy, seed, usage) {
   const b = B.simulate({
     home: teamFor(homeStrategy),
     away: teamFor(awayStrategy),
@@ -239,8 +253,8 @@ function runBattle(homeStrategy, awayStrategy, seed) {
   failIf(b.game?.status !== 'final', `Battle ${seed} did not finish.`);
   failIf(b.final?.engineError, `Battle ${seed} failed engine validation: ${b.final.engineError}`);
   failIf(b.game.score.home === b.game.score.away, `Battle ${seed} ended tied; balance report requires a winner.`);
-  const home = battleMetrics(b, 'home');
-  const away = battleMetrics(b, 'away');
+  const home = battleMetrics(b, 'home', usage[homeStrategy.id]);
+  const away = battleMetrics(b, 'away', usage[awayStrategy.id]);
   return {
     seed,
     score: { home: home.score, away: away.score },
@@ -334,6 +348,7 @@ function mechanismFor(first, second, a, b) {
 
 function runBattleBalance() {
   const fixtures = [];
+  const usage = Object.fromEntries(STRATEGIES.map(s => [s.id, {}]));
   for (const [firstId, secondId] of PAIR_FIXTURES) {
     const first = STRATEGY_BY_ID.get(firstId);
     const second = STRATEGY_BY_ID.get(secondId);
@@ -348,7 +363,7 @@ function runBattleBalance() {
       // orientation executes first prevents a fixed execution-order pattern.
       if ((sample + fixtures.length) % 2 === 1) orientations.reverse();
       orientations.forEach((orientation, order) => {
-        const game = runBattle(orientation.home, orientation.away, seed);
+        const game = runBattle(orientation.home, orientation.away, seed, usage);
         games.push({ ...game, execution_order: order + 1, orientation: orientation.label });
       });
     }
@@ -407,6 +422,7 @@ function runBattleBalance() {
     pair_fixtures: fixtures.length,
     total_battles: fixtures.reduce((total, fixture) => total + fixture.game_count, 0),
     strategy_decks: validateStrategies(),
+    scrimmage_calls_by_safety_count: usage,
     fixtures
   };
 }
@@ -782,7 +798,8 @@ async function main() {
   process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
 }
 
-main().catch(error => {
+module.exports = { runBattleBalance, battleMetrics };
+if (require.main === module) main().catch(error => {
   console.error(error?.stack || error);
   process.exitCode = 1;
 });

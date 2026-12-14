@@ -37,13 +37,14 @@ function serve(){
  try{
   const context=await browser.newContext({viewport:{width:1280,height:900}}),page=await context.newPage(),problems=[];
   page.on('pageerror',error=>problems.push(String(error)));
-  page.on('console',message=>{if(message.type()==='error'||/Content Security Policy/i.test(message.text()))problems.push(message.text())});
+  page.on('console',message=>{if(message.type()==='error'||/Content Security Policy/i.test(message.text()))problems.push(`${message.text()} (${message.location().url})`)});
   page.on('requestfailed',request=>problems.push(`failed ${request.url()}`));
   await page.goto(base);
   assert.equal(await page.locator('link[rel=manifest]').getAttribute('href'),'manifest.webmanifest');
   assert.match(await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content'),/default-src 'self'/);
-  await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active,null,{timeout:30000});
-  await page.waitForFunction(async v=>(await caches.keys()).includes(`dynasty-lab-${v}`),version,{timeout:30000});
+  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:30000});
+  assert.ok(await page.evaluate(async v=>(await caches.keys()).includes(`dynasty-lab-${v}`),version),
+    'the active worker installed this version');
   // Play: a new dynasty, every piece of art, a week. Nothing may be blocked.
   await startNewDynasty(page);
   await page.evaluate(()=>window.__DL_TEST__.goToTab('gamelab'));await page.waitForTimeout(500);
@@ -72,7 +73,7 @@ function serve(){
   await page.goto(base+'battle/');
   assert.equal(await page.title(),'Call Sheet','offline /battle/ serves Quick Battle HTML, not Dynasty');
   assert.equal(await page.locator('#driveChallenges').isVisible(),true,'Quick Battle renders offline');
-  assert.deepEqual(problems.filter(p=>!/favicon/.test(p)),[],'nothing failed offline');
+  assert.deepEqual(problems,[],'nothing failed offline');
   console.log(`PWA browser test passed (v${version}: installs, policy clean, plays offline, route-separated / and /battle/)`);
  }finally{await browser.close();server.close()}
 })().catch(error=>{console.error(error);process.exit(1)});

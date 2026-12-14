@@ -198,26 +198,37 @@
       return transact(['saves', 'meta'], 'readonly', (tx, done) => {
         const saves = tx.objectStore('saves'), meta = tx.objectStore('meta');
         const rows = new Array(ids.length);
-        let remaining = ids.length * 2;
-        const found = ids.map(() => ({save: null, meta: null}));
-        const finish = () => {
-          if (--remaining) return;
-          for (let i = 0; i < ids.length; i++) {
-            const id = ids[i], saved = found[i].save, summary = found[i].meta;
-            rows[i] = summary || (saved ? summaryFromSnapshot(id, saved, null) : {
-              slot: id, label: defaultLabel(id), empty: true,
-            });
-            if (id === IRONMAN_SLOT && saved) {
-              try { Object.assign(rows[i], ironmanSummary(checkStamp(id, saved), saved.revision)); }
-              catch { rows[i] = {slot: id, label: 'Ironman', empty: false, storageError: 'Invalid Ironman checkpoint.'}; }
-            }
-          }
-          done(rows);
+        let remaining = ids.length;
+        const finish = (i, row) => {
+          rows[i] = row;
+          if (--remaining === 0) done(rows);
         };
         ids.forEach((id, i) => {
-          const s = saves.get(id), m = meta.get(id);
-          s.onsuccess = () => { found[i].save = s.result || null; finish(); };
-          m.onsuccess = () => { found[i].meta = m.result || null; finish(); };
+          // The key and summary come from the same transaction. A get() on
+          // saves would deserialize every career, even on an unopened slot.
+          const info = meta.get(id), key = saves.getKey(id);
+          key.onsuccess = () => {
+            const row = info.result;
+            if (key.result === undefined) {
+              if (row && !row.empty) return finish(i, {...row, storageError: 'Missing save checkpoint.'});
+              return finish(i, row || {slot: id, label: defaultLabel(id), empty: true});
+            }
+            // Summaries and checkpoints commit together. Loading and writing
+            // still validate the full Ironman stamp against the actual save.
+            if (row && !row.empty && (id !== IRONMAN_SLOT ||
+                (row.revision && /^[0-9a-f]{32}$/.test(row.ironmanId) &&
+                  Number.isSafeInteger(row.ironmanStep) && row.ironmanStep > 0))) return finish(i, row);
+            const request = saves.get(id);
+            request.onsuccess = () => {
+              const saved = request.result;
+              const summary = summaryFromSnapshot(id, saved, row);
+              if (id === IRONMAN_SLOT) {
+                try { Object.assign(summary, ironmanSummary(checkStamp(id, saved), saved.revision)); }
+                catch { return finish(i, {slot: id, label: 'Ironman', empty: false, storageError: 'Invalid Ironman checkpoint.'}); }
+              }
+              finish(i, summary);
+            };
+          };
         });
       });
     }

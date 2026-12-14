@@ -4,7 +4,7 @@ Branch `work/dynasty-v1` · source verified at `f5f0a0b` (0.46.0) · last public
 
 ## Now
 
-The 0.53.0 browser and Mac desktop scenarios are integrated. Next complete the release comparison, investigate the Vertical Strike matchup results, exercise offline use and package a local candidate. The longer career and paired simulations are in progress.
+V1 release checks in progress. The stable web build now updates both routes together. Complete the storage and deep-pass runs, document the final measurements, stage production files and test the packaged apps from the integrated branch.
 
 ## Milestones
 
@@ -24,7 +24,7 @@ The 0.53.0 browser and Mac desktop scenarios are integrated. Next complete the r
 - [x] V49.1 Power movement and realignment history
 - [x] V49.2 Coach lineages, hot seats, interim changes, continuity and film
 - [x] V49.3 Weekly show, dated picks and archived highlights
-- [ ] V49.4 Long-run mobility, review and tests
+- [x] V49.4 Long-run mobility, review and tests
 
 ### V50 · Cards
 - [x] V50.1 Formation decks, personnel, rotations and attribution
@@ -101,3 +101,9 @@ The 0.53.0 browser and Mac desktop scenarios are integrated. Next complete the r
 - V53 verification · Browser and desktop tests covered simultaneous starts, stale writes, failed commits and retries, history preservation, and a fresh protected career beside a regular dynasty. Chromium resumed the same card hand, clock, random state, defensive read and options after an interrupted audible. Fixed the missing settings button on that screen. The Mac desktop shell restored a Week 1 Ironman and an ordinary preseason after a real process restart in an isolated profile. Setup, the four challenge journeys and the wristband browser test passed again.
 - V53 review · Two new-game regressions reproduced and fixed. Copying slots before looking at the archives now includes every alumnus and game. A checkpoint held in flight preserves the original staff while the next one records a coaching change. Current user saves remain out of scope.
 - V53 close · The 61-check session and persistence run, release version checks, test registry and final Ironman browser journey passed after the fixes.
+
+- V49.4 · Twelve matched 20-season leagues completed per build. After 15 seasons a mean 3.67 new schools reached the prestige top 20 (3.33 previously), with a mean absolute move of 4.32 points (4.30). All 120 school IDs were present. Head coach turnover rose to 5.26% of team-seasons from 3.51%. In 20 seasons the average number of different champions was 11.42 versus 12.17 and title concentration rose from 0.105 to 0.132. The strongest run was Georgia Commonwealth with seven titles on seed 109. Top five programs signed a smaller share of four- and five-star recruits (20.32%, previously 21.88%).
+- V1 measurement · The standard engine produced 185,089 candidate games, 185,129 baseline, zero incomplete paired seasons and zero 100-point teams. Keep results from the card runtime separate. Five matrix-report tests passed, including rejecting incomplete records and duplicated school IDs. The 35-year native storage test reached 2062 across five job changes with 26,977 game IDs and 80,859 archived player IDs intact after deferred resaves. The Node mock IndexedDB soak stopped after season 25 under heap pressure. Its mock keeps finished transactions and rollback closures. Use the disk and browser tools to measure real storage.
+
+- V1 reliability · The offline upgrade test failed on the old worker when an interrupted Quick Battle download displaced a complete install. Installs now fetch both modes and artwork in one operation, keep a running game on its current release, and isolate similarly named previews. The upgrade test passed with a deliberately unavailable battle route, an open game, a long-lived HTTP cache and two offline relaunches. The actual game also passed the Chromium offline and policy test. An embedded icon removed Quick Battle’s failed offline favicon request and the test now accepts zero errors.
+- V1 reliability · Slot listing unnecessarily deserialized every league. The title picker now queries keys and summaries, with a full read only when a summary needs reconstruction. Missing checkpoints are marked unavailable. All 62 slot, Ironman, storage and session checks passed. Real saves are untouched. New-game continuity is the acceptance target as requested.

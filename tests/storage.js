@@ -86,3 +86,32 @@ async function transact(db,names,mode,work){return new Promise((res,rej)=>{const
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(await store.load(),undefined);
  });
+
+test('title slot cards use small summaries without reading any league or archive', async()=>{
+  const {indexedDB,store}=fixture();
+  const saved=await store.save(snapshot(),{additions:[player(3)]});
+  const iron=create({indexedDB,slot:'ironman'}), run=snapshot(2040);
+  run.universe.ironman={version:1,id:'a'.repeat(32),step:1};
+  const timeline=await iron.save(run,{gameAdditions:[{id:'g-2040'}]});
+  await create({indexedDB,slot:'dynasty-2'}).rename('Future rebuild');
+  const get=IDBObjectStore.prototype.get,reads=[];
+  IDBObjectStore.prototype.get=function(...args){
+    if(this.name!=='meta')reads.push([this.name,...args]);
+    return get.apply(this,args);
+  };
+  try{
+    const [first,second,third,last]=await store.listSlots({includeIronman:true});
+    assert.deepEqual(first,saved.meta);assert.deepEqual(last,timeline.meta);
+    assert.ok(second.empty&&third.empty);assert.equal(second.label,'Future rebuild');
+    assert.deepEqual(reads,[]);
+  }finally{IDBObjectStore.prototype.get=get}
+});
+
+test('a missing checkpoint cannot appear playable just because its summary remains', async()=>{
+  const {indexedDB,store}=fixture();await store.save(snapshot());
+  const db=await open(indexedDB);
+  try{await transact(db,['saves'],'readwrite',tx=>tx.objectStore('saves').delete('main'))}
+  finally{db.close()}
+  const [slot]=await store.listSlots();
+  assert.equal(slot.empty,false);assert.match(slot.storageError,/missing/i);
+});
