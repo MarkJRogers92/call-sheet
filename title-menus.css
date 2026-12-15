@@ -460,3 +460,21 @@
 @media(max-width:358px){
  .title-career:has(#titleContinue:not([hidden])):has(#titleIronman:not([hidden])){grid-template-columns:1fr}
 }
+
+/* Updates belong in the main menu, away from live calls and setup. */
+.pwa-update-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--title-line);
+  border-radius: 10px;
+  background: var(--title-panel);
+  color: var(--title-ink);
+  font-size: 14px;
+}
+.pwa-update-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.title-screen .pwa-update-banner button { min-height: 44px; padding: 8px 12px; font-size: 14px; font-weight: 650; }
+.title-screen .pwa-update-reload { background: var(--title-brass); color: var(--title-dark); border-color: transparent; }
+.title-screen .pwa-update-later { background: transparent; color: var(--title-muted); border-color: var(--title-line); }

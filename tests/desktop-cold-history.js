@@ -168,3 +168,82 @@ test('large repetitive history chunks compress to .json.gz, keep v3 readable, an
   await fs.writeFile(dynasty2Path, JSON.stringify(future));
   await assert.rejects(store.load({slot: 'dynasty-2'}), /newer game version/i);
 });
+
+test('unchanged archive sizes stay stable across empty, plain and compressed checkpoints', async () => {
+  for (const additions of [[],rows('small',2),[{id:'big',text:'é'.repeat(20000)}]]) {
+    const initial = await store.save({slot:'main', snapshot:snapshot(), options:{additions, gameAdditions:additions}});
+    const next = await store.save({slot:'main', snapshot:snapshot(), options:{
+      expectedRevision:initial.revision, archiveRef:initial.archiveRef, gameRef:initial.gameRef,
+    }});
+    for (const key of ['archiveBytes','gameBytes','approximateBytes']) {
+      assert.equal(next.meta[key],initial.meta[key],key+' should not grow on an unchanged save');
+    }
+  }
+});
+
+test('a locked leftover from an interrupted append cannot shadow a compressed retry', async () => {
+  const first = await store.save({slot:'main',snapshot:snapshot(),options:{additions:rows('base',1)}});
+  const orphan = file('Dynasty 1','history',first.archiveRef.id,1);
+  await fs.writeFile(orphan, JSON.stringify(rows('stale',1)));
+  const faulty = createDesktopStorage({rootDir:root,fsModule:{...fs,unlink:async target=>{
+    if (target===orphan) throw Object.assign(new Error('locked history'),{code:'EBUSY'});
+    return fs.unlink(target);
+  }}});
+  const additions=[{id:'current',notes:'x'.repeat(20000)}];
+  const payload={slot:'main',snapshot:snapshot(2051),options:{
+    expectedRevision:first.revision,archiveRef:first.archiveRef,gameRef:first.gameRef,additions,
+  }};
+  await assert.rejects(faulty.save(payload),/locked history/);
+  assert.equal((await store.load({slot:'main'})).revision,first.revision);
+  const next=await store.save(payload);
+  assert.deepEqual(await store.readArchive({slot:'main',ref:next.archiveRef}),[...rows('base',1),...additions]);
+  await assert.rejects(fs.stat(orphan),{code:'ENOENT'});
+});
+
+test('newer desktop formats stay intact and are identified in the slot list even with a valid backup', async () => {
+  await store.save({slot:'main',snapshot:snapshot()});
+  await store.save({slot:'main',snapshot:snapshot(2051)});
+  const target=path.join(root,'Dynasty 1','dynasty.json');
+  const current=JSON.parse(await fs.readFile(target,'utf8'));
+  for(const future of [{...current,core:{...current.core,storageVersion:5}},{...current,formatVersion:2}]){
+    const encoded=JSON.stringify(future);
+    await fs.writeFile(target,encoded);
+    const row=(await store.listSlots()).find(s=>s.slot==='main');
+    assert.match(row.storageError,/newer game version/);
+    await assert.rejects(store.load({slot:'main'}),/newer game version/);
+    await assert.rejects(store.save({slot:'main',snapshot:snapshot(2052)}),/newer game version/);
+    assert.equal(await fs.readFile(target,'utf8'),encoded);
+  }
+});
+
+test('compressed backups survive a failed backup listing during pruning', async () => {
+  const games=[{id:'saved',description:'x'.repeat(18000)}];
+  await store.save({slot:'main',snapshot:snapshot(),options:{gameAdditions:games}});
+  const faulty=createDesktopStorage({rootDir:root,fsModule:{...fs,readdir:async (dir, opts)=>{
+    if (path.basename(dir)==='backups') throw Object.assign(new Error('busy'),{code:'EBUSY'});
+    return fs.readdir(dir,opts);
+  }}});
+  await faulty.save({slot:'main',snapshot:snapshot(2051),options:{gameAdditions:rows('new',1)}});
+  await fs.writeFile(path.join(root,'Dynasty 1','dynasty.json'),'{bad');
+  const restored=await store.load({slot:'main'});
+  assert.equal(restored.universe.year,2050);
+  assert.deepEqual(await store.readGames({slot:'main',ref:restored.gameRef}),games);
+});
+
+test('damaged current save does not allow an older backup to supersede a newer format', async () => {
+  for(const year of [2050,2051,2052])await store.save({slot:'main',snapshot:snapshot(year)});
+  const dir=path.join(root,'Dynasty 1','backups');
+  for(const name of await fs.readdir(dir)){
+    const target=path.join(dir,name);
+    const backup=JSON.parse(await fs.readFile(target,'utf8'));
+    if(backup.core.universe.year===2051){
+      backup.core.storageVersion=5;
+      await fs.writeFile(target,JSON.stringify(backup));
+      await fs.utimes(target,2000000000,2000000000);
+    }
+  }
+  const current=path.join(root,'Dynasty 1','dynasty.json');
+  await fs.writeFile(current,'{bad');
+  await assert.rejects(store.load({slot:'main'}),/newer game version/);
+  assert.equal(await fs.readFile(current,'utf8'),'{bad');
+});

@@ -37,6 +37,11 @@ const token = () => crypto.randomUUID().replace(/-/g, '');
 const revisionOf = value => value ? (value.revision || `legacy:${value.savedAt || ''}`) : null;
 const byteSize = value => Buffer.byteLength(JSON.stringify(value));
 
+// A newer format is valid data. Never replace it with an older backup.
+class NewerSaveError extends Error {
+  constructor() { super('This desktop save needs a newer game version.'); }
+}
+
 function invalid(message) {
   throw new Error(message);
 }
@@ -73,8 +78,6 @@ function validateChunkRows(rows, label, allowEmpty = false) {
 
 function validateCore(core) {
   if (!isPlainObject(core)) invalid('Saved dynasty data is missing or damaged.');
-  if (core.storageVersion > STORAGE_VERSION)
-    invalid('This desktop save needs a newer game version.');
   if (core.storageVersion !== 2 && core.storageVersion !== 3 && core.storageVersion !== STORAGE_VERSION)
     invalid('Saved dynasty data is missing or damaged.');
   if (!isPlainObject(core.universe)) invalid('Saved dynasty data is missing or damaged.');
@@ -88,6 +91,8 @@ function validateCore(core) {
 }
 
 function validateWrapper(wrapper, slot) {
+  if (wrapper?.formatVersion > FORMAT_VERSION || wrapper?.core?.storageVersion > STORAGE_VERSION)
+    throw new NewerSaveError();
   if (!isPlainObject(wrapper) || wrapper.formatVersion !== FORMAT_VERSION || wrapper.slot !== slot
     || !isPlainObject(wrapper.meta) || wrapper.meta.slot !== slot || wrapper.meta.empty !== false)
     invalid('Saved dynasty data is missing or damaged.');
@@ -239,7 +244,9 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
       const wrapper = await readJson(item.file);
       try {
         if (wrapper) return validateWrapper(wrapper, info.slot);
-      } catch {}
+      } catch (error) {
+        if (error instanceof NewerSaveError) throw error;
+      }
     }
     return undefined;
   }
@@ -262,7 +269,7 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
     if (current !== undefined) {
       try { return validateWrapper(current, info.slot); }
       catch (error) {
-        if (error?.message === 'This desktop save needs a newer game version.') throw error;
+        if (error instanceof NewerSaveError) throw error;
         return recoverCommitted(info, current);
       }
     }
@@ -310,12 +317,17 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
     }
   }
 
+  function historyBytes(previousRef, previousBytes, written) {
+    if (previousRef?.count) return (previousBytes || 0) + written.bytes;
+    return written.bytes || 2; // Empty JSON array until the first nonempty chunk.
+  }
+
   async function writeChunks(info, kind, id, start, additions) {
     // Measure the same JSON array size used in the slot summary while writing
     // its chunks. Joining N nonempty plain arrays removes N-1 pairs of brackets
     // and adds N-1 commas, a net reduction of N-1 bytes. Large repetitive chunks
     // (>= 16 KB) are gzipped when doing so saves at least 15%.
-    if (!additions.length) return {bytes: 2, compressed: false};
+    if (!additions.length) return {bytes: 0, compressed: false};
     const base = path.join(kind === 'archive' ? info.history : info.games, id);
     await ensureDir(base);
     let bytes = 0, chunks = 0, compressed = false;
@@ -336,19 +348,13 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
         } catch {}
       }
       chunks++;
-      // The committed reference never reaches this index until dynasty.json is
-      // replaced below. Replacing an orphan left by an interrupted prior attempt
-      // is therefore safe and lets the player retry without manual cleanup.
-      if (packed) {
-        await atomicWrite(gzFile, packed);
-        try { await io.unlink(plainFile); } catch {}
-        bytes += packed.length;
-        compressed = true;
-      } else {
-        await atomicWrite(plainFile, text);
-        try { await io.unlink(gzFile); } catch {}
-        bytes += rawBytes;
-      }
+      // This index is not yet committed. A retry can change encodings, so
+      // remove any orphan first or fail before updating dynasty.json.
+      try { await io.unlink(packed ? plainFile : gzFile); }
+      catch (error) { if (error.code !== 'ENOENT') throw error; }
+      await atomicWrite(packed ? gzFile : plainFile, packed || text);
+      bytes += packed ? packed.length : rawBytes;
+      if (packed) compressed = true;
     }
     return {bytes: compressed ? bytes : bytes - (chunks - 1), compressed};
   }
@@ -379,8 +385,10 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
       const dirs = {games: await listDirs(info.games), history: await listDirs(info.history)};
       const stray = kind => dirs[kind].filter(id => !keep[kind].has(id));
       if (!stray('games').length && !stray('history').length) return;
+      // If the backup list is unavailable, its generations may still be needed.
       let entries = [];
-      try { entries = await io.readdir(info.backups, {withFileTypes: true}); } catch {}
+      try { entries = await io.readdir(info.backups, {withFileTypes: true}); }
+      catch (error) { if (error.code !== 'ENOENT') return; }
       for (const entry of entries) {
         if (!entry.isFile() || !/^backup-.+\.json$/.test(entry.name)) continue;
         const named = BACKUP_REFS.exec(entry.name);
@@ -444,15 +452,19 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
         const plainFile = path.join(base, `${stem}.json`);
         const gzFile = path.join(base, `${stem}.json.gz`);
         let chunk = await readJson(plainFile);
-        if (chunk === undefined) {
+        if (chunk === undefined && wrapper.core.storageVersion >= 4) {
           let buf;
-          try { buf = await io.readFile(gzFile); }
+          try {
+            const stat = await io.stat(gzFile);
+            if (stat.size > MAX_CHUNK_BYTES) invalid(damagedMessage);
+            buf = await io.readFile(gzFile);
+          }
           catch { invalid(damagedMessage); }
           if (!Buffer.isBuffer(buf) || buf.length < 2 || buf[0] !== 0x1f || buf[1] !== 0x8b)
             invalid(damagedMessage);
           try {
             const raw = await gunzip(buf, {maxOutputLength: MAX_CHUNK_BYTES});
-            chunk = JSON.parse(raw.toString('utf8'));
+            chunk = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(raw));
           } catch {
             invalid(damagedMessage);
           }
@@ -515,8 +527,8 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
         // their validated size is also the core size. Imports may include them.
         coreBytes: !Object.hasOwn(snapshot.universe, 'playerArchive') && !Object.hasOwn(snapshot.universe, 'gameArchive')
           ? snapshotBytes : undefined,
-        archiveBytes: archiveRef ? (priorMeta?.archiveBytes || 0) + archiveWrite.bytes : archiveWrite.bytes,
-        gameBytes: gameRef ? (priorMeta?.gameBytes || 0) + gameWrite.bytes : gameWrite.bytes,
+        archiveBytes: historyBytes(archiveRef, priorMeta?.archiveBytes, archiveWrite),
+        gameBytes: historyBytes(gameRef, priorMeta?.gameBytes, gameWrite),
         checkpointType: options.checkpointType || 'manual',
         stamp, revision,
       });
@@ -545,9 +557,10 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
       const info = slotInfo(slot);
       let wrapper;
       try { wrapper = await readCommitted(info); }
-      catch {
+      catch (error) {
         const slotMeta = await readSlotMeta(info).catch(() => null);
-        return {slot, label: slotMeta?.label || defaultLabel(slot), empty: false, storageError: STORAGE_ERROR};
+        const storageError = error instanceof NewerSaveError ? error.message : STORAGE_ERROR;
+        return {slot, label: slotMeta?.label || defaultLabel(slot), empty: false, storageError};
       }
       const slotMeta = await readSlotMeta(info);
       if (!wrapper) {

@@ -28,7 +28,7 @@ const oldVersion = '0.45.0', nextVersion = '1.0.0';
     if (unavailable && path.endsWith('/battle/')) { res.writeHead(503); res.end(); return; }
     const send = () => {
       res.writeHead(200, {'Content-Type':'text/plain', 'Cache-Control':'public, max-age=3600, immutable'});
-      res.end(path + version);
+      res.end(url.searchParams.has('stalled') ? 'late network response' : path + version);
     };
     if (slowDelayMs > 0 && path.startsWith(scope) && !path.endsWith('.txt')) {
       setTimeout(() => { if (!res.writableEnded) send(); }, slowDelayMs);
@@ -123,8 +123,13 @@ const oldVersion = '0.45.0', nextVersion = '1.0.0';
     await context.setOffline(false);
     slowDelayMs = 4200;
     const stalled = await context.newPage();
-    await stalled.goto(base + scope + '?stalled=1', {timeout: 15000});
-    assert.equal(await stalled.locator('body').innerText(), scope + nextVersion);
+    for (const route of [scope, scope+'battle/']) {
+      await stalled.goto(base + route + '?stalled=1', {timeout: 15000});
+      assert.equal(await stalled.locator('body').innerText(), route + nextVersion, 'the cached page beats a late network response');
+    }
+    await control.evaluate(async({current,scope})=>{await (await caches.open(current)).delete(scope)},{current,scope});
+    await stalled.goto(base+scope+'?stalled=evicted',{timeout:15000});
+    assert.equal(await stalled.locator('body').innerText(),'late network response','without a cached page a slow network still works');
     slowDelayMs = 0;
 
     // Explicit SKIP_WAITING activates a waiting worker without closing the open tab.

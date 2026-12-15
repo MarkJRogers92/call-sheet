@@ -143,7 +143,10 @@ function setSessionSaveStatus(state,message,{target=universe,slot=activeSaveSlot
  if(target!==universe||slot!==activeSaveSlot)return readSessionSaveStatus();
  sessionSaveRecord={state,message,universe:target,slot,version,stamp,programId};return emitSessionSaveStatus();
 }
-if(typeof window!=='undefined')window.DynastySessionStatus=Object.freeze({read:readSessionSaveStatus});
+if(typeof window!=='undefined')window.DynastySessionStatus=Object.freeze({
+ read:readSessionSaveStatus,
+ canReload:()=>!storageBusy&&!autosaveKind&&!autosaveInFlight&&(!universe||readSessionSaveStatus().state==='saved')
+});
 function sessionViewIdentity(){
  const context=sessionSaveContext(),archive=currentArchiveState()?.archiveRef?.id;
  // The storage archive identity prevents preferences leaking between two worlds

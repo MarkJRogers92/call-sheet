@@ -1,62 +1,89 @@
-// v0.22 — installable, offline web build. On the web (http or https, never the desktop app or a file opened from
-// disk) this registers the service worker that keeps the game and its art available without a connection. The game
-// itself makes no network requests, so once it is cached it plays offline; saves were always on the device.
+// The installed web game can update at the main menu. Never reload a game
+// automatically when another tab takes an update.
 (function(){
   'use strict';
   if(typeof navigator==='undefined'||!('serviceWorker' in navigator))return;
   if(!/^https?:$/.test(location.protocol)||globalThis.DynastyDesktopShell?.isDesktop)return;
-  let dismissed=false,reloading=false;
-  function showUpdateBanner(worker){
-    if(!worker||dismissed||typeof document==='undefined'||!document.body)return;
-    if(document.getElementById('pwaUpdateBanner'))return;
+  const sw=navigator.serviceWorker;
+  function watchRegistration(reg){
+    const menu=document.getElementById('titleMainMenu');
+    if(!menu)return;
+    let dismissed=null,requested=null,timer;
     const banner=document.createElement('div');
     banner.id='pwaUpdateBanner';
     banner.className='pwa-update-banner';
-    banner.setAttribute('role','status');
-    banner.setAttribute('aria-live','polite');
     const text=document.createElement('span');
-    text.textContent='A new Call Sheet update is ready.';
+    text.setAttribute('role','status');
     const actions=document.createElement('div');
     actions.className='pwa-update-actions';
     const reload=document.createElement('button');
     reload.type='button';
     reload.className='pwa-update-reload';
     reload.textContent='Reload to update';
-    reload.addEventListener('click',()=>{
-      reload.disabled=true;
-      navigator.serviceWorker.addEventListener('controllerchange',()=>{
-        if(reloading)return;
-        reloading=true;
-        location.reload();
-      },{once:true});
-      worker.postMessage({type:'SKIP_WAITING'});
-    });
     const later=document.createElement('button');
     later.type='button';
     later.className='pwa-update-later';
     later.textContent='Later';
-    later.addEventListener('click',()=>{
-      dismissed=true;
-      banner.remove();
-    });
     actions.append(reload,later);
     banner.append(text,actions);
-    document.body.append(banner);
-  }
-  function watchRegistration(reg){
-    if(!reg)return;
-    if(reg.waiting&&navigator.serviceWorker.controller)showUpdateBanner(reg.waiting);
-    reg.addEventListener('updatefound',()=>{
-      const worker=reg.installing;
-      if(!worker)return;
-      worker.addEventListener('statechange',()=>{
-        if(worker.state==='installed'&&navigator.serviceWorker.controller){
-          showUpdateBanner(reg.waiting||worker);
-        }
-      });
+
+    function safeToReload(){
+      return !menu.hidden&&!document.getElementById('titleScreen')?.hidden
+        &&!document.querySelector('dialog[open],#cardGameDay')
+        &&window.DynastySessionStatus?.canReload()===true;
+    }
+    function reset(){
+      clearTimeout(timer);
+      requested=null;
+      reload.disabled=false;
+    }
+    function refresh(){
+      if(requested)return;
+      if(!reg.waiting||reg.waiting===dismissed||!sw.controller){banner.remove();return}
+      text.textContent='A Call Sheet update is ready.';
+      if(!banner.isConnected)menu.append(banner);
+    }
+    function retry(){
+      reset();
+      refresh();
+      text.textContent='Update delayed. Try again or reopen the game later.';
+    }
+    reload.addEventListener('click',()=>{
+      if(!safeToReload()){
+        text.textContent='Finish saving your dynasty before updating.';
+        return;
+      }
+      requested=reg.waiting;
+      if(!requested){refresh();return}
+      reload.disabled=true;
+      text.textContent='Updating Call Sheet…';
+      timer=setTimeout(retry,10000);
+      try{requested.postMessage({type:'SKIP_WAITING'})}catch{retry()}
     });
+    later.addEventListener('click',()=>{
+      dismissed=reg.waiting;
+      reset();
+      banner.remove();
+      menu.querySelector('button:not([hidden]):enabled')?.focus();
+    });
+    window.addEventListener('dynasty:save-status',event=>{
+      if(banner.isConnected&&event.detail?.state==='saved')refresh();
+    });
+    sw.addEventListener('controllerchange',()=>{
+      const accepted=requested&&sw.controller===requested;
+      reset();
+      if(accepted&&safeToReload())location.reload();
+      else refresh();
+    });
+    // Registration can resolve while a download is already in progress.
+    function watchInstall(){
+      reg.installing?.addEventListener('statechange',refresh);
+      refresh();
+    }
+    reg.addEventListener('updatefound',watchInstall);
+    watchInstall();
   }
   window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('sw.js').then(watchRegistration).catch(()=>{});
+    sw.register('sw.js').then(watchRegistration).catch(()=>{});
   });
 })();
