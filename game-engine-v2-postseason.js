@@ -57,6 +57,9 @@ function v2PostseasonRecordMatch(home,away,options={}){
 }
 function v2PostseasonSim(a,b,options){
   if(!v2PostseasonUserMatch(a,b))return gameSim(a,b,options?.neutral!==false,options?.conference??false,{week:options?.week,label:options?.label});
+  // Each playoff round has a different opponent even when the whole stage
+  // simulates together. Coached games have already prepared before kickoff.
+  if(typeof preparePostseasonOpponent==='function')preparePostseasonOpponent(a,b,options);
   const fault=v2PostseasonInjectedFault,ext=v2PostseasonExternal(a,b,options);v2PostseasonInjectedFault=null;
   const out=v2PostseasonRecordMatch(a,b,{...options,testFault:fault,...(ext?.state?{externalState:ext.state}:{})});
   if(ext?.state&&typeof ext.onRecorded==='function')ext.onRecorded(out);

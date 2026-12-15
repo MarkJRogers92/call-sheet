@@ -738,11 +738,20 @@ for(const [id,tracks] of Object.entries(DIAGRAMS.tracks)){
 // view, so defensive combos are negative) plus +1 Command to the side that earned it. Each team completes each combo at most once per half.
 const lastN=(a,n)=>a.length>=n?a.slice(-n):null;
 const INSIDE_RUNS=['inside_zone','power','draw','qb_draw','wishbone_dive','power_lead','guard_trap'];
+// Two runs in a row always sell the fake. Productive runs stay in the
+// linebackers' minds for five snaps, even with a pass in between. A run
+// about to fall out of that window cannot set up the *next* carry.
+function establishProgress({fams=[],results=[]}={}){
+  if(fams.at(-1)==='run'&&fams.at(-2)==='run')return 2;
+  const sold=r=>r?.family==='run'&&r.yards>=4;
+  if(results.slice(-5).filter(sold).length>=2)return 2;
+  return fams.at(-1)==='run'||results.slice(-4).some(sold)?1:0;
+}
 const COMBOS=[
   {id:'sell_the_sneak',name:'Sell the Sneak',side:'off',duel:'K',v:1,how:'QB Sneak, then TE Pop Pass on the same drive',reward:'Key +1 and +1 Command',
     test:c=>c.root==='te_pop_pass'&&c.plays.at(-1)==='qb_sneak'},
-  {id:'establish',name:'Establish the Run',side:'off',duel:'K',v:1,how:'Run, run, then play-action (PA Boot)',reward:'Key +1 and +1 Command',
-    test:c=>c.root==='pa_boot'&&!!lastN(c.fams,2)?.every(f=>f==='run')},
+  {id:'establish',name:'Establish the Run',side:'off',duel:'K',v:1,how:'Before PA Boot, run twice in a row or gain 4+ on two runs in the last five snaps',reward:'Key +1 and +1 Command',
+    test:c=>c.root==='pa_boot'&&establishProgress(c)===2},
   {id:'shot_after_run',name:'Shot After the Run',side:'off',duel:'F',v:1,how:'Run, run, then a deep pass',reward:'Finish +1 and +1 Command',
     test:c=>c.play.family==='deep'&&!c.play.trick&&!!lastN(c.fams,2)?.every(f=>f==='run')},
   {id:'sell_the_slant',name:'Sell the Slant',side:'off',duel:'K',v:1,how:'Two quick passes, then a deep pass',reward:'Key +1 and +1 Command',
@@ -813,5 +822,5 @@ function validComboPlan(deck,side,plan){
     comboPlanOptions(deck,side).some(o=>o.id===plan.id&&o.play===plan.play);
 }
 
-return{DIAGRAMS,FIELD_CALLS,INSIDE_RUNS,canScriptOpener,comboPlanOptions,validComboPlan,COMBOS,DRILL_CARDS,SCHEME_CARDS,PROGRAM_CARDS,STYLES,STYLE_TRAITS,TRAITS,OFF_ROLES,DEF_ROLES,WIN_CHANCE,chip,PLAYS,CALLS,TACTICS,SIGNATURES,DEFAULT_DECKS,RULES,RARITY,rarityOf};
+return{DIAGRAMS,FIELD_CALLS,INSIDE_RUNS,establishProgress,canScriptOpener,comboPlanOptions,validComboPlan,COMBOS,DRILL_CARDS,SCHEME_CARDS,PROGRAM_CARDS,STYLES,STYLE_TRAITS,TRAITS,OFF_ROLES,DEF_ROLES,WIN_CHANCE,chip,PLAYS,CALLS,TACTICS,SIGNATURES,DEFAULT_DECKS,RULES,RARITY,rarityOf};
 });

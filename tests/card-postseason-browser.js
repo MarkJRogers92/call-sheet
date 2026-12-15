@@ -8,7 +8,7 @@ const {finishPackChoice}=require('./helpers/play-card-battle');
 const shots=process.env.CARD_SHOTS||'';
 async function reachPostseason(page){
   if(!await page.locator('#simSeason').isVisible())await page.click('#programDetails > summary');
-  await page.click('#simSeason');await page.waitForFunction(()=>window.DynastyGameEngineV2LabBridge.cutoverDebug().phase==='confReady',{timeout:90000});
+  await page.click('#simSeason');await page.waitForFunction(()=>window.DynastyGameEngineV2LabBridge.cutoverDebug().phase==='confReady',null,{timeout:90000});
   await page.waitForFunction(()=>['saved','failed'].includes(window.DynastySessionStatus.read().state),null,{timeout:60000});
 }
 async function openFrame(page){
@@ -27,6 +27,11 @@ async function openFrame(page){
     await page.evaluate(()=>window.__DL_TEST__.v2PostseasonPrepare('bowl'));
     const start=await page.evaluate(()=>{const m=window.DynastyCardGameDay.meta();return{packs:m?.playbook?.packsOpened||0,games:m?.games||0}});
     await page.evaluate(()=>window.DynastyCardGameDay.paint());
+    const duties=page.locator('#cardDeskLink [data-coaching-controls]');
+    await duties.locator('summary').click();
+    await duties.locator('[data-coaching-style="play"]').click();
+    assert(await duties.locator('[data-coaching-duty="prep"]').isChecked());
+    assert.equal(await page.evaluate(()=>window.DynastyGameEngineV2LabBridge.cutoverDebug().phase),'bowlReady');
     await page.click('#clientRail [data-client-tab="deckroom"]');
     const coach=page.locator('#cardProgram [data-coach-post]');
     await coach.waitFor({timeout:10000});
@@ -36,7 +41,13 @@ async function openFrame(page){
     await page.evaluate(()=>{const launch=window.__callSheetDynasty.launch;window.__callSheetDynasty.launch=()=>{const cfg=launch();return{...cfg,settings:{...cfg.settings,mode:'snap',control:'offense'}}}});
     await coach.click();
     let frame=await openFrame(page);
+    assert(await page.evaluate(()=>window.DynastyCardGameDay.quickWeekSummary().prepCount>0),'staff prepared for the bowl before kickoff');
     await frame.waitForFunction(()=>window.__slice.req&&!window.__slice.busy,null,{timeout:60000});
+    await frame.waitForSelector('#sheetToggle:not([hidden]), #bSim');
+    if(!await frame.locator('#bSim').isVisible()){
+      assert.equal((await frame.innerText('[data-round-label]')).toLowerCase(),label.toLowerCase());
+      await frame.click('#sheetToggle');
+    }
     const side=await frame.evaluate(()=>document.querySelector('#side')?.innerText||'');
     assert.ok(side.toLowerCase().includes(label.toLowerCase()),`the battle is labeled with the bowl: ${side.slice(0,120)}`);
     await frame.evaluate(()=>{document.getElementById('modal').classList.remove('on')});
@@ -46,6 +57,8 @@ async function openFrame(page){
     const finalText=await frame.locator('#modal').innerText();
     assert.match(finalText,/SAVED TO YOUR SEASON/);
     const won=/VICTORY/.test(finalText);
+    const bonus=await frame.evaluate(()=>window.CallSheet.battle.evaluateGameObjectives(window.__slice.b).filter(g=>g.done).length>=2);
+    const expectedChoices=(won?5:3)+(bonus?1:0);
     assert.match(finalText,won?/OPEN BOWL PACK|BREAKOUT/:/OPEN FILM STUDY PACK|BREAKOUT/);
     if(shots)await page.screenshot({path:`${shots}/p1-final.png`});
     const recorded=await page.evaluate(()=>{const me=window.__DL_TEST__.selected(),u=window.__DL_TEST__.universe?.()||null;return{phase:window.DynastyGameEngineV2LabBridge.cutoverDebug().phase,audit:window.__DL_TEST__.v2PostseasonAudit(),meId:me.id}});
@@ -69,7 +82,7 @@ async function openFrame(page){
     assert.equal(packTitle,won?'BOWL PACK':'FILM STUDY PACK');
     await frame.click('#pk',{force:true});
     for(let i=0;i<80;i++){if(await frame.$('.slot.pickable'))break;await page.waitForTimeout(150)}
-    const slots=(await frame.$$('.slot.pickable')).length;assert.equal(slots,won?5:3);
+    const slots=(await frame.$$('.slot.pickable')).length;assert.equal(slots,expectedChoices,'exact pack size includes only a Game Card bonus earned before closing the recorded battle');
     if(shots)await page.screenshot({path:`${shots}/p2-pack.png`});
     await (await frame.$$('.slot.pickable'))[0].click({force:true});await finishPackChoice(frame);
     for(let i=0;i<80;i++){const cut=await frame.$('.cutme');if(cut){await cut.click({force:true}).catch(()=>{});await page.waitForTimeout(900);continue}const br=await frame.$('.branch:not(.locked)');if(br){await br.click({force:true}).catch(()=>{});await page.waitForTimeout(2000);continue}if(await frame.$('#home'))break;await page.waitForTimeout(200)}

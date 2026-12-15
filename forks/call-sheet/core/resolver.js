@@ -179,6 +179,7 @@ function buildSnap(ctx){
     if(play.family==='run'){
       if(key==='G'){if(call.box==='loaded')add(-2,'Loaded box');if(call.box==='light')add(1,'Light box');if(call.pressure>0)add(-1,'Run blitz')}
       if(key==='K'&&call.pressure>0)add(1,'Blitzers vacate');
+      if(key==='K'&&call.box==='light'&&play.carrier==='RB'&&!edgeAssignment)add(.5,'Room at the second level');
       if(key==='K'&&call.counters.includes('run'))add(-1,'Built for the run');
     }
     if(d.protect){if(call.pressure===1)add(-1,'Five-man rush');if(call.pressure===2)add(-2,'All-out blitz')}
@@ -314,7 +315,7 @@ function buildSnap(ctx){
     for(const [r,dr] of [['RB','WILL'],['TE','MIKE']]){
       const o=off[r],dd=def[dr];if(r===play.target||!o||!dd)continue;
       const og=((o.traits?.speed??50)+(o.traits?.technique??50))/20,dg=((dd.traits?.speed??50)+(dd.traits?.iq??50))/20;
-      const m=clamp(Math.round(og-dg)+(call.coverage==='zone'?1:0)+(call.pressure>=2?1:0)-(ot.has('max_protect')?1:0),-3,3),p=D.WIN_CHANCE[String(m)]*CHECKDOWN_RATE;
+      const m=clamp(Math.round(og-dg)+(call.coverage==='zone'?1:0)+(call.pressure>=2?1:0)-(ot.has('max_protect')?1:0),-3,3),p=D.WIN_CHANCE[String(m)]*CHECKDOWN_RATE*(call.coverage==='man'?.64:1);
       if(!checkdown||p>checkdown.p)checkdown={role:r,name:o.name,defRole:dr,p,margin:m,yards:4+Math.max(0,m)};
     }
   }
@@ -345,6 +346,12 @@ function categoryProbs(snap){
 function phi(x){const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p}
 function resultList(snap,cat,finishWon){
   const list=snap.play.results[cat];
+  // A back running through a won block can fall forward. A stacked front,
+  // a read of an unblocked end, a lost Gate or a breakaway still uses the printed result. The
+  // forecast and the actual snap share this distribution.
+  if(snap.play.family==='run'&&snap.play.carrier==='RB'&&!snap.edgeAssignment&&snap.call?.box!=='loaded'&&(cat==='short'||cat==='success')){
+    return list.map(r=>r.kind==='run'?{...r,yards:[r.yards[0]+(snap.call?.box==='light'?2:1),r.yards[1]]}:r);
+  }
   if(cat!=='short')return list;
   const outlet=snap.flags.outlet||snap.flags.checkRelease;
   if(outlet)return [{w:1,kind:'catch',yards:[outlet,1]}];

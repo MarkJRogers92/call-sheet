@@ -43,6 +43,8 @@ if(masterSound){
   window.addEventListener('pageshow',event=>{if(event.persisted)connect()});
 }
 
+// Established replay choices survive upgrades. New coaches see their calls resolve.
+save.settings.replays=save.settings.replays==='moments'?'moments':'all';
 save.settings.headset=B.headsetSettings(save.settings.headset);
 // Saves from before the league existed get one.
 if(save.team&&!save.world)save.world=W.newWorld(save.team,`w${Date.now()%1e6}`);
@@ -696,7 +698,19 @@ function renderBug(st=sitNow(),score=b.game.score){
   const options=!busy&&b&&B.sidelineOptions(b);
   const sideline=$('#sidelineBtn');
   sideline.hidden=!options||(!options.offense&&!options.late&&!options.canCoachDrive&&!b.log.some(e=>e.type==='snap'&&e.offSide===b.game.possession&&e.sit));
-  if(options)sideline.textContent=options.coachDrive?'Coaching this drive':options.late?`Clock · ${options.timeouts} TO`:options.keep?'Sideline · 1 held':'Sideline';
+  if(options)sideline.textContent=options.coachDrive?'Coaching this drive':options.keep?'Sideline · 1 held':'Sideline';
+  const tools=$('#clockTools');
+  tools.hidden=!options?.late;
+  if(options?.late){
+    const tempo=$('#liveTempo'),timeout=$('#liveTimeout');
+    tempo.parentElement.hidden=!options.offense;
+    tempo.value=options.intent;
+    $('#tempoName').textContent={normal:'Normal',preserve:'Hurry',drain:'Drain'}[options.intent];
+    timeout.disabled=!options.timeouts;
+    timeout.setAttribute('aria-pressed',String(options.timeoutNext));
+    timeout.innerHTML=`<span>${options.timeoutNext?'Cancel TO':'TO after snap'} · ${options.timeouts}</span><b aria-hidden="true">${options.timeouts} TO<br>${options.timeoutNext?'Set ✓':'Next'}</b>`;
+    timeout.setAttribute('aria-label',`${options.timeoutNext?'Cancel timeout':'Call timeout if the clock runs'} after this snap · ${options.timeouts} left`);
+  }
   const dd=st.possession&&st.down?`${['','1ST','2ND','3RD','4TH'][st.down]} & ${st.field+st.distance>=100?'GOAL':st.distance} · ${st.field>50?'OPP '+(100-st.field):st.field===50?'50':'OWN '+st.field}`:'';
   const tm=s=>`<div class="tm ${s}" style="--uniform:${teamOf(s).colors[0]}"><span class="poss ${st.possession===s?'on':''}"></span><div><div class="ab">${esc(teamOf(s).short)}</div>${s===b.user?'<div class="you">YOU</div>':''}</div><div class="sc">${score[s]}</div></div>`;
   $('#bug').innerHTML=`<div class="bug">${tm('home')}<div class="mid"><div class="clk">${b.weather&&b.weather!=='clear'?`<span title="${WX[b.weather].label}">${WX[b.weather].icon}</span> `:''}${clock(st)}</div><div class="dd">${dd}</div></div>${tm('away')}</div>`;
@@ -735,7 +749,9 @@ function renderBug(st=sitNow(),score=b.game.score){
       if(radar.ready.length)bits.push(`${radar.ready.length} ready`);
       if(goals.length)bits.push(`Goals ${done}/${goals.length}`);
       if(vis.length)bits.push(`${imp}/${vis.length} visits`);
-      hubBtn.textContent=radar.ready.length?'Combo ready':goals.length?`Goals ${done}/${goals.length}`:'Game hub';
+      const stakes=vis.length||DYN?.roleStakes?.length;
+      if(DYN?.roleStakes?.length)bits.push('Early role promises');
+      hubBtn.textContent=radar.ready.length?'Combo ready':stakes?'Stakes':goals.length?`Goals ${done}/${goals.length}`:'Game hub';
       hubBtn.title=['Game hub',...bits,`Combos ${save.combos?.length||0}/${radar.total}`].join(' · ');
       hubBtn.classList.toggle('armed',radar.ready.length>0||done>=2||imp>0);
     }
@@ -983,6 +999,26 @@ function matchupHTML(){
   for(const [key,el] of Object.entries(layer.dots||{}))el.classList.toggle('dim',!roles.has(key));
   if(off)drawPlayRoute(card);
   return `<div class="quick-matchup"><b>${esc(label)} · ${esc(d.label)}${likely?' vs '+esc(likely.family):''}</b><span>${esc(d.offNames.join(' & '))} vs ${esc(d.defNames.join(' & '))}</span><small>${esc(detail)}</small></div>${sameLookHTML()}`;
+}
+// A live defensive counter uses only a completed catch or a disclosed
+// matchup plan. It never looks at the opponent's hidden play.
+function defenseCounterHTML(selected){
+  if(req.role!=='def')return'';
+  const plan=req.halfRead;
+  if(plan){
+    const fits=req.options.plays.filter(p=>!p.blocked&&p.cost<=req.options.command&&p.card.counters.includes(plan.family));
+    if(fits.length)return `<p class="live-counter">${esc(plan.name)} · ${esc(fits.slice(0,2).map(p=>p.card.name).join(' or '))} gets +1 on a matching Key. Watch for a fake.</p>`;
+  }
+  if(!selected||!req.options.tactics.some(t=>t.id==='bracket'))return'';
+  const options=req.options,opp=req.side==='home'?'away':'home',line=teamOf(opp).lineup.off;
+  const eligible=R.bracketOptions(line),threat=B.revealedThreat(b,opp);
+  const target=eligible.find(o=>line[o.role]?.id===threat?.playerId)||options.bracketPlan;
+  if(!target||!line[target.role]||sel.bracketRole&&sel.bracketRole!==target.role)return'';
+  const t=options.tactics.find(t=>t.id==='bracket'&&sel.tac.includes(t.slot))||options.tactics.find(t=>t.id==='bracket');
+  const on=sel.tac.includes(t.slot);
+  if((!on&&selCost()+t.cost>options.command)||tacticBlock(t,selected))return'';
+  if(on&&!sel.bracketRole&&target.role!==options.bracketPlan?.role)return'';
+  return `<div class="live-counter"><button type="button" data-double="${esc(target.role)}" data-tactic-slot="${t.slot}" aria-pressed="${on}">${on?'Remove double':'Double '+esc(target.name)} · ${t.cost} CMD</button><span>Other receivers get more room.</span></div>`;
 }
 function assignmentHTML(){
   const off=req.role==='off',line=teamOf(off?req.side:(req.side==='home'?'away':'home')).lineup.off;
@@ -1305,7 +1341,7 @@ function renderSide(){
   const pb=save.playbook;
   const ur=DYN?DYN.record:(save.world?.userRecord||pb.record),opponent=teamOf(b.user==='away'?'home':'away');
   const goal=activeChallenge?`<section class="box"><h3>${esc(challengeLabel())}</h3><p class="challenge-objective">${esc(activeChallenge.objective)}${b.clockIntent==='preserve'?' · Hurry-up':''}</p>${challengeRunNote()}${b?.challengeLook&&activeChallenge.alternate?`<p class="mini">${esc(activeChallenge.alternate.name)}: ${esc(activeChallenge.alternate.change)}</p>`:''}</section>`:'';
-  const gameContext=(activeChallenge||gauntletRun||!save.world)?'':`<h3>${DYN?esc(DYN.label):`Season ${save.world.season}`}</h3><div class="statline">${DYN?.classicDrive?'RECORDED FINAL · '+esc(DYN.finalScore):`RECORD <b>${ur.w}-${ur.l}</b>`}${DYN?'':` · WEEK <b>${save.world.week%save.world.order.length+1}</b> of ${save.world.order.length}`}</div>`;
+  const gameContext=(activeChallenge||gauntletRun||(!DYN&&!save.world))?'':`<h3>${DYN?esc(DYN.label):`Season ${save.world.season}`}</h3><div class="statline">${DYN?.classicDrive?'RECORDED FINAL · '+esc(DYN.finalScore):`RECORD <b>${ur.w}-${ur.l}</b>`}${DYN?'':` · WEEK <b>${save.world.week%save.world.order.length+1}</b> of ${save.world.order.length}`}</div>`;
   $('#side').innerHTML=goal+(req?.kind==='snap'&&staffRecaps.length?`<div class="box">${staffRecapHTML()}</div>`:'')+(req?.kind==='snap'&&req.setupCue?`<div class="box">${setupCueHTML()}</div>`:'')+guidedDriveHTML()+adaptationHTML()+backfieldHTML()+personnelHTML()+coachingHTML()+readHTML()+lastSnapHTML()+hotHTML()+comboHTML()+`<div class="box">${gameContext}
    <div class="mini">vs ${esc(opponent.name)} · ${esc(opponent.coach.name)}</div>
    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="tbtn" id="bHelp">How to play</button><button class="tbtn" id="bFast">${save.settings.fast?'Speed: fast':'Speed: normal'}</button><button class="tbtn" id="bSound">${save.settings.sound?'Sound: on':'Sound: off'}</button><button class="tbtn" id="bReplay">Replays: ${save.settings.replays==='all'?'all':'key moments'}</button><button class="tbtn" id="bRead" title="Auto: if the first read is covered, the QB checks down to the back or tight end. Primary only: no checkdowns (long 3rd downs).">Checkdowns: ${readMode==='primary'?'off':'auto'}</button>${activeChallenge?'':`<button class="tbtn" id="bSim">${DYN?.classicDrive?'Sim this drive':'Sim to end'}</button>`}</div></div>`;
@@ -1631,12 +1667,15 @@ function quickSheetHTML(view,detailsOpen){
   return `<div class="quick-scroll"><div class="quick-board">
     <div class="quick-heading"><span class="eyebrow">${b?.guidedDrive?.active?'Guided drive · ':view.ownDrive?'Your drive · ':''}${req.role==='off'?'Offense':'Defense'} · ${opt.command} command left</span>${sharedRead?'<small class="shared-read">Unconfirmed look</small>':''}${opener?`<small>Scripted: ${esc(opener.card.name)}</small>`:''}</div>
     ${req.role==='off'&&req.situation?.down===3&&req.situation.period<=4&&typeof twoDownButton==='function'?twoDownButton():''}
+    ${typeof DYN!=='undefined'&&DYN?.stage?`<p class="challenge-objective" data-round-label>${esc(DYN.label)}</p>`:''}
     ${b?.gauntlet?`<p class="challenge-objective">${esc(B.SATURDAY_GAUNTLET.stages[b.gauntlet.stage].name)} · ${b.gauntlet.goal==='stop'?'Keep them out of the end zone.':'Score a touchdown.'}</p>`:''}
     ${b?.challenge?`<p class="challenge-objective">${esc(challengeLabel())}${b.challengeLook?' · '+esc(activeChallenge.alternate?.name||''):''} · ${esc(activeChallenge.objective)}${b.clockIntent==='preserve'?' · Hurry-up':''}</p>${challengeRunNote()}`:''}
     <div class="quick-read-strip">${view.moment||''}<p id="quickClue">${esc(view.clue)}</p>${chipsHTML}</div>
     ${view.lesson?'<div class="drive-lesson"><span>'+esc(view.lesson)+'</span><button class="tbtn" type="button" id="finishGuide">End guide</button></div>':''}
     ${opponentFilmHTML()}
     <section class="quick-choices${sharedRead?' shared-estimates':''}" aria-label="Contrasting calls">${cards||'<p>No available quick call. Open the full sheet or delegate this snap.</p>'}</section>
+    ${typeof dynastyCallNote==='function'?dynastyCallNote(selected):''}
+    ${req.role==='def'&&typeof defenseCounterHTML==='function'?defenseCounterHTML(selected):''}
     <div class="call-support">${view.quickBarHTML||''}${quickTacticStrip?`<details class="tactic-fold"><summary>Tactics · ${playableTactics.length}</summary>${quickTacticStrip}</details>`:''}${notesFold}</div>
     ${b?.coachedSnap&&typeof coachedSnapReviewHTML==='function'?coachedSnapReviewHTML():''}
     <div class="quick-tools">${quickFeatureHTML(selectedView?.actor)}${tacticOptionHTML}${details}${redrawButton()}</div>
@@ -1766,7 +1805,11 @@ function renderQuickHand(h){
   bindAssignment(h);bindGuide(h);bindTwoDown(h);bindSetupCue(h);bindPersonnel(h,'data-quick-personnel');bindRedraw(h);bindCoachedSnapReview(h);bindComboPayoff(h);
   for(const button of h.querySelectorAll('[data-tactic-slot]'))button.onclick=()=>{
     const tactic=req.options.tactics.find(t=>t.slot===Number(button.dataset.tacticSlot));
-    if(tactic)tacticClick(tactic,tacticBlock(tactic,req.options.plays.find(p=>p.id===sel.play)));
+    if(tactic){
+      if(button.dataset.double&&!sel.tac.includes(tactic.slot))sel.bracketRole=button.dataset.double;
+      tacticClick(tactic,tacticBlock(tactic,req.options.plays.find(p=>p.id===sel.play)));
+      if(button.dataset.double)h.querySelector('[data-double]')?.focus({preventScroll:true});
+    }
   };
   $('#snapBtn').onclick=snap;
   if($('#holdCallBtn'))$('#holdCallBtn').onclick=()=>{
@@ -1955,6 +1998,7 @@ function tacticClick(t,why){
     if(otherCopy)sel.tac=sel.tac.filter(slot=>slot!==otherCopy.slot);
     sel.tac.push(t.slot);
   }
+  if(!selectedTactics().includes('bracket'))delete sel.bracketRole;
   err='';S.cardSelect();refresh();restore();
 }
 function wirePlayCard(el,p){
@@ -1992,20 +2036,48 @@ if($('#coachDriveBtn'))$('#coachDriveBtn').onclick=()=>{
   const o=B.sidelineOptions(b);if(!o?.canCoachDrive)return;
   B.setSideline(b,{coachDrive:true});writeSave();S.cardSelect();renderBug();refresh();
 };
+// Use recorded lineups, including reserves and turnovers, just as the
+// end-of-game attribution does. No projection here mutates season totals.
+function roleWatch(b,stakes){
+  if(!stakes?.length)return [];
+  const snaps=new Map();
+  for(const event of b.game?.events||[]){
+    if(!['scrimmage','interception','fumble'].includes(event.type)||!['home','away'].includes(event.team))continue;
+    const unit=event.card?.lineups?.[event.team===b.user?'off':'def'];
+    for(const id of new Set(Object.values(unit||{}).map(String)))snaps.set(id,(snaps.get(id)||0)+1);
+  }
+  const unit=b.teams[b.user].lineup,onField=new Set(['off','def'].flatMap(side=>Object.values(unit[side]||{}).filter(Boolean).map(p=>String(p.id))));
+  return stakes.map(r=>({...r,snaps:snaps.get(r.id)||0,inLineup:onField.has(r.id)}));
+}
+function dynastyCallNote(card){
+  if(!card||!DYN||DYN.classicDrive)return '';
+  const watcher=B.visitorMatchesCard(b,card.id).find(v=>v.side===req.role);
+  if(watcher){
+    const goal=req.role==='off'?'Gain 5+ yards or score':'Allow 2 yards or fewer';
+    return `<p class="stakes-cue"><strong>${esc(watcher.name)} is watching</strong> · ${goal} without a turnover · ${watcher.hits||0}/2</p>`;
+  }
+  if(!DYN.roleStakes?.length)return '';
+  const unit=teamOf(b.user).lineup[req.role],ids=new Set(Object.values(unit).filter(Boolean).map(p=>String(p.id)));
+  const first=roleWatch(b,DYN.roleStakes).find(r=>!r.snaps&&ids.has(r.id));
+  return first?`<p class="stakes-cue"><strong>${esc(first.name)} is in</strong> · Early role · ${first.played}/${first.expected} games before today</p>`:'';
+}
 function openMatchHub(initialTab='combos'){
   if(!b)return;
   const radar=B.comboRadar(b,req),seenIds=new Set(save.combos||[]);
   const goals=B.evaluateGameObjectives(b),done=goals.filter(g=>g.done).length;
   const vis=b.visitors||[],imp=vis.filter(v=>(v.hits||0)>0).length;
   const tc=teamOf(b.user).colors||['#234875','#d6b45e'];
-  const tab=(['combos','goals','visitors'].includes(initialTab)&&(initialTab!=='visitors'||vis.length))?initialTab:'combos';
+  const roles=roleWatch(b,DYN?.roleStakes),showStakes=!!(vis.length||roles.length);
+  const tab=(['combos','goals','visitors'].includes(initialTab)&&(initialTab!=='visitors'||showStakes))?initialTab:'combos';
   const armed=radar.ready.map(r=>`<div class="cs-hud-item is-armed"><strong>⚡ ${esc(r.combo.name)} (${esc(r.cardName)})</strong><small>${esc(r.combo.reward)} · ${esc(r.combo.how)}</small></div>`).join('');
   const oneAway=radar.oneAway.map(r=>`<div class="cs-hud-item"><strong>1 Snap Away · ${esc(r.name)}</strong><small>${esc(r.hint)}</small></div>`).join('');
   const known=D.COMBOS.filter(c=>seenIds.has(c.id)).map(c=>`<div class="cs-hud-item is-done"><strong>✓ ${esc(c.name)}</strong><small>${esc(c.how)} · ${esc(c.reward)}</small></div>`).join('');
   const unknown=D.COMBOS.filter(c=>!seenIds.has(c.id)).map(c=>`<div class="cs-hud-item"><strong>??? Undiscovered (${c.side==='def'?'Defense':'Offense'})</strong><small>Hint: ${esc(c.how)}</small></div>`).join('');
   const goalsBody=goals.length?`<p class="mini">${done>=2?'Unlocked! Postgame reward pack deals +1 bonus card choice.':'Complete 2+ objectives in this game to earn +1 bonus card choice in your postgame pack.'}</p>
     <div class="cs-hud-list">${goals.map(g=>`<div class="cs-hud-item ${g.done?'is-done':''}"><strong>${g.done?'✓ ':''}${esc(g.title)} (${g.current}/${g.target})</strong><small>${esc(g.detail)}</small></div>`).join('')}</div>`:'<p class="mini">Game Card objectives are active in full games.</p>';
-  const visBody=vis.length?`<p class="mini">Execute their showcase plays (or big plays at their position) to impress them and earn postgame recruiting interest.</p>
+  const roleBody=roles.length?`<h3>Early role promises</h3><p class="mini">Appearances update when the final score is recorded. Only one appearance counts per game.</p>
+    <div class="cs-hud-list">${roles.map(r=>`<div class="cs-hud-item"><strong>${esc(r.name)} · ${esc(r.pos)}</strong><small>${r.played}/${r.expected} games before today · ${r.snaps?r.snaps+' snap'+(r.snaps===1?'':'s')+' today':r.inLineup?'In the lineup · No snaps yet':'No snaps yet'}</small></div>`).join('')}</div>`:'';
+  const visBody=vis.length?`<h3>Visitors · ${imp}/${vis.length} impressed</h3><p class="mini">Run a showcase play or make a big play at their position to build interest.</p>
     <div class="cs-hud-list">${vis.map((v,i)=>`<div class="visitor-row ${(v.hits||0)>0?'is-impressed':''}">
       <canvas width="46" height="46" data-vis-idx="${i}"></canvas>
       <div><strong>${esc(v.name)} · ${'★'.repeat(v.stars||3)} ${esc(v.pos)}</strong>
@@ -2016,7 +2088,7 @@ function openMatchHub(initialTab='combos'){
     <div class="hub-tabs" role="tablist" aria-label="Match Hub sections">
       <button type="button" class="hub-tab" role="tab" data-hub-tab="combos" aria-selected="${tab==='combos'}">Combos (${seenIds.size}/${D.COMBOS.length})</button>
       <button type="button" class="hub-tab" role="tab" data-hub-tab="goals" aria-selected="${tab==='goals'}">Game Card (${done}/${goals.length})</button>
-      ${vis.length?`<button type="button" class="hub-tab" role="tab" data-hub-tab="visitors" aria-selected="${tab==='visitors'}">Visitors (${imp}/${vis.length})</button>`:''}
+      ${showStakes?`<button type="button" class="hub-tab" role="tab" data-hub-tab="visitors" aria-selected="${tab==='visitors'}">${roles.length?'Stakes':'Visitors ('+imp+'/'+vis.length+')'}</button>`:''}
     </div>
     <div class="hub-pane" data-hub-pane="combos" ${tab==='combos'?'':'hidden'}>
       <p class="mini">Chain plays on the same drive to trigger +1 duel bonuses and +1 Command rebates.</p>
@@ -2025,7 +2097,7 @@ function openMatchHub(initialTab='combos'){
       <h3>Discovered &amp; Catalog</h3><div class="cs-hud-list">${known}${unknown}</div>
     </div>
     <div class="hub-pane" data-hub-pane="goals" ${tab==='goals'?'':'hidden'}>${goalsBody}</div>
-    ${vis.length?`<div class="hub-pane" data-hub-pane="visitors" ${tab==='visitors'?'':'hidden'}>${visBody}</div>`:''}
+    ${showStakes?`<div class="hub-pane" data-hub-pane="visitors" ${tab==='visitors'?'':'hidden'}>${roleBody}${visBody}</div>`:''}
     <button type="button" class="btn" id="closeMatchHub">Close</button>`;
   document.body.appendChild(dialog);
   for(const cv of dialog.querySelectorAll('canvas[data-vis-idx]')){
@@ -2042,7 +2114,11 @@ function openMatchHub(initialTab='combos'){
   dialog.addEventListener('close',()=>dialog.remove());
 }
 const openComboBook=()=>openMatchHub('combos'),openGoalsModal=()=>openMatchHub('goals'),openVisitorsModal=()=>openMatchHub('visitors');
-if($('#matchHubBtn'))$('#matchHubBtn').onclick=()=>{if(!busy)openMatchHub('combos')};
+if($('#matchHubBtn'))$('#matchHubBtn').onclick=()=>{
+  if(busy)return;
+  const stakes=b?.visitors?.length||DYN?.roleStakes?.length;
+  openMatchHub(B.comboRadar(b,req).ready.length?'combos':stakes?'visitors':B.evaluateGameObjectives(b).length?'goals':'combos');
+};
 window.CallSheet?.playbookUI?.wireCardTilt?.(document.body);
 
 function headsetInputs(){
@@ -2288,20 +2364,27 @@ function fogRange(grade,pid,side){
 }
 // The duel as an addition problem: ability + each helping modifier = total, one column per side, totals face off.
 // The fog key matches fighterHTML (the player's name), so a range here equals the range on the fighter card.
-function duelSumHTML(d,e,uo){
+function duelSumHTML(d,e,uo,live=false){
   const sum=B.duelSum(d);if(!sum)return'';
   const n=v=>Number(v.toFixed(2)).toString();
   const col=(c,cls,names,pid,side)=>{
     const fog=fogRange(c.grade,pid,side),plus=c.adds.reduce((t,a)=>t+a.v,0);
     const ability=fog?`${fog.lo}–${fog.hi}`:n(c.grade),total=fog?`${n(fog.lo+plus)}–${n(fog.hi+plus)}`:n(c.total);
+    let carried=0;
+    const step=bonus=>{
+      carried+=bonus;
+      if(!live)return'';
+      const count=fog?`${n(fog.lo+carried)}–${n(fog.hi+carried)}`:n(c.grade+carried);
+      return ` data-subtotal="${count}"`;
+    };
     return`<div class="dcol ${cls}"><div class="dwho">${esc(names.filter(Boolean).join(' & '))}</div>
-      <div class="add" title="Relevant traits scaled to a matchup grade; card modifiers are added separately."><b>${ability}</b><span>Ability</span></div>
-      ${c.adds.map(a=>`<div class="add"><b>+ ${n(a.v)}</b><span>${esc(fog?a.src.replace(/ \(health \d+\)/g,''):a.src)}</span></div>`).join('')}
-      <div class="dtotal"><b>${total}</b><span>Total</span></div></div>`;
+      <div class="add"${step(0)} title="Relevant traits scaled to a matchup grade; card modifiers are added separately."><b>${ability}</b><span>Ability</span></div>
+      ${c.adds.map(a=>`<div class="add"${step(a.v)}><b>+ ${n(a.v)}</b><span>${esc(fog?a.src.replace(/ \(health \d+\)/g,''):a.src)}</span></div>`).join('')}
+      <div class="dtotal"><b>${live?'–':total}</b><span>${live&&((cls==='o')===uo)?'Your total':'Total'}</span></div></div>`;
   };
   const fogged=!!fogSpread(),mine=uo?sum.edge:-sum.edge,chance=Math.round((uo?d.p:1-d.p)*100);
   const verdict=fogged?'Scouting estimate · Opponent ratings are shown as ranges.':`${n(sum.off.total)} vs ${n(sum.def.total)} · your edge ${mine>0?'+':''}${n(mine)} · ${chance}% to win this duel${Math.abs(d.raw)>=3?' (at the limit)':''}`;
-  return`<div class="dsum">${col(sum.off,'o',d.offNames||[],d.offNames?.[0]||'',e.offSide)}<div class="dvs">VS</div>${col(sum.def,'d',d.defNames||[],d.defNames?.[0]||'',e.defSide)}</div><div class="dverdict">${esc(verdict)}</div>`;
+  return`<div class="dsum">${col(sum.off,'o',d.offNames||[],d.offNames?.[0]||'',e.offSide)}<div class="dvs">VS</div>${col(sum.def,'d',d.defNames||[],d.defNames?.[0]||'',e.defSide)}</div>${live?'':`<div class="dverdict">${esc(verdict)}</div>`}`;
 }
 function fogGrade(grade,pid,side){
   const sp=isOpponentSide(side)?fogSpread():0;if(!sp)return{text:String(Number(grade.toFixed(2))),fog:false};
@@ -2318,6 +2401,35 @@ function fighterHTML(cls,names,roles,lineup,grade,color,side){
   const art=uniform||`<canvas class="face" data-pid="${esc(p?p.id:'')}" data-side="${cls}" width="64" height="64" aria-label="${esc(names[0]||'')}"></canvas>`;
   return`<div class="fighter ${cls} ${hot?'burn':''}" style="--${cls==='o'?'oc':'dc'}:${color}">${art}<div><div class="nm">${esc(names.join(' & '))}</div><div class="ar">${esc(p?p.archetype:'')}${hot?' · ON FIRE':''}</div></div><div class="gr">${grade}</div></div>`;
 }
+// Report the chance from the coach's side. A better grade buys odds, never
+// a guaranteed result. Never back out a scouted grade from a precise chance.
+function matchupResult(d,uo,won,hidden){
+  if(hidden)return 'Opponent rated in a range · Exact odds hidden';
+  const chance=Math.round(100*(uo?d.p:1-d.p)),winning=won?chance:100-chance;
+  if(winning<50)return `Upset · ${won?'You':'They'} won with ${winning}% odds`;
+  if(winning===50)return 'Even matchup · 50% chance each';
+  return `You had a ${chance}% chance · ${winning>=75?(won?'You were favored':'They were favored'):'Close matchup'}`;
+}
+function duelTrackHTML(results,uo,i){
+  return `<div class="duel-track">${['Gate','Key','Finish'].map((name,k)=>{
+    const prev=k<i,win=prev&&results[k].won===uo;
+    return `<span class="${prev?win?'won':'lost':k===i?'current':''}">${name}${prev?win?' ✓':' ×':''}</span>`;
+  }).join('')}</div>`;
+}
+async function addMatchupRows(clash){
+  const cols=[...clash.querySelectorAll('.dcol')].map(el=>({rows:el.querySelectorAll('.add'),total:el.querySelector('.dtotal b')}));
+  const steps=Math.max(...cols.map(c=>c.rows.length));
+  for(let i=0;i<steps;i++){
+    if(!FX.reduce&&!FX.skipping)await FX.wait(i?180:70);
+    for(const {rows,total} of cols){
+      const row=rows[i];if(!row)continue;
+      row.classList.add('counted');total.textContent=row.dataset.subtotal;
+      FX.anim(row,[{opacity:0,transform:'translateY(-5px)'},{opacity:1,transform:'none'}],140);
+      FX.anim(total,[{transform:'scale(1.16)'},{transform:'none'}],160);
+    }
+    if(!FX.reduce)S.tick(i*2+4);
+  }
+}
 async function cinematic(e){
   renderBug(e.sit,b._lastScore||e.score);
   await setFormation(e.sit,FX.skipping?0:250,e);
@@ -2329,26 +2441,33 @@ async function cinematic(e){
   for(let i=0;i<3;i++){
     const d=e.duels[i],won=e.duelResults[i].won,userWon=uo?won:!won;
     const slot=d.key==='G'?'GATE':d.key==='K'?'KEY':'FINISH';
-    clash.innerHTML=`<div class="cl"><div class="lab">${slot}${d.label.toUpperCase()===slot?'':' · '+esc(d.label)}</div>
+    if(FX.skipping)break;
+    clash.innerHTML=`<div class="cl">${duelTrackHTML(e.duelResults,uo,i)}
+      <div class="lab">${esc(d.label||slot)}</div>
       ${fighterHTML('o',d.offNames,d.offRoles,offLine,d.offGrade,offT.colors[0],e.offSide)}<div class="vs">VS</div>
       ${fighterHTML('d',d.defNames,d.defRoles,defLine,d.defGrade,defT.colors[0],e.defSide)}
-      <div class="clashmath">${duelSumHTML(d,e,uo)}</div>
-      <div class="stamp ${userWon?'w':'l'}">${userWon?'WIN':'LOSE'}</div></div>`;
+      <div class="clashmath">${duelSumHTML(d,e,uo,true)}</div>
+      <div class="duel-result" role="status"><div class="stamp"></div><span></span></div></div>`;
     for(const cv of clash.querySelectorAll('canvas.face')){const lu=cv.dataset.side==='o'?offLine:defLine,pl=Object.values(lu).find(x=>x.id===cv.dataset.pid);if(pl)paintPortrait(cv,pl,(cv.dataset.side==='o'?offT:defT).colors,64)}
     const fo=clash.querySelector('.fighter.o'),fd=clash.querySelector('.fighter.d'),vs=clash.querySelector('.vs');
     S.whoosh();
-    await Promise.all([FX.anim(fo,[{transform:'translateX(-80vw)'},{transform:'translateX(10px)'},{transform:'none'}],{duration:340,easing:'ease-in'}),FX.anim(fd,[{transform:'translateX(80vw)'},{transform:'translateX(-10px)'},{transform:'none'}],{duration:340,easing:'ease-in'})]);
+    await Promise.all([FX.anim(fo,[{transform:'translateX(-36%)',opacity:0},{transform:'translateX(5px)',opacity:1},{transform:'none',opacity:1}],{duration:340,easing:'ease-in'}),FX.anim(fd,[{transform:'translateX(36%)',opacity:0},{transform:'translateX(-5px)',opacity:1},{transform:'none',opacity:1}],{duration:340,easing:'ease-in'})]);
     S.clash();FX.shake(stage,.9);FX.anim($('#flash'),[{opacity:.55},{opacity:0}],180);
-    const r=stage.getBoundingClientRect();PT.burst(r.left+r.width/2,r.top+r.height*.42,{n:36,speed:9,colors:['#fff','#ffe066','#ff9a3c']});
+    const r=stage.getBoundingClientRect();PT.burst(r.left+r.width/2,r.top+r.height*.42,{n:15,life:18,speed:5,size:2,colors:['#fff','#ffe066','#ff9a3c']});
     FX.anim(vs,[{transform:'scale(1.2)',opacity:0},{transform:'scale(1)',opacity:1}],200);
-    for(const [j,m] of [...clash.querySelectorAll('.dsum .add')].entries()){await FX.wait(110);S.tick(j*2+4);FX.anim(m,[{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:200,easing:'cubic-bezier(.2,1.6,.4,1)'})}
-    for(const t of clash.querySelectorAll('.dsum .dtotal'))FX.anim(t,[{opacity:0,transform:'scale(1.6)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.3,1.5,.5,1)'});await FX.wait(200);
-    await FX.wait(260);
+    await addMatchupRows(clash);
+    if(FX.skipping)break;
+    const close=Math.abs(d.p-.5)<.1;
+    await FX.wait(!fogSpread()&&close?335:185);
     const st=clash.querySelector('.stamp');
+    st.classList.add(userWon?'w':'l');
+    st.textContent=userWon?'WIN':'LOSE';
+    st.nextElementSibling.textContent=matchupResult(d,uo,userWon,!!fogSpread());
+    st.parentElement.classList.add('decided');
     if(userWon){S.tone(660,.12,'square',.12);S.tone(990,.18,'square',.1,1,.08)}else S.tone(150,.25,'sawtooth',.14,.6);
-    await FX.anim(st,[{opacity:0,transform:'translateX(-50%) rotate(-8deg) scale(3)'},{opacity:1,transform:'translateX(-50%) rotate(-8deg) scale(1)'}],{duration:220,easing:'cubic-bezier(.3,1.5,.5,1)'});
+    await FX.anim(st,[{opacity:0,transform:'scale(1.6)'},{opacity:1,transform:'none'}],{duration:175,easing:'cubic-bezier(.3,1.5,.5,1)'});
     FX.shake(stage,userWon?.5:.7);
-    await FX.wait(420);
+    await FX.wait(FX.reduce?1050:820);
     if(i===0&&!won)break; // a lost Gate decides the play
   }
   clash.classList.remove('on');clash.innerHTML='';
@@ -2450,24 +2569,40 @@ function meshDialog(){
 }
 function halftimeDialog(){
   renderBug();setFormation(sitNow());refresh();
-  const r=req,preferred=D.TACTICS[r.suggestion];
-  const evidence=[r.lostProtection?`${r.lostProtection} lost protection Gate${r.lostProtection===1?'':'s'} on offense`:'',
-    r.allowedPasses?`${r.allowedPasses} completion${r.allowedPasses===1?'':'s'} of 10+ yards allowed${r.threat?.name?`, ${r.threat.count} to ${r.threat.name}`:''}`:''].filter(Boolean).join(' · ');
+  const r=req,reads=r.reads||[],picks=[];
+  if(r.lostProtection&&r.options.some(o=>o.id==='max_protect')){
+    picks.push({id:'max_protect',name:'Max Protect',evidence:`Protection beaten ${r.lostProtection} time${r.lostProtection===1?'':'s'}`});
+  }
+  if(r.bracketTarget&&r.options.some(o=>o.id==='bracket')){
+    picks.push({id:'bracket',name:`Double ${r.bracketTarget.name}`,evidence:`${r.allowedPasses} completions of 10+ yards allowed`});
+  }
+  picks.push(...reads);
   const dialog=coachingDialog('Halftime adjustment',`
-    ${evidence?`<p class="statline">${esc(evidence)}</p>`:''}
-    <p>Make one adjustment. Feature a personnel package on offense or script an equipped tactic for its unit’s first second-half hand. The tactic replaces one normal draw.</p>
-    ${preferred?`<p>Staff suggestion · <b>${esc(preferred.name)}</b>${r.suggestion==='bracket'&&r.bracketTarget?.name?` on ${esc(r.bracketTarget.name)} · Extra help against this receiver leaves others more space.`:` · ${esc(preferred.text)}`}</p>`:''}
-    <label>Second-half adjustment <select id="halfTactic"><option value="">Keep the game plan</option>${(r.packages||[]).map(o=>`<option value="package:${esc(o.id)}">${esc(o.name)} personnel</option>`).join('')}${r.options.map(({id,role})=>`<option value="${esc(id)}">${esc(D.TACTICS[id].name)} · ${role==='off'?'offense':'defense'}</option>`).join('')}</select></label><p id="halfDetail" aria-live="polite"></p>
+    <p>Choose one change or keep the plan. ${picks.length?'These calls come from the first half.':''}</p>
+    ${picks.length?`<div class="half-board">${picks.map(o=>`<button type="button" data-half-pick="${esc(o.id)}" aria-pressed="false"><small>${esc(o.evidence)}</small><strong>${esc(o.name)}</strong></button>`).join('')}</div>`:''}
+    <label>All adjustments <select id="halfTactic"><option value="">Keep the game plan</option>${reads.map(o=>`<option value="${esc(o.id)}">${esc(o.name)} · first defensive drive</option>`).join('')}${(r.packages||[]).map(o=>`<option value="package:${esc(o.id)}">${esc(o.name)} personnel</option>`).join('')}${r.options.map(({id,role})=>`<option value="${esc(id)}">${esc(D.TACTICS[id].name)} · ${role==='off'?'offense':'defense'}</option>`).join('')}</select></label>
+    <p id="halfDetail" aria-live="polite"></p>
     <button type="button" class="btn go" id="halfContinue">Start the second half</button>`);
-  const select=dialog.querySelector('select');
+  const select=dialog.querySelector('select'),buttons=dialog.querySelectorAll('[data-half-pick]');
   select.onchange=()=>{
-    const id=select.value,group=r.packages?.find(p=>'package:'+p.id===id);
-    dialog.querySelector('#halfDetail').textContent=id==='bracket'&&r.bracketTarget?`Prepare a bracket on ${r.bracketTarget.name} when he is on the field. You can change the assignment before the snap.`:group?.detail||D.TACTICS[id]?.text||'';
+    const id=select.value,group=r.packages?.find(p=>'package:'+p.id===id),plan=reads.find(o=>o.id===id);
+    for(const el of buttons)el.setAttribute('aria-pressed',String(el.dataset.halfPick===id));
+    const effect=id==='bracket'&&r.bracketTarget?`Double ${r.bracketTarget.name} when available. Other receivers get more room.`:D.TACTICS[id]?.text;
+    dialog.querySelector('#halfDetail').textContent=plan?.detail||group?.detail||(effect?`${effect} Replaces one draw in your first ${D.TACTICS[id].side==='def'?'defensive':'offensive'} hand. Normal cost applies.`:'');
   };
+  for(const el of buttons)el.onclick=()=>{select.value=select.value===el.dataset.halfPick?'':el.dataset.halfPick;select.onchange()};
   const finish=id=>{dialog.close();go({type:'halftime',adjustment:id||null})};
   dialog.querySelector('#halfContinue').onclick=()=>finish(dialog.querySelector('select').value);
   dialog.oncancel=e=>{e.preventDefault();finish(null)};
 }
+function liveClock(change){
+  const o=!busy&&B.sidelineOptions(b);
+  if(!o?.late)return;
+  B.setSideline(b,{intent:o.intent,timeoutNext:o.timeoutNext,keep:o.keep,...change});
+  writeSave();renderBug();
+}
+$('#liveTempo').onchange=event=>liveClock({intent:event.target.value});
+$('#liveTimeout').onclick=event=>liveClock({timeoutNext:event.currentTarget.getAttribute('aria-pressed')!=='true'});
 $('#sidelineBtn').onclick=()=>{
   if(busy)return;
   const o=B.sidelineOptions(b);if(!o)return;

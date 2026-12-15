@@ -357,3 +357,33 @@ test('Quarters defends four zones, with extra trails only for match coverage',()
  assert.equal((match.match(/class="cs-route"/g)||[]).length,4);
  assert.equal((zones.match(/class="cs-route"/g)||[]).length,0);
 });
+
+test('running totals credit the right card, preserve scouting ranges and explain both sides of an upset',()=>{
+ const B=require('../forks/call-sheet/core/battle');
+ const d={offGrade:6.1,defGrade:7.1,offNames:['A'],defNames:['B'],mods:[{src:'Scheme',v:.7},{src:'Blitz',v:-1},{src:'Quick',v:.6}],p:.38,raw:-.7};
+ const ctx={B,esc,fogSpread:()=>0,fogRange:()=>null};
+ const html=run('duelSumHTML',ctx,[d,{offSide:'home',defSide:'away'},true,true]);
+ assert.deepEqual([...html.matchAll(/data-subtotal="([^"]+)"/g)].map(m=>m[1]),['6.1','6.8','7.4','7.1','8.1']);
+ assert(!html.includes('38%'));assert.equal((html.match(/<b>–<\/b>/g)||[]).length,2);
+ const fog=run('duelSumHTML',{...ctx,fogSpread:()=>2,fogRange:(g,p,s)=>s==='home'?null:{lo:6,hi:9}},[d,{offSide:'home',defSide:'away'},true,true]);
+ assert(fog.includes('data-subtotal="7–10"'));assert(!fog.includes('7.1'));assert(!fog.includes('8.1'));
+ const result=(off,won,hidden=false)=>run('matchupResult',{},[d,off,won,hidden]);
+ assert.match(result(true,true),/Upset.+You won with 38%/);
+ assert.match(result(false,false),/Upset.+They won with 38%/);
+ assert.match(result(false,true),/62%/);
+ d.p=.2;
+ assert.match(result(true,false),/20% chance · They were favored/);
+ assert.match(result(false,true),/80% chance · You were favored/);
+ assert(!/\d|Upset/.test(result(false,false,true)));
+ const track=run('duelTrackHTML',{},[[{won:false},{won:true},{won:true}],false,1]);
+ assert.match(track,/won">Gate ✓/);assert(!track.includes('Key ×'));assert(!track.includes('Finish ×'));
+});
+test('early role watch counts distinct players in real lineup events without mutating the saved year',()=>{
+ const user={lineup:{off:{QB:{id:'1'}},def:{MIKE:{id:'2'}}}};
+ const play={type:'scrimmage',team:'home',card:{lineups:{off:{QB:'1',duplicate:'1'},def:{FS:'4'}}}};
+ const b={user:'home',teams:{home:user},game:{events:[play,{...play,type:'penalty'},{...play,type:'interception',team:'away',card:{lineups:{def:{MIKE:'2'}}}}]}};
+ const roles=['1','2','3'].map(id=>({id,played:2,expected:4})),before=JSON.stringify([b,roles]);
+ const watch=run('roleWatch',{},[b,roles]);
+ assert.deepEqual(Array.from(watch,r=>[r.snaps,r.inLineup,r.played]),[[1,true,2],[1,true,2],[0,false,2]]);
+ assert.equal(JSON.stringify([b,roles]),before);
+});

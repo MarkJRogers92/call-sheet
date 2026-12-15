@@ -21,10 +21,45 @@ function coachingDuties(t=selected()){
  const style=Object.keys(COACHING_STYLES).find(k=>Object.keys(flags).every(key=>COACHING_STYLES[k][key]===flags[key]))||'custom';
  return {...flags,style,label:COACHING_STYLES[style]?.label||'Custom'};
 }
+function coachingDutyGame(t=selected()){
+ if(!t||!universe||t!==selected())return null;
+ if(universe.phase==='regular')return findUserGame()||null;
+ if(!['confReady','bowlReady','playoffReady'].includes(universe.phase))return null;
+ const g=globalThis.__callSheetPostseason?.game();
+ return g?.postseason&&!g.played&&(g.homeId===t.id||g.awayId===t.id)?g:null;
+}
 function canAssignCoach(t){
- return !!(t&&universe&&t===selected()&&t.staff?.HC?.id&&!commissionerMode()&&
-  universe.phase==='regular'&&universe.week<12&&!universe.liveGameDay&&!universe.callSheet?.activeBattle&&
-  !v2InteractiveGameDay&&!hasPendingCareerChoice());
+ if(!t||!universe||t!==selected()||!t.staff?.HC?.id||commissionerMode()||
+    universe.liveGameDay||universe.callSheet?.activeBattle||v2InteractiveGameDay||hasPendingCareerChoice())return false;
+ return universe.phase==='regular'?universe.week<12:!!coachingDutyGame(t);
+}
+// A postseason round has its own opponent and week, while universe.week stays
+// at the end of the regular season. Store the actual game identity with prep.
+function postseasonCoachingPrepFor(t,opponentName){
+ const p=t?.postseasonCoachingPrep;
+ return p&&p.year===universe.year&&p.phase===universe.phase&&p.opponent===opponentName?p:null;
+}
+function setPostseasonCoachingPrep(t,opponent,focuses){
+ const g=coachingDutyGame(t);
+ return canAssignCoach(t)&&!!g?.postseason&&savePostseasonCoachingPrep(t,opponent,focuses,g);
+}
+// The stage simulator also supplies its actual pair here before kickoff.
+function savePostseasonCoachingPrep(t,opponent,focuses,g){
+ const api=globalThis.DynastyWeeklyCoaching;
+ if(!t||t!==selected()||!opponent||!api||!['confReady','bowlReady','playoffReady'].includes(universe.phase)||
+    !((g?.homeId===t.id&&g.awayId===opponent.id)||(g?.awayId===t.id&&g.homeId===opponent.id)))return false;
+ t.postseasonCoachingPrep={year:universe.year,phase:universe.phase,week:g.week,label:g.label,
+  opponent:opponent.name,homeId:g.homeId,awayId:g.awayId,delegated:true,source:'staff',focuses:api.normalizeFocuses(focuses)};
+ return true;
+}
+function preparePostseasonOpponent(home,away,options){
+ const me=selected(),opp=me===home?away:me===away?home:null;
+ if(!opp||!coachingDuties(me).prep||postseasonCoachingPrepFor(me,opp.name)||
+    commissionerMode()||universe.liveGameDay||universe.callSheet?.activeBattle||v2InteractiveGameDay||hasPendingCareerChoice()||
+    typeof v0102WeeklyOpponentReport!=='function')return;
+ const report=v0102WeeklyOpponentReport(me,opp);
+ if(report)savePostseasonCoachingPrep(me,opp,report.recommendedFocuses,
+   {homeId:home.id,awayId:away.id,week:options?.week,label:options?.label});
 }
 function changeCoachingDuties(t,choice,on){
  if(!canAssignCoach(t))return false;
@@ -44,7 +79,7 @@ function changeCoachingDuties(t,choice,on){
 }
 function weeklyStaffPlan(t=selected()){
  const duties=coachingDuties(t),enabled=canAssignCoach(t);
- const pending=guidanceStoredDecisions(t).filter(d=>d.type!=='WEEKLY_GAMEPLAN');
+ const pending=universe.phase==='regular'?guidanceStoredDecisions(t).filter(d=>d.type!=='WEEKLY_GAMEPLAN'):[];
  const assigned=[],manual=[];
  for(const d of pending){
   const routine=d.type==='INJURED_STARTER'||d.type==='ACADEMIC_WATCH';
@@ -57,7 +92,7 @@ function weeklyStaffPlan(t=selected()){
 // Resolve just the decisions offered on the current screen. Use the same
 // conservative policy and fallback rules as the staff's full-season sim.
 function assignWeeklyWork(t,ids){
- if(!canAssignCoach(t)||!Array.isArray(ids)||!ids.length)return null;
+ if(universe?.phase!=='regular'||!canAssignCoach(t)||!Array.isArray(ids)||!ids.length)return null;
  const pending=guidanceStoredDecisions(t).filter(d=>d.type!=='WEEKLY_GAMEPLAN'&&ids.includes(d.id));
  if(pending.length!==new Set(ids).size)return null;
  delegateWeeklyDecisions(t,new Set(ids));

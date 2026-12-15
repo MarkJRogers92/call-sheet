@@ -1,6 +1,6 @@
-# Call Sheet 1.1.1 · Trust and polish
+# Call Sheet 1.2.0 · Win the Matchup
 
-Last reconciled: 2026-12-15, source `2cd8473` (`v1.1.1`).
+Last reconciled: 2026-12-15, building `v1.2.0` from `9936996`.
 
 Follow [the roadmap](CALL-SHEET-1.3.md) for implementation and publication. The public version below remains live during development.
 

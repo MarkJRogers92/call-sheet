@@ -138,7 +138,7 @@ function packStakes({rivalry=false,stage=null}={}){
   const post=STAGE_PACKS[stage]||null,legendary=post?Math.max(post.legendary,rivalry?.35:0):rivalry?.35:0;
   const win=post?{title:post.title,picks:5}:rivalry?{title:'Rivalry Pack',picks:5}:{title:'Victory Pack',picks:4};
   return{elevated:!!(post||rivalry),win,loss:{title:'Film Study Pack',picks:3},legendary,
-    text:`At stake: ${win.title} if you win (pick 1 of ${win.picks}${legendary?`, last slot ${Math.round(legendary*100)}% legendary`:''}) · Film Study Pack if not (pick 1 of 3, counters to what beat you).`};
+    text:`At stake: ${win.title} if you win (pick 1 of ${win.picks}${legendary?`, last slot ${Math.round(legendary*100)}% legendary`:''}) · Film Study Pack if not (pick 1 of 3, counters to what beat you). Finish two Game Card goals for one more choice.`};
 }
 // One sentence on who the opponent is: their offense's lean (the dynasty staff's pass estimate, labeled as one) and how
 // often their defensive call sheet brings pressure, plus one card in YOUR deck that answers it, if you own one.

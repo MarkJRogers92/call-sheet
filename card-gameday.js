@@ -331,7 +331,8 @@ function normalizeCallSheet(u){
     hooks:{launch(ctx){
       const info=(team,opp,home)=>{
         const fam=side=>{try{const f=schemeFamiliarity(team,side);return Number.isFinite(Number(f))?Number(f):100}catch(err){return 100}};
-        const wp=team.weeklyPrep,prep=wp&&wp.opponent===opp.name&&wp.year===universe.year&&wp.week===universe.week?[...(wp.focuses||[])]:[];
+        const wp=team.weeklyPrep,post=postseasonCoachingPrepFor(team,opp.name);
+        const prep=post?[...(post.focuses||[])]:universe.phase==='regular'&&wp&&wp.opponent===opp.name&&wp.year===universe.year&&wp.week===universe.week?[...(wp.focuses||[])]:[];
         const cs=cardMeta(),current=cleanCoachPath(cs.coachPath,cs.games);
         const attack=(team.staff?.OC?.playCall||0)>=(team.staff?.DC?.playCall||0);
         const scheme=String(team.offScheme||'');
@@ -443,7 +444,8 @@ function normalizeCallSheet(u){
     run_fits:['run_fit','cover3'],coverage:['two_high','cover1'],pressure:['zone_pressure','cover1']};
   const PRACTICE_REPS=5;
   function practiceReps(team,opp){
-    const wp=team.weeklyPrep;if(universe.phase!=='regular'||!wp||wp.opponent!==opp.name||wp.year!==universe.year||wp.week!==universe.week)return{};
+    const post=postseasonCoachingPrepFor(team,opp.name),wp=post||team.weeklyPrep;
+    if(!wp||wp.opponent!==opp.name||wp.year!==universe.year||(!post&&(universe.phase!=='regular'||wp.week!==universe.week)))return{};
     const out={};for(const f of wp.focuses||[])for(const root of PRACTICE[f]||[])out[root]=(out[root]||0)+PRACTICE_REPS;
     return out;
   }
@@ -728,6 +730,18 @@ function normalizeCallSheet(u){
       return{id:String(r.id),name:r.name,pos:r.pos,stars:r.stars||3,portraitSeed:r.portraitSeed||`rec-${r.id}`,role,side,playNames:fit.plays||[],playIds};
     });
   }
+  // Use the same year, school and injury adjustment as the season audit.
+  // A snap is evidence for this game. Only recording a final adds an appearance.
+  function roleStakesFor(me){
+    const open=[];
+    for(const p of me.roster||[]){
+      const q=p.promises?.find(q=>q.type==='EARLY_ROLE'&&q.status==='ACTIVE'&&q.schoolId===me.id&&q.firstSeason===universe.year);
+      if(!q)continue;
+      const expected=Math.min(q.expectedGames,Math.max(0,12-promiseInjuryWeeks(p,universe.year))),played=p.stats?.games||0;
+      if(played<expected)open.push({id:String(p.id),name:p.name,pos:p.pos,expected,played});
+    }
+    return open.sort((a,b)=>(b.expected-b.played)-(a.expected-a.played));
+  }
   function targetPlaysFor(me){
     const targets=(universe?.recruits||[]).filter(r=>r?.targeted&&!r.committed).slice(0,6);
     const out=new Set();for(const r of targets)for(const n of recruitingFit(me,r).plays||[])out.add(n);
@@ -761,7 +775,7 @@ function normalizeCallSheet(u){
     const seasonOpener=!homeOpener&&g.week===1&&!g.postseason;
     const stakes=CS.packs.packStakes({rivalry:(me.protectedRivalIds||[]).includes(opp.id),stage:g.stage||null});
     const cfg={home,away,userSide,week:g.week,season:universe.year,neutral:!!g.neutral,stage:g.stage||null,homeOpener,seasonOpener,
-      visitors:visitingRecruitsForGame(me,g),targetPlays:targetPlaysFor(me),
+      visitors:visitingRecruitsForGame(me,g),roleStakes:roleStakesFor(me),targetPlays:targetPlaysFor(me),
       walkoutStakes:stakes.elevated?stakes.text:'',
       label:g.postseason?g.label:`Week ${g.week} · ${g.conf?'Conference':'Non-conference'}`,record:{w:me.w||0,l:me.l||0},
       weather:battleWeather(conditions),conditions,rivalry:(me.protectedRivalIds||[]).includes(opp.id),
@@ -2600,29 +2614,31 @@ function normalizeCallSheet(u){
     return `<div class="cpn-rundown" aria-label="Saturday rundown">${oppCell}${visitCell}${availCell}${stakeCell}</div>`;
   }
   function quickWeekSummary(){
-    const me=selected();if(!me||universe?.phase!=='regular')return null;
-    const g=currentCardGame(),opp=g?T(g.home===me.name?g.away:g.home):null;
-    const pending=guidanceStoredDecisions(me).filter(d=>d.type!=='WEEKLY_GAMEPLAN');
-    const prep=opp&&typeof v0102WeeklyPrepFor==='function'?v0102WeeklyPrepFor(me,opp.name):null;
+    const me=selected();if(!me)return null;
+    const g=coachingDutyGame(me);if(universe.phase!=='regular'&&!g)return null;
+    const opp=g?T(g.home===me.name?g.away:g.home):null;
+    const pending=universe.phase==='regular'?guidanceStoredDecisions(me).filter(d=>d.type!=='WEEKLY_GAMEPLAN'):[];
+    const prep=opp&&v0102WeeklyPrepFor(me,opp.name);
     const prepCount=(prep?.focuses||[]).length;
     const canKick=!!(g&&!g.played&&!cardGameBlocker()&&!deckEditsLocked());
-    const canAdvance=!!(g?.played&&typeof guidanceActionEligibility==='function'&&guidanceActionEligibility('advance-week',me).allowed);
+    const canAdvance=!!(universe.phase==='regular'&&g?.played&&guidanceActionEligibility('advance-week',me).allowed);
     return {pendingDecisions:pending.length,prepCount,opponent:opp?.name||null,canKick,canAdvance};
   }
   // One live projection for the desk, the action button and all click guards.
-  // Preseason, byes, the postseason and a game already in progress keep their
-  // existing navigation. Never start a game from an out-of-date button.
+  // Postseason uses the actual scheduled game. Byes and games already in
+  // progress retain their existing navigation.
   function weekHandoff(){
     if(!universe)return null;
     const me=selected();
-    if(!me||universe.phase!=='regular'||!canAssignCoach(me))return null;
-    const g=currentCardGame(),opponent=g&&!g.played?T(g.home===me.name?g.away:g.home):null;
+    if(!me||!canAssignCoach(me))return null;
+    const g=coachingDutyGame(me),opponent=g&&!g.played?T(g.home===me.name?g.away:g.home):null;
     const plan=weeklyStaffPlan(me),prep=opponent&&v0102WeeklyPrepFor(me,opponent.name);
     const usePrep=!!(opponent&&plan.duties.prep&&!prep);
-    const gate=guidanceActionEligibility('detailed-game',me);
+    const action={confReady:'conference-championships',bowlReady:'bowls',playoffReady:'playoff'}[universe.phase]||'detailed-game';
+    const gate=guidanceActionEligibility(action,me);
     const canPlay=!!(cardGameIsDefault()&&opponent&&gate.phaseAllowed&&gate.blockers.every(x=>x.kind==='weekly_decisions')&&
       !plan.manual.length&&(plan.assigned.length||usePrep));
-    const key=JSON.stringify([me.id,me.staff.HC.id,universe.year,universe.week,g?.home,g?.away,
+    const key=JSON.stringify([me.id,me.staff.HC.id,universe.year,universe.phase,universe.week,g?.week,g?.label,g?.home,g?.away,
       plan.duties,plan.assigned,plan.manual,prep?.focuses]);
     return {me,opponent,plan,prep,usePrep,canPlay,key};
   }
@@ -2639,7 +2655,12 @@ function normalizeCallSheet(u){
   }
   function staffPrep(h){
     if(!h?.opponent||h.prep||!canAssignCoach(h.me))return false;
-    if(!v0102DelegateWeeklyPrep(h.me,h.opponent))return false;
+    if(universe.phase==='regular'){
+      if(!v0102DelegateWeeklyPrep(h.me,h.opponent))return false;
+    }else{
+      const report=v0102WeeklyOpponentReport(h.me,h.opponent);
+      if(!report||!setPostseasonCoachingPrep(h.me,h.opponent,report.recommendedFocuses))return false;
+    }
     autosaveAfter('management');return true;
   }
   function runStaffKickoff(token){
@@ -2671,7 +2692,7 @@ function normalizeCallSheet(u){
         <div role="group" aria-label="Coaching style" class="coach-styles">${styles}</div>
         <p aria-live="polite">${names[duties.style]}</p>
         <fieldset><legend>Staff duties</legend>${switches}</fieldset>
-        <p>Change these anytime between games. Staff never promise a role or switch a player’s position. Recruiting uses only hours left when the week advances.</p>
+        <p>${universe.phase==='regular'?'Staff never promise a role or switch a player’s position. Recruiting uses only hours left when the week advances.':'Opponent prep follows each postseason matchup. Changes to other duties carry into next season.'}</p>
         <button type="button" class="cpn-link" data-coaching-done>Done</button>
       </div></details>`;
   }
@@ -2716,7 +2737,8 @@ function normalizeCallSheet(u){
     const decBtn=h&&sum.pendingDecisions?`<button type="button" class="cpn-quick-btn" data-quick-delegate-decisions>Delegate ${sum.pendingDecisions} decision${sum.pendingDecisions===1?"":"s"}</button>`:``;
     const prepBtn=h?.opponent?(h.prep?`<span class="cpn-quick-ok">✓ Prep set (${sum.prepCount})</span>`:`<button type="button" class="cpn-quick-btn" data-quick-delegate-prep>Apply Staff Prep</button>`):'';
     const cta=sum.canKick?`<button type="button" class="cpn-btn cpn-quick-go" data-coach-cards>Kickoff vs ${escH(sum.opponent)} →</button>`:sum.canAdvance?`<button type="button" class="cpn-btn cpn-quick-go" data-quick-advance>Next Saturday →</button>`:'';
-    return `<div class="cpn-quick-week" aria-label="Quick Saturday Huddle">${decBtn}${prepBtn}${cta}</div>`;
+    const controls=h?coachingControlsHTML(h,wasOpen):'';
+    return `<div class="cpn-quick-week" aria-label="Quick Saturday Huddle">${controls}${decBtn}${prepBtn}${cta}</div>`;
   }
   function bindWeekActions(host,h){
     if(!host||!h)return;
@@ -2753,7 +2775,7 @@ function normalizeCallSheet(u){
       render();setStatus(staffWorkReceipt(result));
     };
     const prep=host.querySelector('[data-quick-delegate-prep]');
-    if(prep)prep.onclick=()=>{if(live()&&!staffPrep(h))setStatus('Check your prep before kickoff.')};
+    if(prep)prep.onclick=()=>{if(!live())return;if(!staffPrep(h))setStatus('Check your prep before kickoff.');else render()};
     const player=host.querySelector('[data-week-player]');
     if(player){
       player.onclick=()=>{if(live()){const p=h.me.roster?.find(p=>String(p.id)===player.dataset.weekPlayer);if(p)showPlayerProfile(p.id)}};
@@ -3384,6 +3406,10 @@ function normalizeCallSheet(u){
     if(existing){existing.querySelector('iframe')?.focus?.();return}
     const why=cardGameBlocker();if(why){setStatus(why);return}
     if(!globalThis.CallSheetBundle){setStatus('The card battle is unavailable in this build.');return}
+    if(POST_PHASES.includes(universe.phase)){
+      const h=weekHandoff();
+      if(h?.usePrep&&!staffPrep(h)){setStatus('Check your postseason prep before kickoff.');return}
+    }
     battleInvoker=document.activeElement;
     host=document.createElement('div');host.id='cardGameDay';host.setAttribute('role','dialog');host.setAttribute('aria-modal','true');host.setAttribute('aria-label','Call Sheet card battle');
     host.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#07090f';

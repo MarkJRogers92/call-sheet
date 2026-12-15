@@ -6,6 +6,7 @@ function v0102WeeklyStaffConfidence(t){
   return clamp(Math.round(vals.length?avg(vals):70),45,94)
 }
 function v0102WeeklyPrepFor(t,opponentName){
+  if(['confReady','bowlReady','playoffReady'].includes(universe?.phase))return postseasonCoachingPrepFor(t,opponentName);
   const p=t?.weeklyPrep;if(!p)return null;
   return p.year===universe.year&&p.week===universe.week&&p.opponent===opponentName?p:null
 }

@@ -61,10 +61,11 @@ test('setupProgramEmblemHTML renders 128px Meshy helmet + 32px native logo crest
   assert.doesNotMatch(setupCss, /Georgia/);
 });
 
-test('client-shell.js and brand-identity.css unify Call Sheet Front Office while preserving Dynasty Lab logo alt', () => {
+test('client-shell.js and brand-identity.css unify Call Sheet Front Office with an accessible Call Sheet logo', () => {
   const shell = fs.readFileSync(path.join(ROOT, 'client-shell.js'), 'utf8');
   const brand = fs.readFileSync(path.join(ROOT, 'brand-identity.css'), 'utf8');
-  assert.match(shell, /alt="Dynasty Lab"/);
+  assert.match(shell, /src="assets\/call-sheet-icon-192\.png" alt="Call Sheet"/);
+  assert.doesNotMatch(shell, /alt="Dynasty Lab"/);
   assert.match(shell, /Call Sheet · Front Office/);
   assert.match(brand, /content:"CS"/);
 });

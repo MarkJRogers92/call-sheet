@@ -190,6 +190,7 @@ function keyMomentReason(b){
   return null;
 }
 function leanFor(b){ // the defense leans when the offense's tendency reaches its coordinator's discipline
+  if(halftimeReadActive(b))return b.halfRead.family;
   const off=b.tend[offSide(b)],disc=b.teams[defSide(b)].coach.discipline??4;
   let best=null,bv=0;for(const f of ['run','quick','deep']){if(off[f]>bv){bv=off[f];best=f}}
   return bv>=disc?best:null;
@@ -280,6 +281,28 @@ function dealHand(b,side,role){
   if(tempoExtra)b.challengeDraft.tempoUsed=true;
   b.hands[side]={role,...script,wrinkles,...(tempoExtra?{tempoExtra:true}:{}),tactics:kept.concat(drawFrom(b,p.tactic,D.RULES.tacticHand-kept.length)),...(kept.length?{retained:kept[0]}:{}),command:D.RULES.seriesCommand+bonus+staffBonus,onceUsed:[]};
 }
+// At the break the defense can commit to a tendency it actually saw.
+// This replaces the natural lean for one possession. The normal counter
+// and play-action rules, including their downside, still resolve the Key.
+function halftimeReadActive(b){
+  return !!b.halfRead?.drive&&defSide(b)===b.user&&b.halfRead.drive===driveKey(b.game,offSide(b));
+}
+function halftimeReads(b,plays){
+  if(b.control==='offense')return [];
+  const plans=[
+    ['run','Play the run','runs','Play action can draw your linebackers in.'],
+    ['quick','Jump short routes','quick passes','A vertical shot can get behind you.']
+  ];
+  return plans.flatMap(([family,name,kind,risk])=>{
+    const seen=plays.filter(e=>e.defSide===b.user&&D.PLAYS[e.play]?.family===family);
+    const calls=b.decks[b.user].def.base.map(id=>D.CALLS[id]).filter(c=>c?.counters.includes(family));
+    if(seen.length<2||!calls.length)return [];
+    const yards=seen.reduce((total,e)=>total+(Number(e.yards)||0),0);
+    return [{id:'read:'+family,family,name,count:seen.length,yards,
+      evidence:`${seen.length} ${kind} for ${yards} yards`,
+      detail:`First defensive drive · +1 on the Key against ${kind} with ${calls.map(c=>c.name).join(' or ')}. ${risk}`}];
+  }).sort((a,c)=>c.count-a.count||c.yards-a.yards);
+}
 function halftimeRequest(b){
   const side=b.user,plays=b.log.filter(e=>e.type==='snap'&&e.sit?.period<=2&&!e.penalty&&e.duelResults);
   const lostProtection=plays.filter(e=>e.offSide===side&&D.PLAYS[e.play]?.duels.G.protect&&!e.duelResults[0].won).length;
@@ -303,14 +326,19 @@ function halftimeRequest(b){
       options.push({id,role});
     }
   }
+  const reads=halftimeReads(b,plays);
   const suggestion=lostProtection>0&&options.some(o=>o.id==='max_protect')?'max_protect':
-    bracketTarget&&options.some(o=>o.id==='bracket')?'bracket':null;
+    bracketTarget&&options.some(o=>o.id==='bracket')?'bracket':reads[0]?.id||null;
   const packages=b.control==='defense'?[]:groupingOptions(b,side).filter(o=>o.available&&o.id!==b.grouping?.[side]);
   const threat=threatId&&threatCount>=2?{id:threatId,name:b.personnel?.[threatId]?.name||null,count:threatCount}:null;
-  return {kind:'halftime',side,situation:situation(b),options,packages,suggestion,lostProtection,allowedPasses,...(bracketTarget?{bracketTarget}:{}),...(threat?{threat}:{})};
+  return {kind:'halftime',side,situation:situation(b),options,packages,reads,suggestion,lostProtection,allowedPasses,...(bracketTarget?{bracketTarget}:{}),...(threat?{threat}:{})};
 }
 function applyHalftimeChoice(b,req,id){
-  if(typeof id==='string'&&id.startsWith('package:')){
+  if(typeof id==='string'&&id.startsWith('read:')){
+    const pick=req.reads?.find(plan=>plan.id===id);
+    if(!pick)throw new Error('Choose a tendency on the halftime film.');
+    b.halfRead={family:pick.family,name:pick.name,drive:null};
+  }else if(typeof id==='string'&&id.startsWith('package:')){
     const mode=id.slice(8);
     if(!req.packages?.some(o=>o.id===mode))throw new Error('This personnel package is unavailable.');
     b.grouping[req.side]=mode;
@@ -540,7 +568,7 @@ function setSideline(b,{keep=null,intent='normal',timeoutNext=false,feature=null
   if(coachDrive===true){b.coachedDrive=driveKey(b.game,b.game.possession);if(b.driveCoach)driveHistory(b,b.coachedDrive).source??='chosen'}
   if(coachDrive===false)delete b.coachedDrive;
   if(pick&&!options.featured)(b.featured??={home:null,away:null})[b.user]={id:pick.id,half:halfOf(b.game),touches:0};
-  b.hands[b.user].keepTactic=keep;
+  if((b.hands[b.user].keepTactic??null)!==keep)b.hands[b.user].keepTactic=keep;
   b.clockIntent=intent;
   b.snap.timeoutNext=!!timeoutNext;
 }
@@ -721,7 +749,10 @@ function aiOffense(b,side,look,opts={}){
   const tacs=uniqTactics(o.tactics.filter(t=>!(closing&&t.id==='hurry_up')&&!t.card.info&&!R.signatureBlocked(t.card,team.lineup[b.hands[side].role])));
   // Coordinators keep to their scheme's run/pass mix: the further off it, the stronger the pull back.
   const bx=b.box[side],calls=bx.rushAtt+bx.passAtt+bx.sacks,runShare=calls?bx.rushAtt/calls:1-(team.coach.passRate??.5);
-  const balance=sit.down>=3&&sit.distance>4?0:10*((1-(team.coach.passRate??.5))-runShare)+1.1;
+  // Early-down carries keep the offense on schedule. Chasing a score and
+  // long conversions still put a premium on the sticks.
+  const chasing=sit.period===4&&sit.clock<=240&&sit.score[side]<sit.score[other(side)];
+  const balance=(sit.down>=3&&sit.distance>4)||chasing?0:12*((1-(team.coach.passRate??.5))-runShare)+(sit.down===1||sit.distance<=6?2.85:1.45);
   // Repetition should discourage predictability for a drive or two. Don't
   // make every staple in a small playbook unusable by the fourth quarter.
   const recentCalls=new Map();
@@ -938,6 +969,7 @@ function commit(b,side,choice,{inspect=false,fromDraw=false}={}){
 // ---------------------------------------------------------------- the loop
 function startSnap(b){
   const off=offSide(b),def=defSide(b);
+  if(b.halfRead&&def===b.user&&!b.halfRead.drive)b.halfRead.drive=driveKey(b.game,off);
   const grouping=dressPackage(b,off);
   b.snap={grouping,off:null,def:null,offInfo:[],defInfo:[],look:null,offLook:{family:{value:null,confirmed:false},protection:{value:null,confirmed:false}},motionConfirmed:false,falseStart:false};
   // Whoever is not the person commits first; with no person, the defense commits first.
@@ -1395,6 +1427,7 @@ function snapRequest(b,side){
     const cue=setupCue(b,req);if(cue)req.setupCue=cue;
     const payoff=comboPayoff(b,req);if(payoff)req.comboPayoff=payoff;
     const defensePlan=opponentPlanRead(b,req);if(defensePlan)req.defensePlan=defensePlan;
+    if(role==='def'&&halftimeReadActive(b))req.halfRead={name:b.halfRead.name,family:b.halfRead.family};
     const key=driveKey(b.game,b.game.possession);
     if(role==='off')(b.telemetry.handoff??={})[key]??={down:req.situation.down,distance:req.situation.distance,command:req.options.command};
     if(cue&&b.driveCoach){const h=driveHistory(b,key);h.cuesShown??=[];if(!h.cuesShown.includes(cue.id))h.cuesShown.push(cue.id)}
@@ -1682,6 +1715,7 @@ function equippedComboSetup(b,req=b?.pending){
   const spec=OFFENSIVE_SETUP[recipe.id];
   if(!spec)return view;
   const drive=b.drive?.key===driveKey(b.game,offSide(b))?b.drive:{};
+  if(recipe.id==='establish')return{...view,step:D.establishProgress(drive),steps:2};
   const history=(spec.plays?drive.plays:spec.yards?drive.results:drive.fams)||[];
   const counts=value=>spec.plays?spec.plays.includes(value):spec.yards?value?.family===spec.family&&value.yards>=spec.yards:value===spec.family;
   let step=0;
@@ -1696,7 +1730,7 @@ function setupProgress(b,card,role='off'){
   const fams=dr.fams||[],calls=dr.calls||[],results=dr.results||[],root=card.evolvedFrom||card.upgradeOf||card.id;
   if(role==='off'){
     if(root==='out_and_up'&&boundaryOuts(b,offSide(b))===1)return{step:1,of:2,label:'SET UP 1/2 · 1 more Quick Out'};
-    if(root==='pa_boot'&&!used.includes('establish')&&fams.at(-1)==='run'&&fams.at(-2)!=='run')return{step:1,of:2,label:'SET UP 1/2 · 1 more run'};
+    if(root==='pa_boot'&&!used.includes('establish')&&D.establishProgress(dr)===1)return{step:1,of:2,label:fams.at(-1)==='run'?'SET UP 1/2 · 1 more run':'SET UP 1/2 · run for 4+'};
     if(card.family==='deep'&&!card.trick&&!used.includes('shot_after_run')&&fams.at(-1)==='run'&&fams.at(-2)!=='run')return{step:1,of:2,label:'SET UP 1/2 · 1 more run'};
     if(card.family==='deep'&&!card.trick&&!used.includes('sell_the_slant')&&fams.at(-1)==='quick'&&fams.at(-2)!=='quick')return{step:1,of:2,label:'SET UP 1/2 · 1 more quick'};
     if(D.INSIDE_RUNS.includes(root)&&!used.includes('rhythm_and_bruise')&&results.at(-1)?.family==='quick'&&results.at(-1)?.yards>=5&&!(results.at(-2)?.family==='quick'&&results.at(-2)?.yards>=5))return{step:1,of:2,label:'SET UP 1/2 · 1 more quick'};
@@ -1904,6 +1938,12 @@ function resolveSnap(b){
     b.workload??={};
     const active=new Set([...Object.values(b.teams[off].lineup.off),...Object.values(b.teams[def].lineup.def)].map(p=>p.id));
     for(const id of active)b.workload[id]=(b.workload[id]||0)+1;
+    // Only linemen and linebackers actually engaged at the point of attack
+    // take the extra work. Their normal durability and halftime recovery apply.
+    if(play.family==='run'&&play.carrier==='RB'){
+      const front=new Set(snap.duels[0].defRoles.filter(role=>['NT','DT3','MIKE','WILL','SET','RUSH'].includes(role)).map(role=>lineups.def[role]));
+      for(const id of front)if(id&&active.has(id))b.workload[id]+=.5;
+    }
     const rotating=b.teams[off],rested=new Set();
     for(const p of [...Object.values(rotating.packageStarters||{}),...(rotating.backfield||[]),...(rotating.packageDepth||[])]){
       if(p&&!active.has(p.id)&&!rested.has(p.id)&&b.workload[p.id]){
@@ -2464,7 +2504,7 @@ function sameLookPair(b,req,id){
   const ready=comboFor(b,D.PLAYS.pa_boot)?.id==='establish';
   const half=b.game.period<=2?1:b.game.period<=4?2:3;
   const spent=b.comboLog?.[side]?.[half]?.includes('establish');
-  const setup=ready?'Two straight runs set up +1 Key on the next boot.':spent?'Establish the Run has been used this half.':'Two straight runs on this drive set up +1 Key on the following boot.';
+  const setup=ready?'Your ground game has set up +1 Key on the next boot.':spent?'Establish the Run has been used this half.':'Run twice in a row or gain 4+ on two of the last five snaps to set up +1 Key on the following boot.';
   const lean=req.look?.lean,box=req.look?.box;
   const tell=lean?.confirmed&&lean.value==='run'?'The defense is leaning run. The fake gets help.':
     box?.confirmed&&box.value==='loaded'?'The loaded box crowds the give and helps sell the fake.':
@@ -3299,8 +3339,8 @@ function comboRadar(b,req=b?.pending){
   const hasAny=ids=>ids.some(id=>deckIds.has(id)||[...deckIds].some(d=>(D.PLAYS[d]?.evolvedFrom||D.CALLS[d]?.evolvedFrom)===id));
   if(role==='off'){
     const hasShot=[...deckIds].some(id=>D.PLAYS[id]?.family==='deep'&&!D.PLAYS[id].trick);
-    if(!used.includes('establish')&&fams.at(-1)==='run'&&fams.at(-2)!=='run'&&hasAny(['pa_boot']))
-      oneAway.push({id:'establish',name:'Establish the Run',hint:'1 more run arms PA Boot (Key +1, +1 CMD)'});
+    if(!used.includes('establish')&&D.establishProgress(dr)===1&&hasAny(['pa_boot']))
+      oneAway.push({id:'establish',name:'Establish the Run',hint:(fams.at(-1)==='run'?'1 more run':'A run of 4+ yards')+' arms PA Boot (Key +1, +1 CMD)'});
     if(!used.includes('shot_after_run')&&fams.at(-1)==='run'&&fams.at(-2)!=='run'&&hasShot)
       oneAway.push({id:'shot_after_run',name:'Shot After the Run',hint:'1 more run arms a deep shot (Finish +1, +1 CMD)'});
     if(!used.includes('sell_the_slant')&&fams.at(-1)==='quick'&&fams.at(-2)!=='quick'&&hasShot)

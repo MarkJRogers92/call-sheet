@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.2.0 — Win the Matchup
+
+- Watch each bonus land on the card total, see who won each duel and understand an upset. New coaches see all coached snaps. Your replay choice, motion and skip controls still apply.
+- Use tempo and timeouts beside the score, act on first-half film and choose when to double a dangerous receiver. A defensive read has a cost when the offense counters.
+- Go back to play action after two strong runs in five snaps or two runs in a row. Both paths share a single Establish the Run reward.
+- Track visiting recruits and early role promises during the game. Staff prep follows the actual opponent through conference titles, bowls and every playoff round.
+
 ## v1.1.1 — Trust and polish
 
 - Keep a chosen reward in view and see its name before deciding where it goes. Each school has its own crest in Quick Battle.

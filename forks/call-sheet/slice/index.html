@@ -1430,12 +1430,88 @@ html.motion-reduced .quick-choice.dealt,html.motion-reduced #stage.stage-impact{
 .qb-menu .tcard::after{background:linear-gradient(0deg,#050e1a 2%,#091420ec 42%,#0b16275c 76%,transparent);opacity:1}
 .qb-menu .school-crest{align-self:flex-end;margin:0 0 auto;display:grid;place-items:center;min-height:37px;width:39px;background:linear-gradient(135deg,#ffffff2b,transparent 70%),var(--uniform);color:white;text-shadow:0 1px 4px #06101b;border-top:4px solid var(--stripe);clip-path:polygon(0 0,100% 0,97% 76%,50% 100%,3% 76%);font:850 15px/1 var(--cond);letter-spacing:.04em;padding-bottom:5px;box-shadow:inset 0 0 0 1px #edf1ff66}
 .qb-menu .tcard .mini{overflow-wrap:anywhere}
+/* Win the Matchup. Give each total and the verdict a permanent lane. */
+#clash .cl{overflow:clip}
+#clash .duel-track,#clash .duel-result{grid-column:1/-1;display:flex;gap:8px;align-items:center;justify-content:center}
+#clash .duel-track span{flex:1;max-width:200px;text-align:center;color:#aabbcf;font:800 15px/1.2 var(--cond);letter-spacing:.08em;text-transform:uppercase;padding:5px 6px;background:#0b1525ed;border-bottom:3px solid #495970}
+#clash .duel-track .current{color:#ffdc95;border-color:#ffca69}
+#clash .duel-track .won{border-color:var(--win);color:var(--win)}
+#clash .duel-track .lost{border-color:var(--lose);color:var(--lose)}
+#clash .dcol .add:not(.counted){visibility:hidden}
+#clash .dtotal b{transform-origin:right center}
+#clash .dtotal span{font-weight:800;color:#fff1cc}
+#clash .duel-result{min-height:62px;padding:6px 12px;background:#091426fa;border:1px solid #8ba6bc45;border-radius:9px;font:700 15px/1.35 system-ui;color:#edf5ff;opacity:0}
+#clash .duel-result.decided{opacity:1}
+#clash .cl .duel-result .stamp{position:static;transform:none;opacity:1;font-size:clamp(26px,4vw,38px);flex:none;padding:0 12px;border-radius:5px}
+@media(max-width:540px),(max-height:540px){
+ #clash .cl{padding:3px;gap:5px}
+ #clash .duel-result{min-height:52px;font-size:13px;padding:5px 8px}
+ #clash .duel-track span{padding:3px 5px;font-size:13px}
+ #clash .dcol .dtotal b{font-size:20px}
+ #clash .dcol .dtotal span{font-size:11px}
+ #clash .dcol .add b{font-size:15px}
+}
+@media(max-height:480px){
+ #clash .cl .fighter{min-height:0;padding-block:3px}
+ #clash .cl .fighter .cs-signature-illustration,#clash .cl .fighter .ar{display:none}
+ #clash .cl .fighter .nm,#clash .cl .lab{font-size:16px}
+ #clash .cl .fighter .gr{font-size:21px}
+ #clash .dcol{gap:0}
+ #clash .clashmath{padding:5px}
+}
+/* Two-minute controls stay with the score even on the full sheet. */
+#clockTools:not([hidden]){display:flex;order:1;flex:1 0 100%;min-width:0;gap:8px;align-items:center;justify-content:center;padding:3px 8px;background:#112434;font:700 13px/1.2 system-ui;color:#ffe3a5}
+#clockTools label:not([hidden]){display:flex;min-width:0;gap:6px;align-items:center}
+#clockTools select,#clockTools button{min-width:0;min-height:42px;border-radius:6px;background:#081824;color:#fff;border:1px solid #5f7c91;font:650 13px/1.2 system-ui;padding:3px 6px}
+#clockTools button{flex:none}
+#clockTools button[aria-pressed=true]{color:#111b27;background:#ffcf83}
+#clockTools button:disabled{opacity:.65}
+@media(max-width:430px){
+ #clockTools:not([hidden]){padding:2px 4px;gap:5px;font-size:12px}
+ #clockTools select,#clockTools button{font-size:12px;padding-inline:4px}
+ #clockTools select{flex:1 1 auto}
+}
+.half-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,188px),1fr));gap:8px;margin:12px 0}
+.half-board button,.live-counter button{min-height:44px;background:#132337;color:#eff6ff;border:1px solid #56718c;border-radius:8px;text-align:left;padding:8px;font:700 14px/1.3 system-ui;cursor:pointer}
+.half-board button[aria-pressed=true],.live-counter button[aria-pressed=true]{border-color:#ffcf83;background:#ffe8bd;color:#201a12;box-shadow:0 0 0 1px #ffcf83}
+.half-board button small{display:block;font-size:12px;font-weight:500}
+.half-board button strong{display:block;font:800 20px/1.15 var(--cond);margin-top:4px}
+.live-counter{display:flex;gap:8px;align-items:center;padding:5px 0;color:#ffdd9d;font:600 12px/1.35 system-ui;margin:0}
+.live-counter button{flex:1}
+.live-counter span{max-width:40%}
+.stakes-cue{margin:0;padding:7px 10px;background:#142433;border-left:3px solid #f9c878;font:600 12px/1.35 system-ui;color:#e3edfa}
+.stakes-cue strong{color:#ffdb98}
+#clockTools b,#battleSettings svg{display:none}
+@media(max-width:760px){
+ #root #scorebar:has(#clockTools:not([hidden])){column-gap:1px;padding:0}
+ #root #scorebar:has(#clockTools:not([hidden])) button:is(.tbtn,#sheetToggle){flex:1 1 0;min-height:44px;min-width:0;max-width:95px;font-size:12px;line-height:1.08;overflow-wrap:normal;padding:0}
+ #root #scorebar:has(#clockTools:not([hidden])) #sidelineBtn{min-width:48px}
+ #root #scorebar:has(#clockTools:not([hidden])) #battleSettings{max-width:44px;min-width:32px}
+ #scorebar:has(#clockTools:not([hidden])) #battleSettings span,#clockTools #liveTimeout span{display:none}
+ #scorebar:has(#clockTools:not([hidden])) #battleSettings svg{display:inline-block;vertical-align:middle}
+ #root #scorebar #clockTools:not([hidden]){display:contents}
+ #root #clockTools label:not([hidden]),#root #clockTools #liveTimeout{position:relative;display:flex;flex:1 1 0;flex-direction:column;gap:0;align-items:center;justify-content:center;min-width:48px;max-width:90px;min-height:44px;padding:0;font:650 12px/1.2 system-ui;border-radius:5px}
+ #root #clockTools label:not([hidden]){background:#192c3d}
+ #root #clockTools b{display:block;font-weight:750}
+ #root #clockTools #liveTempo{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+ #root #clockTools label:focus-within{outline:2px solid #a8e3ff;outline-offset:-2px}
+}
+@media(max-width:360px){
+ #root #scorebar:has(#clockTools:not([hidden])) button:is(.tbtn,#sheetToggle){font-size:11px}
+ #root #scorebar:has(#clockTools:not([hidden])) #battleSettings{flex:0 0 32px}
+}
 </style>
 <link rel="stylesheet" href="../core/film.css">
 </head>
 <body>
 <div id="root">
-  <header id="scorebar"><div id="bug"></div><span id="driveHeat" class="heat-pill" hidden></span><button type="button" class="tbtn" id="coachDriveBtn" hidden>Coach this drive</button><button type="button" class="tbtn" id="matchHubBtn" aria-haspopup="dialog" hidden>Match Hub</button><button type="button" class="tbtn" id="sidelineBtn" aria-haspopup="dialog" hidden>Sideline</button><button id="sheetToggle" type="button" aria-expanded="false" aria-controls="side hand" hidden>Full call sheet</button><button type="button" id="battleSettings" class="tbtn" aria-haspopup="dialog" hidden>Game settings</button></header>
+  <header id="scorebar"><div id="bug"></div><span id="driveHeat" class="heat-pill" hidden></span><button type="button" class="tbtn" id="coachDriveBtn" hidden>Coach this drive</button><button type="button" class="tbtn" id="matchHubBtn" aria-haspopup="dialog" hidden>Match Hub</button><button type="button" class="tbtn" id="sidelineBtn" aria-haspopup="dialog" hidden>Sideline</button><button id="sheetToggle" type="button" aria-expanded="false" aria-controls="side hand" hidden>Full call sheet</button><button type="button" id="battleSettings" class="tbtn" aria-haspopup="dialog" aria-label="Game settings" hidden><span>Game settings</span><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h5m4 0h9M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button>
+    <div id="clockTools" hidden>
+      <label>Tempo <b id="tempoName" aria-hidden="true"></b><select id="liveTempo" aria-label="Tempo for the last two minutes">
+        <option value="normal">Normal</option><option value="preserve">Hurry · save up to 13s</option><option value="drain">Drain · use up to 10s</option>
+      </select></label>
+      <button type="button" id="liveTimeout" aria-pressed="false" title="Use after this snap only if the clock would run">Timeout</button>
+    </div></header>
   <div id="momentumBar" class="momentum-bar" aria-hidden="true" hidden><i class="mb-home"></i><span class="mb-mid"></span><i class="mb-away"></i></div>
   <aside id="side"></aside>
   <main id="stage">
