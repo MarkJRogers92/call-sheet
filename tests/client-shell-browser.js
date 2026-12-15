@@ -18,6 +18,11 @@ const startNewDynasty=page=>sharedStartNewDynasty(page);
     check(`[${label}] premium shell mounts`,await page.locator('#clientRail').count()===1&&await page.locator('#clientStatus').count()===1);
     check(`[${label}] legacy group nav is visually retired`,await page.$eval('.tab-groups',el=>getComputedStyle(el).display)==='none');
 
+    const search=page.locator('#clientStatus .hud-playbook-trigger');
+    const shortcut=await search.locator('kbd').innerText();
+    const searchName=label==='desktop'?'Search '+shortcut:'Search';
+    check(`[${label}] search is named for its visible label and shortcut`,
+      await page.locator('#clientStatus').getByRole('button',{name:searchName,exact:true}).count()===1);
     check(`[${label}] pause has two distinct bars`,await page.locator('#clientStatus .hud-pause-trigger svg rect').count()===2);
     if(label==='mobile'){
       const gap=await page.locator('#clientStatus .hud-playbook-trigger').evaluate(b=>{
