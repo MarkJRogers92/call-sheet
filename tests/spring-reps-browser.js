@@ -23,8 +23,13 @@ async function play(browser){
   const names=await dlg.locator('.spring-reps-totals strong').allTextContents();
   await dlg.locator('[data-spring-choice]').first().click();
   assert.match(await dlg.locator('h3').textContent(),/Rep 2/);
-  await dlg.locator('[data-spring-close]').click();
-  assert.match(await trigger.textContent(),/Resume/);
+  // The dialog's close event refreshes the offseason card and removes the dialog.
+  const closeBattle=async()=>{
+   await dlg.locator('[data-spring-close]').click();
+   await dlg.waitFor({state:'detached'});
+  };
+  await closeBattle();
+  assert.match(await trigger.textContent(),/Resume .*\(1\/3\)/);
   await waitSaved();
   await page.reload({waitUntil:'domcontentloaded'});await page.click('#titleContinue');
   await trigger.waitFor();await trigger.click();
@@ -42,7 +47,9 @@ async function play(browser){
   await dlg.locator('[data-spring-starter]').last().click();
   assert.match(await dlg.locator('h3').innerText(),/Starter selected/);
   assert.equal(await page.evaluate(()=>window.__DL_TEST__.selected().roleDepth.QB1[0]),chosen);
-  await dlg.locator('[data-spring-close]').click();await waitSaved();
+  await closeBattle();
+  assert.match(await trigger.textContent(),/Review/);
+  await waitSaved();
   await page.reload({waitUntil:'domcontentloaded'});await page.click('#titleContinue');await trigger.waitFor();
   assert.equal(await page.evaluate(()=>window.__DL_TEST__.selected().roleDepth.QB1[0]),chosen);
   await page.evaluate(()=>document.querySelector('.tabs button[data-tab="recruiting"]').click());

@@ -1,6 +1,6 @@
 # Call Sheet · Win the Matchup and Build a Dynasty
 
-Started December 15, 2026 from 1.1.0 source `9bc3d7c` and release notes `0494c2c`. Integration branch `work/call-sheet-1.3`. The 1.1 web game remains live until the final release passes. The universal 1.1 Mac app was installed after the 1.1 web report.
+Started December 15, 2026 from 1.1.0 source `9bc3d7c` and release notes `0494c2c`. Integration branch `work/call-sheet-1.3`. The previous release included a universal Mac app installed after the 1.1 web report.
 
 ## How we will judge it
 
@@ -105,3 +105,9 @@ Keep it easy to choose a card, see the numbers add up, understand the win or los
 - The game and both Mac architectures are from `131d8c9`. GitHub exposed two test assumptions. Desktop history tests used a Mac temporary path and a drive test assumed every planned bonus would pay out. Tests now use the operating system’s temporary folder and check both successful and stopped setups, including the unspent half allowance after save and reload. Real drives have to demonstrate both paths to Establish the Run and both successful payouts.
 - One GitHub browser check timed out advancing to Week 2. The original player journey reached Week 2 locally, as did four diagnostic runs including a hosted build on two screen sizes. Keep the full release check intact and repeat it on the corrected test branch.
 - All 341 tests from the final group passed with a custom temporary folder. In the expanded paired comparison, 1,080 games per version raised mean rushing yards from 69.00 to 92.96. Points per team changed from 31.36 to 31.33. Both desktop jobs ran on the game source and passed. The 142-file ChatGPT Site build from this same source is saved as version 39.
+
+### Publication checks
+
+- All eight [validation jobs](https://github.com/MarkJRogers92/call-sheet/actions/runs/49513513900) passed on `17104d0`. ChatGPT Site 39 is live. The installed universal Mac app and the Site use the game from `131d8c9`.
+- The separate Pages run drew an offseason with simultaneous player and staff offers. A test counted two buttons even when a third shortcut was required. Browser checks now require each exact action and open the correct offer, check the interested school and return to the unresolved player decisions. The combined scenario passed at 390 and 1,280 pixels. A separate phone-sized check with no transfers reached an open quarterback competition before spring practice, then advanced to fall camp. Only tests and this record changed.
+- In a phone-sized spring competition the first rep was present immediately, with the Resume label appearing when the dialog closed. The test previously read the card before that event. It now waits for removal of the dialog, checks the rep count, and requires Review after choosing a starter. Both reloads remain part of the test.

@@ -8,7 +8,7 @@ const {clickShellUtility}=require('./helpers/client-shell');
  const browser=await chromium.launch({executablePath:chromiumPath(),args:['--no-sandbox']});
  const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),at=html.lastIndexOf('loadSchools().then(');
  assert.ok(at>0);
- const patched=html.slice(0,at)+'window.__office={get u(){return universe},selected,makeOffseasonState,advanceOffseasonPhase,postTerms,teamById,render,nilRemaining};'+html.slice(at);
+ const patched=html.slice(0,at)+'window.__office={get u(){return universe},selected,makeOffseasonState,advanceOffseasonPhase,postTerms,teamById,render,nilRemaining,openCoordinatorRetention};'+html.slice(at);
  try{
   for(const [width,action] of [[390,'open'],[1280,'move']]){
    const page=await browser.newPage({viewport:{width,height:845},hasTouch:true,reducedMotion:'reduce'});
@@ -72,8 +72,46 @@ const {clickShellUtility}=require('./helpers/client-shell');
    await page.waitForFunction(()=>/^Saved/.test(document.querySelector('#saveStatus').textContent),null,{timeout:120000});
    await page.reload({waitUntil:'domcontentloaded'});await page.click('#titleContinue');await page.waitForSelector('#app:not([hidden])');
    assert.deepEqual(await check(),after);
+
+   // A player and a coordinator can both be at risk. Exercise both versions
+   // of the same departures screen without depending on a random job offer.
+   await page.evaluate(()=>{
+    const {u,makeOffseasonState,render}=window.__office;
+    window.__DL_TEST__.setAutosave(false);
+    u.phase='complete';
+    u.offseason=makeOffseasonState(u.year,'departures',['review']);
+    u.offseasonStops={year:u.year,seen:{departures:true},open:'departures'};
+    window.__DL_TEST__.departuresRiskFixture();
+    render();window.__DL_TEST__.goToTab('dashboard');
+   });
+   const stop=page.locator('#offseasonStop'),actions=stop.locator(':scope > .button-row');
+   await stop.locator('.retention-desk').waitFor({state:'visible'});
+   assert.equal(await actions.locator('button').count(),2);
+   assert.equal(await actions.locator('[data-stop-coordinator]').count(),0);
+   const outside=await page.evaluate(()=>{
+    const {u,selected,openCoordinatorRetention,render}=window.__office,t=selected();
+    for(const slot of ['OC','DC','RC'])for(const buyer of u.teams){
+     const offer=openCoordinatorRetention(t,slot,buyer);
+     if(offer){render();return {id:offer.id,name:t.staff[slot].name,school:buyer.name}}
+    }
+    throw Error('No eligible outside offer');
+   });
+   assert.equal(await actions.locator('button').count(),3);
+   assert.equal(await actions.locator('[data-offseason-stop-act]').count(),1);
+   assert.equal(await actions.locator('[data-offseason-stop-go]').count(),1);
+   const beforeReview=await check();
+   await actions.getByRole('button',{name:'Review coordinator offers',exact:true}).click();
+   const offer=page.locator('#staff.active #coordinatorRetention');
+   await offer.waitFor({state:'visible'});
+   assert.equal(await offer.locator('[data-coordinator-release]').getAttribute('data-coordinator-release'),outside.id);
+   const copy=await offer.innerText();
+   assert.ok(copy.includes(outside.name)&&copy.includes(outside.school),'Staff shows this coach and the offering school');
+   await page.evaluate(()=>window.__DL_TEST__.goToTab('dashboard'));
+   assert.ok(await stop.isVisible(),'reviewing a coordinator preserves the player decisions');
+   assert.equal(await actions.locator('[data-stop-coordinator]').count(),1);
+   assert.deepEqual(await check(),beforeReview,'reviewing an offer leaves the career unchanged');
    assert.deepEqual(errors,[]);await page.close();
-   console.log('PASS',width,action,'buyout quote, one decision, independent school progress, coaching skills and reload');
+   console.log('PASS',width,action,'buyout quote, one decision, independent school progress, coaching skills, reload and simultaneous player and coordinator decisions');
   }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
