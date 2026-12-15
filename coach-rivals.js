@@ -12,6 +12,37 @@
 // State: universe.coachRivals {v, rows}. One small row per game you coach (about 1 KB a season), written as each game
 // finishes and replaced if the same game is played again after a rollback. Older saves are backfilled once from the
 // game archive, finding who was head coach of each opponent that season from the coaches' career records.
+// Follow the actual assistant's stints across schools. A former coordinator
+// who became a head coach is still a reunion. No hidden play call is revealed.
+function coordinatorReunions(me,opponent,posts=null){
+ if(!me||!opponent||me.id===opponent.id)return [];
+ return Object.entries(opponent.staff||{}).flatMap(([slot,c])=>{
+  if(!c||c.interim||!['HC','OC','DC'].includes(slot))return [];
+  const history=c.careerHistory||[],current=history.findLastIndex(s=>s.schoolId===opponent.id&&s.endSeason==null);
+  if(current<0)return [];
+  const workedTogether=s=>!posts?s.schoolId===me.id:posts.some(p=>
+    (p.school===s.schoolName||s.schoolName==null&&me.id===s.schoolId&&me.name===p.school)&&
+    s.endSeason>=p.from&&(s.startSeason??s.endSeason)<=p.to);
+  const old=history.slice(0,current).findLast(s=>s.endSeason!=null&&workedTogether(s)&&
+    ['Offensive Coordinator','Defensive Coordinator'].includes(s.role)&&
+    /hired away|accepted a new job|outside offer|followed head coach|left for/i.test(s.reasonEnded||''));
+  if(!old)return [];
+  const side=old.role==='Offensive Coordinator'?'off':'def';
+  const now=slot==='HC'?side:slot==='OC'?'off':'def';
+  return [{coachId:c.id,name:c.name,slot,oldRole:old.role,oldSchool:old.schoolName||me.name,oldScheme:old.scheme||null,
+    currentScheme:opponent[now+'Scheme']||null,year:old.endSeason,side,switched:side!==now}];
+ });
+}
+
+// Use the recorded system's base tendencies, never hidden play calls.
+function coordinatorReunionRead(r,offSchemes,defSchemes){
+ const scheme=r?.side==='off'?offSchemes?.[r.oldScheme]:defSchemes?.[r.oldScheme];
+ if(!scheme||r.switched)return null;
+ const read=r.side==='off'?`${Math.round(scheme.pass*100)}% pass in the base mix`:
+  `${scheme.pressure}/100 pressure · ${scheme.coverage}/100 coverage · ${scheme.run}/100 run defense`;
+ return {read,stillUsed:r.oldScheme===r.currentScheme};
+}
+
 function makeCoachRivals(env){
  'use strict';
  const universe=()=>env.getUniverse();
@@ -86,7 +117,7 @@ function makeCoachRivals(env){
 }
 
 if(typeof module==='object'&&module.exports){
- module.exports={makeCoachRivals};
+ module.exports={makeCoachRivals,coordinatorReunions,coordinatorReunionRead};
 }else{
  const rivals=makeCoachRivals({getUniverse:()=>universe,selected:()=>selected()});
  globalThis.DynastyCoachRivals=rivals;
@@ -102,7 +133,17 @@ if(typeof module==='object'&&module.exports){
    if(me&&(home===me||away===me)&&out?.gameId){
     ready();const opp=home===me?away:home,hc=opp.staff?.HC;
     const g=(universe.gameArchive||[]).at(-1);
-    if(g?.id===out.gameId)rivals.record(g,me,opp,hc?.id?{id:hc.id,name:hc.name}:null);
+    if(g?.id===out.gameId){
+     rivals.record(g,me,opp,hc?.id?{id:hc.id,name:hc.name}:null);
+     for(const r of coordinatorReunions(me,opp,rivals.posts())){
+      if((universe.events||[]).some(e=>e.type==='COORDINATOR_REUNION'&&e.gameIds?.includes(g.id)&&e.coachIds?.includes(r.coachId)))continue;
+      const order=universe.nextEventId++;
+      universe.events.push({id:'EVT_'+order,season:g.season,week:g.week,timestampOrder:order,type:'COORDINATOR_REUNION',
+       importance:55,schoolIds:[me.id,opp.id],coachIds:[r.coachId],playerIds:[],recruitIds:[],gameIds:[g.id],
+       summary:r.name+' reunited with a former head coach in '+me.name+' vs '+opp.name+'.',
+       metadata:{oldRole:r.oldRole,oldSchool:r.oldSchool,oldScheme:r.oldScheme,currentScheme:r.currentScheme}});
+     }
+    }
    }
   }catch(err){console.error(err)}
   return out;
@@ -127,6 +168,22 @@ if(typeof module==='object'&&module.exports){
   card.innerHTML=`<div class="eyebrow">HEAD TO HEAD${tag?` · ${crEsc(tag.toUpperCase())}`:''}</div><p><strong>${lead}</strong> You are ${recordText(x)} against him${x.streak&&x.streak.count>=2?` (${x.streak.count} straight ${x.streak.kind==='W'?'wins':x.streak.kind==='L'?'losses':'ties'})`:''}. Last meeting: ${scoreText(last)} in ${last.season}${moved?`, when he coached ${crEsc(last.opp)}`:''}${last.mine!==selected().name?` and you coached ${crEsc(last.mine)}`:''}.</p>`;
  }
  extendRender('dashboard',renderRivalsWeekCard);
+ function renderCoordinatorReunion(){
+  const host=$('#weeklyDecisions');if(!host?.insertAdjacentElement)return;
+  let card=$('#coordinatorReunionWeek');
+  const me=selected(),g=me&&coachingDutyGame(me);
+  const opp=g&&(g.postseason?teamById(g.homeId===me.id?g.awayId:g.homeId):
+   universe.teams.find(t=>t.name===(g.home===me.name?g.away:g.home)));
+  const reunions=coordinatorReunions(me,opp,rivals.posts());
+  if(!reunions.length){card?.remove();return}
+  if(!card){card=document.createElement('section');card.id='coordinatorReunionWeek';card.className='coach-rival-week';card.setAttribute('role','region');card.setAttribute('aria-label','Coordinator reunion');host.insertAdjacentElement('beforebegin',card)}
+  card.innerHTML='<div class="eyebrow">COORDINATOR REUNION</div>'+reunions.map(r=>{
+   const insight=coordinatorReunionRead(r,OFF_SCHEMES,DEF_SCHEMES);
+   return `<p><strong>${crEsc(r.name)} is on the other sideline.</strong> Your former ${crEsc(r.oldRole.toLowerCase())} left ${crEsc(r.oldSchool)} in ${crEsc(r.year)}. ${crEsc(opp.name)} runs ${crEsc(r.currentScheme||'a new system')}.</p>${insight?`<p class="small"><strong>${insight.stillUsed?'Same system':'Former system · '+crEsc(r.oldScheme)}</strong> · ${crEsc(insight.read)}.</p>`:''}`;
+  }).join('');
+ }
+ extendRender('dashboard',renderCoordinatorReunion);
+
 
  function rivalsCardHTML(){
   const list=rivals.mostFaced(),n=rivals.nemesis(),f=rivals.favourite();

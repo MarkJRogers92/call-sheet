@@ -43,15 +43,19 @@ function candidateAcceptChance(cand,offer){let chance=.35+((cand.fitScore||60)-5
 function materializeCandidateCoach(t,slot,cand){const c=generateCoach(COACH_SLOT_ROLES[slot],t,gi(0,4));c.name=cand.name;c.age=cand.age;c.recruiting=cand.recruiting;c.development=cand.development;c.evaluation=cand.evaluation;c.playCall=cand.playCall;c.adaptability=cand.adaptability;c.loyalty=cand.loyalty;c.ambition=cand.ambition;c.specialties=cand.specialties;return c}
 function hireCandidate(o,cand,offer){
  const t=T(o.schoolName),slot=o.slot,year=universe.year,next=year+1,interim=t.staff[slot];
- let coach=null,originTeam=null,originSlot=null;
+ let coach=null,originTeam=null,originSlot=null,originScheme=null;
  if(cand.source!=='fresh'){const found=coachById(cand.coachId);if(found?.active){coach=found.coach;originTeam=found.team;originSlot=found.slot}}
  if(!coach)coach=materializeCandidateCoach(t,slot,cand);
+ if(originTeam&&['OC','DC'].includes(originSlot)){
+  originScheme=originTeam[originSlot==='OC'?'offScheme':'defScheme'];
+  leagueSnapshotCoordinator(coach,originTeam,originSlot);
+ }
  if(interim){archiveCoach(interim,t,'Interim tenure ended','DEPARTED',year);addCoachEvent('COACH_DEPARTED',interim,t,null,{role:interim.role,reason:'Interim tenure ended'})}
  if(originTeam&&originTeam!==t){applyCoachRelationshipChange(coach,originTeam,t,'Accepted a new job');closeCoachStint(coach,originTeam,year,'Accepted a new job');originTeam.staff[originSlot]=startGeneratedCoach(originTeam,originSlot,next,'Vacancy after coach departure');addCoachEvent('COACH_DEPARTED',coach,originTeam,t,{role:COACH_SLOT_ROLES[originSlot],reason:'Hired away'},`${coach.name} leaves ${originTeam.name} to join ${t.name}.`)}else if(originTeam){closeCoachStint(coach,t,year,'Promoted internally');t.staff[originSlot]=null}
  coach.salary=offer.salary;coach.contractYears=offer.years;coach.playCallAuthority=offer.authority;
  t.staff[slot]=coach;
  openCoachStint(coach,t,slot,next,cand.source==='internal'?'Promoted internally':'Hired');
- addCoachEvent(cand.source==='internal'?'COACH_PROMOTED':'COACH_HIRED',coach,originTeam,t,{role:slot,source:cand.source,salary:offer.salary,years:offer.years,authority:offer.authority},`${t.name} hires ${coach.name} as ${COACH_SLOT_ROLES[slot]}${cand.source==='internal'?' (internal promotion)':''}.`);
+ addCoachEvent(cand.source==='internal'?'COACH_PROMOTED':'COACH_HIRED',coach,originTeam,t,{role:slot,source:cand.source,salary:offer.salary,years:offer.years,authority:offer.authority,...(originScheme?{fromSlot:originSlot,fromScheme:originScheme}:{})},`${t.name} hires ${coach.name} as ${COACH_SLOT_ROLES[slot]}${cand.source==='internal'?' (internal promotion)':''}.`);
  o.status='FILLED';o.filledSeason=year;o.filledCandidateId=cand.candidateId;o.hiredCoachId=coach.id;cand.status='HIRED';
  for(const other of universe.candidateMarket[o.id]||[])if(other!==cand&&other.status==='AVAILABLE')other.status='WITHDRAWN';
  applyCoachScheme(coach,slot,t,`${coach.name} hired`);
@@ -152,6 +156,7 @@ function settleCoordinatorRetention(o,counter=null){
  o.status=counter?'declined':'departed';
  Object.assign(c,{salary:o.outside.salary,contractYears:o.outside.years});
  if(o.slot!=='RC')c.playCallAuthority=o.outside.authority;
+ leagueSnapshotCoordinator(c,t,o.slot);
  moveCoach(c,t,to,o.slot,'Accepted an outside offer',{sourceOpening:t.id===selected()?.id});
  universe.offseason.reports.review?.carouselLog?.push(`${t.name}: ${reason}`);
  clearUnitCache();

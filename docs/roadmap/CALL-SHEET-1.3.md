@@ -23,12 +23,12 @@ Keep it easy to choose a card, see the numbers add up, understand the win or los
 
 ## 1.3 · Build a Dynasty
 
-- [ ] Playable spring position competitions with comparable reps and a depth decision.
-- [ ] Coaching moves with continuity and a meaningful reunion.
-- [ ] Retention choices before departures with honest costs, odds and consequences.
-- [ ] More key plays in the Film Room and a risk-free alternative play.
-- [ ] Shareable seeded challenges with bounded inputs, no account required.
-- [ ] Improve load and long-career storage performance with measured checks and old-save compatibility.
+- [x] Playable spring position competitions with comparable reps and a depth decision.
+- [x] Coaching moves with continuity and a meaningful reunion.
+- [x] Retention choices before departures with honest costs, odds and consequences.
+- [x] More key plays in the Film Room and a risk-free alternative play.
+- [x] Shareable seeded challenges with bounded inputs, no account required.
+- [x] Improve load and long-career storage performance with measured checks and old-save compatibility.
 
 ## Publication
 
@@ -60,3 +60,25 @@ Keep it easy to choose a card, see the numbers add up, understand the win or los
 - Completed phone checks at 320 and 390px, desktop at 1280px, and full deck editing and rewards through Dynasty resume. The short toolbar fits the existing height constraint. Review also identified a misleading favorite label on a loss. Added coverage for both viewpoints.
 - The 360-game integrated sample averaged 359.00 passing and 93.20 rushing yards on 31.04 points per team. A short-yardage check showed the fall-forward rule overvalued a handoff straight at the unblocked end. Apply the added yards only to a blocked handoff. On the same third-and-two against a spy, pocket keeper, give and mobile keeper now convert at 25%, 33% and 34% respectively. Repeating the paired sample with the correction.
 - Resolved personnel fixture drift with explicit live snaps. Accounting is checked against the actual sacks without a starting QB, including a game with none. A real substitute can sell a double move, an empty position cannot. Added the missed out before the two completed outs in the UI test. Personnel, card arithmetic, timing, coaching choices, deck and lint checks passed.
+
+- Committed Win the Matchup at `03d2a79`. The final paired comparison matched the previous team averages. Wins out of 180 for Ground, Tempo, Vertical and Multiple were 101, 80, 97 and 82. Independent seed 84729 produced 92, 89, 97 and 82 (31.60 points, 363.53 passing and 96.64 rushing yards per team). Aggregate deck win rates span 45.6% to 53.9%. Treat these samples as checks, not universal odds.
+
+### Build a Dynasty
+
+- Film Room compared the real game and a practice branch on both offense and defense. A complete game kept up to five clips. Verified 320, 390 and 1280px, plus real deck assignments before and after resume. Updated the Stop the Screen lesson to always face the advertised screen even when a live coordinator would choose a run.
+- Checked retention money, refunds, role commitments, saved results, keyboard focus and the real postseason stops on phone and desktop. Three-rep position competitions are available from the spring stop and Roster Outlook. Comparisons now survive spring and fall camp for a decision at opening week. Confirmed all role challenges, two reloads and an immediate depth choice in the browser.
+- Coordinator offers, career continuity, contract decisions and legacy rivalry tests passed. The dashboard uses the actual upcoming opponent including playoff and bowl pairings.
+- At 320px, tested Gauntlet code validation, clipboard success and fallback, a five-drive run and a fresh replay with the same starting state. Verified all four books and both code formats.
+
+- The hosted frame reuses local artwork, cutting 1,282,490 bytes compared to the portable HTML. A local-file Game Day test caught a blocked CSS mask on the foil pack. Kept that mask inline and verified the entire real reward flow with zero console errors. The portable standalone game still embeds its own art and walkouts.
+- Browser archives now use compact chunks only for a useful reduction and lossless JSON. Real browser saves, deferred history, team and player records and JSON backup round trips passed. The desktop format is unchanged. The pre-release browser and Mac storage tests passed along with lint.
+- Both 1.1 sites launched in disposable profiles with 105 offline entries each. Each successfully cold-started the previous Dynasty and battle pages while offline. Their profiles are reserved for the public upgrade.
+- The independent career review flagged old assistants from before the current coach's tenure and role changes between offense and defense. The new reunion checks overlap the user's posts and avoid applying an old offensive read to a current defensive job. Staff choices also reject a replaced head coach or an unavailable coordinator before changing a school.
+
+### Release checks in progress
+
+- Checked 24 career and contract cases and both browser decisions. On a move, the selected coordinator held exactly one job after reloading. The default choice keeps the new school’s staff in place.
+- The full run exposed assumptions about a trailing AI event, a game archive small enough for raw storage, a documentation reference and an old interception sequence. The updated checks observe the actual audible, both raw and compressed saves, a real source commit and both branches of a third down against the same two-high defense. A slant is intercepted and the deep throw scores. All 28 battle checks passed, including the original fumble and both original touchdown reads.
+- Reviewed the browser adapter after an independent reviewer reproduced an array-length race during compression. The game already makes fresh lists. The adapter now keeps its own boundaries for each list. A regression test reproduced a count of 127 for 128 saved players before the fix and checks both lists after a pending write.
+- Staged the two web builds and opened a shared Saturday Gauntlet by keyboard from the chooser. The phone rehearsal completed a hurry-up comeback, a Quick Battle snap, coaching changes and a Dynasty save. Both modes reopened offline with all 106 entries. Across 14 screen and width combinations, the automated accessibility scan found no duplicate visible IDs, horizontal overflow or serious or critical violations in the checked areas.
+- In a 390px touch rehearsal on WebKit 26.6, Chicago Metropolitan won 31–13 and 34–17. Chose a pack reward each week, postponed the second evolution, disconnected the server and reopened the same career in Week 3 with Play Caller selected. The public builds and their installed updates still need separate verification.

@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.3.0 — Build a Dynasty
+
+- Play three spring reps with two candidates against the same opposition, review the matchups and choose a starter. You can finish a comparison later.
+- Decide who to keep before departures. Offer NIL or promise four appearances next year. Your staff tracks the commitment during games.
+- Take a coordinator to your next job if the new program can afford it. When an old assistant faces you, see which parts of the previous system still apply.
+- Open Film Room from the last call or Match Hub. Watch a play, review both card totals and try another legal call. Practice leaves the score, rewards and next draw intact.
+- Share a Saturday Gauntlet code. Your friend starts with the same playbook and five opening situations, then makes their own calls and drafts.
+- Dynasty reuses installed artwork. Browsers compress large, compatible history chunks and the Mac app avoids measuring the same archive twice.
+
 ## v1.2.0 — Win the Matchup
 
 - Watch each bonus land on the card total, see who won each duel and understand an upset. New coaches see all coached snaps. Your replay choice, motion and skip controls still apply.

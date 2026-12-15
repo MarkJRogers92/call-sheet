@@ -1500,6 +1500,37 @@ html.motion-reduced .quick-choice.dealt,html.motion-reduced #stage.stage-impact{
  #root #scorebar:has(#clockTools:not([hidden])) button:is(.tbtn,#sheetToggle){font-size:11px}
  #root #scorebar:has(#clockTools:not([hidden])) #battleSettings{flex:0 0 32px}
 }
+.coaching-dialog.film-room{width:min(94vw,610px);max-height:min(93dvh,870px);overflow:auto}
+.film-room .film-header{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:2;background:#141e2b;padding:6px 0;border-bottom:1px solid #425368;margin-bottom:10px}
+.film-room .film-header h2{margin:0}
+.film-room :is(.film-real,.film-trial:not(:empty)){background:#0a1420;padding:12px;border-radius:8px;margin:12px 0;border:1px solid #425368}
+.film-room .film-trial:not(:empty){border-color:#84b6e6;background:#102641}
+.film-room h3,.film-room h4{margin:.4em 0;color:#ffdb98}
+.film-room .film-trial h3{color:#c4e4ff}.film-room .film-trial small{display:block;border-top:1px solid #557496;padding-top:7px;font-size:.9rem}
+.film-room details{margin-top:9px}
+.film-room summary{cursor:pointer;padding:10px 0;font-weight:700}
+.film-room p{line-height:1.42;margin:.5em 0}
+.film-room select{width:100%;min-width:0;max-width:100%;margin-bottom:8px;text-overflow:ellipsis}
+.film-room button{min-height:44px}
+.film-room .dverdict{margin-bottom:10px}
+@media(max-width:420px){.film-room .dsum{grid-template-columns:1fr;gap:1px}.film-room .dvs{display:none}.film-room .dcol{padding:5px 8px}}
+.gauntlet-book{display:grid;gap:5px;align-content:start;min-width:0}
+.gauntlet-book .challenge-option{width:100%}
+.gauntlet-book .tbtn{justify-self:start}
+.gauntlet-shared,.gauntlet-share-form{margin:12px 0;padding:10px 12px;border:1px solid #39495a;border-radius:8px;background:#151e29}
+.gauntlet-share-form label,.gauntlet-share-tools label{display:block;color:#e8dfc8;font-weight:700}
+.gauntlet-share-form>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.gauntlet-share-form input,.gauntlet-share-tools input{min-width:0;max-width:100%;padding:8px 10px;border:1px solid #536578;border-radius:6px;background:#101720;color:#fff;font:600 16px system-ui}
+.gauntlet-share-form input{flex:1 1 160px}
+.gauntlet-share-tools [hidden]{display:none!important}
+.gauntlet-share-tools p,.gauntlet-share-form p{font-size:13px;color:#c0ccda;margin:4px 0}
+.gauntlet-book button[data-g-share]{min-height:44px;font-weight:700;text-transform:none;letter-spacing:normal}
+.gauntlet-share-form input{min-height:44px;font:inherit;box-sizing:border-box}
+.gauntlet-share-tools input{font-size:16px;box-sizing:border-box}
+.gauntlet-share-form p:empty,.gauntlet-share-tools p:empty{display:none}
+.gauntlet-share-form .tbtn,.challenge-menu [data-join-code]{min-height:44px}
+.challenge-menu [data-join-code]{color:#ffda96;margin:0 0 10px}
+.gauntlet-shared strong{overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="../core/film.css">
 </head>

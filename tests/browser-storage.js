@@ -39,9 +39,9 @@ const {clickShellUtility}=require('./helpers/client-shell');
    const r=indexedDB.open('CallSheetDB');r.onerror=()=>reject(r.error);r.onsuccess=()=>{
     const db=r.result,tx=db.transaction(['saves','archives','games'],'readonly');let main,first,gameChunks=[];
     const a=tx.objectStore('saves').get('main');a.onsuccess=()=>{main=a.result};
-    const b=tx.objectStore('archives').get('main:0');b.onsuccess=()=>{first=b.result[0]};
+    const b=tx.objectStore('archives').get('main:0');b.onsuccess=()=>{first=b.result};
     const c=tx.objectStore('games').getAll();c.onsuccess=()=>{gameChunks=c.result};
-    tx.oncomplete=()=>{db.close();resolve({coreHasArchive:'playerArchive' in main.universe,coreHasGames:'gameArchive' in main.universe,ref:main.archiveRef,gameRef:main.gameRef,first,games:gameChunks.flat()})};tx.onabort=()=>{db.close();reject(tx.error)};
+    tx.oncomplete=async()=>{db.close();try{const decode=window.DynastyStorage.decodeArchiveChunk;resolve({coreHasArchive:'playerArchive' in main.universe,coreHasGames:'gameArchive' in main.universe,ref:main.archiveRef,gameRef:main.gameRef,first:(await decode(first))[0],games:(await Promise.all(gameChunks.map(decode))).flat()})}catch(e){reject(e)}};tx.onabort=()=>{db.close();reject(tx.error)};
    };
   }));
   assert.equal(record.coreHasArchive,false);assert.ok(record.ref.count>128);

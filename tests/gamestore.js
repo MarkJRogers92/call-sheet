@@ -26,7 +26,8 @@ test('a save moves box scores out of the core row into their own chunks',async()
  const saved=await store.save(snapshot(),{gameAdditions:games});
  assert.equal(saved.gameRef.count,300);assert.equal(saved.gameRef.chunks,3);
  const d=await store.load();
- assert.equal(d.storageVersion,3);
+ assert.equal(d.storageVersion,4,'the large box-score archive uses the compressed format');
+ assert.ok(saved.meta.gameBytes<Buffer.byteLength(JSON.stringify(games))*.5,'the slot estimate reflects compression');
  assert.equal('gameArchive' in d.universe,false,'the core row must no longer carry box scores');
  assert.deepEqual(await store.readGames(saved.gameRef),games,'every game must come back intact');
 });

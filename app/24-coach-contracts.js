@@ -104,3 +104,36 @@ function renderCareerContract(){
   if(r.ok){autosaveAfter('management');render()}
  });
 }
+
+// An incoming head coach can request one former coordinator. The receiving
+// school must have room for the salary of the replaced position.
+function careerAssistantChoices(from,to){
+ const profile=universe.coachProfile;
+ if(!from||!to||from===to||!profile?.coachId||!from.staff?.HC?.userControlled||
+    from.staff.HC.id!==profile.coachId||profile.programId!==from.id)return [];
+ const pending=coordinatorRetentionOffers();
+ return ['OC','DC'].flatMap(slot=>{
+  const c=from.staff?.[slot],replacement=to.staff?.[slot];
+  if(!c||!replacement||c.interim||c.userControlled||replacement.interim||replacement.userControlled||
+     c.schoolId!==from.id||!Number.isFinite(c.salary)||c.salary<0||pending.some(o=>o.coachId===c.id||o.toId===to.id&&o.slot===slot))return [];
+  const reserved=pending.filter(o=>o.toId===to.id).reduce((n,o)=>n+Math.max(0,o.outside.salary-(to.staff[o.slot]?.salary||0)),0);
+  if(Math.round(10*(c.salary+reserved))>Math.round(10*staffSalaryRoom(to,slot)))return [];
+  return [{slot,coachId:c.id,name:c.name,salary:c.salary,role:COACH_SLOT_ROLES[slot],
+   scheme:from[slot==='OC'?'offScheme':'defScheme']}];
+ });
+}
+function carryCareerAssistant(from,to,choice){
+ // acceptPost verified the choice while this coach still headed the old staff.
+ if(!choice||from?.staff?.[choice.slot]?.id!==choice.coachId)return null;
+ const c=from.staff[choice.slot],side=choice.slot==='OC'?'off':'def';
+ // Carry the system the coordinator actually ran, when the school supports it.
+ if(schemeDefFor(side,choice.scheme))c.preferredScheme=choice.scheme;
+ leagueSnapshotCoordinator(c,from,choice.slot);
+ const moved=moveCoach(c,from,to,choice.slot,'Followed head coach to new post',{sourceOpening:true});
+ if(moved){
+  moved.salary=choice.salary;moved.contractYears=Math.max(1,moved.contractYears||1);
+  addCoachEvent('COACH_CONTINUITY',moved,from,to,{role:choice.slot,scheme:choice.scheme},
+   moved.name+' follows the head coach from '+from.name+' to '+to.name+'.');
+ }
+ return moved;
+}

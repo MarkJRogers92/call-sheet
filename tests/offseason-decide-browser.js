@@ -46,6 +46,12 @@ async function advanceTo(page,re){
    await stop.locator(`[data-stop-nil="${id}"]`).click();
    assert.equal(await stop.locator(`[data-stop-nil="${id}"]`).getAttribute('aria-pressed'),'false','a deal can be released on the card');
    assert.equal(await stop.locator('[data-stop-budget]').innerText(),budget,'the money comes back');
+   const second=stop.locator(`[data-stop-role]:not([data-stop-role="${id}"])`).first();
+   const promise=await second.getAttribute('data-stop-role');
+   await second.click();
+   assert.equal(await page.evaluate(()=>document.activeElement?.dataset?.stopRoleDone),promise);
+   assert.ok(await stop.locator(`[data-stop-nil="${promise}"]`).isDisabled());
+   assert.equal(await stop.locator('[data-stop-budget]').innerText(),budget,'promising playing time costs no NIL');
    await stop.locator(`[data-stop-nil="${id}"]`).click();
    await page.click('#offseasonStop [data-offseason-stop-go]');
    await page.waitForFunction(()=>/Enroll Signing Class/.test(document.querySelector('#hubAdvance').textContent),null,{timeout:60000});

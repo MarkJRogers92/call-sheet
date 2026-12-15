@@ -87,7 +87,7 @@ function loadBrowser(){if(ironmanActive()||activeSaveSlot===IRONMAN_SLOT)return 
   // Careers are chunked from storage 2 on; box scores only from 3. Anything
   // older carried both inline and is already fully resident.
   installSave(d,{revision:DynastyStorage.revisionOf(d),archiveRef:d.archiveRef||null,loaded:!(d.storageVersion>=2),
-    gameRef:d.gameRef||null,gamesLoaded:d.storageVersion!==3});
+    gameRef:d.gameRef||null,gamesLoaded:!(d.storageVersion>=3)});
   titleBrowserSave=activeSlotMeta()||d;
   setStatus(`Loaded ${activeSlotMeta()?.label||savedDynastyLabel()} from ${d.savedAt||'an earlier session'} ${storageLocation()}.`);
   return true;

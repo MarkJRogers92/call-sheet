@@ -1,5 +1,9 @@
 # Latest session work
 
+## v1.3.0 · Build a Dynasty
+
+See the [shared roadmap](../docs/roadmap/CALL-SHEET-1.3.md) for milestones, checks and publication status.
+
 ## v1.2.0 · Win the Matchup
 
 See the [shared roadmap](../docs/roadmap/CALL-SHEET-1.3.md) for milestones, checks and publication status.

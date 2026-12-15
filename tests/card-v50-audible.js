@@ -9,7 +9,10 @@ test('holding an offensive call spends one Command and resumes with the same loo
  assert.equal(stage.kind,'audible');assert.equal(b.hands.home.command,command-1);assert.deepEqual(stage.look,priorLook);assert.deepEqual(b.snap.def,defense);assert.equal(stage.look.coverage.value,null);assert.deepEqual(b.rng,before,'checking consumes no game randomness');
  const look=structuredClone(stage.look),resumed=B.load(B.save(b));assert.equal(resumed.pending.kind,'audible');assert.deepEqual(resumed.pending.look,look);
  B.submit(resumed,{type:'audible',choice:'run'});
- assert.equal(resumed.log.at(-1).audibleSwitch,false);assert.equal(resumed.log.at(-1).play,call.id);
+ // Offense-only mode can play the entire next defensive series before returning.
+ const held=resumed.log[b.log.length];
+ assert.ok(held.userCalled);assert.equal(held.audibleSwitch,false);assert.equal(held.play,call.id);
+ assert.equal(held.call,defense.play);assert.deepEqual(held.look,priorLook);
 });
 test('audible replacement is limited to a legal same-family call and does not reroll defense',()=>{
  const b=setup(),plays=b.pending.options.plays.filter(p=>!p.blocked&&p.id!=='quick_slant'&&require('../forks/call-sheet/core/data').PLAYS[p.id].family==='quick');
@@ -17,7 +20,7 @@ test('audible replacement is limited to a legal same-family call and does not re
  B.submit(b,{type:'hold_call',play:'quick_slant',tactics:[]});
  const alternative=b.pending.alternatives[0];assert.ok(alternative);const look=structuredClone(b.pending.look);
  const resumed=B.load(B.save(b));B.submit(resumed,{type:'audible',choice:'switch',play:alternative.id});
- const event=resumed.log.at(-1);assert.equal(event.audibleSwitch,true);assert.equal(event.audibleFrom,'quick_slant');assert.equal(event.play,alternative.id);assert.deepEqual(event.look,look);
+ const event=resumed.log[b.log.length];assert.ok(event.userCalled);assert.equal(event.call,b.snap.def.play);assert.equal(event.audibleSwitch,true);assert.equal(event.audibleFrom,'quick_slant');assert.equal(event.play,alternative.id);assert.deepEqual(event.look,look);
  assert.notDeepEqual(resumed.rng,before,'the chosen snap advances the normal seeded game stream');
 });
 test('an invalid audible choice leaves the pending stage unchanged',()=>{

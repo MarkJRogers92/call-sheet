@@ -5,12 +5,18 @@ programs. Recruit players, develop a roster and follow your coaching rivals
 across seasons. The web game also runs offline after installation. The
 optional Electron desktop builds are alphas.
 
-Current version: **1.2.0** (see `VERSION.txt`). `CHANGELOG.md` has the
+Current version: **1.3.0** (see `VERSION.txt`). `CHANGELOG.md` has the
 version-by-version record.
 
 [Play Call Sheet](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) · [One drive](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/battle/?mode=drive) · [Dynasty on GitHub Pages](https://markjrogers92.github.io/call-sheet/) · [Quick Battle on GitHub Pages](https://markjrogers92.github.io/call-sheet/battle/) · [Release results](docs/roadmap/RELEASE-EVIDENCE.md)
 
 For offline play, open Dynasty or either GitHub Pages link while connected and let the first download finish. Keep using the same site, browser and profile for a career. Each site has separate storage. If you have an earlier version open, close every Call Sheet tab and reopen the game to activate the update.
+
+## What to try
+
+- On a coached snap, follow both card totals through Gate, Key and Finish. Use Match Hub → Film Room to try another call without replaying the real game.
+- Play the [Saturday Gauntlet](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/battle/?mode=gauntlet). Copy the code beside your playbook. A friend can paste it under Join a shared challenge to play the same five situations.
+- In Dynasty, look for visitors, playing time promises and halftime adjustments. Before departures, choose an NIL deal or promise four games. In spring, coach a position battle and name a starter or leave the decision for opening week.
 
 ## Play locally
 

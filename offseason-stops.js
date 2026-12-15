@@ -46,17 +46,35 @@ const STOP_ROWS=5;
 const stopSeniors=['SR','RS SR'];
 // Sorted by risk before any NIL relief, so a row does not jump when its deal is signed.
 function stopRiskRows(t){
- return t.roster.filter(p=>!stopSeniors.includes(eligibilityLabel(p))).map(p=>({p,risk:transferRisk(p),raw:transferRisk(p)+nilRetentionRelief(p),deal:nilDealActive(p,t)}))
-  .filter(x=>x.risk>=40||x.deal).sort((a,b)=>b.raw-a.raw||String(a.p.id).localeCompare(String(b.p.id)));
+ return t.roster.filter(retentionEligible).map(p=>{
+  const risk=transferRisk(p),promised=retentionConversationActive(p,t);
+  const raw=promised?(p.retentionConversationRisk??risk):risk+nilRetentionRelief(p);
+  return {p,risk,raw,deal:nilDealActive(p,t),promised};
+ }).filter(x=>x.risk>=40||x.deal||x.promised).sort((a,b)=>b.raw-a.raw||String(a.p.id).localeCompare(String(b.p.id)));
 }
 function departuresDecideHTML(t){
  const rows=stopRiskRows(t).slice(0,STOP_ROWS),left=nilRemaining(t);
  if(!rows.length)return'';
- const row=x=>{const cost=nilDealCost(x.p,false),who=`${gameEscape(x.p.pos)} ${gameEscape(x.p.name)}`;
-  return`<li class="${x.deal?'stop-held':'stop-risk'}"><span class="stop-who">${who}<small>${x.deal?`Risk ${x.risk} with the deal`:`Risk ${x.risk}`}</small></span>${x.deal
-   ?`<button type="button" data-stop-nil="${gameEscape(x.p.id)}" aria-pressed="true" aria-label="Release ${who}'s NIL deal (${x.deal.amount} back)">Held · ${x.deal.amount}</button>`
-   :`<button type="button" data-stop-nil="${gameEscape(x.p.id)}" aria-pressed="false" ${cost>left?'disabled':''} aria-label="Offer ${who} an NIL deal for ${cost}">Offer NIL · ${cost}</button>`}</li>`};
- return`<div class="stop-decide" role="group" aria-label="Hold players with NIL deals"><div class="stop-decide-head"><span>NIL left this year</span><strong data-stop-budget>${left} of ${nilBudgetFor(t)}</strong></div><ul class="stop-rows">${rows.map(row).join('')}</ul></div>`;
+ const row=x=>{
+  const cost=nilDealCost(x.p,false),id=gameEscape(x.p.id),who=`${gameEscape(x.p.pos)} ${gameEscape(x.p.name)}`;
+  const role=retentionRoleAvailability(t,x.p),reasons=retentionReasons(x.p);
+  const chance=Math.round(x.risk/TRANSFER_ENTRY_DIVISOR*100),before=Math.round(x.raw/TRANSFER_ENTRY_DIVISOR*100);
+  const riskText=x.deal||x.promised?`${before}% → ${chance}% estimated entry chance`:`${chance}% estimated entry chance`;
+  return`<li class="${x.deal||x.promised?'stop-held':'stop-risk'}">
+   <span class="stop-who">${who}<small>${reasons.length?gameEscape(reasons.join(' · ')):'Current risk factors'} · ${riskText}</small></span>
+   <div class="retention-actions">${x.deal
+    ?`<button type="button" data-stop-nil="${id}" aria-pressed="true" aria-label="Release ${who}'s NIL deal (${x.deal.amount} back)">NIL held · ${x.deal.amount}</button><small>${chance}% with the deal</small>`
+    :`<button type="button" data-stop-nil="${id}" aria-pressed="false" ${cost>left||x.promised?'disabled':''} aria-label="Offer ${who} an NIL deal for ${cost}">Offer NIL · ${cost}</button>`}
+    ${role.ok?`<button type="button" data-stop-role="${id}" aria-label="Promise ${who} four appearances next season">Promise 4 games</button>`:
+      x.promised?`<small role="status" tabindex="-1" data-stop-role-done="${id}">Promised 4 games</small>`:''}
+   </div></li>`;
+ };
+ return`<div class="stop-decide retention-desk" role="group" aria-label="Player retention desk">
+  <div class="stop-decide-head"><span>Player retention desk</span><strong data-stop-budget>${left} / ${nilBudgetFor(t)} NIL left</strong></div>
+  <p class="stop-note">Offer NIL or promise four appearances next season for a small morale boost. Only NIL can be refunded. You can also pass. Nobody is guaranteed to stay.</p>
+  <ul class="stop-rows">${rows.slice(0,3).map(row).join('')}</ul>
+  ${rows.length>3?`<details class="retention-more"><summary>More at-risk players · ${rows.length-3}</summary><ul class="stop-rows">${rows.slice(3).map(row).join('')}</ul></details>`:''}
+ </div>`;
 }
 // The staff's own cut order (enforceScholarshipLimits): lowest scouted grade and upside first.
 function stopCutRows(t){
@@ -103,19 +121,31 @@ function offseasonStopState(){
  if(!universe.offseasonStops||universe.offseasonStops.year!==universe.year)universe.offseasonStops={year:universe.year,seen:{},open:null};
  return universe.offseasonStops;
 }
+function springBattles(t){
+ if(universe?.phase!=='complete'||universe.offseason?.phase!=='spring'||successionAuditionLive())return [];
+ return rosterSuccession(t,universe.offseason.completed||[]).filter(row=>row.audition?.spring);
+}
+function springBattlesHTML(t){
+ if(portalDayLeft().length)return '';
+ const battles=springBattles(t);
+ if(!battles.length)return '';
+ return `<div class="spring-battles stop-decide"><strong>Position battles</strong>
+  <p class="stop-note">Call three reps for both candidates. Pick a starter now or leave it to camp.</p>
+  <div class="button-row">${battles.map(({roleId,label,audition:a})=>`<button type="button" data-stop-spring="${gameEscape(roleId)}">${a.report?'Review':a.inProgress?'Resume':'Play'} · ${gameEscape(label)}${a.inProgress?' ('+a.inProgress+'/3)':''}</button>`).join('')}</div></div>`;
+}
 function offseasonStopFacts(phase,t){
  if(!t)return null;
  if(phase==='departures'){
   const rows=stopRiskRows(t),risks=rows.filter(x=>x.risk>=40),open=universe.offseasonStops?.open==='departures';
   const offers=coordinatorRetentionOffers(t);
   const deadline='Any coordinator with an open offer will leave when you process departures.';
-  if(offers.length&&!risks.length)return{title:offers.length===1?'A coordinator has an outside offer':`${offers.length} coordinators have outside offers`,
+  if(offers.length&&!risks.length&&!rows.length)return{title:offers.length===1?'A coordinator has an outside offer':`${offers.length} coordinators have outside offers`,
    text:`You can counter in Staff. ${deadline}`,act:{label:'Review coordinator offers',tab:'staff'},go:'Process departures'};
   if(!risks.length&&!open)return null;
-  if(!risks.length)return{title:'Nobody is close to leaving now',text:`Every player who was at risk has an NIL deal. Deals last this season; you can still release one and get the money back before departures are processed.`,
-   act:{label:'See the full list',tab:'offseason'},go:'Process departures',decide:'departures'};
+  if(!risks.length)return{title:'Nobody is close to leaving now',text:`Your players are below the watch threshold. You can still release an NIL deal for a refund before departures.${offers.length?' '+deadline:''}`,
+   act:{label:'See the full list',tab:'offseason'},go:'Process departures',decide:'departures',coordinatorOffers:offers.length};
   return{title:`${risks.length} player${risks.length===1?' is':'s are'} close to leaving`,
-   text:`Once departures are processed, anyone who enters the portal is gone from your roster. An NIL deal now lowers a player's risk; the money comes from the same budget as recruiting.${offers.length?' '+deadline:''}`,
+   text:`Once departures are processed, anyone who enters the portal is gone from your roster. NIL comes from your recruiting budget.${offers.length?' '+deadline:''}`,
    act:{label:'See the full list',tab:'offseason'},go:'Process departures',decide:'departures',coordinatorOffers:offers.length};
  }
  if(phase==='signing'){
@@ -144,7 +174,10 @@ function offseasonStopFacts(phase,t){
    act:{label:'Work the full portal',tab:'offseason'},go:'Let the staff handle it',decide:u?'portal':null};
  }
  if(phase==='spring'){
-  const d=universe.portalDay;if(!d||d.year!==universe.year||!d.board.length)return null;
+  const d=universe.portalDay;
+  if(!d||d.year!==universe.year||!d.board.length)return springBattles(t).length?{
+    title:'Who gets the first-team reps?',text:'Your spring roster is set.',
+    act:{label:'See the roster',tab:'roster'},go:'Start spring practice'}:null;
   const left=portalDayLeft().length,shown=portalDayShown();
   if(left)return{title:`${d.board.length} portal decision${d.board.length===1?' involves':'s involve'} your program`,
    text:`The transfer portal has closed. Players leaving are announced first and new arrivals last. Every move is already made; announce them one at a time, then start spring practice.`,
@@ -185,17 +218,32 @@ function renderOffseasonStop(){
  if(!facts){if(state&&state.open&&state.open!==phase)state.open=null;card?.remove();return}
  if(!card){card=document.createElement('section');card.id='offseasonStop';card.className='offseason-stop';card.setAttribute('role','region');card.setAttribute('aria-label','Offseason decision');host.insertAdjacentElement('beforebegin',card)}
  const t=selected(),signing=facts.signing||(open==='signing'&&universe.signingDay?.year===universe.year&&universe.signingDay.board.slice(0,universe.signingDay.revealed).some(x=>x.from===t?.name||x.challenger===t?.name));
- card.innerHTML=`${globalThis.DynastyArt?.img(globalThis.DynastyArt.stopKey(open),'dl-art dl-art-stop')||''}<div class="eyebrow">${signing?'SIGNING DAY':facts.portal?'PORTAL DAY':'BEFORE YOU MOVE ON'}</div><h3>${gameEscape(facts.title)}</h3><p>${gameEscape(facts.text)}</p>${facts.decide==='departures'?departuresDecideHTML(t):''}${facts.decide==='signing'?signingCutHTML(t):''}${facts.decide==='portal'?portalDecideHTML(t):''}${signing?signingRevealHTML(t):''}${facts.portal?portalRevealHTML():''}<div class="button-row">${facts.decide?`<button type="button" class="bi-primary" data-offseason-stop-go>${gameEscape(facts.go)}</button><button type="button" data-offseason-stop-act>${gameEscape(facts.act.label)}</button>`:`<button type="button" class="bi-primary" data-offseason-stop-act>${gameEscape(facts.act.label)}</button><button type="button" data-offseason-stop-go>${gameEscape(facts.go)}</button>`}${facts.coordinatorOffers?'<button type="button" data-stop-coordinator>Review coordinator offers</button>':''}</div>`;
+ card.innerHTML=`${globalThis.DynastyArt?.img(globalThis.DynastyArt.stopKey(open),'dl-art dl-art-stop')||''}<div class="eyebrow">${signing?'SIGNING DAY':facts.portal?'PORTAL DAY':'BEFORE YOU MOVE ON'}</div><h3>${gameEscape(facts.title)}</h3><p>${gameEscape(facts.text)}</p>${facts.decide==='departures'?departuresDecideHTML(t):''}${facts.decide==='signing'?signingCutHTML(t):''}${facts.decide==='portal'?portalDecideHTML(t):''}${signing?signingRevealHTML(t):''}${facts.portal?portalRevealHTML():''}${open==='spring'?springBattlesHTML(t):''}<div class="button-row">${facts.decide?`<button type="button" class="bi-primary" data-offseason-stop-go>${gameEscape(facts.go)}</button><button type="button" data-offseason-stop-act>${gameEscape(facts.act.label)}</button>`:`<button type="button" class="bi-primary" data-offseason-stop-act>${gameEscape(facts.act.label)}</button><button type="button" data-offseason-stop-go>${gameEscape(facts.go)}</button>`}${facts.coordinatorOffers?'<button type="button" data-stop-coordinator>Review coordinator offers</button>':''}</div>`;
+ card.querySelectorAll('[data-stop-spring]').forEach(b=>b.onclick=()=>{
+  const role=b.dataset.stopSpring;
+  if(selected()===t)openSpringReps(role,()=>{
+   renderOffseasonStop();
+   card.querySelector(`[data-stop-spring="${CSS.escape(role)}"]`)?.focus({preventScroll:true});
+  });
+ });
  card.querySelector('[data-stop-coordinator]')?.addEventListener('click',showCoordinatorOffers);
  card.querySelector('[data-offseason-stop-act]').onclick=()=>facts.act.tab==='staff'?showCoordinatorOffers():goToTab(facts.act.tab);
  // Re-render, then put focus back on the row that was acted on (or the first enabled control) so keyboard users keep
  // their place.
- const refocus=(attr,id)=>{const c=$('#offseasonStop');if(!c)return;const same=[...c.querySelectorAll(`[${attr}]`)].filter(b=>b.getAttribute(attr)===id&&!b.disabled);(same[0]||c.querySelector('.stop-rows button:not([disabled])')||c.querySelector('[data-offseason-stop-go]'))?.focus()};
+ const retentionOpen=()=>universe.phase==='complete'&&universe.offseason?.phase==='departures'&&selected()===t&&
+  state?.year===universe.year&&state.open==='departures';
+ const refocus=(attr,id)=>{const c=$('#offseasonStop');if(!c)return;const same=[...c.querySelectorAll(`[${attr}]`)].filter(b=>b.getAttribute(attr)===id&&!b.disabled);const more=same[0]?.closest('details');if(more)more.open=true;(same[0]||c.querySelector('.stop-rows button:not([disabled])')||c.querySelector('[data-offseason-stop-go]'))?.focus()};
  card.querySelectorAll('[data-stop-nil]').forEach(b=>b.onclick=()=>{
-  const id=b.dataset.stopNil,p=t.roster.find(x=>String(x.id)===id);if(!p)return;
+  const id=b.dataset.stopNil,p=t.roster.find(x=>String(x.id)===id);if(!p||!retentionOpen())return;
   const r=nilDealActive(p,t)?cancelNilDeal(t,p):signNilDeal(t,p,false);
-  setStatus(r.ok?(r.refund!=null?`Released ${p.name}'s NIL deal: ${r.refund} back. ${nilSummaryText(t)}.`:`${p.name} signed for ${r.cost}. Risk now ${transferRisk(p)}. ${nilSummaryText(t)}.`):r.reason);
+  setStatus(r.ok?(r.refund!=null?`Released ${p.name}'s NIL deal: ${r.refund} back. ${nilSummaryText(t)}.`:`${p.name} signed for ${r.cost}. Estimated portal chance now ${Math.round(100*transferRisk(p)/TRANSFER_ENTRY_DIVISOR)}%. ${nilSummaryText(t)}.`):r.reason);
   autosaveAfter('management');renderOffseasonStop();refocus('data-stop-nil',id);
+ });
+ card.querySelectorAll('[data-stop-role]').forEach(b=>b.onclick=()=>{
+  const id=b.dataset.stopRole,p=t.roster.find(x=>String(x.id)===id);
+  if(!p||!retentionOpen())return;
+  const r=discussRetentionRole(id);setStatus(r.reason);
+  if(r.ok)autosaveAfter('management');renderOffseasonStop();refocus(r.ok?'data-stop-role-done':'data-stop-role',id);
  });
  card.querySelectorAll('[data-stop-release]').forEach(b=>b.onclick=()=>{
   const id=b.dataset.stopRelease,r=(universe.recruits||[]).find(x=>String(x.id)===id);if(!r)return;
@@ -259,3 +307,15 @@ if(typeof window!=='undefined'&&window.__DL_TEST__)window.__DL_TEST__.signingOve
  const s=offseasonStopState();s.seen.signing=false;s.open=null;return scholarshipSummary(t);
 };
 if(typeof window!=='undefined'&&window.__DL_TEST__)window.__DL_TEST__.portalStopState=()=>{const c=ensurePortalCycle();return{status:c.status,round:c.round,targets:c.targets.map(x=>({...x})),left:portalAttentionLeft(),decided:portalCandidates().filter(x=>x.decision).length}};
+
+// Isolated preseason journey. Keep the real roster, two returning quarterbacks
+// and the same departure receipt the offseason creates.
+if(typeof window!=='undefined'&&window.__DL_TEST__)window.__DL_TEST__.springBattleFixture=()=>{
+ const t=selected(),outgoing=successionStarters(t).find(x=>x.roleId==='QB1');
+ for(const p of t.roster)Object.assign(p,{eligibilityUsed:0,redshirtActive:false,injuryWeeks:0,academicHold:0});
+ t.roster=t.roster.filter(p=>p.id!==outgoing.id);ensureRoleDepth(t);
+ universe.phase='complete';
+ universe.offseason=makeOffseasonState(universe.year,'spring',['review','departures','signing','portal'],{roster:{[t.id]:{start:t.roster.length+1,eligibility:1,earlyDraft:0,portalOut:0,signees:0,portalIn:0,walkOns:0,cuts:0,losses:[outgoing],additions:[],succession:[outgoing]}}});
+ universe.offseasonStops={year:universe.year,seen:{spring:true},open:'spring'};
+ render();renderOffseasonStop();
+};

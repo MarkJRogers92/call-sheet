@@ -1153,8 +1153,8 @@ function replayDiagram(e){
     ${markers}<g class="film-ball"><ellipse rx="12" ry="7" fill="#d88748" stroke="#fffbdf" stroke-width="2.5" transform="rotate(-25)"/></g></svg>`;
   return {svg,keys,frame:motion.frame};
 }
-function openSnapFilm(e,opener){
-  const film=replayDiagram(e),review=B.coachedSnapReview(b);if(!film||!review)return;
+function openSnapFilm(e,opener,review=B.coachedSnapReview(b)){
+  const film=replayDiagram(e);if(!film||!review)return;
   const dialog=document.createElement('dialog');
   dialog.className='coaching-dialog snap-film';dialog.setAttribute('aria-labelledby','filmTitle');
   dialog.innerHTML=`<div class="film-header"><h2 id="filmTitle">${esc(review.call||'Last snap')} · ${esc(review.actual)}</h2>
@@ -1191,7 +1191,7 @@ function openSnapFilm(e,opener){
   dialog.querySelector('[data-film-close]').onclick=()=>dialog.close();
   dialog.onclose=()=>{pause();dialog.remove();if(opener.isConnected)opener.focus({preventScroll:true})};
   document.body.appendChild(dialog);dialog.showModal();paint(0);
-  if(!FX.instant&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)play.click();
+  if(!FX.reduce&&!FX.instant&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)play.click();
 }
 
 function swingReviewHTML(e){
@@ -1203,6 +1203,47 @@ function swingReviewHTML(e){
     (receipt?`<p class="mini">${esc(receipt)}</p>`:'')+
     (factors.length?`<p class="mini">${factors.map(esc).join('<br>')}</p>`:'');
 }
+function openFilmRoom(opener){
+  const clips=B.filmClips(b);if(!clips.length)return;
+  const dialog=document.createElement('dialog');
+  dialog.className='coaching-dialog film-room';dialog.setAttribute('aria-labelledby','reelTitle');
+  const timing=clip=>{
+    const e=b.log[clip.index],sit=e.sit,period=sit.period>4?'OT':'Q'+sit.period;
+    const time=sit.period>4?'':` ${Math.floor(sit.clock/60)}:${String(sit.clock%60).padStart(2,'0')}`;
+    return `${period}${time} · ${sit.down} & ${sit.distance}`;
+  };
+  dialog.innerHTML=`<div class="film-header"><h2 id="reelTitle">Film Room</h2>
+    <button class="tbtn" type="button" data-reel-close>Close</button></div>
+    <label>Last call and key moments <select data-reel-clip>${clips.map((clip,i)=>`<option value="${i}">${esc(timing(clip))} · ${esc(clip.call)}</option>`).join('')}</select></label>
+    <div data-reel-body></div>`;
+  const select=dialog.querySelector('[data-reel-clip]'),body=dialog.querySelector('[data-reel-body]');
+  const show=()=>{
+    const clip=clips[Number(select.value)];if(!clip)return;
+    const e=b.log[clip.index],uo=clip.offense,duels=e.duels.slice(0,e.duelResults[0].won?3:1);
+    body.innerHTML=`<section class="film-real"><span class="eyebrow">In the game · ${uo?'Offense':'Defense'}</span>
+      <p><strong>${esc(clip.call)}</strong> vs ${esc(clip.opponent)}</p><h3>${esc(clip.actual)}</h3>
+      <p>${esc(clip.detail||'')}</p>
+      <button type="button" class="tbtn" data-reel-watch>Watch the play</button>
+      <details><summary>Card totals</summary>${duels.map((d,i)=>`<h4>${esc(d.label)} · ${uo===e.duelResults[i].won?'WIN':'LOSE'}</h4>${duelSumHTML(d,e,uo)}`).join('')}</details></section>
+      <h3>What if?</h3><p>Same opponent, players and rolls. Try a base call without extra tactics. Your game stays as played.</p>
+      <label>${uo?'Try another play':'Try another defense'} <select data-reel-play>${clip.plays.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label>
+      <button type="button" class="btn go" data-reel-run>Try this call</button>
+      <div class="film-trial" role="status" data-reel-result></div>`;
+    const watch=body.querySelector('[data-reel-watch]');
+    watch.onclick=()=>openSnapFilm(e,watch,clip);
+    const choice=body.querySelector('[data-reel-play]'),result=body.querySelector('[data-reel-result]');
+    choice.onchange=()=>result.replaceChildren();
+    body.querySelector('[data-reel-run]').onclick=()=>{
+      const trial=B.tryFilmCall(b,clip.index,choice.value);if(!trial)return;
+      result.innerHTML=`<span class="eyebrow">Practice · ${esc(trial.name)}</span><h3>${esc(trial.actual)}</h3><p>${esc(trial.detail||'')}</p><small>In the game · ${esc(clip.call)} · ${esc(clip.actual)}</small>`;
+      result.scrollIntoView({block:'nearest'});
+    };
+  };
+  select.onchange=show;
+  dialog.querySelector('[data-reel-close]').onclick=()=>dialog.close();
+  dialog.onclose=()=>{dialog.remove();if(opener?.isConnected)opener.focus({preventScroll:true})};
+  document.body.appendChild(dialog);show();dialog.showModal();
+}
 function coachedSnapReviewHTML(){
   const review=B.coachedSnapReview(b);if(!review)return'';
   const e=b.log[b.coachedSnap.index];
@@ -1213,9 +1254,11 @@ function coachedSnapReviewHTML(){
     <p class="mini"><b>${esc(review.call||'Your call')}</b> · ${esc(review.actual)}</p>
     ${review.detail?`<p class="mini">${esc(review.detail)}</p>`:''}${swingReviewHTML(e)}
     ${e.sit?.possession&&!e.penalty&&e.category!=='kick'&&e.kind!=='punt'?'<button type="button" class="tbtn" data-film>Watch replay</button>':''}
-    ${review.alternatives.length?'<button type="button" class="tbtn" data-practice-snap>Practice the same look</button>':''}</details>`;
+    ${review.alternatives.length?'<button type="button" class="tbtn" data-practice-snap>Practice the same look</button>':''}
+    ${b.filmReel?.length?'<button type="button" class="tbtn" data-film-room>Film Room · Try another call</button>':''}</details>`;
 }
 function bindCoachedSnapReview(root){
+  for(const el of root.querySelectorAll('[data-film-room]'))el.onclick=()=>openFilmRoom(el);
   const film=root.querySelector('[data-film]');
   if(film)film.onclick=()=>openSnapFilm(b.log[b.coachedSnap.index],film);
   const open=root.querySelector('[data-practice-snap]');if(!open)return;
@@ -2098,7 +2141,10 @@ function openMatchHub(initialTab='combos'){
     </div>
     <div class="hub-pane" data-hub-pane="goals" ${tab==='goals'?'':'hidden'}>${goalsBody}</div>
     ${showStakes?`<div class="hub-pane" data-hub-pane="visitors" ${tab==='visitors'?'':'hidden'}>${roleBody}${visBody}</div>`:''}
+    ${b.filmReel?.length?'<button type="button" class="tbtn" data-film-room>Film Room · Try another call</button>':''}
     <button type="button" class="btn" id="closeMatchHub">Close</button>`;
+  const filmButton=dialog.querySelector('[data-film-room]');
+  if(filmButton)filmButton.onclick=()=>openFilmRoom(filmButton);
   document.body.appendChild(dialog);
   for(const cv of dialog.querySelectorAll('canvas[data-vis-idx]')){
     const v=vis[Number(cv.dataset.visIdx)];
@@ -2790,6 +2836,7 @@ function finalScreen(){
     ${DYN?(b._saved?.ok?'<p class="statline" style="color:var(--win)">✓ SAVED TO YOUR SEASON</p>':`<p class="statline" style="color:var(--lose)">NOT SAVED: ${esc(b._saved?.error||'unknown error')}. Your season is unchanged.</p>`):''}
     ${honorsHTML}
     <div style="margin:10px 0">${top.slice(1).map(p=>`<div class="statline" style="font-size:15px"><b>${esc(p.name)}</b> ${p.role} · ${esc(line(p))}</div>`).join('')}</div>
+    ${b.filmReel?.length?'<button class="tbtn" type="button" data-film-room>Film Room · Try another call</button>':''}
     ${deciderHTML()}${coachedSnapReviewHTML()}${takeawayHTML()}${DYN?[b._saved?.protectionReview,b._saved?.runDefenseReview].filter(Boolean).map(review=>`<p class="statline">${esc(review)}</p>`).join(''):''}${driveLogHTML()}
     ${b.rivalry?(DYN?`<p class="statline">RIVALRY ${won?'WON':'LOST'}</p>`:`<div class="trophyWrap ${won?'won':''}">${trophyImg()}<p class="statline">${won?`<b>${esc(trophyName())}</b> ${save.world.trophy.holder==='user'?'stays':'comes'} home`:`${esc(specOf(oppId()).short)} keeps <b>${esc(trophyName())}</b>`}</p></div>`):''}
     ${milestoneHTML()}
@@ -3293,7 +3340,26 @@ function challengeFinish(result){
 }
 let gauntletRun=null;
 function dailyGauntletSeed(){return new Date().toISOString().slice(0,10)}
-function startGauntletRun(playbook=null,seed=dailyGauntletSeed()){
+function randomGauntletSeed(){return Math.floor(Math.random()*36**6).toString(36).toUpperCase().padStart(6,'0')}
+function wireGauntletSharing(m){
+  const fallback=m.querySelector('[data-g-copy-fallback]'),input=fallback?.querySelector('input'),status=m.querySelector('[data-g-share-status]');
+  for(const button of m.querySelectorAll('[data-g-share]'))button.onclick=async()=>{
+    const code=button.dataset.gShare;
+    try{
+      if(!navigator.clipboard?.writeText)throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(code);
+      if(fallback)fallback.hidden=true;
+      for(const b of m.querySelectorAll('[data-g-share]'))b.textContent='Copy challenge code';
+      button.textContent='Copied · '+code;
+      if(status)status.textContent='Challenge code copied.';
+    }catch(_){
+      if(fallback&&input){fallback.hidden=false;input.value=code;input.focus();input.select()}
+      if(status)status.textContent='Copy the selected code to share it.';
+    }
+  };
+}
+function gauntletShareTools(){return `<div class="gauntlet-share-tools"><label data-g-copy-fallback hidden>Challenge code <input type="text" readonly aria-label="Challenge code to copy"></label><p data-g-share-status role="status" aria-live="polite"></p></div>`}
+function startGauntletRun(playbook=null,seed=dailyGauntletSeed(),sharedBook=null){
   const g=B.SATURDAY_GAUNTLET;
   if(playbook){
     gauntletRun={seed,stage:0,playbook,loans:[],results:[]};
@@ -3301,13 +3367,30 @@ function startGauntletRun(playbook=null,seed=dailyGauntletSeed()){
     return;
   }
   const m=$('#modal');
+  const shared=g.playbooks.find(book=>book.id===sharedBook);
   m.innerHTML=`<section class="challenge-menu"><p class="statline">5-DRIVE CHAMPIONSHIP · SEED ${esc(seed)}</p><h1 tabindex="-1">${esc(g.name)}</h1>
-    <p>Clear 5 escalating drives across offense and defense. Draft 1 borrowed tactic after each drive. Clear 3+ drives for Mastery Stars.</p>
-    <div class="challenge-list">${g.playbooks.map(book=>`<button type="button" class="challenge-option" data-g-pb="${esc(book.id)}"><strong>${esc(book.name)}</strong><span>${esc(book.description)}</span></button>`).join('')}</div>
-    <button type="button" class="tbtn" id="gRollSeed">Roll New Seed</button> <button type="button" class="tbtn" id="challengeMenu">All challenges</button></section>`;
+    <p>Coach five drives. Draft a tactic between drives. Clear three to earn Mastery Stars.</p>
+    ${shared?'':'<button class="tbtn" type="button" data-join-code>Have a code? Join a challenge</button>'}
+    ${shared?`<div class="gauntlet-shared"><p>Shared challenge · ${esc(shared.name)}</p><button type="button" class="btn go" id="gStartShared">Start shared challenge</button></div>`:''}
+    <div class="challenge-list">${g.playbooks.map(book=>`<div class="gauntlet-book"><button type="button" class="challenge-option" data-g-pb="${esc(book.id)}"><strong>${esc(book.name)}</strong><span>${esc(book.description)}</span></button><button type="button" class="tbtn" aria-label="Copy challenge code for ${esc(book.name)}" data-g-share="${esc(B.gauntletShareCode(seed,book.id)||'')}">Copy challenge code</button></div>`).join('')}</div>
+    ${gauntletShareTools()}
+    <form class="gauntlet-share-form" id="gJoinForm"><label for="gJoinCode">Join a shared challenge</label><div><input id="gJoinCode" type="text" maxlength="32" aria-describedby="gJoinError" placeholder="CS1-ABC123-1" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button type="submit" class="tbtn">Load code</button></div><p id="gJoinError" role="status" aria-live="polite"></p></form>
+    <button type="button" class="tbtn" id="gRollSeed">Roll New Seed</button> ${seed!==dailyGauntletSeed()?'<button type="button" class="tbtn" id="gDailySeed">Daily Seed</button>':''} <button type="button" class="tbtn" id="challengeMenu">All challenges</button></section>`;
   m.classList.add('on');m.scrollTop=0;m.querySelector('h1').focus({preventScroll:true});
   for(const btn of m.querySelectorAll('[data-g-pb]'))btn.onclick=()=>startGauntletRun(g.playbooks.find(p=>p.id===btn.dataset.gPb),seed);
-  $('#gRollSeed').onclick=()=>startGauntletRun(null,Math.random().toString(36).slice(2,8).toUpperCase());
+  wireGauntletSharing(m);
+  if(shared)$('#gStartShared').onclick=()=>startGauntletRun(shared,seed);
+  else m.querySelector('[data-join-code]').onclick=()=>{
+    $('#gJoinForm').scrollIntoView({block:'center'});$('#gJoinCode').focus({preventScroll:true});
+  };
+  $('#gJoinForm').onsubmit=e=>{
+    e.preventDefault();const parsed=B.parseGauntletShareCode($('#gJoinCode').value);
+    if(!parsed){$('#gJoinError').textContent='Enter a valid code, such as CS1-ABC123-1.';$('#gJoinCode').focus();return}
+    startGauntletRun(null,parsed.seed,parsed.playbook);
+    $('#gStartShared').focus();
+  };
+  $('#gRollSeed').onclick=()=>startGauntletRun(null,randomGauntletSeed());
+  if($('#gDailySeed'))$('#gDailySeed').onclick=()=>startGauntletRun();
   $('#challengeMenu').onclick=challengeMenu;
 }
 function startGauntletStage(){
@@ -3350,18 +3433,21 @@ function finishGauntletDrive(result){
   const earned=stars>=1&&awards.earn('saturday_gauntlet');
   if(stars>=2)S.fanfare();
   const starStr='★'.repeat(stars)+'☆'.repeat(3-stars);
+  const shareCode=B.gauntletShareCode(state.seed,state.playbook.id);
   m.innerHTML=`<section class="challenge-result"><p class="statline">${esc(g.name)} · ${esc(state.playbook.name)} · Seed ${esc(state.seed)}</p>
     <h1 tabindex="-1">${clears===5?'Gauntlet Champion!':clears>=3?'Gauntlet Cleared':'Gauntlet Complete'}</h1>
     <p class="gauntlet-stars" aria-label="${stars} of 3 Mastery Stars">${starStr}</p>
     <p><strong>${clears} of 5 drives cleared</strong> · ${comboCount(state.results.reduce((a,r)=>a+r.combos,0))} fired</p>
     ${earned?`<p>Helmet sticker earned · ${challengeSticker(awards.get('saturday_gauntlet'))}</p>`:''}
     <ol class="challenge-calls">${recap}</ol>
+    ${shareCode?`<div class="gauntlet-shared"><p>Challenge code · <strong>${esc(shareCode)}</strong></p><button type="button" class="tbtn" data-g-share="${esc(shareCode)}">Copy challenge code</button>${gauntletShareTools()}</div>`:''}
     <button type="button" class="btn go" id="gReplay">Replay Seed</button>
     <button type="button" class="btn" id="gNewSeed">New Gauntlet</button>
     <button type="button" class="btn" id="challengeMenu">All challenges</button></section>`;
   m.classList.add('on');m.scrollTop=0;m.querySelector('h1').focus({preventScroll:true});
+  wireGauntletSharing(m);
   $('#gReplay').onclick=()=>startGauntletRun(state.playbook,state.seed);
-  $('#gNewSeed').onclick=()=>startGauntletRun(null,Math.random().toString(36).slice(2,8).toUpperCase());
+  $('#gNewSeed').onclick=()=>startGauntletRun(null,randomGauntletSeed());
   $('#challengeMenu').onclick=()=>{gauntletRun=null;challengeMenu()};
 }
 function practiceField(){
@@ -3634,6 +3720,7 @@ PT.mount($('#fx'));
 window.__slice={resumeBattle,seasonEndScreen,signingDayScreen,rosterView,howToPlay,get b(){return b},get req(){return req},get busy(){return busy},save:()=>save,go,startGame,title,evolutionScreen,leagueScreen,breakoutScreen,setWeather,scoutingReport};
 const launchMode=!DYN&&new URLSearchParams(window.location?.search||'').get('mode');
 if(challengeFrame||launchMode==='challenges')challengeMenu();
+else if(launchMode==='gauntlet')startGauntletRun();
 else if(launchMode==='drive')playOneDrive();
 else if(launchMode==='practice'||(quickBattleFrame&&frameData.practice==='true'))practiceField();
 else if(DYN)dynastyStart();else title();

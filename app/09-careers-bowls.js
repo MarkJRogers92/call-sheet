@@ -30,11 +30,18 @@ function moveCareerCoach(to,startYear){
  coach.interim=false;coach.salary=salary;coach.contractYears=3;
  profile.programId=to.id;profile.programName=to.name;
 }
-function acceptPost(schoolId){
+function acceptPost(schoolId,assistantId=null){
  const t=universe.teams.find(x=>x.id===schoolId);
  if(!t)return {ok:false,reason:'That job is not on the board.'};
  const mandatory=(universe.jobOffers||[]).some(o=>o.schoolId===schoolId);
  if(!mandatory&&!activeCareerInvitations().some(o=>o.schoolId===schoolId))return {ok:false,reason:'That job is no longer available.'};
+ const profile=universe.coachProfile,from=profile&&teamById(profile.programId);
+ if(profile?.coachId&&(!from||from===t||!((from.staff?.HC?.id===profile.coachId&&from.staff.HC.userControlled)||
+   universe.coachArchive?.some(c=>c.id===profile.coachId&&c.userControlled))))
+  return {ok:false,reason:'Your coaching appointment changed. Review the available posts.'};
+ const assistant=assistantId&&careerAssistantChoices(from,t).find(c=>c.coachId===assistantId);
+ if(assistantId&&!assistant)
+  return {ok:false,reason:'That coordinator is no longer available within the staff budget.'};
  const terms=postTerms(t,mandatory);
  if(universe.callSheet&&typeof normalizeCallSheet==='function'){
   const moved=globalThis.DynastyCardGameDay?.switchProgram(selected(),t);
@@ -46,6 +53,7 @@ function acceptPost(schoolId){
  universe.careerInvitations=null;
  const startYear=universe.year+Number(universe.phase==='complete');
  moveCareerCoach(t,startYear);
+ if(assistant)carryCareerAssistant(from,t,assistant);
  universe.tenure={startYear,contract:{kind:'standard',until:startYear+2},school:t.name,seasons:[],ended:null,closed:false};
  ensureAdminState(t);ensureNilState(t);
  t.adminConfidence=terms.confidence;
@@ -80,8 +88,12 @@ function careerPostHTML(){
  return `<div class="decision-card"><div class="decision-kicker">CAREER</div>
   <div class="decision-title">${gameEscape(title)}</div>
   <div class="decision-summary">${gameEscape(detail)}</div>
-  <div class="decision-options">${offers.map(o=>
-   `<button type="button" class="decision-option" data-post="${o.schoolId}"><strong>${gameEscape(o.name)}</strong><small>${gameEscape(o.why)}</small><small>${postTermsText(o,mandatory)}</small></button>`).join('')}
+  <div class="decision-options">${offers.map(o=>{
+    const to=teamById(o.schoolId),from=universe.coachProfile&&teamById(universe.coachProfile.programId),choices=careerAssistantChoices(from,to);
+    return `<div class="career-post-choice">${choices.length?`<label>Bring a coordinator to ${gameEscape(o.name)}
+      <select data-post-assistant="${o.schoolId}"><option value="">Keep the new staff</option>
+      ${choices.map(c=>`<option value="${gameEscape(c.coachId)}">${gameEscape(c.name)} · ${gameEscape(c.role)} · $${c.salary.toFixed(1)}M</option>`).join('')}</select></label>`:''}
+      <button type="button" class="decision-option" data-post="${o.schoolId}"><strong>${gameEscape(o.name)}</strong><small>${gameEscape(o.why)}</small><small>${postTermsText(o,mandatory)}</small></button></div>`}).join('')}
    ${mandatory?'':`<button type="button" class="decision-option" data-stay-post><strong>Stay at ${gameEscape(selected().name)}</strong><small>Decline these invitations</small></button>`}</div></div>`;
 }
 function renderCareerPost(){
@@ -89,8 +101,9 @@ function renderCareerPost(){
  const el=$('#careerPost');if(!el)return;
  el.innerHTML=careerPostHTML();
  el.querySelectorAll('[data-post]').forEach(b=>b.onclick=()=>{
-  const r=acceptPost(+b.dataset.post);
-  if(!r.ok){setStatus(r.reason);return}
+  const assistant=el.querySelector(`[data-post-assistant="${b.dataset.post}"]`)?.value||null;
+  const r=acceptPost(+b.dataset.post,assistant);
+  if(!r.ok){setStatus(r.reason);renderCareerPost();return}
   $('#userTeam').value=r.team.name;
   universe.weeklyHub=[];
   setStatus(`Took the ${r.team.name} job. ${careerSummaryText()}.`);

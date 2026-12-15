@@ -8,3 +8,7 @@
 .cc-terms button strong{color:#f3d18e;font-size:1.04rem}
 .cc-terms button span{font-size:.9rem}
 #careerPost [data-post] small:last-child{color:#eac784;display:block;margin-top:6px}
+.career-post-choice{display:grid;gap:8px;min-width:0;align-content:start;padding:12px;border:1px solid var(--line,#394451);border-radius:10px}
+.career-post-choice label{display:grid;gap:5px;font-size:.88rem;min-width:0;line-height:1.35}
+.career-post-choice select{min-width:0;width:100%;max-width:100%;min-height:44px;text-overflow:ellipsis}
+.career-post-choice .decision-option{width:100%;min-width:0;overflow-wrap:anywhere}

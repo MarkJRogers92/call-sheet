@@ -316,7 +316,7 @@ function updateSuccessionAudition(roleId,chosenId){
   report.selectedWeek=universe.week;
   setStatus(`${p.name} is listed first at ${role.label}.`);
  }else{
-  if(row.audition?.report)return false;
+  if(row.audition?.report||row.audition?.inProgress)return false;
   const reserve=t.roster.find(p=>p.id===row.understudy?.id),options=successionAuditionOptions(t,roleId,reserve,row.outgoing,stage);
   if(!options?.candidates)return false;
   const CS=globalThis.CallSheet,{candidates,roleKey}=options;
@@ -331,6 +331,127 @@ function updateSuccessionAudition(roleId,chosenId){
  }
  autosaveAfter('management');
  return true;
+}
+// Generated staff comparisons expire after a camp. Keep the coach's three-rep
+// report through opening day so an undecided starter can still be selected.
+function carrySpringAuditions(t){
+ if(!t)return;
+ delete t.springRoleDrafts;
+ if(!t.successionAuditions)return;
+ const keep=Array.isArray(t.successionAuditions)?t.successionAuditions.filter(r=>r?.mode==='spring'&&r.year===universe.year):[];
+ if(keep.length)t.successionAuditions=keep;else delete t.successionAuditions;
+}
+// Spring reps share the normal succession report and starter-selection guards.
+function springRoleContext(roleId,teamId){
+ const t=selected(),os=universe?.offseason;
+ if(!t||(teamId!=null&&t.id!==teamId)||universe.phase!=='complete'||os?.year!==universe.year||os.phase!=='spring'||successionAuditionLive())return null;
+ const done=os.completed||[],stage=successionAuditionStage(done);
+ if(stage!=='camp')return null;
+ const row=rosterSuccession(t,done).find(r=>r.roleId===roleId);
+ if(!row)return null;
+ if(row.audition?.report)return {t,row,report:row.audition.report};
+ let draft=(t.springRoleDrafts||[]).find(d=>d.year===universe.year&&d.roleId===roleId);
+ if(draft){
+  const role=ROLE_BY_ID[roleId],occupied=new Set(successionStarters(t).filter(r=>r.roleId!==roleId).map(r=>r.id));
+  const valid=draft.candidateIds.every(id=>{
+   const p=t.roster.find(x=>x.id===id);
+   return p&&role.eligible.includes(p.pos)&&successionAuditionReady(p)&&!occupied.has(id);
+  });
+  return valid?{t,row,draft}:null;
+ }
+ const reserve=t.roster.find(p=>p.id===row.understudy?.id);
+ const options=successionAuditionOptions(t,roleId,reserve,row.outgoing,stage);
+ if(!options?.candidates)return null;
+ const {candidates,roleKey}=options,CS=globalThis.CallSheet;
+ if(!CS.battle.practiceRoleChallenges||!CS.battle.practiceRoleSnap)return null;
+ {
+  const unavailableIds=t.roster.filter(p=>!successionAuditionReady(p)||candidates.includes(p)).map(p=>p.id);
+  const {lineup}=CS.adapter.lineupFromTeam(t,{unavailableIds});
+  const players=candidates.map(p=>CS.adapter.toBattlePlayer(p,roleKey));
+  if(!lineup.off.QB&&roleKey==='QB')lineup.off.QB=players[0];
+  if(![0,1,2].every(rep=>CS.battle.practiceRoleChallenges({lineup,role:roleKey,rep}).length))return null;
+  draft={year:universe.year,roleId,roleKey,candidateIds:candidates.map(p=>p.id),
+   names:candidates.map(p=>p.name),outgoing:row.outgoing,lineup,players,reps:[],
+   seed:'succession-practice:'+universe.year+':'+t.id+':'+roleId};
+ }
+ return {t,row,draft};
+}
+function springRoleStep(roleId,teamId,rep,challenge){
+ const ctx=springRoleContext(roleId,teamId);
+ if(!ctx?.draft||ctx.report||ctx.draft.reps.length!==rep||rep>=3)return false;
+ const {t,draft}=ctx,CS=globalThis.CallSheet;
+ const result=CS.battle.practiceRoleSnap({lineup:draft.lineup,role:draft.roleKey,players:draft.players,
+  seed:draft.seed,rep,challenge});
+ if(!result||result.results.some(r=>!r.assignments))return false;
+ draft.reps.push(result);
+ t.springRoleDrafts=[...(t.springRoleDrafts||[]).filter(d=>d.year===universe.year&&d.roleId!==roleId),draft];
+ if(draft.reps.length===3){
+  const players=draft.candidateIds.map((id,i)=>{
+   const samples=draft.reps.map(r=>r.results[i]);
+   return {id,name:draft.names[i],snaps:3,assignments:samples.reduce((n,r)=>n+r.assignments,0),
+    wins:samples.reduce((n,r)=>n+r.wins,0),conversions:samples.reduce((n,r)=>n+r.conversions,0)};
+  });
+  const report={year:universe.year,stage:'camp',mode:'spring',outgoing:draft.outgoing,players,
+   reps:draft.reps.map(r=>({choice:r.choice,results:r.results}))};
+  t.successionAuditions=[...(t.successionAuditions||[]).filter(r=>r?.year>=universe.year-1),report];
+  t.springRoleDrafts=t.springRoleDrafts.filter(d=>d!==draft&&d.year>=universe.year);
+  setStatus('Spring reps complete. Name a starter now or wait for opening week.');
+ }
+ autosaveAfter('management');
+ return true;
+}
+function openSpringReps(roleId,afterClose){
+ const ctx=springRoleContext(roleId);
+ if(!ctx||ctx.report&&ctx.report.mode!=='spring'||$('#springRepsDialog'))return false;
+ const teamId=ctx.t.id,dialog=document.createElement('dialog'),esc=gameEscape;
+ dialog.id='springRepsDialog';dialog.className='spring-reps-dialog';
+ dialog.setAttribute('aria-labelledby','springBattleTitle');
+ dialog.onclose=()=>{dialog.remove();afterClose?.()};
+ document.body.append(dialog);
+ const sitText=s=>s.down+' &amp; '+s.distance+' · '+(s.field<=50?'Own '+s.field:'Opp '+(100-s.field));
+ const grade=(sample)=>`<b class="spring-grade ${sample.wins?'won':'lost'}">${sample.wins}/${sample.assignments} won</b>`;
+ function draw(){
+  const current=springRoleContext(roleId,teamId);
+  if(!current){if(dialog.open)dialog.close();else dialog.remove();return}
+  const {draft,report,row}=current,reps=report?.reps||draft?.reps||[],rep=reps.length;
+  const names=report?.players.map(p=>p.name)||draft.names;
+  const choices=rep<3?globalThis.CallSheet.battle.practiceRoleChallenges({lineup:draft.lineup,role:draft.roleKey,rep}):[];
+  const latest=reps.at(-1);
+  const score=names.map((name,i)=>{
+   const data=reps.map(r=>r.results[i]),wins=data.reduce((n,r)=>n+r.wins,0),assignments=data.reduce((n,r)=>n+r.assignments,0);
+   const avg=assignments?Math.round(data.flatMap(r=>r.duels).reduce((n,d)=>n+d.chance,0)/assignments):0;
+   return `<div><strong>${esc(name)}</strong>${rep?grade({wins,assignments}):'<span>First team</span>'}
+    ${rep?`<small>Last rep · ${data.at(-1).wins}/${data.at(-1).assignments}</small><small>Avg. chance · ${avg}%</small>`:''}</div>`;
+  }).join('');
+  const detail=reps.map((r,i)=>`<li><strong>Rep ${i+1} · ${esc(r.choice.label)}</strong><span>vs ${esc(r.choice.opponent)}</span>
+    ${r.results.map((p,j)=>`<div class="spring-reps-result"><b>${esc(names[j])} · ${grade(p)}</b>
+      ${p.duels.map(d=>`<span>${esc(d.label)} vs ${esc(d.opponents.join(' & '))} · ${d.chance}% · ${d.won?'WIN':'LOSE'}</span>`).join('')}
+      <small>Offense · ${p.turnover?esc(p.turnover):esc(p.yards)+' yards'}</small></div>`).join('')}</li>`).join('');
+  const chosen=report?.players.find(p=>p.id===report.selectedId);
+  const decision=choices.length?`<section><h3 tabindex="-1">Rep ${rep+1} · ${sitText(choices[0].situation)}</h3>
+   <p>${rep?'Next up':'Choose their first test'} against <strong>${esc(choices[0].opponent)}</strong></p>
+   <div class="spring-reps-choices">${choices.map(c=>`<button type="button" data-spring-choice="${esc(c.id)}"><strong>${esc(c.label)}</strong><small>${esc(c.description)}</small></button>`).join('')}</div></section>`:
+   `<section><h3 tabindex="-1">${chosen?'Starter selected':'Three reps complete'}</h3>
+    ${chosen?`<p role="status"><strong>${esc(chosen.name)}</strong> is first on your depth chart.</p>`:
+    `<p>${esc(row.audition.next||'Name your starter or decide later in Recruiting → Roster Outlook.')}</p>
+    <div class="spring-reps-choices">${row.audition.choices.map(p=>`<button type="button" data-spring-starter="${esc(p.id)}">Start ${esc(p.name)}</button>`).join('')}</div>`}</section>`;
+  dialog.innerHTML=`<div class="spring-reps-head"><div><small>SPRING PRACTICE · ${esc(row.label)}</small><h2 id="springBattleTitle">Position battle</h2></div>
+   <button type="button" data-spring-close>${chosen?'Done':'Close'}</button></div>
+   <div class="spring-reps-progress" aria-label="Practice progress">${[0,1,2].map(i=>`<span class="${i<rep?'done':i===rep?'current':''}">${i<rep?'✓ ':''}Rep ${i+1}</span>`).join('')}</div>
+   <div class="spring-reps-totals" aria-live="polite">${score}</div>
+   <p class="spring-note">${latest?`Last call · ${esc(latest.choice.label)} vs ${esc(latest.choice.opponent)}`:'Same teammates, opponent and rolls. We grade their own assignments even if the play breaks down elsewhere.'}</p>
+   ${decision}
+   ${detail?`<details class="spring-film"><summary>Review the matchups (${rep})</summary><ol class="spring-reps-history">${detail}</ol></details>`:''}`;
+  dialog.querySelector('[data-spring-close]').onclick=()=>dialog.close();
+  const refresh=()=>{draw();dialog.scrollTop=0;dialog.querySelector('h3')?.focus({preventScroll:true})};
+  dialog.querySelectorAll('[data-spring-choice]').forEach(b=>b.onclick=()=>{
+   if(springRoleStep(roleId,teamId,rep,b.dataset.springChoice))refresh();
+  });
+  dialog.querySelectorAll('[data-spring-starter]').forEach(b=>b.onclick=()=>{
+   if(springRoleContext(roleId,teamId)?.report&&updateSuccessionAudition(roleId,b.dataset.springStarter))refresh();
+  });
+ }
+ draw();if(!dialog.isConnected)return false;dialog.showModal();return true;
 }
 function rosterSuccession(t,done){
  const projected=p=>eligibilityBase(p)>=3&&!(p.redshirtActive&&canRedshirt(p));
@@ -356,22 +477,28 @@ function rosterSuccession(t,done){
   const understudy=reserve?{id:reserve.id,name:reserve.name,year:eligibilityLabel(reserve),rating:Math.round(reserve.perceived||0),
    training:reserve.trainingFocus||'Balanced',springDelta:observations.get(reserve.id)??null}:null;
   const options=!report&&successionAuditionOptions(t,role.id,reserve,outgoing,stage);
-  const canChoose=report&&!report.selectedId&&report.players.every(p=>p.assignments>0)&&!successionAuditionLive()&&stage==='season';
+  const spring=stage==='camp'&&universe.offseason?.phase==='spring';
+  const canChoose=report&&!report.selectedId&&report.players.every(p=>p.assignments>0)&&!successionAuditionLive()&&(stage==='season'||(spring&&report.mode==='spring'));
   const choices=canChoose?report.players.filter(x=>{
    const p=roster.get(x.id);return successionAuditionReady(p)&&role.eligible.includes(p.pos)&&!occupied.has(p.id);
   }).map(({id,name})=>({id,name})):[];
   let next=null;
   if(report&&!report.selectedId&&!choices.length){
-   if(stage==='camp')next='Pick a starter when the next season opens.';
+   if(stage==='camp'&&(!spring||report.mode!=='spring'))next='Pick a starter when the next season opens.';
    else if(successionAuditionLive())next='Finish the live game before choosing.';
    else if(report.players.some(p=>!p.assignments))next='The staff needs contested duels from both players to compare them.';
    else next='A player must be available and eligible for this role to start.';
   }
   const audition=report?{report:{...report,outgoing:{...report.outgoing},players:report.players.map(p=>({...p}))},choices,next}
    :options?{ready:!!options.candidates,reason:options.reason}:null;
+  if(audition&&spring&&(audition.ready||report?.mode==='spring')){
+   audition.spring=true;
+   audition.inProgress=(t.springRoleDrafts||[]).find(d=>d.year===universe.year&&d.roleId===role.id)?.reps.length||0;
+  }
   return[{roleId:role.id,label:role.label,outgoing,understudy,audition}];
  });
- return rows.sort((a,b)=>Number(prior.has(b.roleId))-Number(prior.has(a.roleId))||Number(!b.understudy)-Number(!a.understudy)
+ const drafted=new Set((t.springRoleDrafts||[]).filter(d=>d.year===universe.year).map(d=>d.roleId));
+ return rows.sort((a,b)=>Number(prior.has(b.roleId)||drafted.has(b.roleId))-Number(prior.has(a.roleId)||drafted.has(a.roleId))||Number(!!b.audition?.spring)-Number(!!a.audition?.spring)||Number(!b.understudy)-Number(!a.understudy)
    || (b.outgoing.rating-(b.understudy?.rating||0))-(a.outgoing.rating-(a.understudy?.rating||0))
    || b.outgoing.rating-a.outgoing.rating).slice(0,3).map(row=>({...row,
     fallback:recruitingOpen?recruitmentFallback(t,row.outgoing.pos):null,recruitingOpen
@@ -379,7 +506,7 @@ function rosterSuccession(t,done){
 }
 // Staff-facing depth, known scouting reads and observed camp results only.
 if(typeof globalThis!=='undefined')globalThis.DynastyRecruitingNeeds=Object.freeze({posCounts:POS_COUNTS,
- openRecruit:id=>showRecruitProfile(id),openDevelopment:()=>goToTab('development'),audition:updateSuccessionAudition,snapshot:({includeSuccession=false}={})=>{
+ openRecruit:id=>showRecruitProfile(id),openDevelopment:()=>goToTab('development'),audition:updateSuccessionAudition,openSpringReps,snapshot:({includeSuccession=false}={})=>{
  if(!universe)return null;const t=selected();if(!t)return null;
  const committed={},targeted={},watched={};
  for(const r of universe.recruits||[]){if(r.committed===t.name)committed[r.pos]=(committed[r.pos]||0)+1;else if(r.targeted&&!r.committed)targeted[r.pos]=(targeted[r.pos]||0)+1}

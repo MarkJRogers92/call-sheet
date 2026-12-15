@@ -486,7 +486,9 @@ function normalizeCallSheet(u){
     return info.trouble(review)?`Film flagged ${info.area}. ${info.evidence(review)}.`:'';
   }
   function cleanTurningPoints(list){
-    return Array.isArray(list)?list.slice(0,3).filter(tp=>tp&&typeof tp==='object').map(tp=>({
+    return Array.isArray(list)?list.slice(0,5).filter(tp=>tp&&typeof tp==='object').map(tp=>({
+      ...(Array.isArray(tp.practice)?{practice:tp.practice.slice(0,12).filter(o=>o&&typeof o.name==='string'&&typeof o.actual==='string')
+        .map(o=>({name:o.name.slice(0,80),actual:o.actual.slice(0,110),detail:String(o.detail||'').slice(0,310)}))}:{}),
       snap:Number(tp.snap)||1,quarter:Number(tp.quarter)||1,down:Number(tp.down)||1,distance:Number(tp.distance)||10,
       playName:String(tp.playName||'Play'),defName:String(tp.defName||'Defense'),
       yards:Number(tp.yards)||0,swungBy:String(tp.swungBy||'Key snap'),result:String(tp.result||''),
@@ -521,7 +523,10 @@ function normalizeCallSheet(u){
       const train=!choice?'':root===focus?`<span class="cpn-foot" data-turning-confirmed tabindex="-1">${escH(choice.name)} scheduled for +${INSTALL_REPS} mastery reps (${afterReps}/${choice.need}${readyText}) when you advance.</span>`:
         `<button type="button" class="cpn-link" data-train-turning-card="${escH(root)}">Train ${escH(choice.name)} (+${INSTALL_REPS} → ${afterReps}/${choice.need}${readyText})</button>`;
       const period=tp.quarter<=4?`Q${tp.quarter}`:tp.quarter===5?'OT':`OT${tp.quarter-4}`;
-      return `<li><b>${period} · ${tp.down}&amp;${tp.distance} · ${escH(tp.swungBy)}</b> · ${escH(tp.playName)} vs ${escH(tp.defName)} (${tp.yards>=0?'+':''}${tp.yards} yd)${preview||train?`<div class="cpn-film-actions">${preview}${train}</div>`:''}${preview?'<p class="cpn-foot cpn-practice-result" role="status" data-turning-status></p>':''}</li>`;
+      const practice=tp.practice?.length?`<details class="cpn-what-if"><summary>Try a different call</summary>
+        <p class="cpn-foot">Same players and rolls. Try a base call without extra tactics. The final stands.</p>
+        ${tp.practice.map(p=>`<details><summary>${escH(p.name)}</summary><p class="cpn-foot"><b>${escH(p.actual)}</b> · ${escH(p.detail)}</p></details>`).join('')}</details>`:'';
+      return `<li><b>${period} · ${tp.down}&amp;${tp.distance} · ${escH(tp.swungBy)}</b> · ${escH(tp.playName)} vs ${escH(tp.defName)} (${tp.yards>=0?'+':''}${tp.yards} yd)${practice}${preview||train?`<div class="cpn-film-actions">${preview}${train}</div>`:''}${preview?'<p class="cpn-foot cpn-practice-result" role="status" data-turning-status></p>':''}</li>`;
     }).join('');
     const previewNote=interactive&&!prompt?'<p class="cpn-foot" data-turning-preview-only>These clips are preview-only (cards are unequipped, maxed, or lack an evolution branch). <button type="button" class="cpn-link" data-focus-install-picker>Choose another card to practice</button></p>':'';
     return `<section${interactive?' id="turningPointFilm" tabindex="-1"':''} class="cpn-turning-film" aria-label="Turning-point drive film"><h3>Turning-point drive film</h3>${prompt}${previewNote}<ul>${rows}</ul></section>`;
@@ -2858,6 +2863,7 @@ function normalizeCallSheet(u){
 .cpn-badge{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;border:1px solid #8a7432;background:#ffd34d1f;color:#ffe291;font:700 10px/1.3 sans-serif;letter-spacing:.05em;text-transform:uppercase}
 .cpn-btn:focus-visible,#cardSettings :focus-visible{outline:3px solid #9fe3ff;outline-offset:2px}
 .cpn-film-prep{padding:12px 14px;margin:12px 0 16px;border:1px solid #6b603d;border-radius:10px;background:#e7c76b12}.cpn-film-prep h3{margin:0 0 6px;font-size:18px}.cpn-film-prep p{margin:5px 0 8px;line-height:1.45}.cpn-film-prep button{min-height:44px}
+.cpn-what-if{padding:6px 10px;border:1px solid #657582;border-radius:8px;margin-top:8px}.cpn-what-if summary{cursor:pointer;min-height:40px;line-height:1.3;padding:9px 2px;font-weight:700}.cpn-what-if details{border-top:1px solid #65758266}.cpn-what-if p{margin:2px 0 8px}
 .cpn-turning-film{scroll-margin-top:60px}.cpn-turning-film ul{padding-inline-start:20px}.cpn-turning-film li+li{margin-top:10px}.cpn-film-actions{display:flex;gap:4px 10px;align-items:center;flex-wrap:wrap}.cpn-practice-result:empty{margin:0}
 .cpn-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:12px 0}
 .cpn-stats div{background:rgba(255,255,255,.06);border-radius:10px;padding:8px 10px}

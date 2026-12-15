@@ -20,8 +20,8 @@ const auto=(b,req)=>req.kind==='fourth'?B.submit(b,{choice:req.recommended}):req
 console.log('Call Sheet battle tests');
 
 // Use only actions offered by the same pending requests that the game renders.
-function playChallenge(id,calls){
-  const b=B.createChallenge(id);
+function playChallenge(id,calls,options={}){
+  const b=B.createChallenge(id,options);
   for(const call of calls){
     const req=b.pending;
     assert.ok(req,'drive ended before '+call);
@@ -104,15 +104,25 @@ test('each drive challenge deals the same isolated opening state on a retry',()=
 });
 
 test('Need Six accepts a touchdown and ends immediately on a lost fumble',()=>{
-  // The coordinator now saves Disguise for third down. Test both reads
-  // from the same position, including the original crossing route.
-  const pick=playChallenge('need_six',['quick_slant','outside_zone','deep_cross']);
-  assert.equal(pick.result.won,false);assert.equal(pick.b.log.at(-1).turnover,'interception');
+  const cross=playChallenge('need_six',['quick_slant','outside_zone','deep_cross']);
   const win=playChallenge('need_six',['quick_slant','outside_zone','vertical_shot']);
-  assert.deepEqual(win.b.log.slice(0,2),pick.b.log.slice(0,2));
-  assert.ok(win.result.won);assert.match(win.result.recap,/touchdown/);
+  assert.deepEqual(win.b.log.slice(0,2),cross.b.log.slice(0,2));
+  for(const branch of [cross,win]){
+    assert.ok(branch.result.won);assert.match(branch.result.recap,/touchdown/);
+  }
   const loss=playChallenge('need_six',['deep_cross']);
   assert.equal(loss.result.won,false);assert.equal(loss.b.log.at(-1).turnover,'fumble');
+});
+
+test('Need Six ends on a pick while a different route from the same third down scores',()=>{
+  // Use the alternate two-high defense. Both drives reach the same third down.
+  const setup=['spike','outside_zone'],look={alternate:true};
+  const pick=playChallenge('need_six',[...setup,'quick_slant'],look);
+  const win=playChallenge('need_six',[...setup,'vertical_shot'],look);
+  assert.deepEqual(win.b.log.slice(0,2),pick.b.log.slice(0,2));
+  assert.equal(pick.b.log.at(-1).sit.down,3);
+  assert.equal(pick.result.won,false);assert.equal(pick.b.log.at(-1).turnover,'interception');
+  assert.ok(win.result.won);assert.match(win.result.recap,/touchdown/);
 });
 
 test('Goal-Line Stand distinguishes a fourth-down stop from an allowed touchdown',()=>{

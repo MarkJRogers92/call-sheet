@@ -98,7 +98,7 @@ function validateSnapshot(snapshot) {
   catch (error) { invalid(`Saved dynasty data is not valid JSON: ${error.message}`); }
   // Reported on its own: the save is valid, it has simply outgrown the desktop limit (soak D3).
   if (bytes > MAX_JSON_BYTES) invalid(TOO_LARGE_ERROR);
-  return snapshot;
+  return bytes;
 }
 
 function validateOptions(options = {}) {
@@ -269,7 +269,7 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
     const program = snapshot.userTeam || 'Unknown program';
     const team = Array.isArray(u.teams) ? u.teams.find(t => t && t.name === program) : null;
     const {playerArchive, gameArchive, ...coreUniverse} = u;
-    const coreBytes = byteSize({...snapshot, universe: coreUniverse});
+    const coreBytes = details.coreBytes ?? byteSize({...snapshot, universe: coreUniverse});
     const archiveBytes = details.archiveBytes ?? prior?.archiveBytes ?? 0;
     const gameBytes = details.gameBytes ?? prior?.gameBytes ?? 0;
     return {
@@ -299,18 +299,27 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
   }
 
   async function writeChunks(info, kind, id, start, additions) {
-    if (!additions.length) return;
+    // Measure the same JSON array size used in the slot summary while writing
+    // its chunks. Joining N nonempty arrays removes N-1 pairs of brackets
+    // and adds N-1 commas, a net reduction of N-1 bytes.
+    if (!additions.length) return 2;
     const base = path.join(kind === 'archive' ? info.history : info.games, id);
     await ensureDir(base);
+    let bytes = 0, chunks = 0;
     for (let offset = 0; offset < additions.length; offset += CHUNK_SIZE) {
       const index = start + Math.floor(offset / CHUNK_SIZE);
       const file = path.join(base, `${String(index).padStart(8, '0')}.json`);
-      validateChunkRows(additions.slice(offset, offset + CHUNK_SIZE), kind === 'archive' ? 'Archived careers' : 'Archived games');
+      const rows = additions.slice(offset, offset + CHUNK_SIZE);
+      validateChunkRows(rows, kind === 'archive' ? 'Archived careers' : 'Archived games');
+      const text = jsonText(rows);
+      bytes += Buffer.byteLength(text);
+      chunks++;
       // The committed reference never reaches this index until dynasty.json is
       // replaced below. Replacing an orphan left by an interrupted prior attempt
       // is therefore safe and lets the player retry without manual cleanup.
-      await atomicWrite(file, additions.slice(offset, offset + CHUNK_SIZE));
+      await atomicWrite(file, text);
     }
+    return bytes - (chunks - 1);
   }
 
   // Backup names carry the chunk generations they reference, so pruning can tell which archive
@@ -411,7 +420,7 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
 
   async function save({slot, snapshot, options = {}}) {
     validateSlot(slot);
-    validateSnapshot(snapshot);
+    const snapshotBytes = validateSnapshot(snapshot);
     validateOptions(options);
     const additions = options.additions || [];
     const gameAdditions = options.gameAdditions || [];
@@ -440,8 +449,8 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
         chunks: gameStart + Math.ceil(gameAdditions.length / CHUNK_SIZE)};
       validateRef(nextArchiveRef, 'archive');
       validateRef(nextGameRef, 'game archive');
-      await writeChunks(info, 'archive', archiveId, archiveStart, additions);
-      await writeChunks(info, 'game', gameId, gameStart, gameAdditions);
+      const addedArchiveBytes = await writeChunks(info, 'archive', archiveId, archiveStart, additions);
+      const addedGameBytes = await writeChunks(info, 'game', gameId, gameStart, gameAdditions);
 
       const {playerArchive, gameArchive, ...coreUniverse} = snapshot.universe;
       const revision = makeToken();
@@ -452,8 +461,12 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
       const slotMeta = await readSlotMeta(info);
       const meta = summaryFromSnapshot(slot, snapshot, priorMeta, {
         label: slotMeta?.label || priorMeta?.label || defaultLabel(slot),
-        archiveBytes: archiveRef ? (priorMeta?.archiveBytes || 0) + byteSize(additions) : byteSize(additions),
-        gameBytes: gameRef ? (priorMeta?.gameBytes || 0) + byteSize(gameAdditions) : byteSize(gameAdditions),
+        // Normal desktop snapshots already omit the two lazy archives, so
+        // their validated size is also the core size. Imports may include them.
+        coreBytes: !Object.hasOwn(snapshot.universe, 'playerArchive') && !Object.hasOwn(snapshot.universe, 'gameArchive')
+          ? snapshotBytes : undefined,
+        archiveBytes: archiveRef ? (priorMeta?.archiveBytes || 0) + addedArchiveBytes : addedArchiveBytes,
+        gameBytes: gameRef ? (priorMeta?.gameBytes || 0) + addedGameBytes : addedGameBytes,
         checkpointType: options.checkpointType || 'manual',
         stamp, revision,
       });

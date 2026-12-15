@@ -53,8 +53,33 @@ async function check(browser,width){
   assert.deepEqual(sizes,[]);
   await p.click('#skip');await p.waitForFunction(()=>!window.__slice.busy);
   assert.equal(await p.locator('#clash.on').count(),0);
+  const checkPoint=await p.evaluate(()=>JSON.stringify(window.__slice.b));
+  await p.click('#matchHubBtn');
+  await p.click('dialog[open] [data-film-room]');
+  const room=p.locator('dialog.film-room[open]');
+  assert((await room.locator('[data-reel-play] option').count())>1);
+  await room.locator('details summary').click();
+  assert.match(await room.locator('details h4').first().textContent(),/WIN|LOSE/);
+  assert.equal(await room.locator('details .dtotal b').first().textContent()==='–',false);
+  await shot('film');
+  await room.locator('[data-reel-watch]').click();
+  await p.waitForSelector('dialog.snap-film[open] .film-ball');
+  await p.click('[data-film-close]');
+  await room.locator('details summary').click();
+  for(const index of [0,1]){
+   await room.locator('[data-reel-play]').selectOption({index});
+   const name=await room.locator('[data-reel-play] option:checked').textContent();
+   await room.locator('[data-reel-run]').click();
+   const result=await room.locator('[data-reel-result]').innerText();
+   assert(result.toLowerCase().includes(name.toLowerCase())&&!result.includes('undefined'));
+  }
+  assert(await room.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  await shot('trial');
+  await room.locator('[data-reel-close]').click();
+  await p.click('#closeMatchHub');
+  assert.equal(await p.evaluate(()=>JSON.stringify(window.__slice.b)),checkPoint);
   assert.deepEqual(errors,[]);
-  console.log(width,'clock, pending timeout, paired running totals, verdict and skip passed');
+  console.log(width,'clock, pending timeout, paired running totals, verdict, skip and risk-free Film Room passed');
  }catch(err){await shot('duel-failed').catch(()=>{});console.error(errors.slice(0,2));throw err}
  finally{await p.close()}
 }

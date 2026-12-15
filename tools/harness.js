@@ -127,6 +127,8 @@ globalThis.__ENGINE__ = {
   runSpringCamp, runFallCamp, applyCampRecommendations, developmentSnapshot, developmentDelta, developmentResult, safeDevelopmentCoaching, developmentTeamSummary, developmentGroupSummary, developmentFocusSummary, developmentMovementDistribution, developmentResultDetailHTML, developmentResultsHTML, makeOffseasonState, normalizeOffseasonState, OFFSEASON_PHASES, advanceRecruiting, finalizeRecruiting,
   generateRecruitPool, generatePlayer, generateRoster, conditionRating, playerFromRecruit, takeLatePlayer, placeUnsignedElites, seasonStageLabel, programTrendsHTML, findRecruitAnyClass, applyEarlyCommitments, EARLY_COMMIT_POOL, generateRisingClass, toggleRisingWatch, rollRecruitClass, RISING_CLASS_SIZE, WATCHLIST_LIMIT,
   receiverRequest,setReceiverTrial,recordPlayerStories,playerStoryHTML,gameAvailable,roleFit, unit, starter, roleStarter, roleDesignations, participants, eligibilityBase,
+  retentionEligible, retentionReasons, retentionRoleAvailability, discussRetentionRole, springRoleContext, springRoleStep,
+  ...(typeof stopRiskRows==='function'?{stopRiskRows,departuresDecideHTML}:{}),
   transferRisk, transferPortalEntryReason, TRANSFER_MORALE_PIVOT, TRANSFER_ENTRY_DIVISOR, draftProjection, seasonScore, normalizeUniverse, recruitPitch, recruitCoachRelationshipBoost, ensureRecruitRelationships, assignPrimaryRecruiter, growRecruiterRelationship, coachTransferPressure,
   scoutingDefs, ensureScoutingIntel, scoutingDomainView, scoutingConfidenceLabel, refreshScoutingIntel, snapshotScouting, firstRecruitEvaluation, scoutingPanelHTML, scoutingHistoryHTML,
   STYLES, STYLE_TRAITS, STYLE_USAGE, ARCHETYPE_META, archetypeMeta, archetypeLabel, archetypeDescription, archetypeChipHTML, styleForTraits,

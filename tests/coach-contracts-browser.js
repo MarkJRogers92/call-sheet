@@ -35,8 +35,15 @@ const {clickShellUtility}=require('./helpers/client-shell');
    await page.locator('#careerContract').evaluate(el=>el.scrollIntoView({block:'center'}));
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    if(process.env.CARD_SHOTS)await page.screenshot({path:path.join(process.env.CARD_SHOTS,width+'-terms.jpg'),quality:90});
+   let assistant=null;
    if(action==='open')await page.tap('#careerContract [data-sign-contract=open]');
-   else await buttons.first().click();
+   else{
+    const choice=page.locator(`#careerPost [data-post-assistant="${fixture.next}"]`);
+    assert.equal(await choice.count(),1,'the invitation offers an affordable coordinator');
+    assert.equal(await choice.inputValue(),'','the new staff stays unless a carry is requested');
+    [assistant]=await choice.selectOption({index:1});
+    await buttons.first().click();
+   }
    // Changing employers returns to the new dashboard. Revisit Program to check its live offers.
    if(action==='move'){
     await page.waitForSelector('#dashboard.active');
@@ -46,7 +53,7 @@ const {clickShellUtility}=require('./helpers/client-shell');
    assert.equal(await buttons.count(),0);assert.equal(await page.locator('#careerContract [data-sign-contract]').count(),0);
    const check=()=>page.evaluate(id=>{
     const {u,selected,teamById,nilRemaining}=window.__office,c=u.callSheet,t=selected(),old=teamById(id);
-    return {id:t.id,book:c.schoolId,mastery:c.playbook.mastery?.inside_zone||0,previous:c.ai?.[id]?.mastery?.inside_zone||0,
+    return {staff:[t.staff.OC.id,t.staff.DC.id],former:[old.staff.OC.id,old.staff.DC.id],id:t.id,book:c.schoolId,mastery:c.playbook.mastery?.inside_zone||0,previous:c.ai?.[id]?.mastery?.inside_zone||0,
      project:window.DynastyFacilities.projectFor(old,'stadium'),nil:nilRemaining(old),skills:c.coachPath,packs:c.rewardPacks?.length||0,deal:u.tenure.contract,
      confidence:t.adminConfidence,moves:u.careerHistory?.length||0};
    },fixture.id);
@@ -57,6 +64,7 @@ const {clickShellUtility}=require('./helpers/client-shell');
     assert.equal(after.id,fixture.id);assert.equal(after.deal.kind,'open');assert.equal(after.deal.until,fixture.year+2);
     assert.equal(after.mastery,23);assert.equal(after.packs,1);assert.equal(after.moves,0);
    }else{
+    assert.ok(assistant&&after.staff.includes(assistant)&&!after.former.includes(assistant),'the chosen assistant follows just once');
     assert.equal(after.id,fixture.next);assert.equal(after.confidence,fixture.terms.confidence);
     assert.equal(after.previous,23);assert.notEqual(after.mastery,23);assert.equal(after.packs,0);assert.equal(after.moves,1);
    }

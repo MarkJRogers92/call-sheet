@@ -22,7 +22,7 @@ async function transact(db,names,mode,work){return new Promise((res,rej)=>{const
   const games=Array.from({length:130},(_,i)=>({id:`G2027_${i}`,season:2027,week:1,score:{home:i,away:0}}));
   old.universe.gameArchive=games;
   const saved=await store.save(old,{expectedRevision:revisionOf(old),additions:old.universe.playerArchive,gameAdditions:games});
-  const current=await store.load();assert.equal(current.storageVersion,3);assert.equal('playerArchive' in current.universe,false);
+  const current=await store.load();assert.equal(current.storageVersion,4);assert.equal('playerArchive' in current.universe,false);
   // v0.9.12: box scores leave the core row on the same upgrade.
   assert.equal('gameArchive' in current.universe,false);
   assert.deepEqual(current.universe.records,old.universe.records);
@@ -76,7 +76,7 @@ async function transact(db,names,mode,work){return new Promise((res,rej)=>{const
  });
  test('empty archives round-trip and unsupported storage versions are rejected',async()=>{
   const {indexedDB,store}=fixture();const state=await store.save(snapshot());assert.deepEqual(await store.readArchive(state.archiveRef),[]);
-  const d=await store.load();d.storageVersion=4;const db=await open(indexedDB,4);await transact(db,['saves'],'readwrite',tx=>tx.objectStore('saves').put(d,'main'));db.close();
+  const d=await store.load();d.storageVersion=5;const db=await open(indexedDB,4);await transact(db,['saves'],'readwrite',tx=>tx.objectStore('saves').put(d,'main'));db.close();
   await assert.rejects(store.load(),/newer game version/);
  });
  test('blocked upgrade rejects promptly and does not run later in the background',async()=>{

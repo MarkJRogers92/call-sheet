@@ -40,6 +40,12 @@ function leagueEnsureState(target=universe){
  leagueInitialized.set(target,s);
  return s;
 }
+// Preserve the actual system at departure, including a midseason change.
+function leagueSnapshotCoordinator(c,t,slot){
+ if(!c||!t||!['OC','DC'].includes(slot))return;
+ const stint=(c.careerHistory||[]).findLast(s=>s.schoolId===t.id&&s.endSeason==null);
+ if(stint)stint.scheme=t[slot==='OC'?'offScheme':'defScheme'];
+}
 // A coach can carry a system he actually ran. An established coordinator can
 // keep his own playbook. New assistants and returning alumni learn from the head.
 function leagueTeachScheme(c,t,slot){

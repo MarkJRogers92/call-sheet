@@ -391,6 +391,7 @@ function signNilDeal(t,x,isRecruit){
  if(isRecruit&&!dynastyRecruitAllowed(t,x))return {ok:false,reason:UNDERDOG_RULE};
  ensureNilState(t);
  if(nilDealActive(x,t))return {ok:false,reason:'A deal is already in place this year.'};
+ if(!isRecruit&&retentionConversationActive(x,t))return {ok:false,reason:'A role conversation already covers this player this offseason.'};
  if(isRecruit&&x.nilOffers?.[t.id]?.year===universe.year&&x.nilOffers[t.id].status==='reserved')return{ok:false,reason:'A NIL offer is already reserved for this recruit.'};
  const cost=nilDealCost(x,isRecruit);
  if(cost>nilRemaining(t))return {ok:false,reason:`Not enough NIL left — ${nilRemaining(t)} of ${nilBudgetFor(t)} available, this costs ${cost}.`};
@@ -443,9 +444,9 @@ function resetNilSeason(){
 }
 function nilSummaryText(t){return `${nilRemaining(t)} of ${nilBudgetFor(t)} available`}
 function nilCellHTML(p,t){
- const d=nilDealActive(p,t),cost=nilDealCost(p,false),afford=cost<=nilRemaining(t);
+ const d=nilDealActive(p,t),cost=nilDealCost(p,false),role=retentionConversationActive(p,t),afford=cost<=nilRemaining(t)&&!role;
  return d?`<button class="rs-button rs-active" data-nil-player="${p.id}" title="Release this deal">Held · ${d.amount}</button>`
-  :`<button class="rs-button" data-nil-player="${p.id}" ${afford?'':'disabled'} title="${afford?`Costs ${cost}`:'Not enough NIL left'}">Offer · ${cost}</button>`;
+  :`<button class="rs-button" data-nil-player="${p.id}" ${afford?'':'disabled'} title="${role?'Role conversation already made':afford?`Costs ${cost}`:'Not enough NIL left'}">Offer · ${cost}</button>`;
 }
 function toggleNilPlayer(id){
  const t=selected(),p=t?.roster.find(x=>x.id===id);if(!p)return;

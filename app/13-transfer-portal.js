@@ -340,6 +340,54 @@ function orderPlayerStoryEvents(events=universe?.events||[]){return(Array.isArra
 function transferHistoryHTML(p){const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));return '<h3 style="margin-top:14px">Transfer History</h3>'+((p.transferHistory||[]).map(h=>`<div class="timeline-row"><strong>${esc(h.season)} · ${esc(h.fromSchool)} → ${esc(h.toSchool)}</strong><div>${esc(transferReasonLabel(h.reason))}</div></div>`).join('')||'<div class="muted">No transfers recorded.</div>')}
 
 const TRANSFER_MORALE_PIVOT=70,TRANSFER_ENTRY_DIVISOR=360;
+
+// Retention decisions use the same risk and NIL accounting as portal entry. A
+// conversation is a promise for next season, with the normal playing-time
+// audit if the player does not get those appearances. It cannot be repeated.
+function retentionEligible(p){
+ return !!p&&(eligibilityBase(p)<3||(eligibilityBase(p)===3&&p.redshirtActive&&canRedshirt(p)));
+}
+function retentionReasons(p){
+ const reasons=[];
+ if((p.morale??70)<70)reasons.push('Low morale');
+ if(promisePenalty(p)>0)reasons.push('Unmet promise');
+ if(coachTransferPressure(p)>0)reasons.push('Coaching change');
+ if(schemeFitPressure(p)>0)reasons.push('Scheme mismatch');
+ if(p.role==='Development'||p.role==='Redshirt candidate')reasons.push('Limited role');
+ if((p.injuryWeeks||0)>3)reasons.push('Injury time');
+ return reasons;
+}
+function retentionRoleAvailability(t,p){
+ if(!t||!p||!retentionEligible(p)||!t.roster?.includes(p)||p.currentSchoolId!==t.id)
+  return {ok:false,reason:'This player is no longer eligible for retention.'};
+ if(transferRisk(p)<40)return {ok:false,reason:'This player is below the retention watch threshold.'};
+ if(nilDealActive(p,t))return {ok:false,reason:'A NIL deal already covers this player.'};
+ if(!t.staff?.HC?.id)return {ok:false,reason:'A head coach is required for a promise.'};
+ if(retentionConversationActive(p,t))return {ok:false,reason:'You already discussed his role this offseason.'};
+ if((p.promises||[]).some(q=>q.type==='EARLY_ROLE'&&q.status==='ACTIVE'&&q.schoolId===t.id))
+  return {ok:false,reason:'An active playing-time promise is already in place.'};
+ return {ok:true};
+}
+function retentionConversationActive(p,t){
+ return !!p&&!!t&&p.retentionConversationYear===universe.year&&p.retentionConversationSchoolId===t.id;
+}
+function discussRetentionRole(id){
+ const t=selected(),os=universe?.offseason,p=t?.roster?.find(x=>String(x.id)===String(id));
+ if(universe?.phase!=='complete'||os?.phase!=='departures'||!t||!p)
+  return {ok:false,reason:'Retention conversations are available before your departures are processed.'};
+ const available=retentionRoleAvailability(t,p);if(!available.ok)return available;
+ promiseState();
+ const q={id:`PR_${universe.nextPromiseId++}`,type:'EARLY_ROLE',schoolId:t.id,coachId:t.staff.HC.id,
+  coachName:t.staff.HC.name,seasonMade:universe.year,madeWeek:universe.week,firstSeason:universe.year+1,
+  expectedGames:4,status:'ACTIVE',resolvedSeason:null,result:null,severity:0,
+  notes:['Offseason retention conversation: four appearances next season.'],trainingPhases:[]};
+ p.retentionConversationRisk=transferRisk(p);
+ p.promises??=[];p.promises.push(q);p.promise='Early Role';p.retentionConversationYear=universe.year;p.retentionConversationSchoolId=t.id;
+ p.morale=clamp((p.morale??70)+3,15,99);p.staffTrust=clamp((p.staffTrust??70)+2,0,100);
+ addDynastyEvent('PROMISE_MADE',p,t,q);
+ return {ok:true,reason:`Promised ${p.name} four appearances next season. The promise will be audited.`};
+}
+
 function transferRisk(p){return clamp((TRANSFER_MORALE_PIVOT-p.morale)+(p.role==='Development'?12:0)+(p.role==='Redshirt candidate'?8:0)+promisePenalty(p)+coachTransferPressure(p)+schemeFitPressure(p)+(p.injuryWeeks>3?3:0)-nilRetentionRelief(p),0,100)}
 function transferPortalEntryReason(p,roll=gameplayRandom()){return roll<transferRisk(p)/TRANSFER_ENTRY_DIVISOR?transferReason(p):null}
 // A player who fit the old system and not the new one has a reason to leave.

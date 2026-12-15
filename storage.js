@@ -86,6 +86,102 @@
     return unescape(encodeURIComponent(text)).length;
   };
 
+  // Cold archive chunks are immutable. Compress outside IndexedDB transactions,
+  // and keep small or incompressible chunks in the original array format.
+  const CHUNK_CODEC = 'gzip-json-v1';
+  const MAX_CHUNK_BYTES = 8 * 1024 * 1024;
+  const MIN_CHUNK_BYTES = 16 * 1024;
+  async function readBounded(stream, limit) {
+    const reader = stream.getReader(), parts = [];
+    let size = 0;
+    try {
+      for (;;) {
+        const {value, done} = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        if (size > limit) throw new Error('Archive chunk exceeds its declared size.');
+        parts.push(value);
+      }
+    } finally { await reader.cancel().catch(() => {}); reader.releaseLock(); }
+    const bytes = new Uint8Array(size);
+    let offset = 0;
+    for (const part of parts) { bytes.set(part, offset); offset += part.byteLength; }
+    return bytes;
+  }
+  const byteStream = bytes => new ReadableStream({start(controller) { controller.enqueue(bytes); controller.close(); }});
+  async function encodeArchiveChunk(rows) {
+    if (typeof CompressionStream !== 'function' || typeof DecompressionStream !== 'function'
+      || typeof ReadableStream !== 'function' || typeof TextEncoder !== 'function'
+      || typeof TextDecoder !== 'function') return rows;
+    try {
+      // Refuse values JSON cannot faithfully represent. IndexedDB otherwise
+      // preserves these through structured clone, including undefined and -0.
+      const json = JSON.stringify(rows, function(key, value) {
+        const original = this[key];
+        if (original === undefined || typeof original === 'bigint' || typeof original === 'function'
+          || typeof original === 'symbol' || (typeof original === 'number' && (!Number.isFinite(original) || Object.is(original, -0)))
+          || (original && typeof original === 'object' && typeof original.toJSON === 'function')
+          || (Array.isArray(original) && (Object.keys(original).length !== original.length
+            || Object.keys(original).some((k, i) => k !== String(i))))
+          || (original && typeof original === 'object' && !Array.isArray(original)
+            && (Object.prototype.toString.call(original) !== '[object Object]'
+              || (Object.getPrototypeOf(original) !== null && Object.getPrototypeOf(Object.getPrototypeOf(original)) !== null))))
+          throw new Error('Archive contains values that JSON cannot preserve.');
+        return value;
+      });
+      const raw = new TextEncoder().encode(json);
+      if (raw.length < MIN_CHUNK_BYTES || raw.length > MAX_CHUNK_BYTES) return rows;
+      const stream = byteStream(raw).pipeThrough(new CompressionStream('gzip'));
+      const packed = await readBounded(stream, raw.length);
+      if (packed.length + 100 >= raw.length * .85) return rows;
+      return {codec: CHUNK_CODEC, count: rows.length, rawBytes: raw.length, bytes: packed.buffer};
+    } catch (_) { return rows; } // Compression is an optional space optimization.
+  }
+  async function decodeArchiveChunk(chunk) {
+    if (Array.isArray(chunk)) return chunk; // v2/v3 and small v4 chunks
+    const damaged = () => new Error('Archived history is missing or damaged. Use a complete JSON backup.');
+    if (!chunk || chunk.codec !== CHUNK_CODEC || !Number.isSafeInteger(chunk.count)
+      || chunk.count < 1 || chunk.count > CHUNK_SIZE || !Number.isSafeInteger(chunk.rawBytes)
+      || chunk.rawBytes < 1 || chunk.rawBytes > MAX_CHUNK_BYTES
+      || !(chunk.bytes instanceof ArrayBuffer) || chunk.bytes.byteLength > MAX_CHUNK_BYTES)
+      throw damaged();
+    if (typeof DecompressionStream !== 'function' || typeof TextDecoder !== 'function')
+      throw new Error('This browser cannot open compressed history. Use a current browser or import a complete JSON backup.');
+    try {
+      const stream = byteStream(new Uint8Array(chunk.bytes)).pipeThrough(new DecompressionStream('gzip'));
+      const bytes = await readBounded(stream, chunk.rawBytes);
+      if (bytes.length !== chunk.rawBytes) throw damaged();
+      const rows = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes));
+      if (!Array.isArray(rows) || rows.length !== chunk.count) throw damaged();
+      return rows;
+    } catch (_) { throw damaged(); }
+  }
+  async function prepareChunks(rows) {
+    const chunks = [];
+    for (let i = 0; i < rows.length; i += CHUNK_SIZE)
+      chunks.push(await encodeArchiveChunk(rows.slice(i, i + CHUNK_SIZE)));
+    return chunks;
+  }
+  function storedChunkBytes(chunks, append) {
+    if (!chunks.length) return append ? 0 : 2;
+    // Slot sizes are estimates. Allow room for the compressed block's fields.
+    return chunks.reduce((sum, chunk) => sum + (Array.isArray(chunk) ? byteSize(chunk) : chunk.bytes.byteLength + 100), 0);
+  }
+  async function unpackChunks(chunks, ref, games = false) {
+    const rows = [];
+    for (const chunk of chunks) {
+      const decoded = await decodeArchiveChunk(chunk);
+      if (!decoded.length || decoded.length > CHUNK_SIZE
+        || decoded.some(p => !p || typeof p !== 'object' || (games && !p.id)))
+        throw new Error(games ? 'Game archive is missing or damaged. Use a complete JSON backup.'
+          : 'Archived careers are missing or damaged. Use a complete JSON backup.');
+      rows.push(...decoded);
+    }
+    if (rows.length !== ref.count) throw new Error(games
+      ? 'Game archive count does not match the saved dynasty.' : 'Archive count does not match the saved dynasty.');
+    return rows;
+  }
+
   function createBrowser({indexedDB = root.indexedDB, name = defaultDbName(), slot = DEFAULT_SLOT} = {}) {
     if (typeof slot !== 'string' || !slot || /[:;]/.test(slot))
       throw new Error(`Invalid save slot "${slot}".`);
@@ -179,11 +275,11 @@
         const req = tx.objectStore('saves').get(slot);
         req.onsuccess = () => {
           const d = req.result;
-          if (d?.storageVersion && d.storageVersion !== 2 && d.storageVersion !== 3)
+          if (d?.storageVersion && d.storageVersion !== 2 && d.storageVersion !== 3 && d.storageVersion !== 4)
             return fail(new Error('This browser save needs a newer game version.'));
           if (d?.storageVersion >= 2 && (!validRef(d.archiveRef) || !d.revision))
             return fail(new Error('The saved archive reference is invalid. Use a complete JSON backup.'));
-          if (d?.storageVersion === 3 && !validRef(d.gameRef))
+          if (d?.storageVersion >= 3 && !validRef(d.gameRef))
             return fail(new Error('The saved game archive reference is invalid. Use a complete JSON backup.'));
           try { if (d) checkStamp(slot, d); } catch (error) { return fail(error); }
           done(d);
@@ -264,9 +360,9 @@
       };
     }
 
-    function readArchive(ref) {
+    async function readArchive(ref) {
       if (!validRef(ref)) return Promise.reject(new Error('Invalid archive reference.'));
-      return transact(['saves', 'archives'], 'readonly', (tx, done, fail) => {
+      const chunks = await transact(['saves', 'archives'], 'readonly', (tx, done, fail) => {
         const req = tx.objectStore('saves').get(slot);
         req.onsuccess = () => {
           const current = req.result?.archiveRef;
@@ -278,23 +374,18 @@
           for (let i = 0; i < ref.chunks; i++) {
             const r = tx.objectStore('archives').get(slotKey(slot, i));
             r.onsuccess = () => {
-              if (!Array.isArray(r.result) || !r.result.length || r.result.some(p => !p || typeof p !== 'object'))
-                return fail(new Error('Archived careers are missing or damaged. Use a complete JSON backup.'));
               chunks[i] = r.result;
-              if (--remaining === 0) {
-                const rows = chunks.flat();
-                if (rows.length !== ref.count) return fail(new Error('Archive count does not match the saved dynasty.'));
-                done(rows);
-              }
+              if (--remaining === 0) done(chunks);
             };
           }
         };
       });
+      return unpackChunks(chunks, ref);
     }
 
-    function readGames(ref) {
+    async function readGames(ref) {
       if (!validRef(ref)) return Promise.reject(new Error('Invalid game archive reference.'));
-      return transact(['saves', 'games'], 'readonly', (tx, done, fail) => {
+      const chunks = await transact(['saves', 'games'], 'readonly', (tx, done, fail) => {
         const req = tx.objectStore('saves').get(slot);
         req.onsuccess = () => {
           const current = req.result?.gameRef;
@@ -306,27 +397,31 @@
           for (let i = 0; i < ref.chunks; i++) {
             const r = tx.objectStore('games').get(slotKey(slot, i));
             r.onsuccess = () => {
-              if (!Array.isArray(r.result) || !r.result.length || r.result.some(g => !g || typeof g !== 'object' || !g.id))
-                return fail(new Error('Archived games are missing or damaged. Use a complete JSON backup.'));
               chunks[i] = r.result;
-              if (--remaining === 0) {
-                const rows = chunks.flat();
-                if (rows.length !== ref.count) return fail(new Error('Game archive count does not match the saved dynasty.'));
-                done(rows);
-              }
+              if (--remaining === 0) done(chunks);
             };
           }
         };
       });
+      return unpackChunks(chunks, ref, true);
     }
 
     // Archived careers are append-only. Ordinary saves write zero archive chunks.
     // A new/imported universe replaces both stores atomically; a loaded universe
     // must still match its last saved revision to avoid overwriting another tab.
-    function save(snapshot, {expectedRevision = null, archiveRef = null, additions = [],
+    async function save(snapshot, {expectedRevision = null, archiveRef = null, additions = [],
                              gameRef = null, gameAdditions = [], checkpointType = 'manual', replaceIronman = false, rewriteGames = false} = {}) {
       if (archiveRef && !validRef(archiveRef)) return Promise.reject(new Error('Invalid archive reference.'));
       if (gameRef && !validRef(gameRef)) return Promise.reject(new Error('Invalid game archive reference.'));
+      // Row objects belong to the checkpoint. Pin both lists before compression
+      // yields so a caller reusing an array cannot change the committed counts.
+      additions = additions.slice();
+      gameAdditions = gameAdditions.slice();
+      // Finish all asynchronous work before opening the write transaction. The
+      // revision and Ironman checks still run inside that transaction.
+      const playerChunks = await prepareChunks(additions);
+      const preparedGames = await prepareChunks(gameAdditions);
+      const compressed = [...playerChunks, ...preparedGames].some(chunk => !Array.isArray(chunk));
       return transact(['saves', 'archives', 'games', 'meta'], 'readwrite', (tx, done, fail) => {
         const saves = tx.objectStore('saves'), archives = tx.objectStore('archives'), games = tx.objectStore('games'), meta = tx.objectStore('meta');
         const req = saves.get(slot);
@@ -345,19 +440,17 @@
               return fail(new Error('The saved game archive changed. Reload before saving.'));
             let chunks = archiveRef?.chunks || 0;
             if (!archiveRef) clearSlotChunks(archives, slot, req.result?.archiveRef?.chunks);
-            for (let i = 0; i < additions.length; i += CHUNK_SIZE)
-              archives.put(additions.slice(i, i + CHUNK_SIZE), slotKey(slot, chunks++));
+            for (const chunk of playerChunks) archives.put(chunk, slotKey(slot, chunks++));
             const ref = {id: archiveRef?.id || token(), count: (archiveRef?.count || 0) + additions.length, chunks};
             let gameChunks = gameRef?.chunks || 0;
             if (!gameRef) clearSlotChunks(games, slot, req.result?.gameRef?.chunks);
-            for (let i = 0; i < gameAdditions.length; i += CHUNK_SIZE)
-              games.put(gameAdditions.slice(i, i + CHUNK_SIZE), slotKey(slot, gameChunks++));
+            for (const chunk of preparedGames) games.put(chunk, slotKey(slot, gameChunks++));
             const gRef = {id: gameRef?.id || token(), count: (gameRef?.count || 0) + gameAdditions.length, chunks: gameChunks};
             const {playerArchive, gameArchive, ...core} = snapshot.universe;
-            const data = {...snapshot, universe: core, storageVersion: 3, archiveRef: ref, gameRef: gRef, revision: token()};
+            const data = {...snapshot, universe: core, storageVersion: compressed || ((archiveRef || gameRef) && req.result?.storageVersion === 4) ? 4 : 3, archiveRef: ref, gameRef: gRef, revision: token()};
             const priorMeta = metaReq.result || null;
-            const archiveBytes = (archiveRef ? priorMeta?.archiveBytes || 0 : 0) + byteSize(additions);
-            const gameBytes = (gameRef ? priorMeta?.gameBytes || 0 : 0) + byteSize(gameAdditions);
+            const archiveBytes = (archiveRef ? priorMeta?.archiveBytes || 0 : 0) + storedChunkBytes(playerChunks, archiveRef);
+            const gameBytes = (gameRef ? priorMeta?.gameBytes || 0 : 0) + storedChunkBytes(preparedGames, gameRef);
             const summary = summaryFromSnapshot(slot, snapshot, priorMeta, {archiveBytes, gameBytes, checkpointType});
             if (stamp) Object.assign(summary, ironmanSummary(stamp, data.revision));
             saves.put(data, slot);
@@ -390,7 +483,7 @@
     const playerArchive = saved.storageVersion >= 2
       ? await legacy.readArchive(saved.archiveRef)
       : saved.universe?.playerArchive || [];
-    const gameArchive = saved.storageVersion === 3
+    const gameArchive = saved.storageVersion >= 3
       ? await legacy.readGames(saved.gameRef)
       : saved.universe?.gameArchive || [];
     const {storageVersion, archiveRef, gameRef, revision, ...portable} = saved;
@@ -512,6 +605,7 @@
     storageScopeKey,
     revisionOf,
     planCoreParts,
+    encodeArchiveChunk, decodeArchiveChunk,
     SLOT_IDS, IRONMAN_SLOT, checkStamp, checkTimelineWrite,
     get kind() { return root.DynastyDesktopStorage ? 'desktop' : 'browser'; },
   };
