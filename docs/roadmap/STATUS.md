@@ -1,6 +1,10 @@
-# Call Sheet 1.1
+# Call Sheet 1.1.1 · Trust and polish
 
-Last reconciled: 2026-12-14, source `9bc3d7c` (`v1.1.0`).
+Last reconciled: 2026-12-15, source `2cd8473` (`v1.1.1`).
+
+Follow [the roadmap](CALL-SHEET-1.3.md) for implementation and publication. The public version below remains live during development.
+
+## Previous release · 1.1
 
 [Play Call Sheet](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) · [Play one drive](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/battle/?mode=drive) · [Dynasty on GitHub Pages](https://markjrogers92.github.io/call-sheet/)
 

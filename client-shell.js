@@ -3,8 +3,8 @@
 
   const NAV=[
     {label:'Game week',items:[['dashboard','This Week'],['gamelab','Game Day'],['deckroom','Deck Room'],['recruiting','Recruiting Board']]},
-    {label:'My team',items:[['roster','Roster'],['depth','Roles & Depth'],['development','Development'],['staff','Staff'],['collection','Collection']]},
-    {label:'Season & news',fold:true,items:[['season','Schedule'],['stats','Stats'],['newsletter','News'],['program','Overview'],['offseason','Offseason']]},
+    {label:'My team',items:[['program','Program'],['roster','Roster'],['depth','Roles & Depth'],['development','Development'],['staff','Staff'],['collection','Collection']]},
+    {label:'Season & news',fold:true,items:[['season','Schedule'],['stats','Stats'],['newsletter','News'],['offseason','Offseason']]},
     {label:'History & awards',fold:true,items:[['history','History'],['records','Awards & Records'],['legacy','Legacy']]}
   ];
   function navGroup(group){
@@ -51,7 +51,7 @@
   rail.className='client-rail';
   rail.setAttribute('aria-label','Call Sheet · Front Office navigation');
   rail.innerHTML=`
-    <div class="client-rail-brand"><img class="dynasty-logo dynasty-logo-wide client-rail-logo" src="assets/brand/dynasty-lab-primary-v1.png" alt="Dynasty Lab" width="1774" height="887"><span class="rail-sub-brand">Call Sheet</span></div>
+    <div class="client-rail-brand"><img class="dynasty-logo dynasty-logo-wide client-rail-logo" src="assets/call-sheet-icon-192.png" alt="Call Sheet" width="192" height="192"><span class="rail-sub-brand" aria-hidden="true">Call Sheet</span></div>
     <nav class="client-rail-nav">${NAV.map(navGroup).join('')}</nav>
     <div class="client-rail-footer">
       <details class="client-utilities">

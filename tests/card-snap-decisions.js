@@ -307,3 +307,34 @@ test('delegated fourth-down decisions also honor the coach’s two-down plan',()
  const fourth=b.log.find(e=>e.type==='snap'&&e.sit?.down===4);
  assert.ok(fourth);assert.equal(fourth.offSide,'home');assert.equal(fourth.sit.distance,2);
 });
+
+test('the confidence of a shell cannot change with the selected card or rounding',()=>{
+ const b=B.createChallenge('need_six'),req=clone(b.pending);
+ for(const confidence of [undefined,94]){
+   const full=clone(req);for(const key of ['pressure','coverage','shell'])full.look[key].confirmed=true;
+   full.look.coverage.value='zone';full.look.box.value='light';
+   full.look.pressure.value=false;full.look.shell.value=2;
+   const call={play:'power'};
+   assert.equal(B.quickForecast(b,full,call,confidence).confidence,confidence?'Full film':'Shown look');
+   const masked=clone(full);masked.look.shell.confirmed=false;
+   const estimate=B.quickForecast(b,masked,call,confidence);
+   assert.equal(estimate.confidence,'Unconfirmed look');
+   assert.equal(estimate.yards[0],estimate.yards[1],'a single estimate does not confirm a shell');
+   assert.equal(estimate.first[0],estimate.first[1]);
+   const choices=B.snapDecisions(b,masked,{},confidence).choices;
+   assert.equal(choices.length,3);
+   for(const choice of choices){
+     assert.equal(B.quickForecast(b,masked,{play:choice.id},confidence).confidence,'Unconfirmed look');
+   }
+ }
+});
+test('balanced coordinators mix calls and favor the actual play-action family after a run',()=>{
+ const {inside_zone:run,pa_boot:boot,quick_slant:slant,deep_cross:deep}=D.PLAYS;
+ assert.equal(B.coachIdentity(.5,boot,run),true);
+ assert.equal(B.coachIdentity(.5,slant,run),true);
+ assert.equal(B.coachIdentity(.5,run,slant),true);
+ assert.equal(B.coachIdentity(.5,run,run),false);
+ assert.equal(B.coachIdentity(.5,deep,slant),false);
+ assert.equal(B.coachIdentity(.56,deep,slant),true);
+ assert.equal(B.coachIdentity(.44,run,run),true);
+});

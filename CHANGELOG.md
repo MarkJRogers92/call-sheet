@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.1.1 — Trust and polish
+
+- Keep a chosen reward in view and see its name before deciding where it goes. Each school has its own crest in Quick Battle.
+- See consistent scouting confidence across a hand, even when different defensive looks predict the same yardage. Balanced coaches mix calls according to what they just ran.
+- Find Program under My team and see starter competitions on the weekly desk. The Quarters diagram shows four deep zones.
+- Carry Dynasty volume and mute into Card Game Day. Standalone Quick Battle keeps its own preference.
+
 ## v1.1.0 — One More Game
 
 - See a reason for each quick call and compare the coach’s pick with your own read. The optional first drive teaches the next action on the field. Full Sheet and manual tactics stay available.

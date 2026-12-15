@@ -50,10 +50,11 @@
   const trigger=document.createElement('button');
   trigger.type='button';trigger.className='hud-playbook-trigger';
   trigger.setAttribute('aria-haspopup','dialog');
-  trigger.innerHTML='<span aria-hidden="true">⌕</span> Search <kbd>'+(/Mac/i.test(navigator.platform)?'⌘':'Ctrl')+' K</kbd>';
+  trigger.setAttribute('aria-label','Search');
+  trigger.innerHTML='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6.6" cy="6.6" r="4.7"/><path d="m10 10 4 4"/></svg> Search <kbd>'+(/Mac/i.test(navigator.platform)?'⌘':'Ctrl')+' K</kbd>';
   const pauseBtn=document.createElement('button');
   pauseBtn.type='button';pauseBtn.className='hud-pause-trigger';pauseBtn.setAttribute('aria-label','Open pause menu (Esc)');pauseBtn.title='Menu (Esc)';
-  pauseBtn.textContent='❚❚';pauseBtn.addEventListener('click',()=>openPause());
+  pauseBtn.innerHTML='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.5" height="12" rx=".8"/><rect x="9.5" y="2" width="3.5" height="12" rx=".8"/></svg>';pauseBtn.addEventListener('click',()=>openPause());
   function placeTrigger(){
     const top=document.querySelector('.client-shell-ready .topbar');
     const host=top&&(top.querySelector('.client-status')||top);

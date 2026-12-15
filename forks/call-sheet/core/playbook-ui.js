@@ -79,7 +79,7 @@ const DIAG_ROUTES={
   buck_sweep:'M50 42 L68 38 L80 20',midline_option:'M50 41 L50 22 M50 41 L38 24',
   goal_line:'M44 36 L56 36 M50 42 L52 18'
 };
-const DIAG_DEF={two_high:[[30,7],[70,7]],cover1:[[50,5]],cover3:[[20,9],[50,7],[80,9]],run_fit:[[50,18],[36,22],[64,22]],zone_pressure:[[50,7]],cover0:[],sim_pressure:[[50,7]],two_man:[[28,7],[72,7]],robber:[[50,16],[50,5]],bear:[[50,7]],corner_blitz:[[50,7]],cover2_trap:[[28,7],[72,7]],midnight_mirage:[[28,7],[72,7]],cover4_match:[[18,8],[39,8],[61,8],[82,8]],double_eagle:[[50,16],[34,20],[66,20]],fire_zone:[[24,9],[50,7],[76,9]],wide_nine:[[28,7],[72,7]],man_free:[[50,6]],bluff_zero:[[30,7],[70,7]]};
+const DIAG_DEF={two_high:[[16,8],[39,8],[61,8],[84,8]],cover1:[[50,5]],cover3:[[20,9],[50,7],[80,9]],run_fit:[[50,18],[36,22],[64,22]],zone_pressure:[[50,7]],cover0:[],sim_pressure:[[50,7]],two_man:[[28,7],[72,7]],robber:[[50,16],[50,5]],bear:[[50,7]],corner_blitz:[[50,7]],cover2_trap:[[28,7],[72,7]],midnight_mirage:[[28,7],[72,7]],cover4_match:[[18,8],[39,8],[61,8],[82,8]],double_eagle:[[50,16],[34,20],[66,20]],fire_zone:[[24,9],[50,7],[76,9]],wide_nine:[[28,7],[72,7]],man_free:[[50,6]],bluff_zero:[[30,7],[70,7]]};
 const DIAG_RUSH={zone_pressure:[[36,24,44,35],[64,24,56,35]],cover0:[[30,22,42,35],[50,20,50,35],[70,22,58,35],[18,26,36,35]],sim_pressure:[[40,22,46,35]],bear:[[44,24,46,35],[56,24,54,35]],corner_blitz:[[10,30,36,35]],midnight_mirage:[[36,24,44,35],[64,24,56,35]],fire_zone:[[24,22,38,35],[66,22,56,35]],wide_nine:[[24,25,38,35],[76,25,62,35]],bluff_zero:[[34,23,44,35],[66,23,56,35]]};
 // Draw each route with its own tip, including multi-option plays. Local geometry
 // avoids marker IDs colliding when the same call appears in two parts of a page.
@@ -118,6 +118,7 @@ function diagramSVG(id,card){
     for(const x of [41,47,53,59])s+=`<text x="${x-2}" y="31" font-size="6" font-weight="900" fill="#ff7466">x</text>`;
     const shells=art?.def?.[id]||DIAG_DEF[id]||art?.def?.[rootId]||DIAG_DEF[rootId]||(c.shell===2?[[28,7],[72,7]]:c.shell===0?[]:[[50,6]]);
     for(const [x,y] of shells)s+=`<circle cx="${x}" cy="${y}" r="${c.coverage==='zone'?5.5:3.5}" fill="${c.coverage==='zone'?'rgba(56,217,245,.14)':'none'}" stroke="${col}" stroke-width="1.5"/>`;
+    if(rootId==='cover4_match')for(const [x,y] of shells)s+=routeInk(`M${x} ${y+5} L${x+(x<50?-5:5)} ${y+12}`,col);
     const rush=art?.rush?.[id]||DIAG_RUSH[id]||art?.rush?.[rootId]||DIAG_RUSH[rootId]||(c.pressure>0?[[36,23,44,35],[64,23,56,35]]:[]);
     for(const [x1,y1,x2,y2] of rush)s+=routeInk(`M${x1} ${y1} L${x2} ${y2}`,'#ffb03c');
   }

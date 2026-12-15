@@ -706,6 +706,14 @@ function updateRest(b,side){
     b.log.push({type:'rest',side,resting:b.resting[side],sit:situation(b),text:b.resting[side]?`${b.teams[side].short} rests its starters, up ${lead}.`:`${b.teams[side].short} sends its starters back in.`});
   }
 }
+// A balanced coordinator changes the question after a run or a pass. The
+// bonus ranks legal options, never overriding conversion or clock decisions.
+function coachIdentity(passRate,play,lastPlay){
+  if(passRate>=.56)return !!play.pass;
+  if(passRate<=.44)return !play.pass;
+  if(!lastPlay)return play.family==='quick'||play.family==='run';
+  return lastPlay.pass?play.family==='run':play.punishes==='run'||play.family==='quick';
+}
 function aiOffense(b,side,look,opts={}){
   const o=offOptions(b,side),team=b.teams[side],sit=situation(b),def=b.teams[other(side)].lineup.def;
   const call=presumedCall(look),cap=opts.cap??budget(b,side),closing=protectLead(sit,side);
@@ -723,6 +731,7 @@ function aiOffense(b,side,look,opts={}){
     recentCalls.set(e.play,(recentCalls.get(e.play)||0)+1);
     left--;
   }
+  const lastPlay=D.PLAYS[recentCalls.keys().next().value];
   const lines=[];
   const bias=b.aiBias?.[side],shaped=bias&&o.plays.filter(p=>!p.blocked&&p.cost<=cap&&Object.entries(bias).every(([k,v])=>p.card[k]===v));
   for(const p of shaped?.length?shaped:o.plays){
@@ -738,7 +747,7 @@ function aiOffense(b,side,look,opts={}){
       // A gain leaving fourth-and-one or two retains value when the coach intends to go.
       const shortFourth=b.snap?.twoDown&&sit.distance>2?R.evaluate(snap,{...sit,distance:sit.distance-2}).first-ev.first:0;
       const repeats=recentCalls.get(p.id)||0;
-      const passPref=team.coach?.passRate??.5,identityMatch=passPref>=.56?!!p.card.pass:passPref<=.44?!p.card.pass:(p.card.family==='pa'||!!p.card.tempo);
+      const identityMatch=coachIdentity(team.coach?.passRate??.5,p.card,lastPlay);
       const identityBonus=identityMatch?.55:0;
       lines.push({play:p.id,tactics:ts.map(t=>t.id),u:utility(ev,sit)+14*shortFourth+clockValue-cost*(sit.down>=3?.2:.55)-(p.base?0:.15)-.85*repeats+identityBonus+(isRun?balance:-balance)});
     }
@@ -2921,7 +2930,8 @@ function publicRead(b,req,id,confidence,target,tactics=[],read='auto',includeSpr
     yardsRange=[Math.round(Math.min(...perCall.map(x=>x.yards))*10)/10,Math.round(Math.max(...perCall.map(x=>x.yards))*10)/10];
     firstRange=[Math.round(Math.min(...perCall.map(x=>x.first))*100),Math.round(Math.max(...perCall.map(x=>x.first))*100)];
   }
-  const unconfirmed=yardsRange[0]!==yardsRange[1]||firstRange[0]!==firstRange[1];
+  // Matching forecasts can still come from two different defensive calls.
+  const unconfirmed=lookUncertain(req.look);
   return{u:utility(ev,sit),ev,gate:snap.duels[0],forecast:{yards:yardsRange,first:firstRange,goal,confidence:confidence==null?(unconfirmed?'Unconfirmed look':'Shown look'):(unconfirmed?'Unconfirmed look':'Full film')}};
 }
 function publicChoiceRead(b,req,choice,confidence){
@@ -3499,5 +3509,5 @@ function momentumShare(b){
   return Math.max(8,Math.min(92,Math.round(share)));
 }
 
-return{canChangePace,setPaceMode,keyMomentReason,snapResultLabel,swingReview,formationPlans,audibleOptions,driveSummary,delegatedRecap,driveLog,tendencyCounts,covTendFor,setupProgress,canRedraw,redrawCost,setupCue,equippedComboSetup,lookUncertain,lookCertainty,snapVerdict,coachedSnapReview,practiceCoachedSnap,practiceRoleReps,turningPointSnaps,DRIVE_CHALLENGES,THREE_DRIVE_CHALLENGE,SATURDAY_GAUNTLET,createGauntlet,gauntletDriveResult,gauntletStars,visitorMatchesCard,cardProgramEdges,momentumShare,createChallenge,challengeResult,setupLook,dressPackage,packageLineup,archivedDrive,replayDrive,tryRewardCard,sameLookPair,seasonRecap,callFilm,duelSum,filmFog,scoutedForecast,quickForecast,quickTactics,lastCallRecap,lastUserCall,VERSION,HEADSET_RULES,headsetSettings,sidelineOptions,setSideline,revealedThreat,GROUPINGS,setGrouping,groupingFor,groupingOptions,bracketOptions:R.bracketOptions,kickerEdge,punterEdge,decidingMoments,comboFor,comboRead,comboRadar,buildGameObjectives,evaluateGameObjectives,create,advance,submit,preview,save,load,simulate,offOptions,defOptions,leanFor,presumedCall,lookFor,duelTally,BACKFIELD_MODES,setBackfield,snapLineup,leanRead,counterBadge,callReason,tacticRead,coachingRead,explainSnap,matchupStory,postgameTakeaway,adaptationRead,filmStudyRead,snapDecisions};
+return{coachIdentity,canChangePace,setPaceMode,keyMomentReason,snapResultLabel,swingReview,formationPlans,audibleOptions,driveSummary,delegatedRecap,driveLog,tendencyCounts,covTendFor,setupProgress,canRedraw,redrawCost,setupCue,equippedComboSetup,lookUncertain,lookCertainty,snapVerdict,coachedSnapReview,practiceCoachedSnap,practiceRoleReps,turningPointSnaps,DRIVE_CHALLENGES,THREE_DRIVE_CHALLENGE,SATURDAY_GAUNTLET,createGauntlet,gauntletDriveResult,gauntletStars,visitorMatchesCard,cardProgramEdges,momentumShare,createChallenge,challengeResult,setupLook,dressPackage,packageLineup,archivedDrive,replayDrive,tryRewardCard,sameLookPair,seasonRecap,callFilm,duelSum,filmFog,scoutedForecast,quickForecast,quickTactics,lastCallRecap,lastUserCall,VERSION,HEADSET_RULES,headsetSettings,sidelineOptions,setSideline,revealedThreat,GROUPINGS,setGrouping,groupingFor,groupingOptions,bracketOptions:R.bracketOptions,kickerEdge,punterEdge,decidingMoments,comboFor,comboRead,comboRadar,buildGameObjectives,evaluateGameObjectives,create,advance,submit,preview,save,load,simulate,offOptions,defOptions,leanFor,presumedCall,lookFor,duelTally,BACKFIELD_MODES,setBackfield,snapLineup,leanRead,counterBadge,callReason,tacticRead,coachingRead,explainSnap,matchupStory,postgameTakeaway,adaptationRead,filmStudyRead,snapDecisions};
 });

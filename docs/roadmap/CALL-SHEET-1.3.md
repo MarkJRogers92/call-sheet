@@ -8,10 +8,10 @@ Keep it easy to choose a card, see the numbers add up, understand the win or los
 
 ## 1.1.1 · Trust and polish
 
-- [ ] Mobile pack choice, action visibility and field legibility.
-- [ ] Consistent look confidence, balanced coaching identity and accurate coverage diagrams.
-- [ ] Navigation, branding, weekly guidance and sound preferences.
-- [ ] Review changes, verify in browsers and commit the milestone.
+- [x] Mobile pack choice, action visibility and field legibility.
+- [x] Consistent look confidence, balanced coaching identity and accurate coverage diagrams.
+- [x] Navigation, branding, weekly guidance and sound preferences.
+- [x] Review changes, verify in browsers and commit the milestone.
 
 ## 1.2 · Win the Matchup
 
@@ -38,3 +38,11 @@ Keep it easy to choose a card, see the numbers add up, understand the win or los
 ## Evidence
 
 - Started a 1.1 comparison on an isolated export with seed 53116, equal rosters, 12 delegated weeks and 30 games per pairing in each direction. The public 1.0 distribution is historical context.
+
+### Trust and polish
+
+- Replayed the full paired sample on 1.1. The four decks won 96, 84, 95 and 85 of their 180 games respectively. Teams averaged 31.38 points, 391.50 passing yards and 69.50 rushing yards. Run-family calls averaged 3.49 yards, compared with 7.94 for constraint calls. Box rushing totals also account for losses on sacks.
+- The bridge did not deliver a usable patch across multiple subscription routes. Native isolated checkouts cover audio, retention and archival storage. Integration owner reviews each diff, reruns the checks and publishes.
+- At 390 pixels, the selected card was leaving the screen when focus moved to a destination. The new scrollable strip keeps a single selected badge and an accessible name beside the actions. Changed the duplicate starter question into a rotation choice and aligned Program across desktop and phone.
+
+- 1.1.1 integrated. Focused card, AI, audio and field checks passed along with lint and the shell, team picker, One More Game and weekly desk browser suites. Checked the 390px reward and call screens. Desktop and phone emulation used the test audio sink. Speaker and physical device checks remain open.

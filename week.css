@@ -2,6 +2,7 @@
 #app.client-shell-ready:has(#dashboard.active) .tabs-shell{display:none}
 html.bi-brand #app .client-rail-nav{align-content:start;gap:12px;padding:4px 6px 16px}
 html.bi-brand #app .client-rail-brand{padding:8px 5px 15px;gap:10px}
+html.bi-brand #app .client-rail-logo{width:54px;border-radius:11px}
 html.bi-brand #app .rail-sub-brand{font:italic 800 26px/1 var(--sport);letter-spacing:-.015em}
 html.bi-brand #app .client-rail .client-nav-item{min-height:39px;font:550 14px/1.25 system-ui;border-radius:5px;gap:12px}
 html.bi-brand #app .client-rail .client-nav-item.active{color:#0f1721;background:#f6cd85;box-shadow:none}

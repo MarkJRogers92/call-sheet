@@ -189,3 +189,6 @@ button:not(:disabled):active{transform:translateY(1px) scale(.985)}
  .hud-ticker-reel span:first-child{display:block}
  .hud-ticker-reel span::before{margin-right:.7rem}
 }
+
+#clientStatus :is(.hud-pause-trigger,.hud-playbook-trigger){display:inline-flex;align-items:center;justify-content:center}
+#clientStatus :is(.hud-pause-trigger,.hud-playbook-trigger) svg{display:block;flex:none}

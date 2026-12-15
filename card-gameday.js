@@ -2591,7 +2591,8 @@ function normalizeCallSheet(u){
     const starters=typeof roleDesignations==='function'?Object.values(roleDesignations(me).off||{}).concat(Object.values(roleDesignations(me).def||{})).filter(Boolean):[];
     const outCount=starters.filter(p=>typeof gameAvailable==='function'&&!gameAvailable(p)).length;
     const limCount=starters.filter(p=>p?.injury?.status==='limited').length;
-    const availText=outCount?`${outCount} starter${outCount===1?'':'s'} out${limCount?`, ${limCount} limited`:''}`:limCount?`${limCount} starter${limCount===1?'':'s'} limited`:'Starters clear';
+    const battles=typeof guidanceStoredDecisions==='function'?guidanceStoredDecisions(me).filter(d=>d.type==='STARTER_CHALLENGE').length:0;
+    const availText=outCount?`${outCount} starter${outCount===1?'':'s'} out${limCount?`, ${limCount} limited`:''}`:limCount?`${limCount} starter${limCount===1?'':'s'} limited`:battles?`${battles} starter battle${battles===1?'':'s'}`:'Starters healthy';
     const availCell=`<div class="cpn-rundown-cell">${picture(14)}<span>Availability</span><b>${availText}</b><button type="button" class="cpn-link" data-card-dynasty-tab="depth">Roles &amp; Depth</button></div>`;
     const goals=(me.seasonGoals||[]).filter(x=>x.type!=='wager');
     const goalLine=goals[0]&&typeof seasonGoalStatus==='function'?seasonGoalStatus(me,goals[0]).progress:`${me.w||0}–${me.l||0}${me.rank?` · #${me.rank}`:''}`;
@@ -2875,7 +2876,7 @@ function normalizeCallSheet(u){
       <fieldset><legend>How much you call</legend>${MODES.map(m=>radio('mode',m[0],m[1],m[2],s.mode===m[0])).join('')}</fieldset>
       <fieldset><legend>You coach</legend><div class="seg">${CONTROLS.map(c=>radio('control',c[0],c[1],'',s.control===c[0])).join('')}</div></fieldset>
       <fieldset><legend>Key Moments headset</legend>${CS.battle.HEADSET_RULES.map(({id,label})=>box('headset:'+id,label,'',headset[id])).join('')}</fieldset>
-      <fieldset><legend>Game feel</legend><div class="seg">${box('fast','Fast animations','',s.fast)}${box('sound','Sound','',s.sound!==false)}</div></fieldset>
+      <fieldset><legend>Game feel</legend><div class="seg">${box('fast','Fast animations','',s.fast)}${box('sound','Sound','',globalThis.DynastySound?.enabled??s.sound!==false)}</div></fieldset>
       <fieldset><legend>Dynasty connections</legend>${INTEGRATIONS.map(x=>box('int:'+x.id,x.label,x.about,integrationOn(x))).join('')}</fieldset>
       <div class="cps-actions"><button type="button" data-cps-cancel>Cancel</button><button type="submit" class="go">Save</button></div></form>`;
     document.body.appendChild(el);injectCardProgramStyles();
@@ -2885,6 +2886,7 @@ function normalizeCallSheet(u){
       meta.settings.mode=f.get('mode')||meta.settings.mode;meta.settings.control=f.get('control')||meta.settings.control;
       meta.settings.headset=Object.fromEntries(CS.battle.HEADSET_RULES.map(({id})=>[id,f.has('headset:'+id)]));
       meta.settings.fast=f.has('fast');meta.settings.sound=f.has('sound');
+      globalThis.DynastySound?.setEnabled(meta.settings.sound);
       for(const x of INTEGRATIONS)meta.settings.integrations[x.id]=f.has('int:'+x.id);
       try{autosaveAfter('game')}catch(err){console.error(err)}
       closeCardSettings(false);try{applyCardMode()}catch(err){}paintCardProgram();document.querySelector('#cardProgram [data-card-settings]')?.focus();try{setStatus('Card settings saved.')}catch(err){}

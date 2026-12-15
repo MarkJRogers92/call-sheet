@@ -1,5 +1,9 @@
 # Latest session work
 
+## v1.1.1 · Trust and polish
+
+See the [shared roadmap](../docs/roadmap/CALL-SHEET-1.3.md) for milestones, checks and publication status.
+
 ## v1.1.0 · One More Game
 
 Published [Call Sheet 1.1](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) and [the GitHub Pages version](https://markjrogers92.github.io/call-sheet/) from [9bc3d7c](https://github.com/MarkJRogers92/call-sheet/tree/9bc3d7c1ace4bce508a38e45d5798c092145736e). ChatGPT Site version 38 and Pages e51279e serve build `a7cd48130059`. See [the tracker](../docs/roadmap/CALL-SHEET-1.1.md) and [release evidence](../docs/roadmap/RELEASE-EVIDENCE.md).

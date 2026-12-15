@@ -42,7 +42,21 @@ FX.shake=(el,power=1)=>{
 
 // ---------------------------------------------------------------- sound (synthesized)
 const S={ctx:null,on:true,master:null};
-S.init=()=>{if(S.ctx)return;try{const C=root.AudioContext||root.webkitAudioContext;if(!C)return;S.ctx=new C();S.master=S.ctx.createGain();S.master.gain.value=.55;try{const comp=S.ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=18;comp.ratio.value=6;S.master.connect(comp);comp.connect(S.ctx.destination)}catch(e){S.master.connect(S.ctx.destination)}}catch(e){S.ctx=null}};
+let soundMaster=null,unsubscribe=null,localVolume=.55;
+S.bindSound=(master,onChange=()=>{})=>{
+  unsubscribe?.();unsubscribe=null;soundMaster=master||null;
+  if(!soundMaster)return;
+  const apply=()=>{S.on=soundMaster.enabled;localVolume=soundMaster.volume;if(S.master)S.master.gain.value=S.on?localVolume:0;onChange({enabled:S.on,volume:localVolume})};
+  unsubscribe=soundMaster.subscribe?.(apply)||null;apply();
+};
+S.setEnabled=v=>{S.on=!!v;if(S.master)S.master.gain.value=S.on?localVolume:0;soundMaster?.setEnabled(S.on)};
+S.init=()=>{try{
+  if(!S.ctx){const C=root.AudioContext||root.webkitAudioContext;if(!C)return;const ctx=new C(),master=ctx.createGain();master.gain.value=S.on?localVolume:0;
+    try{const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=18;comp.ratio.value=6;master.connect(comp);comp.connect(ctx.destination)}catch(e){master.connect(ctx.destination)}
+    S.ctx=ctx;S.master=master;
+  }
+  if(S.ctx.state==='suspended'){const r=S.ctx.resume?.();r?.catch?.(()=>{})}
+}catch(e){S.ctx=null;S.master=null}};
 const live=()=>S.on&&S.ctx&&!FX.skipping;
 S.tone=(freq,dur=.12,type='sine',gain=.25,slide=0,delay=0)=>{
   if(!live())return;const c=S.ctx,t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();

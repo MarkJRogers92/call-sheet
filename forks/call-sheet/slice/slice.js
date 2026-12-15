@@ -29,6 +29,20 @@ function writeSave(explicit=false){
 let save=loadSave()||{team:null,playbook:P.newPlaybook(),settings:{mode:'key',control:'offense',fast:false,sound:true},combos:[],games:0};
 P.updateStarterBook(save.playbook);
 save.settings??={mode:'key',control:'offense',fast:false,sound:true};save.combos??=[];
+// A Dynasty game follows the app's device-wide sound preference. Standalone
+// Quick Battle keeps its own saved setting.
+let masterSound=null;
+try{if(DYN)masterSound=window.parent.DynastySound||null}catch(e){}
+if(masterSound){
+  const connect=()=>S.bindSound(masterSound,({enabled})=>{
+    save.settings.sound=enabled;
+    const control=document.getElementById('soundMode');if(control)control.checked=enabled;
+  });
+  connect();
+  window.addEventListener('pagehide',()=>S.bindSound(null));
+  window.addEventListener('pageshow',event=>{if(event.persisted)connect()});
+}
+
 save.settings.headset=B.headsetSettings(save.settings.headset);
 // Saves from before the league existed get one.
 if(save.team&&!save.world)save.world=W.newWorld(save.team,`w${Date.now()%1e6}`);
@@ -243,7 +257,7 @@ function formationCamera(spot){
 if(window.ResizeObserver)new ResizeObserver(()=>{
   if(b&&cameraSpot)formationCamera(cameraSpot);
 }).observe($('#fieldWrap'));
-const OFF_SPOTS={LT:[-1,194],LG:[-1,230],C:[-1,266],RG:[-1,302],RT:[-1,338],TE:[-1.3,376],X:[-1,70],Z:[-1,462],SLOT:[-2,412],QB:[-5,266],RB:[-7.5,266]};
+const OFF_SPOTS={LT:[-1.4,186],LG:[-1.4,226],C:[-1.4,266],RG:[-1.4,306],RT:[-1.4,346],TE:[-1.3,384],X:[-1,70],Z:[-1,462],SLOT:[-2,425],QB:[-5,266],RB:[-7.5,266]};
 const DEF_SPOTS={RUSH:[1.3,176],NT:[1.3,246],DT3:[1.3,290],SET:[1.3,358],WILL:[5,212],MIKE:[5,268],BOXS:[6,352],NICKEL:[5.5,412],BCB:[7,70],FCB:[7,462],FS:[13,266]};
 function formation(st,e=null){
   if(!st||!st.possession||st.field==null)return null;
@@ -538,7 +552,7 @@ let ballScale=1;
 function placeBall(x,y,h=0){
   layer.ball.setAttribute('cx',x);layer.ball.setAttribute('cy',y-h);
   // Hold the ball near eleven screen pixels on the wide phone camera.
-  const scale=ballScale*(1+h/120);
+  const scale=(cameraSpot?Math.min(1,ballScale):ballScale)*(1+h/120);
   layer.ball.setAttribute('rx',8*scale);layer.ball.setAttribute('ry',5*scale);
   layer.shadow.setAttribute('cx',x);layer.shadow.setAttribute('cy',y+6);
   if(!liveShot)return;
@@ -571,7 +585,7 @@ async function setFormation(st,ms=380,e=null){
   const pitch=close?sx:Math.min(sx,svg.clientHeight/FIELD_H);
   ballScale=pitch>0?clamp(.7/pitch,1,3):1;
   // Prime the camera at the snap before the first animation frame.
-  const ballX=close?f.los:f.los-1.2*YD*f.dir;
+  const ballX=close?f.los+6*f.dir:f.los-1.2*YD*f.dir;
   placeBall(ballX,MIDY);
   ensureDots(f,e);setMarkers(st);
   const from={};for(const k of Object.keys(f.dots))from[k]=pos[k]||{x:f.dots[k].x,y:f.dots[k].y+(k[0]==='o'?40:-40)};
@@ -1316,7 +1330,7 @@ function renderSide(){
   };
   $('#bHelp').onclick=()=>howToPlay();
   $('#bFast').onclick=()=>{save.settings.fast=!save.settings.fast;FX.speed=save.settings.fast?.45:1;writeSave();renderSide()};
-  $('#bSound').onclick=()=>{save.settings.sound=!save.settings.sound;S.on=save.settings.sound;writeSave();renderSide()};
+  $('#bSound').onclick=()=>{save.settings.sound=!save.settings.sound;S.setEnabled(save.settings.sound);writeSave();renderSide()};
   $('#bReplay').onclick=()=>{save.settings.replays=save.settings.replays==='all'?'moments':'all';writeSave();renderSide()};
   $('#bRead').onclick=()=>{readMode=readMode==='primary'?'auto':'primary';save.settings.readMode=readMode;writeSave();refresh()};
   const sim=$('#bSim');if(sim)sim.onclick=()=>{if(busy)return;if(b.guidedDrive?.active){O.skip(b);save.settings.guidedDriveDone=true;save.settings.guidedDrivePending=false}b.mode='sim';b.pending=null;FX.skipping=true;go(null)};
@@ -1631,7 +1645,7 @@ function quickSheetHTML(view,detailsOpen){
     <div class="quick-footer">
       <div class="quick-receipt"><strong>${selected?esc(selected.card.name):'Select a call'}</strong>${tactics.length?`<small>${tactics.map(esc).join(' + ')}</small>`:''}${comboReceiptHTML(combo,opt.command,cost)}</div>
       ${callForecastHTML(true,estimate)}
-      <div class="quick-actions"><button type="button" class="auto" data-snap-hint aria-haspopup="dialog">Hint</button><button type="button" class="auto" id="autoBtn" title="Let staff call this snap">Staff call</button>${audibleButton(selected,!!selected&&!selected.blocked&&!blockedSelection(selected)&&cost+1<=opt.command)}<button type="button" class="snap" id="snapBtn" ${!selected||selected.blocked||blockedSelection(selected)||cost>opt.command?'disabled':''}>${selected?`Snap · ${cost} CMD`:'Snap'}</button></div>
+      <div class="quick-actions"><button type="button" class="auto" data-snap-hint aria-haspopup="dialog">Hint</button><button type="button" class="auto" id="autoBtn" title="Let staff call this snap">Staff call</button>${audibleButton(selected,!!selected&&!selected.blocked&&!blockedSelection(selected)&&cost+1<=opt.command)}<button type="button" class="snap" id="snapBtn" ${!selected||selected.blocked||blockedSelection(selected)||cost>opt.command?'disabled':''}>${selected?`Snap · ${cost} CMD`:'Pick a play'}</button></div>
       ${err?`<div role="status" class="quick-error">${esc(err)}</div>`:''}
     </div>`;
 }
@@ -2063,7 +2077,7 @@ preferences.onchange=e=>{
   settings.motion=$('#motionMode').value;FX.setMotion(settings.motion);
   if(b)setWeather(b.weather);
   settings.replays=$('#replayMode').value;settings.fast=$('#fastMode').checked;FX.speed=settings.fast?.45:1;
-  settings.sound=$('#soundMode').checked;S.on=settings.sound;
+  settings.sound=$('#soundMode').checked;S.setEnabled(settings.sound);
   settings.fieldHighlights=$('#fieldHighlights').checked;
   if(!settings.fieldHighlights){
     const story=$('#matchupStory');
@@ -2659,14 +2673,16 @@ function finalScreen(){
 }
 function packScreen(won){
   S.init();
+  // End the victory celebration before showing the cards it earned.
+  PT.parts.length=0;
   const frozen=b._gamePack,pack=frozen?{...frozen,cards:P.gamePackChoices(save.playbook,frozen,HOST.rewardContext().worldTaken)}:drawGamePack(won);
   const UI=window.CallSheet.playbookUI;
   const m=$('#modal');
   UI.injectPackCSS();
-  m.innerHTML=`<div class="mwrap"><p class="big ${won?'gold':''}" style="font-size:clamp(40px,7vw,80px)">${esc(pack.title.toUpperCase())}</p><p class="statline">${esc(pack.subtitle)}</p>
+  m.innerHTML=`<div class="mwrap pack-choice"><p class="big ${won?'gold':''}" style="font-size:clamp(40px,7vw,80px)">${esc(pack.title.toUpperCase())}</p><p class="statline">${esc(pack.subtitle)}</p>
     <p class="pack-school">${esc(teamOf(b.user).name||teamOf(b.user).short||'')}</p>
     ${UI.packWrapperHTML(pack,{battle:true})}<div class="pack-shortcuts"><button type="button" id="quickOpenPack">Open instantly</button></div>
-    <div class="reveal" id="rv"></div><div id="pkMsg" class="statline" aria-live="polite"></div><div id="pkBtns">${bankButton()}</div></div>`;
+    <div class="reveal" id="rv"></div><div class="pack-actions"><div id="pkMsg" class="statline" aria-live="polite"></div><div id="pkBtns">${bankButton()}</div></div></div>`;
   bindBank();
   const pk=$('#pk');
   pk.focus({preventScroll:true});
@@ -2693,7 +2709,7 @@ async function revealCards(pack,instant){
   }));
   if(!rv.isConnected)return;
   const legendary=pack.cards.findIndex(c=>c.rarity==='legendary');
-  if(legendary>=0){S.fanfare();const r=slots[legendary].getBoundingClientRect();if(!instant())PT.burst(r.left+r.width/2,r.top+r.height/2,{n:50,speed:7,colors:['#f4daa4','#9fd9f6','#cba8fa','#fff']})}
+  if(legendary>=0){S.fanfare();const r=slots[legendary].getBoundingClientRect();if(!instant())PT.burst(r.left+r.width/2,r.top,{n:32,speed:5,angle:-Math.PI/2,spread:Math.PI*.75,life:30,colors:['#f4daa4','#ffe2a4',...tc]})}
   else if(pack.cards.some(c=>c.rarity==='rare'))S.chime();
   else S.tick(8);
   if(fit){
@@ -2708,17 +2724,34 @@ async function revealCards(pack,instant){
     slots.forEach((s,j)=>s.querySelector('.front button').setAttribute('aria-pressed',String(i===j)));
     const wants=c.kind==='upgrade'?['upgrade']:['deck','collection'];
     const preview=P.rewardPreview(save.playbook,c);
-    $('#pkMsg').innerHTML=`<b>${esc(name)}</b> · ${c.exchangeFor?esc(c.why)+' ':''}<span data-card-inventory>${esc(preview)}</span>`;
+    const slot=slots[i];
+    // Center the selection within the strip without jumping to the actions.
+    if(rv.scrollWidth>rv.clientWidth){
+      const a=rv.getBoundingClientRect(),c=slot.getBoundingClientRect();
+      rv.scrollLeft+=c.left-a.left+(c.width-a.width)/2;
+    }
+    $('#pkMsg').innerHTML=`<span class="pick-label">Selected</span> <b>${esc(name)}</b> · ${c.exchangeFor?esc(c.why)+' ':''}<span data-card-inventory>${esc(preview)}</span>`;
     bar.innerHTML=wants.map(want=>{
       const full=P.rewardDestination(save.playbook,c,true,limit,want)==='full',label=want==='upgrade'?'Upgrade '+P.cardDef(c.replaces).name:want==='deck'?(full?'Deck limit reached':'Add to deck'):(full?'Collection limit reached':'Add to collection');
       return `<button type="button" class="btn" data-pack-destination="${want}"${full?' disabled':''}>${esc(label)}</button>`;
     }).join('')+'<button type="button" class="btn" data-try-card>Try this card</button>'+bankButton()+'<p class="statline" role="status" data-try-result></p>';bindBank();
     bar.querySelector('[data-try-card]').onclick=()=>{bar.querySelector('[data-try-result]').textContent=B.tryRewardCard({battle:b},c.id)};
     bar.querySelectorAll('[data-pack-destination]').forEach(button=>button.onclick=()=>choose(pack,slots,i,button.dataset.packDestination));
-    (bar.querySelector('[data-pack-destination]:not(:disabled)')||bar.querySelector('#bankPack'))?.focus();
+    const primary=bar.querySelector('[data-pack-destination]:not(:disabled)')||bar.querySelector('#bankPack');
+    primary?.setAttribute('aria-describedby','pkMsg');
+    primary?.focus({preventScroll:true});
   };
   slots.forEach((s,i)=>{s.inert=false;s.classList.add('pickable');s.onclick=()=>preview(i)});
   bar.innerHTML=bankButton();bindBank();
+  if(rv.scrollWidth>rv.clientWidth){
+    const controls=document.createElement('div');controls.className='pack-step';
+    controls.innerHTML=`<button type="button" aria-label="Previous card">‹</button><span>View all ${slots.length} cards</span><button type="button" aria-label="Next card">›</button>`;
+    rv.before(controls);
+    const [back,next]=controls.querySelectorAll('button');
+    const step=dir=>rv.scrollBy({left:dir*(slots[1].offsetLeft-slots[0].offsetLeft),behavior:FX.reduce?'instant':'smooth'});
+    const edges=()=>{back.disabled=rv.scrollLeft<=1;next.disabled=rv.scrollLeft+rv.clientWidth>=rv.scrollWidth-1};
+    back.onclick=()=>step(-1);next.onclick=()=>step(1);rv.onscroll=edges;edges();
+  }
   (rv.querySelector('.front button')||bar.querySelector('#bankPack'))?.focus({preventScroll:true});
 }
 async function choose(pack,slots,i,want){
@@ -2990,7 +3023,7 @@ function challengeMenu(){
       }catch{ /* A sandboxed or local document may not allow URL edits. */ }
     }
     save=campaignSave;campaignSave=null;readMode=save.settings.readMode==='primary'?'primary':'auto';fullSheet=save.settings.sheetView==='full';
-    FX.speed=save.settings.fast?.45:1;S.on=save.settings.sound!==false;FX.setMotion(save.settings.motion||'system');
+    FX.speed=save.settings.fast?.45:1;if(!masterSound)S.setEnabled(save.settings.sound!==false);FX.setMotion(save.settings.motion||'system');
     title();
   };
 }
@@ -3234,8 +3267,8 @@ function programMenu(photos){
   <div class="qb-training"><button class="tbtn" id="driveChallenges">Drive Challenges</button><button class="tbtn" id="practiceField">Practice Field</button></div>
   <h2 class="statline">START A SEASON · CHOOSE YOUR PROGRAM</h2>
   <div class="teams">${Object.entries(W.SPECS).map(([k,p])=>`<button class="tcard" data-team="${k}" style="--uniform:${p.colors[0]};--stripe:${p.colors[1]}">
-    ${window.CallSheet.playbookUI.photograph(photos[k]??16)}<div class="tn">${esc(p.name)}</div>
-    <div class="mini">${esc(identity(p))}<br>Coach ${esc(p.coach)}</div></button>`).join('')}</div>`;
+    ${window.CallSheet.playbookUI.photograph(photos[k]??16)}<span class="school-crest" aria-hidden="true">${esc(p.short)}</span><div class="tn">${esc(p.name)}</div>
+    <div class="mini">${esc(identity(p))}<br>${p.archetypes?.QB?esc(p.archetypes.QB)+' QB · ':''}Coach ${esc(p.coach.split(' (')[0])}</div></button>`).join('')}</div>`;
 }
 function seasonMenu(photos){
   const {world,settings:st,playbook:pb}=save;
@@ -3266,7 +3299,7 @@ function seasonMenu(photos){
 }
 function title(){
   const m=$('#modal'),st=save.settings;
-  const photos={ground:12,tempo:9,aerial:10,control:11,lakeshore:6,granite:4,sunbelt:2,prairie:3};
+  const photos={ground:0,tempo:9,aerial:10,control:11,lakeshore:6,granite:4,sunbelt:2,prairie:3};
   m.innerHTML=`<div class="mwrap qb-menu">
     <h1 class="big gold">${quickBattleFrame?'QUICK BATTLE':'CALL SHEET'}</h1>
     ${err?`<p class="mini" role="status" style="color:var(--lose)">${esc(err)}</p>`:''}
@@ -3460,7 +3493,7 @@ async function startGame(){
 }
 $('#skip').onclick=()=>{FX.skipping=true};
 $('#stage').addEventListener('click',()=>{if(busy&&$('#skip').classList.contains('on'))FX.skipping=true});
-FX.speed=save.settings.fast?.45:1;S.on=save.settings.sound!==false;FX.setMotion(save.settings.motion||'system');
+FX.speed=save.settings.fast?.45:1;if(!masterSound)S.setEnabled(save.settings.sound!==false);FX.setMotion(save.settings.motion||'system');
 PT.mount($('#fx'));
 // Test hook: lets automated checks drive the slice without pixel hunting.
 window.__slice={resumeBattle,seasonEndScreen,signingDayScreen,rosterView,howToPlay,get b(){return b},get req(){return req},get busy(){return busy},save:()=>save,go,startGame,title,evolutionScreen,leagueScreen,breakoutScreen,setWeather,scoutingReport};

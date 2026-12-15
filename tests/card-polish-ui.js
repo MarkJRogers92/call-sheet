@@ -344,3 +344,16 @@ test('Gauntlet recap uses one stage number and counts snaps and combos',()=>{
   if(combos)assert.ok(modal.innerHTML.includes('1 snap · '+combos+(combos===1?' combo':' combos')+'</li>'));
  }
 });
+
+test('Quarters defends four zones, with extra trails only for match coverage',()=>{
+ const data=require('../forks/call-sheet/core/data'),ctx={CallSheet:{data}};
+ vm.runInNewContext(fs.readFileSync(require.resolve('../forks/call-sheet/core/playbook-ui.js'),'utf8'),ctx);
+ const draw=id=>ctx.CallSheet.playbookUI.diagramSVG(id,data.CALLS[id]);
+ const zones=draw('two_high'),match=draw('cover4_match');
+ for(const svg of [zones,match]){
+   assert.equal((svg.match(/<circle [^>]*r="5\.5"/g)||[]).length,4,'four zone defenders');
+   assert.equal((svg.match(/<circle [^>]*r="2"/g)||[]).length,5,'five offensive linemen');
+ }
+ assert.equal((match.match(/class="cs-route"/g)||[]).length,4);
+ assert.equal((zones.match(/class="cs-route"/g)||[]).length,0);
+});

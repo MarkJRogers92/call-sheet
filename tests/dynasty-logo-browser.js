@@ -28,7 +28,7 @@ const {startNewDynasty}=require('./helpers/start-new-dynasty');
      return {loaded:img.naturalWidth>0,alt:img.alt,width:box.width,left:box.left,right:box.right};
     });
     assert.ok(image.loaded,`${name}: image loads at ${selector}`);
-    assert.equal(image.alt,'Dynasty Lab',`${name}: accessible brand name`);
+    assert.equal(image.alt,'Call Sheet',`${name}: accessible brand name`);
     assert.ok(image.width>50&&image.left>=0&&image.right<=viewport.width+1,`${name}: logo fits screen`);
    };
    const checkTitle=async()=>{

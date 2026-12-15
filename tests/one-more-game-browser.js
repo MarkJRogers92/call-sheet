@@ -200,6 +200,14 @@ async function checkPack(browser,method){
   assert(await cards.count()>=3);await cards.first().click();
   await p.waitForSelector('#pkMsg [data-card-inventory]');
   assert.equal(await p.evaluate(()=>JSON.stringify(window.__slice.save().playbook)),before);
+  const visibleChoice=await cards.first().evaluate(button=>{
+    const r=button.getBoundingClientRect(),v=button.closest('#rv').getBoundingClientRect();
+    return r.left>=v.left-1&&r.right<=v.right+1&&r.top>=0&&r.bottom<=innerHeight;
+  });
+  assert(visibleChoice,'selecting the first card keeps its face in view');
+  assert.equal(await cards.first().getAttribute('aria-pressed'),'true');
+  assert.equal(await p.locator('#rv [aria-pressed=true]').count(),1);
+  assert.equal(await p.locator('#pkBtns [data-pack-destination]:enabled').first().getAttribute('aria-describedby'),'pkMsg');
   if(method==='before')await capture(p,'pack-choice');
   await p.locator('[data-pack-destination]:enabled').first().evaluate(el=>{el.click();el.click()});
   await p.waitForFunction(()=>window.__slice.b._packPicked);
