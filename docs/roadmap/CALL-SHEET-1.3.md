@@ -99,3 +99,9 @@ Keep it easy to choose a card, see the numbers add up, understand the win or los
 
 - The full accessibility job reported a different spoken name and visible text for Search on a Ctrl keyboard. Reproduced that mismatch, let the native button supply its label and exposed the keyboard shortcut. Verified Ctrl K opens Search and Escape closes it. The accessibility suite then passed all 16 screens at two widths, as did 28 shell checks and both phone and desktop search.
 - Verified the sample Gauntlet invitation with two browsers. Entering `cs1-fold21-4` on the phone menu and `CS1-FOLD21-4` through the direct game link matched the full opening state, including the playbook, draw order and first snap.
+
+### Cross-platform release checks
+
+- The game and both Mac architectures are from `131d8c9`. GitHub exposed two test assumptions. Desktop history tests used a Mac temporary path and a drive test assumed every planned bonus would pay out. Tests now use the operating system’s temporary folder and check both successful and stopped setups, including the unspent half allowance after save and reload. Real drives have to demonstrate both paths to Establish the Run and both successful payouts.
+- One GitHub browser check timed out advancing to Week 2. The original player journey reached Week 2 locally, as did four diagnostic runs including a hosted build on two screen sizes. Keep the full release check intact and repeat it on the corrected test branch.
+- All 341 tests from the final group passed with a custom temporary folder. In the expanded paired comparison, 1,080 games per version raised mean rushing yards from 69.00 to 92.96. Points per team changed from 31.36 to 31.33. Both desktop jobs ran on the game source and passed. The 142-file ChatGPT Site build from this same source is saved as version 39.

@@ -135,8 +135,8 @@ function bootGame(seed){
   return b;
 }
 test('actual drives pay Establish and Goal-Line Boot once each per half, only on eligible calls',()=>{
-  const paid=new Set();
-  for(let i=0;i<12&&paid.size<2;i++){
+  const paid=new Set(),stopped=new Set(),setups=new Set();
+  for(let i=0;i<12&&(paid.size<2||setups.size<2||!stopped.size);i++){
     const b=bootGame('cue-'+i),used=new Set();let req=B.advance(b);
     for(let n=0;n<200&&req;n++){
       if(req.kind==='snap'&&req.role==='off'){
@@ -153,7 +153,13 @@ test('actual drives pay Establish and Goal-Line Boot once each per half, only on
           }else{
             assert.equal(id,'establish');assert.equal(play,'pa_boot');assert.equal(name,'Establish the Run');
             assert.ok(b.drive.key.endsWith(':home'));
-            assert.deepEqual(b.drive.fams.slice(-2),['run','run'],'two runs on this drive');
+            const last=b.drive.fams.slice(-2);
+            if(last.length===2&&last.every(f=>f==='run'))setups.add('consecutive');
+            else{
+              const gains=b.drive.results.slice(-5).filter(r=>r.family==='run'&&r.yards>=4);
+              assert.ok(gains.length>=2,'a spaced setup needs two runs of 4+ on the last five snaps of this drive');
+              setups.add('spaced');
+            }
           }
           if(sit.down>=3&&sit.distance>=7)assert.match(cue.caution,/bonus helps one matchup/);else assert.equal(cue.caution,null);
           const before=b.log.length,ready=B.load(B.save(b));
@@ -161,8 +167,21 @@ test('actual drives pay Establish and Goal-Line Boot once each per half, only on
           const e=b.log.slice(before).find(x=>x.type==='snap'&&x.play===play);
           assert.ok(e,'the snap made the game log');
           if(e.penalty)continue;
-          assert.ok(e.duels.some(d=>d.mods.some(m=>m.src==='COMBO: '+name)));
-          assert.ok(e.events.some(x=>x.type==='combo'&&x.id===id&&x.side==='home'));
+          const keyDuel=e.duels.find(d=>d.key==='K');
+          assert.ok(keyDuel.mods.some(m=>m.src==='COMBO: '+name),'the planned bonus belongs on the Key');
+          const rewards=e.events.filter(x=>x.type==='combo'&&x.id===id&&x.side==='home');
+          if(!e.duelResults[0].won){
+            assert.equal(rewards.length,0,'a lost Gate stops the play before the Key');
+            for(const state of [b,B.load(B.save(b))]){
+              assert.ok(!state.comboLog?.home?.[half]?.includes(id),'failed protection preserves the half allowance');
+              const retry=B.load(B.save(ready));
+              retry.comboLog=state.comboLog;
+              assert.equal(B.setupCue(retry,retry.pending)?.id,id,'the same setup can still earn its reward');
+            }
+            stopped.add(id);
+            continue;
+          }
+          assert.equal(rewards.length,1,'the play reached the Key and pays exactly once');
           assert.equal(b.comboLog.home[half].filter(x=>x===id).length,1);
           // Repeat the very same eligible read with only the earned reward
           // changed. The next real snap alone no longer has the setup runs.
@@ -180,6 +199,8 @@ test('actual drives pay Establish and Goal-Line Boot once each per half, only on
       req=B.submit(b,req.kind==='fourth'?{choice:req.recommended}:req.kind==='drive_end'?{type:'drive_end',coachNext:true}:{type:'auto'});
     }
   }
+  assert.deepEqual([...setups].sort(),['consecutive','spaced'],'real drives cover both legal run setups');
+  assert.ok(stopped.size>0,'real drives exercised a play stopped before the Key');
   assert.deepEqual([...paid].sort(),['establish','red_zone_pa']);
 });
 

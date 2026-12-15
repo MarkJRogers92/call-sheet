@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const os = require('node:os');
 const {test, beforeEach, afterEach} = require('node:test');
 const {createDesktopStorage, CHUNK_SIZE} = require('../desktop/storage.js');
 
@@ -19,7 +20,7 @@ const file = (slot, kind, id, index = 0) =>
   path.join(root, slot, kind, id, String(index).padStart(8, '0') + '.json');
 
 beforeEach(async () => {
-  root = await fs.mkdtemp('/private/tmp/callsheet-cold-history-');
+  root = await fs.mkdtemp(path.join(os.tmpdir(), 'callsheet-cold-history-'));
   store = createDesktopStorage({rootDir: root});
 });
 afterEach(async () => { await fs.rm(root, {recursive: true, force: true}); });
