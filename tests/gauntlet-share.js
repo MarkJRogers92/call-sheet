@@ -35,3 +35,54 @@ test('a loaded code starts the same fresh drive without carrying a save or draft
   assert.equal(shared.gauntlet.stage,0);
   assert.equal(B.gauntletStars(3),1);
 });
+
+test('a touchdown-only drive never recommends a kick that concedes the challenge',()=>{
+  // Reproduce both fourth-and-fives from the published sharing example.
+  for(const [stage,calls,kick] of [
+    [0,['screen','pa_boot','pa_boot','screen','deep_cross','outside_zone'],'punt'],
+    [1,['pa_boot','screen','deep_cross'],'field_goal']
+  ]){
+    const b=B.createGauntlet({stage,playbook:'lockdown_blitz',seed:'FOLD21',loans:stage?['audible']:[]});
+    for(const play of calls)B.submit(b,{type:'call',play});
+    const r=b.pending;
+    assert.equal(r.kind,'fourth');
+    assert.equal(r.situation.distance,5);
+    assert.ok(r.options.includes(kick),'the player still makes the decision');
+    const decline=structuredClone(b);
+    B.submit(decline,{choice:kick});
+    assert.equal(B.gauntletDriveResult(decline).won,false);
+    assert.equal(r.recommended,'go');
+    assert.match(r.reason,/touchdown/i);
+    assert.equal(B.submit(b,{choice:r.recommended}).kind,'snap');
+    assert.equal(B.gauntletDriveResult(b),null);
+  }
+});
+
+test('single-drive advice respects both the scoring objective and the clock',()=>{
+  function fourth(id,fieldPosition,clock){
+    const b=B.createChallenge(id);
+    b.snap=b.pending=null;
+    Object.assign(b.game,{fieldPosition,clock,down:4,distance:5});
+    B.advance(b);
+    assert.equal(b.pending.kind,'fourth');
+    return b;
+  }
+  const needSix=fourth('need_six',86,5);
+  assert.equal(needSix.pending.recommended,'go');
+  assert.match(needSix.pending.reason,/touchdown/i);
+  for(const [spot,seconds,kick] of [[41,8,'punt'],[86,8,'field_goal']]){
+    const b=fourth('four_minute_offense',spot,seconds);
+    assert.equal(b.pending.recommended,'go');
+    assert.match(b.pending.reason,/clock|time/i);
+    B.submit(b,{choice:kick});assert.equal(B.challengeResult(b).won,false);
+  }
+  for(const [spot,seconds,action] of [[41,7,'punt'],[86,6,'punt'],[86,5,'field_goal']]){
+    const b=fourth('four_minute_offense',spot,seconds);
+    assert.equal(b.pending.recommended,action);
+    assert.ok(b.pending.options.includes(action));
+    assert.match(b.pending.reason,/clock|time/i);
+    B.submit(b,{choice:action});
+    assert.equal(b.game.clock,0);
+    assert.equal(B.challengeResult(b).won,true);
+  }
+});

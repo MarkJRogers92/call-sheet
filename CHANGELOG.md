@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.3.1 — Fourth down with a purpose
+
+- In touchdown challenges the staff recommends going for it on fourth down and explains why. You can still choose to kick.
+- In Four-Minute Offense the staff recommends keeping the ball until a kick can use up the remaining clock. Ordinary games use the same field-position rules as before.
+
 ## v1.3.0 — Build a Dynasty
 
 - Play three spring reps with two candidates against the same opposition, review the matchups and choose a starter. You can finish a comparison later.

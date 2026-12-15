@@ -1451,6 +1451,21 @@ function followsTwoDownPlan(b){
   const last=b.lastResult;
   return !!(last?.twoDown&&last.offSide===offSide(b)&&last.sit.down===3);
 }
+// A single-drive challenge ends on a change of possession. Field position
+// on the next drive has no value here. Keep the full-game rules elsewhere.
+function driveFourthAdvice(b){
+  const g=b.game;
+  if(g.possession!==b.user)return null;
+  if(b.gauntlet?.goal==='touchdown'||b.challenge==='need_six'){
+    return {choice:'go',reason:'You need a touchdown on this drive. Kicking ends the attempt.'};
+  }
+  if(b.challenge!=='four_minute_offense')return null;
+  if(g.clock<=Engine.FIELD_GOAL_SECONDS&&Engine.fieldGoalInRange(g,Engine.FG_OFFER_CHANCE)){
+    return {choice:'field_goal',reason:'The attempt runs out the clock with the lead.'};
+  }
+  if(g.clock<=Engine.PUNT_SECONDS)return {choice:'punt',reason:'A punt uses the remaining time. Cover the return.'};
+  return {choice:'go',reason:'Keep the ball to run out the clock. A kick leaves time.'};
+}
 function fourthRecommendation(b){
   const g=b.game,off=offSide(b);
   if(chasing(b,off)){
@@ -1466,7 +1481,7 @@ function fourthChoice(b){
   const g=b.game,off=offSide(b);
   if(g.period>4){if(g.fieldPosition>=55&&Engine.fieldGoalInRange(g))return'ot_fg';return'go'}
   if(isUser(b,off)&&b.mode!=='sim'&&(b.mode!=='key'||b.headset.fourth||coachingDrive(b)))return'ask';
-  return fourthRecommendation(b);
+  return driveFourthAdvice(b)?.choice||fourthRecommendation(b);
 }
 function fourthReason(b,rec){
   const g=b.game,off=offSide(b),deficit=g.score[other(off)]-g.score[off];
@@ -1478,8 +1493,9 @@ function fourthReason(b,rec){
 }
 function fourthRequest(b){
   const g=b.game,opts=['go','punt'];if(Engine.fieldGoalInRange(g,Engine.FG_OFFER_CHANCE))opts.push('field_goal');
-  const ke=kickerEdge(b,offSide(b)),twoDown=followsTwoDownPlan(b),recommended=fourthRecommendation(b);
-  return{kind:'fourth',twoDown,side:offSide(b),situation:situation(b),options:opts,recommended,reason:fourthReason(b,recommended),fgChance:Math.max(.02,Math.min(.99,Engine.fieldGoalChance(g,Engine.fieldGoalDistance(g))+ke.adjust)),kicker:ke};
+  const ke=kickerEdge(b,offSide(b)),twoDown=followsTwoDownPlan(b),drive=driveFourthAdvice(b);
+  const recommended=drive?.choice||fourthRecommendation(b);
+  return{kind:'fourth',twoDown,side:offSide(b),situation:situation(b),options:opts,recommended,reason:drive?.reason||fourthReason(b,recommended),fgChance:Math.max(.02,Math.min(.99,Engine.fieldGoalChance(g,Engine.fieldGoalDistance(g))+ke.adjust)),kicker:ke};
 }
 function kick(b,choice){
   const g=b.game,off=offSide(b),before=g.fieldPosition;

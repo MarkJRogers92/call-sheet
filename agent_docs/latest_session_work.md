@@ -1,5 +1,9 @@
 # Latest session work
 
+## v1.3.1 · Fourth down with a purpose
+
+The 1.3.1 patch handles touchdown and clock-protection challenges separately from ordinary games. See the [shared roadmap](../docs/roadmap/CALL-SHEET-1.3.md) for verification and publication.
+
 ## v1.3.0 · Build a Dynasty
 
 See the [shared roadmap](../docs/roadmap/CALL-SHEET-1.3.md) for milestones, checks and publication status.

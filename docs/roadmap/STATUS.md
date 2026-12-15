@@ -1,10 +1,8 @@
-# Call Sheet 1.3.0 · Build a Dynasty
+# Call Sheet 1.3.1 · Build a Dynasty
 
-Last reconciled: 2026-12-15, source `03d2a79` (`v1.3.0`).
+Last reconciled: 2026-12-15, source `82bed62` (`v1.3.1`).
 
-The 1.3 source is in the final integration pass on top of this 1.2 checkpoint.
-
-Follow [the roadmap](CALL-SHEET-1.3.md) for implementation and publication. The public version below remains live during development.
+The first public 1.3 build exposed a fourth-down recommendation that could end a touchdown challenge. The 1.3.1 release updates the advice and refreshes the offline game. Follow [the roadmap](CALL-SHEET-1.3.md) for publication checks.
 
 ## Previous release · 1.1
 
