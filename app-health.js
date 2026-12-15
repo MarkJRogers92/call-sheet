@@ -47,9 +47,18 @@
       if(!est||!Number.isFinite(est.usage)){line.textContent='Save storage estimate is not available in this build.';return}
       const quota=est.quota?` of about ${fmt(est.quota)} available`:'';
       const pct=est.quota?Math.round(est.usage/est.quota*100):0;
+      const persisted=typeof navigator.storage?.persisted==='function'
+        ?await navigator.storage.persisted().catch(()=>persistGranted)
+        :persistGranted;
+      const persistNote=persisted===true
+        ?' Persistent browser storage is active.'
+        :persisted===false
+          ?' Browser storage is best-effort and can be cleared if disk space runs low.'
+          :'';
       line.dataset.level=pct>=70?'warn':'ok';
       line.textContent=`This site uses ${fmt(est.usage)}${quota} in browser storage, including saves and offline files.`
-        + (pct>=70?' This site is close to its storage limit. Export a backup now.':' Export a JSON backup before switching builds.');
+        + (pct>=70?' This site is close to its storage limit. Export a backup now.':' Export a JSON backup before switching builds.')
+        + persistNote;
     }catch{line.textContent='Save storage estimate is not available in this build.'}
   }
   document.addEventListener('click',event=>{
@@ -58,6 +67,22 @@
   document.addEventListener('toggle',event=>{
     if(event.target?.matches?.('.client-utilities')&&event.target.open)paintSaveMenu();
   },true);
+  // Request persistent browser storage after the first completed save so long careers are not silently evicted.
+  let persistAttempted=false,persistGranted=null;
+  async function requestPersistentStorage(){
+    if(shell?.isDesktop||persistAttempted||typeof navigator==='undefined'||!navigator.storage)return persistGranted;
+    persistAttempted=true;
+    try{
+      if(typeof navigator.storage.persisted==='function'){
+        const already=await navigator.storage.persisted();
+        if(already){persistGranted=true;return true}
+      }
+      if(typeof navigator.storage.persist==='function'){
+        persistGranted=!!(await navigator.storage.persist());
+      }
+    }catch{}
+    return persistGranted;
+  }
   // Warn once per session, while there is still room to export, rather than after a save has failed.
   let warned=false;
   async function warnIfNearlyFull(){
@@ -70,7 +95,12 @@
       if(status)status.textContent=`Browser storage for this site is nearly full (${fmt(est.usage)} of ${fmt(est.quota)}). Export a backup from Dynasty & Saves now.`;
     }catch{}
   }
-  window.addEventListener('dynasty:save-status',event=>{if(event.detail?.state==='saved')setTimeout(warnIfNearlyFull,400)});
+  window.addEventListener('dynasty:save-status',event=>{
+    if(event.detail?.state==='saved'){
+      requestPersistentStorage();
+      setTimeout(warnIfNearlyFull,400);
+    }
+  });
 
   // ---- Desktop update notice (Electron shell only) ----
   if(!shell?.isDesktop)return;

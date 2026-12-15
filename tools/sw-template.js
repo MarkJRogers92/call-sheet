@@ -7,6 +7,7 @@ const PREVIEW=SCOPE_PATH.match(/\/preview\/([^/]+)\//)?.[1]||null;
 const PREFIX=PREVIEW?`call-sheet-preview-${PREVIEW}-`:'call-sheet-';
 const CACHE=`${PREFIX}${VERSION}`;
 const ASSETS=__ASSETS__;
+const NAV_TIMEOUT_MS=3000;
 const DYNASTY=new URL('./',self.registration.scope).href;
 const BATTLE=new URL('./battle/',self.registration.scope).href;
 function navCacheKey(url){
@@ -39,6 +40,9 @@ self.addEventListener('activate',event=>{
     await self.clients.claim();
   })());
 });
+self.addEventListener('message',event=>{
+  if(event.data?.type==='SKIP_WAITING')self.skipWaiting();
+});
 self.addEventListener('fetch',event=>{
   const request=event.request,url=new URL(request.url);
   if(request.method!=='GET'||url.origin!==self.location.origin||!url.pathname.startsWith(SCOPE_PATH))return;
@@ -50,7 +54,13 @@ self.addEventListener('fetch',event=>{
     // Only a complete install replaces the offline copy. While a new worker
     // is waiting, a partial online deployment cannot corrupt the active one.
     const fallback=()=>caches.match(key,{cacheName:CACHE}).then(hit=>hit||Response.error());
-    event.respondWith(fetch(request,{cache:'no-cache'}).then(response=>response.status>=500?fallback():response,fallback));
+    const fetchWithTimeout=()=>{
+      if(typeof AbortController!=='function')return fetch(request,{cache:'no-cache'});
+      const controller=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),NAV_TIMEOUT_MS);
+      return fetch(request,{cache:'no-cache',signal:controller.signal}).finally(()=>clearTimeout(timer));
+    };
+    event.respondWith(fetchWithTimeout().then(response=>response.status>=500?fallback():response,fallback));
     return;
   }
   event.respondWith(caches.match(request,{cacheName:CACHE}).then(hit=>hit||fetch(request)));

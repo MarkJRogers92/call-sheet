@@ -104,3 +104,67 @@ test('Ironman still requires the next step and corrupt chunks fail closed', asyn
   await assert.rejects(store.readGames({slot: 'ironman', ref: second.gameRef}), /missing or damaged/i);
   assert.equal((await store.load({slot: 'ironman'})).revision, second.revision);
 });
+
+test('large repetitive history chunks compress to .json.gz, keep v3 readable, and reject corrupt gz or future versions', async () => {
+  const small = rows('small', 3);
+  const first = await store.save({slot: 'main', snapshot: snapshot(2050), options: {additions: small}});
+  assert.equal((await store.load({slot: 'main'})).storageVersion, 3);
+
+  const big = Array.from({length: CHUNK_SIZE}, (_, i) => ({
+    id: `big-${i}`,
+    name: `Player ${i}`,
+    seasonHistory: Array.from({length: 10}, (_, y) => ({
+      year: 2040 + y, team: 'Chicago Metropolitan', passingYards: i * 10 + y, awards: ['Conference honor'],
+    })),
+  }));
+  const bigGames = Array.from({length: CHUNK_SIZE}, (_, i) => ({
+    id: `G-big-${i}`,
+    week: i % 12,
+    home: {name: 'Chicago Metropolitan', score: 28},
+    away: {name: 'Wisconsin Commonwealth', score: 21},
+    drives: Array.from({length: 8}, (_, d) => ({drive: d + 1, yards: 35, result: 'TD', note: 'Repeated drive summary'})),
+  }));
+  const second = await store.save({slot: 'main', snapshot: snapshot(2051), options: {
+    expectedRevision: first.revision, archiveRef: first.archiveRef, gameRef: first.gameRef,
+    additions: big, gameAdditions: bigGames,
+  }});
+  assert.equal((await store.load({slot: 'main'})).storageVersion, 4);
+  assert.ok(second.meta.archiveBytes < size(big) * 0.5, 'compressed archive saves >50% space');
+  assert.ok(second.meta.gameBytes < size(bigGames) * 0.5, 'compressed games save >50% space');
+  const gzArchive = file('Dynasty 1', 'history', second.archiveRef.id, 1) + '.gz';
+  const gzGame = file('Dynasty 1', 'games', second.gameRef.id, 0) + '.gz';
+  assert.ok((await fs.stat(gzArchive)).size > 0);
+  assert.ok((await fs.stat(gzGame)).size > 0);
+  assert.deepEqual(await store.readArchive({slot: 'main', ref: second.archiveRef}), [...small, ...big]);
+  assert.deepEqual(await store.readGames({slot: 'main', ref: second.gameRef}), bigGames);
+
+  // Appending another small plain chunk keeps storageVersion 4 and preserves both formats.
+  const tail = rows('tail', 2);
+  const third = await store.save({slot: 'main', snapshot: snapshot(2052), options: {
+    expectedRevision: second.revision, archiveRef: second.archiveRef, gameRef: second.gameRef, additions: tail,
+  }});
+  assert.equal((await store.load({slot: 'main'})).storageVersion, 4);
+  assert.deepEqual(await store.readArchive({slot: 'main', ref: third.archiveRef}), [...small, ...big, ...tail]);
+
+  // Replacing the slot and pruning old generations removes compressed directories too.
+  for (let i = 0; i < 6; i++) {
+    await store.save({slot: 'main', snapshot: snapshot(2060 + i), options: {additions: rows(`r${i}`, 1)}});
+  }
+  const historyDirs = await fs.readdir(path.join(root, 'Dynasty 1', 'history'));
+  assert.ok(!historyDirs.includes(second.archiveRef.id), 'old compressed generation pruned once unreferenced');
+
+  // Corrupt .json.gz fails closed.
+  const corruptRun = await store.save({slot: 'dynasty-2', snapshot: snapshot(2055), options: {additions: big}});
+  const corruptGz = file('Dynasty 2', 'history', corruptRun.archiveRef.id, 0) + '.gz';
+  const rawGz = await fs.readFile(corruptGz);
+  rawGz[rawGz.length - 1] ^= 0xff;
+  await fs.writeFile(corruptGz, rawGz);
+  await assert.rejects(store.readArchive({slot: 'dynasty-2', ref: corruptRun.archiveRef}), /missing or damaged/i);
+
+  // Future storageVersion is rejected cleanly.
+  const dynasty2Path = path.join(root, 'Dynasty 2', 'dynasty.json');
+  const future = JSON.parse(await fs.readFile(dynasty2Path, 'utf8'));
+  future.core.storageVersion = 5;
+  await fs.writeFile(dynasty2Path, JSON.stringify(future));
+  await assert.rejects(store.load({slot: 'dynasty-2'}), /newer game version/i);
+});

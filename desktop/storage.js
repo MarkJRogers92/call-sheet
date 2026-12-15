@@ -3,10 +3,17 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const zlib = require('node:zlib');
+const {promisify} = require('node:util');
+
+const gzip = promisify(zlib.gzip);
+const gunzip = promisify(zlib.gunzip);
 
 const CHUNK_SIZE = 128;
-const STORAGE_VERSION = 3;
+const STORAGE_VERSION = 4;
 const FORMAT_VERSION = 1;
+const MIN_CHUNK_BYTES = 16 * 1024;
+const MAX_CHUNK_BYTES = 8 * 1024 * 1024;
 const BACKUP_LIMIT = 5;
 const MAX_JSON_BYTES = 256 * 1024 * 1024;
 const MAX_CHUNKS = 4096;
@@ -68,7 +75,7 @@ function validateCore(core) {
   if (!isPlainObject(core)) invalid('Saved dynasty data is missing or damaged.');
   if (core.storageVersion > STORAGE_VERSION)
     invalid('This desktop save needs a newer game version.');
-  if (core.storageVersion !== 2 && core.storageVersion !== STORAGE_VERSION)
+  if (core.storageVersion !== 2 && core.storageVersion !== 3 && core.storageVersion !== STORAGE_VERSION)
     invalid('Saved dynasty data is missing or damaged.');
   if (!isPlainObject(core.universe)) invalid('Saved dynasty data is missing or damaged.');
   if (typeof core.userTeam !== 'string' || typeof core.version !== 'string'
@@ -76,7 +83,7 @@ function validateCore(core) {
   if (!core.revision || typeof core.revision !== 'string')
     invalid('Saved dynasty data is missing or damaged.');
   validateRef(core.archiveRef, 'archive');
-  if (core.storageVersion === STORAGE_VERSION) validateRef(core.gameRef, 'game archive');
+  if (core.storageVersion >= 3) validateRef(core.gameRef, 'game archive');
   return core;
 }
 
@@ -171,14 +178,16 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
   }
 
   async function atomicWrite(file, value) {
-    const text = typeof value === 'string' ? value : jsonText(value);
+    const isBuffer = Buffer.isBuffer(value);
+    const payload = isBuffer ? value : (typeof value === 'string' ? value : jsonText(value));
     const dir = path.dirname(file);
     await ensureDir(dir);
     const temporary = path.join(dir, `.${path.basename(file)}.tmp-${process.pid}-${makeToken()}`);
     let handle;
     try {
       handle = await io.open(temporary, 'wx', 0o600);
-      await handle.writeFile(text, 'utf8');
+      if (isBuffer) await handle.writeFile(payload);
+      else await handle.writeFile(payload, 'utf8');
       await handle.sync();
       await closeQuietly(handle);
       handle = null;
@@ -252,7 +261,10 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
     if (info.slot === IRONMAN_SLOT) return current === undefined ? undefined : validateWrapper(current, info.slot);
     if (current !== undefined) {
       try { return validateWrapper(current, info.slot); }
-      catch { return recoverCommitted(info, current); }
+      catch (error) {
+        if (error?.message === 'This desktop save needs a newer game version.') throw error;
+        return recoverCommitted(info, current);
+      }
     }
     return recoverCommitted(info, current);
   }
@@ -300,26 +312,45 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
 
   async function writeChunks(info, kind, id, start, additions) {
     // Measure the same JSON array size used in the slot summary while writing
-    // its chunks. Joining N nonempty arrays removes N-1 pairs of brackets
-    // and adds N-1 commas, a net reduction of N-1 bytes.
-    if (!additions.length) return 2;
+    // its chunks. Joining N nonempty plain arrays removes N-1 pairs of brackets
+    // and adds N-1 commas, a net reduction of N-1 bytes. Large repetitive chunks
+    // (>= 16 KB) are gzipped when doing so saves at least 15%.
+    if (!additions.length) return {bytes: 2, compressed: false};
     const base = path.join(kind === 'archive' ? info.history : info.games, id);
     await ensureDir(base);
-    let bytes = 0, chunks = 0;
+    let bytes = 0, chunks = 0, compressed = false;
     for (let offset = 0; offset < additions.length; offset += CHUNK_SIZE) {
       const index = start + Math.floor(offset / CHUNK_SIZE);
-      const file = path.join(base, `${String(index).padStart(8, '0')}.json`);
+      const stem = String(index).padStart(8, '0');
+      const plainFile = path.join(base, `${stem}.json`);
+      const gzFile = path.join(base, `${stem}.json.gz`);
       const rows = additions.slice(offset, offset + CHUNK_SIZE);
       validateChunkRows(rows, kind === 'archive' ? 'Archived careers' : 'Archived games');
       const text = jsonText(rows);
-      bytes += Buffer.byteLength(text);
+      const rawBytes = Buffer.byteLength(text, 'utf8');
+      let packed = null;
+      if (rawBytes >= MIN_CHUNK_BYTES && rawBytes <= MAX_CHUNK_BYTES) {
+        try {
+          const candidate = await gzip(Buffer.from(text, 'utf8'));
+          if (candidate.length + 100 < rawBytes * 0.85) packed = candidate;
+        } catch {}
+      }
       chunks++;
       // The committed reference never reaches this index until dynasty.json is
       // replaced below. Replacing an orphan left by an interrupted prior attempt
       // is therefore safe and lets the player retry without manual cleanup.
-      await atomicWrite(file, text);
+      if (packed) {
+        await atomicWrite(gzFile, packed);
+        try { await io.unlink(plainFile); } catch {}
+        bytes += packed.length;
+        compressed = true;
+      } else {
+        await atomicWrite(plainFile, text);
+        try { await io.unlink(gzFile); } catch {}
+        bytes += rawBytes;
+      }
     }
-    return bytes - (chunks - 1);
+    return {bytes: compressed ? bytes : bytes - (chunks - 1), compressed};
   }
 
   // Backup names carry the chunk generations they reference, so pruning can tell which archive
@@ -405,12 +436,29 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
       if (!wrapper || !current || current.id !== ref.id || current.count < ref.count || current.chunks < ref.chunks)
         invalid(`The desktop save was replaced in another window. Load it again before opening history.`);
       const base = path.join(kind === 'archive' ? info.history : info.games, ref.id);
+      const label = kind === 'archive' ? 'Archived careers' : 'Archived games';
+      const damagedMessage = `${label} are missing or damaged. Use a complete JSON backup.`;
       const rows = [];
       for (let i = 0; i < ref.chunks; i++) {
-        const file = path.join(base, `${String(i).padStart(8, '0')}.json`);
-        const chunk = await readJson(file);
-        try { validateChunkRows(chunk, kind === 'archive' ? 'Archived careers' : 'Archived games'); }
-        catch { invalid(kind === 'archive' ? 'Archived careers are missing or damaged. Use a complete JSON backup.' : 'Archived games are missing or damaged. Use a complete JSON backup.'); }
+        const stem = String(i).padStart(8, '0');
+        const plainFile = path.join(base, `${stem}.json`);
+        const gzFile = path.join(base, `${stem}.json.gz`);
+        let chunk = await readJson(plainFile);
+        if (chunk === undefined) {
+          let buf;
+          try { buf = await io.readFile(gzFile); }
+          catch { invalid(damagedMessage); }
+          if (!Buffer.isBuffer(buf) || buf.length < 2 || buf[0] !== 0x1f || buf[1] !== 0x8b)
+            invalid(damagedMessage);
+          try {
+            const raw = await gunzip(buf, {maxOutputLength: MAX_CHUNK_BYTES});
+            chunk = JSON.parse(raw.toString('utf8'));
+          } catch {
+            invalid(damagedMessage);
+          }
+        }
+        try { validateChunkRows(chunk, label); }
+        catch { invalid(damagedMessage); }
         rows.push(...chunk);
       }
       if (rows.length !== ref.count) invalid(kind === 'archive' ? 'Archive count does not match the saved dynasty.' : 'Game archive count does not match the saved dynasty.');
@@ -449,12 +497,14 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
         chunks: gameStart + Math.ceil(gameAdditions.length / CHUNK_SIZE)};
       validateRef(nextArchiveRef, 'archive');
       validateRef(nextGameRef, 'game archive');
-      const addedArchiveBytes = await writeChunks(info, 'archive', archiveId, archiveStart, additions);
-      const addedGameBytes = await writeChunks(info, 'game', gameId, gameStart, gameAdditions);
+      const archiveWrite = await writeChunks(info, 'archive', archiveId, archiveStart, additions);
+      const gameWrite = await writeChunks(info, 'game', gameId, gameStart, gameAdditions);
 
       const {playerArchive, gameArchive, ...coreUniverse} = snapshot.universe;
       const revision = makeToken();
-      const core = {...snapshot, universe: coreUniverse, storageVersion: STORAGE_VERSION,
+      const storageVersion = (archiveWrite.compressed || gameWrite.compressed
+        || ((archiveRef || gameRef) && prior?.storageVersion === STORAGE_VERSION)) ? STORAGE_VERSION : 3;
+      const core = {...snapshot, universe: coreUniverse, storageVersion,
         archiveRef: nextArchiveRef, gameRef: nextGameRef, revision};
       validateCore(core);
       const priorMeta = priorWrapper?.meta;
@@ -465,8 +515,8 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
         // their validated size is also the core size. Imports may include them.
         coreBytes: !Object.hasOwn(snapshot.universe, 'playerArchive') && !Object.hasOwn(snapshot.universe, 'gameArchive')
           ? snapshotBytes : undefined,
-        archiveBytes: archiveRef ? (priorMeta?.archiveBytes || 0) + addedArchiveBytes : addedArchiveBytes,
-        gameBytes: gameRef ? (priorMeta?.gameBytes || 0) + addedGameBytes : addedGameBytes,
+        archiveBytes: archiveRef ? (priorMeta?.archiveBytes || 0) + archiveWrite.bytes : archiveWrite.bytes,
+        gameBytes: gameRef ? (priorMeta?.gameBytes || 0) + gameWrite.bytes : gameWrite.bytes,
         checkpointType: options.checkpointType || 'manual',
         stamp, revision,
       });

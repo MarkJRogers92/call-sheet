@@ -60,9 +60,20 @@ function describe(report,{games,decks}) {
   const largest = fn=>describeGame(games.reduce((a,b)=>fn(a)>=fn(b)?a:b));
   const margin = g=>Math.abs(g.score.home-g.score.away);
   const attempts=sum(sides.map(s=>s.fourth_down_attempts)),converted=sum(sides.map(s=>s.fourth_down_conversions));
+  const metrics=Object.fromEntries(fields.map(k=>[k,stats(sides.map(s=>s[k]))]));
+  const deckRates=Object.values(byDeck).map(d=>d.games?d.wins/d.games:0);
+  const parity={
+    passToRushRatio:metrics.rushing_yards.mean?metrics.passing_yards.mean/metrics.rushing_yards.mean:null,
+    deckWinRateSpread:deckRates.length?Math.max(...deckRates)-Math.min(...deckRates):0,
+    vsLeagueV2Baseline:{
+      pointsDelta:metrics.score.mean-21.54,
+      passingYardsDelta:metrics.passing_yards.mean-183.9,
+      rushingYardsDelta:metrics.rushing_yards.mean-111.3
+    }
+  };
   return {version:report.versions.app,delegated:report.delegated_balance.totals,byDeck,
     games:games.length,teamGames:sides.length,overtime:games.filter(g=>g.overtime).length,
-    metrics:Object.fromEntries(fields.map(k=>[k,stats(sides.map(s=>s[k]))])),
+    metrics,parity,
     margin:stats(games.map(margin)),largestMargin:largest(margin),highestTeamScore:largest(g=>Math.max(g.score.home,g.score.away)),
     teamScoresOver99:sides.filter(s=>s.score>=100).length,fourthDowns:{attempts,converted,rate:attempts?converted/attempts:null}};
 }

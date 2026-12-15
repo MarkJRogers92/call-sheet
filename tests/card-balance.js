@@ -84,3 +84,35 @@ test('a delay before Jet Reverse stays in the timeline without counting a third 
   const saved=B.save(b);
   assert.equal(B.save(B.load(saved)),saved,'the complete battle round-trips through its JSON format');
 });
+
+test('equal-roster strategy decks stay competitive and keep pass/rush output balanced',()=>{
+  const Pa=core('packs.js');
+  const decks={
+    power:{base:['inside_zone','outside_zone','quick_slant','power'],wrinkles:['pa_boot','pa_boot','deep_cross','deep_cross','vertical_shot','read_option','read_option','screen']},
+    tempo:{base:['inside_zone','quick_slant','quick_out','stick'],wrinkles:['screen','screen','rpo_bubble','rpo_bubble','deep_cross','out_and_up','qb_draw','qb_draw']},
+    air_raid:{base:['inside_zone','quick_slant','stick','vertical_shot'],wrinkles:['deep_cross','deep_cross','four_verts','vertical_shot','screen','pa_boot','out_and_up','rpo_bubble']},
+    control:{base:null,wrinkles:null}
+  };
+  const makeTeam=id=>{const t=Ro.preset('control'),pb=Pa.newPlaybook();if(decks[id].base)pb.off.base=[...decks[id].base];if(decks[id].wrinkles)pb.off.wrinkles=[...decks[id].wrinkles];Pa.repairMinimum(pb);t.decks=Pa.decksOf(pb);return t};
+  const ids=Object.keys(decks),wins=Object.fromEntries(ids.map(id=>[id,0])),games=Object.fromEntries(ids.map(id=>[id,0]));
+  let passYds=0,rushYds=0,sides=0;
+  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
+    for(let s=0;s<4;s++){
+      for(const flip of [false,true]){
+        const hId=flip?ids[j]:ids[i],aId=flip?ids[i]:ids[j];
+        const b=B.simulate({home:makeTeam(hId),away:makeTeam(aId),seed:`bal-arch-${i}-${j}-${s}`});
+        games[hId]++;games[aId]++;
+        if(b.game.score.home>b.game.score.away)wins[hId]++;
+        else if(b.game.score.away>b.game.score.home)wins[aId]++;
+        else{wins[hId]+=.5;wins[aId]+=.5}
+        for(const side of ['home','away']){passYds+=b.box[side].passYds;rushYds+=b.box[side].rushYds;sides++}
+      }
+    }
+  }
+  for(const id of ids){
+    const rate=wins[id]/games[id];
+    assert.ok(rate>=.38&&rate<=.62,`${id} win rate ${(rate*100).toFixed(1)}% outside 38%-62%`);
+  }
+  assert.ok(rushYds/sides>=80,`rushing yards ${(rushYds/sides).toFixed(1)} too low`);
+  assert.ok(passYds/sides<380,`passing yards ${(passYds/sides).toFixed(1)} too high`);
+});
