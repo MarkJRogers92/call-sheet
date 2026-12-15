@@ -4314,12 +4314,8 @@ button.lw-follow[aria-pressed="true"]{color:var(--text);border-color:var(--team-
 .stop-rows button[aria-pressed="true"]{border-color:var(--good,#4ade80)}
 .stop-note{font-size:.8rem;margin:6px 0 0!important}
 
-/* Approved Dynasty Lab artwork. Presentation only; school branding stays independent.
-   Keep versioned filenames: the offline service worker caches artwork by URL. */
+/* Keep the square Call Sheet mark at its native aspect ratio in the rail. */
 .dynasty-logo{display:block;max-width:100%;height:auto;object-fit:contain}
-/* The supplied wide PNG has transparent top/bottom padding. Fit only that
-   padding out of the layout without stretching or altering the approved art. */
-.dynasty-logo-wide{aspect-ratio:3.55/1;object-fit:cover;object-position:center}
 
 .setup-brand{display:grid;justify-items:start;gap:4px;min-width:0}
 .setup-call-sheet{color:#f2cf85;font:800 32px/.9 "Barlow Condensed",Impact,sans-serif;letter-spacing:.01em;text-transform:uppercase}
@@ -4360,7 +4356,7 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){display:inline-fl
 
 /* Reading floor. */
 .small,small,th,.pill,.scheme-badge,
-.client-nav-label,.client-rail-brand span,.client-utilities summary,.client-rail-footer span,.dynasty-session-status span,.client-mobile-item span,
+.client-nav-label,.client-utilities summary,.client-rail-footer span,.dynasty-session-status span,.client-mobile-item span,
 .rw-main small,.rw-state,.rw-state b,.rw-update-chip,.rd-jersey,.rd-role-label,.rd-group-flags b,.rd-player-meta span,.rd-player-meta strong,
 .so-metric b,.so-metric strong,.so-node-foot span,.so-node-foot small,.so-node-lane,.so-node-role,.so-node-meta,.so-node-focus b,.so-node-focus span,.staff-scouting-identity span,.staff-scouting-identity small,
 .bi-chip-wk,.dev-confidence,.development-feature-btn,.development-feature-btn span,.v2-matchup-player span,.v2-matchup-player small,.milestone em,.hud-pause-trigger,
@@ -43767,7 +43763,7 @@ queue();
   rail.className='client-rail';
   rail.setAttribute('aria-label','Call Sheet · Front Office navigation');
   rail.innerHTML=`
-    <div class="client-rail-brand"><img class="dynasty-logo dynasty-logo-wide client-rail-logo" src="assets/call-sheet-icon-192.png" alt="Call Sheet" width="192" height="192"><span class="rail-sub-brand" aria-hidden="true">Call Sheet</span></div>
+    <div class="client-rail-brand"><img class="dynasty-logo client-rail-logo" src="assets/call-sheet-icon-192.png" alt="Call Sheet" width="192" height="192"><span class="rail-sub-brand" aria-hidden="true">Call Sheet</span></div>
     <nav class="client-rail-nav">${NAV.map(navGroup).join('')}</nav>
     <div class="client-rail-footer">
       <details class="client-utilities">

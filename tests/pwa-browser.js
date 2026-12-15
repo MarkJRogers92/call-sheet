@@ -76,7 +76,17 @@ const root=path.join(__dirname,'..');
   assert.equal(await page.title(),`Call Sheet v${version}`,'offline root serves Dynasty HTML');
   assert.match(await page.locator('#titleContinueMeta').innerText(),/2027/,'the saved dynasty is offered offline');
   await page.click('#titleContinue');await page.locator('#app').waitFor({state:'visible'});
-  for(const src of ['assets/team-helmets-meshy-atlas-128.webp','assets/brand/dynasty-lab-primary-v1.png','assets/call-sheet-icon-192.png']){
+  // Check the mark the returning coach actually sees, including its decoded image.
+  const brand=page.locator('.client-rail-logo');
+  await brand.waitFor({state:'visible'});
+  const rail=await brand.evaluate(async img=>{
+   await img.decode();
+   return {src:img.getAttribute('src'),alt:img.alt,width:img.naturalWidth,height:img.naturalHeight};
+  });
+  assert.deepEqual(rail,{src:'assets/call-sheet-icon-192.png',alt:'Call Sheet',width:192,height:192});
+  const offlineArt=new Set(['assets/team-helmets-meshy-atlas-128.webp',rail.src,...manifest.icons.map(icon=>icon.src)]);
+  for(const src of offlineArt){
+   assert.equal(await page.evaluate(async file=>!!(await caches.match(file)),src),true,`${src} was installed in the offline cache`);
    const loaded=await page.evaluate(src=>new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(true);img.onerror=()=>resolve(false);img.src=src}),src);
    assert.equal(loaded,true,`${src} is served from the cache offline`);
   }

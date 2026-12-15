@@ -51,7 +51,7 @@
   rail.className='client-rail';
   rail.setAttribute('aria-label','Call Sheet · Front Office navigation');
   rail.innerHTML=`
-    <div class="client-rail-brand"><img class="dynasty-logo dynasty-logo-wide client-rail-logo" src="assets/call-sheet-icon-192.png" alt="Call Sheet" width="192" height="192"><span class="rail-sub-brand" aria-hidden="true">Call Sheet</span></div>
+    <div class="client-rail-brand"><img class="dynasty-logo client-rail-logo" src="assets/call-sheet-icon-192.png" alt="Call Sheet" width="192" height="192"><span class="rail-sub-brand" aria-hidden="true">Call Sheet</span></div>
     <nav class="client-rail-nav">${NAV.map(navGroup).join('')}</nav>
     <div class="client-rail-footer">
       <details class="client-utilities">

@@ -25,10 +25,11 @@ const {startNewDynasty}=require('./helpers/start-new-dynasty');
     const image=await page.$eval(selector,async img=>{
      await img.decode();
      const box=img.getBoundingClientRect();
-     return {loaded:img.naturalWidth>0,alt:img.alt,width:box.width,left:box.left,right:box.right};
+     return {loaded:img.naturalWidth>0,alt:img.alt,width:box.width,height:box.height,ratio:img.naturalWidth/img.naturalHeight,left:box.left,right:box.right};
     });
     assert.ok(image.loaded,`${name}: image loads at ${selector}`);
     assert.equal(image.alt,'Call Sheet',`${name}: accessible brand name`);
+    assert.ok(Math.abs(image.width/image.height-image.ratio)<.02,`${name}: the full logo fits its original aspect ratio (${image.width} × ${image.height})`);
     assert.ok(image.width>50&&image.left>=0&&image.right<=viewport.width+1,`${name}: logo fits screen`);
    };
    const checkTitle=async()=>{
@@ -61,6 +62,11 @@ const {startNewDynasty}=require('./helpers/start-new-dynasty');
    await startNewDynasty(page,{beginSeason:false});
    if(viewport.width<=860)await page.click('.client-nav-toggle');
    await checkLogo('.client-rail-logo');
+   const title=await page.locator('.client-rail-brand .rail-sub-brand').evaluate(el=>({
+    text:el.textContent,size:parseFloat(getComputedStyle(el).fontSize),fits:el.scrollWidth<=el.clientWidth+1,
+   }));
+   assert.equal(title.text,'Call Sheet');
+   assert.ok(title.size>=18&&title.fits,`${name}: readable, unclipped navigation title`);
    await capture('navigation');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${name}: no horizontal overflow`);
    assert.deepEqual(errors,[],`${name}: no console or page errors`);
