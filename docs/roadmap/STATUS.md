@@ -1,8 +1,14 @@
 # Call Sheet 1.3.1 · Build a Dynasty
 
-Last reconciled: 2026-12-15, source `82bed62` (`v1.3.1`).
+Last reconciled: 2026-12-15, source `e453a46` (`v1.3.1`).
 
-The first public 1.3 build exposed a fourth-down recommendation that could end a touchdown challenge. The 1.3.1 release updates the advice and refreshes the offline game. Follow [the roadmap](CALL-SHEET-1.3.md) for publication checks.
+[Play Call Sheet](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) · [One drive](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/battle/?mode=drive) · [Saturday Gauntlet](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/battle/?mode=gauntlet) · [Dynasty](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/dynasty/) · [GitHub Pages](https://markjrogers92.github.io/call-sheet/)
+
+**1.3.1 is live.** The original ChatGPT Site is on version 40. [Pages 473b66e](https://github.com/MarkJRogers92/call-sheet/commit/473b66e024a7c3f284f16875a7a9b0feed0c7c6c) was published from [source e453a46](https://github.com/MarkJRogers92/call-sheet/tree/e453a46a405ed2a2bbf82041b061ef8b78e85951) on `work/call-sheet-1.3`. Both public games, the offline update and the installed universal Mac app use build `895b437131b8`. Each site and the Mac app keep separate saves.
+
+- [Roadmap](CALL-SHEET-1.3.md) covers 1.1.1 through 1.3.1.
+- [Release report](RELEASE-EVIDENCE.md) covers live play, a five-drive comparison, 1,080 matched games per release, the calibration and the offline checks.
+- [Validation](https://github.com/MarkJRogers92/call-sheet/actions/runs/49533730550), [publication](https://github.com/MarkJRogers92/call-sheet/actions/runs/49533735756) and [Pages deployment](https://github.com/MarkJRogers92/call-sheet/actions/runs/49541095571) passed.
 
 ## Previous release · 1.1
 

@@ -32,8 +32,8 @@ Keep it easy to choose a card, see the numbers add up, understand the win or los
 
 ## Publication
 
-- [ ] Final review, broad automated tests, fresh and returning players, touch, keyboard, desktop and offline.
-- [ ] Commit verified source, publish to the existing Pages and ChatGPT Site addresses, confirm both live builds, archive release files and refresh the installed Mac app.
+- [x] Final review, broad automated tests, fresh and returning players, touch, keyboard, desktop and offline.
+- [x] Commit verified source, publish to the existing Pages and ChatGPT Site addresses, confirm both live builds, archive release files and refresh the installed Mac app.
 
 ## Evidence
 
@@ -108,7 +108,7 @@ Keep it easy to choose a card, see the numbers add up, understand the win or los
 
 ### Publication checks
 
-- All eight [validation jobs](https://github.com/MarkJRogers92/call-sheet/actions/runs/49513513900) passed on `17104d0`. ChatGPT Site 39 is live. The installed universal Mac app and the Site use the game from `131d8c9`.
+- All eight [validation jobs](https://github.com/MarkJRogers92/call-sheet/actions/runs/49513513900) passed on `17104d0`. ChatGPT Site 39 went live. That universal Mac app and the Site used the game from `131d8c9`.
 - The separate Pages run drew an offseason with simultaneous player and staff offers. A test counted two buttons even when a third shortcut was required. Browser checks now require each exact action and open the correct offer, check the interested school and return to the unresolved player decisions. The combined scenario passed at 390 and 1,280 pixels. A separate phone-sized check with no transfers reached an open quarterback competition before spring practice, then advanced to fall camp. Only tests and this record changed.
 - In a phone-sized spring competition the first rep was present immediately, with the Resume label appearing when the dialog closed. The test previously read the card before that event. It now waits for removal of the dialog, checks the rep count, and requires Review after choosing a starter. Both reloads remain part of the test.
 
@@ -119,3 +119,9 @@ Keep it easy to choose a card, see the numbers add up, understand the win or los
 - The patch passed 123 targeted engine, challenge, strategy and game checks plus the 320-pixel Gauntlet test, lint, version and documentation checks. The five-drive WebKit rehearsal converted two fourth downs and finished the opening drive with a touchdown after 13 snaps. The shorter second drive failed on fourth down. The separate phone and desktop rehearsal won the hurry-up rematch 27–24, loaded all 120 schools and reopened Quick Battle and Chicago Metropolitan offline with 106 entries.
 - Game source `4385d94` passed all 53 local season checks. Both desktop jobs, all browser groups and the season audit passed on GitHub. The installed 1.3.1 Mac app reopened 1.1 standard and Ironman careers in a separate profile. ChatGPT Site version 40 is public. Verified all 142 files, all five shared drives, the 1.3.0 offline update and a 320px Film Room alternate call.
 - Pages and the unit test job stopped because the engine source no longer matched the stored calibration report. Reran `npm run calibrate:game-engine-v2` on all 480 matchups. All results were identical and passed the existing limits. Only the timestamp, game version and source fingerprint changed in the report.
+
+### Published December 15, 2026
+
+- [Source e453a46](https://github.com/MarkJRogers92/call-sheet/tree/e453a46a405ed2a2bbf82041b061ef8b78e85951) passed [release validation](https://github.com/MarkJRogers92/call-sheet/actions/runs/49533730550) and [production publication](https://github.com/MarkJRogers92/call-sheet/actions/runs/49533735756). The four test groups passed 1,755 tests. [Pages 473b66e](https://github.com/MarkJRogers92/call-sheet/actions/runs/49541095571) passed on both routes and all 140 files. [ChatGPT Site 40](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) matched all 142 paths.
+- The [Pages game](https://markjrogers92.github.io/call-sheet/) reopened a 1.1 career offline. A separate two-game touch session reopened in Week 3 offline. The same challenge on both sites produced 24 matching snaps, four matching drafts and the same starting state on replay. A single changed second-down choice turned the second drive into a touchdown.
+- The 1.3.1 Mac app, web package, source and Site archive are in the release folder. Google Drive confirmed all four checksums, plus the checksum file and the six-screen guide. See the [release report](RELEASE-EVIDENCE.md) for the results and limits of those checks.

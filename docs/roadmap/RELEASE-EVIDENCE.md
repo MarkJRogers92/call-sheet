@@ -1,3 +1,99 @@
+# Call Sheet 1.3.1 release report
+
+[Play Call Sheet](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) · [One drive](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/battle/?mode=drive) · [Saturday Gauntlet](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/battle/?mode=gauntlet) · [Dynasty](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/dynasty/) · [GitHub Pages](https://markjrogers92.github.io/call-sheet/)
+
+## What to try first
+
+**Take the sideline.** With 72 seconds left and a touchdown needed, try Sideline Out. Watch the Gate total for the receiver and his defender. In the featured matchup, Amari Hart gets a point for play design and Silas Grant gets a point for tight coverage. The totals reach 8.3 and 8.2. That gives Hart a 52% chance. A small edge still leaves room for an upset.
+
+**Try the other call.** Open Film Room after the snap. Pick a different legal play against that defense. The practice snap reuses the starting situation and random state. The original play, score, remaining cards and clock stay in the game. In the guide, a 16-yard completion becomes a two-yard loss on the practice run.
+
+**Send a friend a game.** In Saturday Gauntlet, choose **Have a code?** and enter `CS1-FOLD21-4` for Lockdown & Blitz. The code sets up five drives. Each person makes their own calls and choices between drives.
+
+**Carry a decision into fall.** Compare two players over three spring reps, then set the starter yourself. If you've promised playing time, check Stakes during each game. You can also see who's visiting and which players still need an appearance. A coordinator you worked with can turn up on the other sideline later.
+
+## Can one different call matter?
+
+We played `CS1-FOLD21-4` on the public Site. We used the three-card view, followed the highlighted call and drafted the first available tactic after each drive. Two fourth-down conversions helped finish Opening Script with a touchdown on the 13th snap. The other four drives fell short.
+
+On a replay, we changed one choice in Red-Zone Punch. Both attempts started with the same team, the same cards and the same five-yard gain on PA Boot. At the opponent’s 14 it was second-and-five. After our choice we followed the staff’s suggestions again.
+
+| Second-down choice | Next down | How the drive ended |
+| --- | --- | --- |
+| RB Screen | Third-and-five | Stick gained two on fourth-and-five. Turnover on downs. |
+| Outside Zone | Third-and-two | Two screens moved the ball to the 4. An RPO Bubble scored on the fifth snap. |
+
+The comparison also exposed a flaw in the first 1.3 release. The staff recommended a punt on the opening drive and a field goal in the red zone when only a touchdown could win. In 1.3.1 the staff explains why it wants to go for it. The player can still choose a kick. Four-Minute Offense takes the seconds used by a kick into account when protecting a lead.
+
+### How often did the suggested calls earn a star?
+
+The same 64 seeds, `CS0001` through `CS0064`, were played with each of the four books. These are automated games using the suggested call, the first draft option and no manually added tactics or timeouts. A star requires three successful drives. The same seeds recur across books, so these results describe this sample and play style.
+
+| Playbook | Runs with a star | All five drives cleared |
+| --- | ---: | ---: |
+| Smashmouth Power | 19 of 64 | 2 |
+| Air Raid Tempo | 24 of 64 | 1 |
+| Option & Misdirection | 24 of 64 | 1 |
+| Lockdown & Blitz | 23 of 64 | 0 |
+
+Of 256 runs, 90 earned at least one star and 4 cleared all five. Red-Zone Punch had the most clears (188). The Two-Minute Drill had the fewest (46). We would watch how often players use timeouts and change tempo in that drive.
+
+## Did the running game get better?
+
+Each version played 1,080 games with equal rosters, four decks and the same seeds. Each pair swapped home and away. The first 360 games used seed 53116. We added 720 games with seed 619814 after settling on the rules. These are automated Card Game Day matchups. Human play and the full league simulation can produce different results.
+
+| Average per team per game | 1.1 | 1.3 |
+| --- | ---: | ---: |
+| Rushing yards | 69.00 | 92.96 |
+| Passing yards | 391.50 | 361.53 |
+| Points | 31.36 | 31.33 |
+| Turnovers | 1.14 | 1.07 |
+| Snaps | 73.89 | 72.44 |
+
+| Wins in 540 games per deck | 1.1 | 1.3 |
+| --- | ---: | ---: |
+| Power | 274 | 305 |
+| Control | 257 | 248 |
+| Tempo | 276 | 239 |
+| Air Raid | 273 | 288 |
+
+Passing still accounts for most of the yardage. Rushing gained 34.7% and the ratio of passing yards to rushing yards moved from 5.67 to 3.89. The point difference was 0.03 per team per game. Power won 56.5% of its games and Tempo won 44.3%. Their average scoring margins were +1.81 and −1.79. The spread in wins is worth tracking in human games.
+
+The paired sample used the 1.3.0 full-game rules. The 1.3.1 advice change affects single-drive challenges. To reproduce the comparison, run `tools/card-sample.js` on [1.1](https://github.com/MarkJRogers92/call-sheet/tree/9bc3d7c1ace4bce508a38e45d5798c092145736e) and [1.3.0](https://github.com/MarkJRogers92/call-sheet/tree/131d8c96f5f1c9abb5a38753e4791f9a6fa30da7) with `SAME_ROSTER=1`. Use `SEED=53116 WEEKS=12 GAMES=30`, then `SEED=619814 WEEKS=3 GAMES=60`. Compare each pair of reports with `tools/summarize-cards.js`. The separately delegated season weeks stay out of the head-to-head totals.
+
+## How the coaching changes held up
+
+- A combo only pays when a play reaches the matching duel. Failed protection can end the play before that point. In a 60-game check, the original combos triggered on 671 of 9,022 snaps (7.44%). Including new combos, the count was 746 (8.27%).
+- In 1,224 matched third-down scenarios, the new two-down plan took 17 sacks compared with 20. The number of conversions or gains that left two yards or less rose from 504 to 510. This modest difference describes the sample.
+- In the three-season storage check, all 2,310 games and 7,385 player histories read back. The estimated archive size fell from 28,801,380 bytes of plain JSON to 3,627,176 bytes. That 87.4% saving applies to those histories only and excludes other save data and browser overhead.
+
+## What players received
+
+- The existing public [ChatGPT Site](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) kept its address and audience. Version 40 uses Site commit `43d2b31` and game build `895b437131b8`. The release check matched all 142 paths. The host adds a script to four HTML responses. The remaining 138 files matched byte for byte.
+- The live Site showed all 120 schools. A clock-expiry loss turned into a 27–24 win on a hurry-up rematch. Quick Battle resolved a snap. The alternate call in Film Room left the actual game unchanged on a 320-pixel WebKit screen. The shared five-drive run matched the rehearsal across every play and draft.
+- A private test profile updated from 1.1 through 1.3.0 to 1.3.1. The first 1.3.0 install needed a second online visit. After the patch, a cold offline start opened both game modes with the 106 new entries and restored Chicago Metropolitan in Week 1 with Play Caller selected.
+- The packaged [Mac](https://github.com/MarkJRogers92/call-sheet/actions/runs/49524140848/job/152471405928) and [Windows](https://github.com/MarkJRogers92/call-sheet/actions/runs/49524140848/job/152471405948) apps passed native storage, replacement, restart and restore tests on game source [4385d94](https://github.com/MarkJRogers92/call-sheet/tree/4385d940766f3cdfaacc8777242c3666eb208caa). The installed Mac build reopened the standard preseason and Week 1 Ironman careers created by 1.1 in an isolated profile. Both Intel and Apple silicon code are present. The bundled game matched the web source. This locally signed desktop alpha has no Apple notarization.
+- Chromium measured the Game Day chime after the final compressor. Peaks were 0.111 at 35% volume, 0 when muted and 0.048 at 15%. The setting survived a reload. The browser sent output to a silent device.
+- The [production run](https://github.com/MarkJRogers92/call-sheet/actions/runs/49533735756) published [Pages revision `473b66e`](https://github.com/MarkJRogers92/call-sheet/commit/473b66e024a7c3f284f16875a7a9b0feed0c7c6c). The [Pages deployment](https://github.com/MarkJRogers92/call-sheet/actions/runs/49541095571) used that exact revision. Both routes and all 140 public files matched the staged release. A second 1.1 browser profile upgraded directly to 1.3.1, replaced 105 cached entries with 106, then reopened both game modes offline with its Week 1 career intact.
+- A 390 × 844 WebKit session entered `cs1-fold21-4` through the Site menu. A 1,280-pixel Chromium session entered the uppercase code on Pages. The opening hands, draw order and random state matched. The same decisions led to identical results on all 24 snaps across the five drives. Replay restored the original opening on each site.
+
+### Two weeks by touch
+
+A fresh Chicago Metropolitan career on public Pages used WebKit at 390 × 844 with game test hooks disabled. As Play Caller, we delegated two decisions, won the opener 45–3 and added Film Tell to the deck. Jordan Stone’s first-start story credited 85 yards from scrimmage and two touchdowns.
+
+After reloading in Week 2, we switched to Head Coach and delegated the opponent scout. The preparation held when we switched back to Play Caller. We won 31–0, added Deep Cross and advanced to Week 3. We cut the browser’s network connection and confirmed two refused requests. The game reopened with the 2–0 record, the next matchup against Utah Commonwealth and Play Caller still selected.
+
+## Verification
+
+- All six [release validation jobs](https://github.com/MarkJRogers92/call-sheet/actions/runs/49533730550) passed on [e453a46](https://github.com/MarkJRogers92/call-sheet/tree/e453a46a405ed2a2bbf82041b061ef8b78e85951). The four test groups passed 1,755 tests with zero failures. There were 20 main browser suites, 75 extended suites, a browser storage check, four card browser suites and a five-season audit. The release web game opened without test hooks and completed the first week as a card battle.
+- The [extended browser checks](https://github.com/MarkJRogers92/call-sheet/actions/runs/49533730550/job/152504551840) found no serious or critical accessibility issues across 16 screens at two widths. The offline tests covered an interrupted install, waiting for the current session to close, an upgrade and separate preview caches.
+- The engine source fingerprint changed when both kicking decisions started reading the same kick durations as the clock. The first production attempt for 1.3.1 stopped on that check. Regenerating the [480-game comparison](https://github.com/MarkJRogers92/call-sheet/blob/e453a46a405ed2a2bbf82041b061ef8b78e85951/docs/v0100-CALIBRATION.json) reproduced every reported result. The release source differs from the desktop build only in that report and the progress tracker.
+- All four release archives passed readback. The SHA-256 checksums reported by Google Drive matched the local archives, the six-screen guide and the checksum file.
+
+**What remains unverified.** The phone checks used automated browser sessions, including WebKit. Physical phones, a human screen-reader session, speaker quality and a separate Intel Mac were outside these checks. The balance samples use automated coaching. The Mac app and each public site keep separate saves.
+
+---
+
 # Call Sheet 1.1 release report
 
 [Play Call Sheet](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) · [One drive](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/battle/?mode=drive) · [GitHub Pages](https://markjrogers92.github.io/call-sheet/) · [Source 9bc3d7c](https://github.com/MarkJRogers92/call-sheet/tree/9bc3d7c1ace4bce508a38e45d5798c092145736e)

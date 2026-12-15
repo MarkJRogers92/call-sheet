@@ -2,7 +2,11 @@
 
 ## v1.3.1 · Fourth down with a purpose
 
-The 1.3.1 patch handles touchdown and clock-protection challenges separately from ordinary games. See the [shared roadmap](../docs/roadmap/CALL-SHEET-1.3.md) for verification and publication.
+Released December 15, 2026 from [e453a46](https://github.com/MarkJRogers92/call-sheet/tree/e453a46a405ed2a2bbf82041b061ef8b78e85951) on `work/call-sheet-1.3`. The game code is identical to `4385d94`. The staff now accounts for touchdown-only and clock-protection goals on fourth down.
+
+[Play on the original Site](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) · [GitHub Pages](https://markjrogers92.github.io/call-sheet/) · [Shared roadmap](../docs/roadmap/CALL-SHEET-1.3.md) · [Release report](../docs/roadmap/RELEASE-EVIDENCE.md)
+
+ChatGPT Site version 40 and Pages revision `473b66e` passed live file checks. Both sites restored careers after an offline restart and produced the same 24 snaps on `CS1-FOLD21-4`. The universal Mac app passed replacement, restart and restore checks. This desktop alpha is locally signed and has no Apple notarization.
 
 ## v1.3.0 · Build a Dynasty
 
