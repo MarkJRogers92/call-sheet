@@ -20,8 +20,8 @@ const auto=(b,req)=>req.kind==='fourth'?B.submit(b,{choice:req.recommended}):req
 console.log('Call Sheet battle tests');
 
 // Use only actions offered by the same pending requests that the game renders.
-function playChallenge(id,calls){
-  const b=B.createChallenge(id);
+function playChallenge(id,calls,options={}){
+  const b=B.createChallenge(id,options);
   for(const call of calls){
     const req=b.pending;
     assert.ok(req,'drive ended before '+call);
@@ -104,10 +104,25 @@ test('each drive challenge deals the same isolated opening state on a retry',()=
 });
 
 test('Need Six accepts a touchdown and ends immediately on a lost fumble',()=>{
-  const win=playChallenge('need_six',['quick_slant','outside_zone','deep_cross']);
-  assert.ok(win.result.won);assert.match(win.result.recap,/touchdown/);
+  const cross=playChallenge('need_six',['quick_slant','outside_zone','deep_cross']);
+  const win=playChallenge('need_six',['quick_slant','outside_zone','vertical_shot']);
+  assert.deepEqual(win.b.log.slice(0,2),cross.b.log.slice(0,2));
+  for(const branch of [cross,win]){
+    assert.ok(branch.result.won);assert.match(branch.result.recap,/touchdown/);
+  }
   const loss=playChallenge('need_six',['deep_cross']);
   assert.equal(loss.result.won,false);assert.equal(loss.b.log.at(-1).turnover,'fumble');
+});
+
+test('Need Six ends on a pick while a different route from the same third down scores',()=>{
+  // Use the alternate two-high defense. Both drives reach the same third down.
+  const setup=['spike','outside_zone'],look={alternate:true};
+  const pick=playChallenge('need_six',[...setup,'quick_slant'],look);
+  const win=playChallenge('need_six',[...setup,'vertical_shot'],look);
+  assert.deepEqual(win.b.log.slice(0,2),pick.b.log.slice(0,2));
+  assert.equal(pick.b.log.at(-1).sit.down,3);
+  assert.equal(pick.result.won,false);assert.equal(pick.b.log.at(-1).turnover,'interception');
+  assert.ok(win.result.won);assert.match(win.result.recap,/touchdown/);
 });
 
 test('Goal-Line Stand distinguishes a fourth-down stop from an allowed touchdown',()=>{
@@ -377,6 +392,63 @@ test('weather changes duels; rivalry week, trophy and the rivalry pack',()=>{
   const pk=P.openPack(P.newPlaybook(),{won:true,rivalry:true,seed:'rp'});assert.equal(pk.cards.length,5);assert.equal(pk.type,'rivalry');
   // New effect cards: Stunt and Hurry-Up.
   const st=R.buildSnap({off,def,play:D.PLAYS.deep_cross,call:D.CALLS.cover3,defTactics:['stunt'],situation:sit});assert.ok(st.duels[0].mods.some(m=>m.src==='Stunt'&&m.v===-1));
+});
+
+test('changing pace preserves the live snap, RNG, card choices and resume state',()=>{
+  function game(){return B.create({home:Ro.preset('aerial'),away:Ro.preset('ground'),user:'home',mode:'key',control:'offense',openingDrive:true,seed:'v11-pace-state'})}
+  function nextUserSnap(b){
+   for(let i=0;i<700;i++){
+    if(b.pending?.kind==='snap'&&b.pending.side===b.user)return b.pending;
+    const req=b.pending||B.advance(b);if(!req)continue;
+    if(req.kind==='drive_end')B.submit(b,{type:'drive_end',coachNext:false});
+    else if(req.kind==='halftime')B.submit(b,{type:'auto'});
+    else if(req.kind==='fourth')B.submit(b,{choice:req.recommended});
+    else B.submit(b,{type:'auto'});
+   }
+   throw Error('User snap not reached');
+  }
+
+  // Switching pace only changes who receives future snap decisions. A loaded
+  // save keeps the mode and the exact pending game state, including RNG.
+  const b=game(),req=nextUserSnap(b),before=JSON.parse(B.save(b));
+  assert.equal(req.side,b.user);assert.equal(b.mode,'key');
+  assert.equal(B.setPaceMode(b,'snap'),'snap');
+  const changed=JSON.parse(B.save(b));
+  changed.mode='key';delete changed.coachedDrive;delete before.coachedDrive;
+  assert.deepEqual(changed,before,'pace choice must preserve game and pending snap state');
+  const resumed=B.load(B.save(b));assert.equal(resumed.mode,'snap');assert.deepEqual(resumed.game,b.game);
+  assert.deepEqual(resumed.pending,b.pending);
+  const userCalls=resumed.telemetry.userSnaps;
+  B.submit(resumed,{type:'call',play:resumed.pending.options.plays.find(p=>!p.blocked&&p.cost<=resumed.pending.options.command).id,tactics:[]});const next=resumed.pending||B.advance(resumed);
+  assert.ok(next.kind==='snap'||next.kind==='fourth'||next.kind==='halftime');
+  assert.equal(resumed.telemetry.userSnaps,userCalls+1,'the in-flight snap remains the player’s decision');
+  assert.equal(resumed.mode,'snap','every-snap mode survives the next engine decision');
+  if(next.kind==='snap'&&next.side===resumed.user){assert.equal(next.role,resumed.game.possession===resumed.user?'off':'def')}
+  else{const nextDecision=nextUserSnap(resumed);assert.equal(nextDecision.side,resumed.user)}
+
+  const k=game();nextUserSnap(k);const kg=JSON.parse(B.save(k));
+  B.setPaceMode(k,'snap');B.setPaceMode(k,'key');
+  const back=JSON.parse(B.save(k));delete back.coachedDrive;delete kg.coachedDrive;
+  assert.deepEqual(back,kg,'switching back preserves the in-flight snap');
+  assert.equal(B.load(B.save(k)).mode,'key','Key Moments mode survives resume');
+  const afterCall=B.load(B.save(k));afterCall.pending=null;
+  assert.throws(()=>B.setPaceMode(afterCall,'snap'),/between your snap decisions/,'cannot change pace outside a live snap decision');
+  for(const key of ['challenge','gauntlet','replayDrive','guidedDrive']){
+    const lock=game();nextUserSnap(lock);lock[key]=key==='guidedDrive'?{active:true}:key==='replayDrive'?0:true;
+    assert.throws(()=>B.setPaceMode(lock,'snap'),/between your snap decisions/);
+  }
+});
+
+test('Key Moments explains why high-leverage snaps reach the coach',()=>{
+ const b=B.create({home:Ro.preset('aerial'),away:Ro.preset('ground'),user:'home',mode:'key',control:'offense',seed:'key-reasons'});
+ b.headset=B.headsetSettings({fourth:true,inside25:true,defendLead:true});
+ b.game.possession=b.user;b.game.down=2;b.game.fieldPosition=20;b.game.period=1;b.game.clock=800;b.game.score={home:0,away:0};
+ assert.equal(B.keyMomentReason(b),null);
+ b.game.down=3;assert.match(B.keyMomentReason(b),/Conversion/);
+ b.game.down=1;b.game.fieldPosition=80;assert.match(B.keyMomentReason(b),/Scoring chance/);
+ b.game.fieldPosition=50;b.game.down=1;b.game.period=2;b.game.clock=120;assert.match(B.keyMomentReason(b),/Two-minute/);
+ b.game.down=4;assert.match(B.keyMomentReason(b),/Fourth down/);
+ b.game.period=5;assert.match(B.keyMomentReason(b),/Overtime/);
 });
 
 test('graduation and signing day: seniors leave, signatures retire to the Ring of Honor, recruits arrive as freshmen',()=>{

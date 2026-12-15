@@ -1,13 +1,17 @@
 // app/12-offseason-enrollment.js: Enrollment, the late market, roster repair and history compaction. Part of app.js; see tools/app-source.js.
 // A recruit becomes a rostered player the same way at signing day and in the late market.
 function recruitOriginLabel(r){return `${r.stars}-star recruit from ${r.highSchool||r.homeRegion} (${r.homeCity||r.homeRegion}, ${r.homeState||''})${r.flippedFrom?` · flipped from ${r.flippedFrom}`:''}`}
-function playerFromRecruit(r,t,origin=recruitOriginLabel(r)){const p=generatePlayer(t,r.pos,99);Object.assign(p,{name:r.name,style:r.style,trueNow:r.trueNow,upside:r.upside,perceived:r.scout,perceivedUpside:r.scoutUp,year:'FR',eligibilityUsed:0,redshirtUsed:false,redshirtActive:false,origin,promise:r.promise&&r.promise!=='None'?r.promise:null,promiseBaseline:r.scout,portraitSeed:r.portraitSeed||p.portraitSeed,portraitVersion:r.portraitVersion||PORTRAIT_VERSION,scoutConfidence:r.scoutConfidence??p.scoutConfidence,scoutingDomains:r.scoutingDomains?JSON.parse(JSON.stringify(r.scoutingDomains)):undefined,scoutingHistory:r.scoutingHistory?JSON.parse(JSON.stringify(r.scoutingHistory)):[]});return p}
+function playerFromRecruit(r,t,origin=recruitOriginLabel(r)){const p=generatePlayer(t,r.pos,99);Object.assign(p,{name:r.name,style:r.style,trueNow:r.trueNow,upside:r.upside,perceived:r.scout,perceivedUpside:r.scoutUp,year:'FR',eligibilityUsed:0,redshirtUsed:false,redshirtActive:false,origin,promise:r.promise&&r.promise!=='None'?r.promise:null,promiseBaseline:r.scout,portraitSeed:r.portraitSeed||p.portraitSeed,portraitVersion:r.portraitVersion||PORTRAIT_VERSION,scoutConfidence:r.scoutConfidence??p.scoutConfidence,scoutingDomains:r.scoutingDomains?JSON.parse(JSON.stringify(r.scoutingDomains)):undefined,scoutingHistory:r.scoutingHistory?JSON.parse(JSON.stringify(r.scoutingHistory)):[]});
+ if(universe.careerChallenge?.id==='underdog')p.recruitStars=r.stars;
+ if(typeof notebookEnrollment==='function')notebookEnrollment(t,r,p,universe.year,universe.week);
+ return p}
 // v0.12.29: roughly half the recruit pool is never signed, and it is not the weak half
 // (an unsigned class averages the same trueNow as the signed one, 5-stars included).
 // Walk-on top-ups draw from those named prospects first, best scouted grade at the
 // needed position, with the controlled program's own targets ahead of the rest.
-function takeLatePlayer(pool,t,pos,controlled){
- const cand=pool.filter(r=>r.pos===pos);if(!cand.length)return null;
+function takeLatePlayer(pool,t,pos,controlled,classYear=universe.year){
+ if(challengeClassLimit(t,classYear)!=null)return null;
+ const cand=pool.filter(r=>r.pos===pos&&dynastyRecruitAllowed(t,r));if(!cand.length)return null;
  const mine=t.name===controlled;
  cand.sort((a,b)=>((mine&&b.targeted?1:0)-(mine&&a.targeted?1:0))||b.scout-a.scout);
  const r=mine&&cand[0].targeted?cand[0]:pick(cand.slice(0,3));pool.splice(pool.indexOf(r),1);
@@ -17,22 +21,31 @@ function takeLatePlayer(pool,t,pos,controlled){
 }
 function offseasonEnrollment(){
  const os=normalizeOffseasonState();
+ if(universe.league?.lastSettledSeason!==universe.year)leagueOffseasonTransition();
  if(offseasonPhaseDone('signing')){if(os.phase==='signing')os.phase='portal';return true}
  const controlled=$('#userTeam').value,teams={};
  for(const t of universe.teams){
-  const signed=universe.recruits.filter(r=>r.committed===t.name).slice(0,Math.max(0,105-t.roster.length));
+  const signed=universe.recruits.filter(r=>r.committed===t.name&&dynastyRecruitAllowed(t,r))
+    .slice(0,Math.min(challengeClassLimit(t)??105,Math.max(0,105-t.roster.length)));
+  const signingGains=new Map();
   signed.forEach(r=>{
    if(t.name===controlled){firstRecruitEvaluation(r,t);snapshotScouting(r,t,'SIGNING_DAY','RECRUITING',true)}
    const p=playerFromRecruit(r,t);
    signPlayerPromise(p,r,t);const developmentPromise=(p.promises||[]).find(q=>q.type==='DEVELOPMENT_PLAN'&&q.status==='ACTIVE');if(developmentPromise)p.trainingFocus=developmentPromise.expectedFocus;
    const pursuit=recruitingPursuit(r,t);
    p.recruitingMemory=pursuit.length?{recruitId:r.id,season:universe.year,schoolId:t.id,...r.recruitingMemory,pursuit}:r.recruitingMemory;
-   p.primaryRecruiterCoachId=r.primaryRecruiterCoachId||r.recruitingMemory?.primaryRecruiterCoachId||r.recruitingMemory?.recruiterCoachId||null;p.coachRelationships={...(r.coachRelationships||r.recruitingMemory?.coachRelationships||{})};p.coachDeparturePressure=r.coachDeparturePressure?{...r.coachDeparturePressure}:null;p.transferHistory=[];ensurePlayerDevelopment(p,t);delete p.jerseyNumber;t.roster.push(p);
+   p.primaryRecruiterCoachId=r.primaryRecruiterCoachId||r.recruitingMemory?.primaryRecruiterCoachId||r.recruitingMemory?.recruiterCoachId||null;p.coachRelationships={...(r.coachRelationships||r.recruitingMemory?.coachRelationships||{})};p.coachDeparturePressure=recruitDeparture(r,t.id)?{...recruitDeparture(r,t.id)}:null;p.transferHistory=[];ensurePlayerDevelopment(p,t);delete p.jerseyNumber;t.roster.push(p);
    recordRosterMove(t,p,'signees');
    const hs=(universe.highSchools||[]).find(h=>h.id===r.highSchoolId);if(hs)hs.d1Signees=(hs.d1Signees||0)+1;
-   t.pipelines[r.homeRegion]=clamp(pipelineStrength(t,r.homeRegion)+gi(1,3),0,100);
+   const region=r.homeRegion,strength=pipelineStrength(t,region);
+   // One class cannot buy a national footprint. Reaching a new region is easier than
+   // holding every stronghold. Persisting there depends on how players actually fare.
+   const used=signingGains.get(region)||0;
+   const gain=Math.min(gi(1,3),Math.max(0,(strength>=75?2:4)-used));
+   signingGains.set(region,used+gain);
+   t.pipelines[region]=clamp(strength+gain,0,100);
   });
-  for(const c of Object.keys(t.pipelines))if(!signed.some(r=>r.homeRegion===c))t.pipelines[c]=clamp(t.pipelines[c]-1,5,100);
+  for(const c of Object.keys(t.pipelines))if(!signingGains.has(c))t.pipelines[c]=clamp(t.pipelines[c]-(t.pipelines[c]>=60?3:1),5,100);
   if(signed.length)assignTeamJerseys(t);
   teams[t.id]={signed:signed.length};
  }
@@ -55,7 +68,15 @@ function resolveUnplacedPortal(entry){
  if(!from)return null;
  const alreadyHome=from.roster.some(player=>player.id===p.id);
  if(gameplayRandom()<PORTAL_RETURN_CHANCE&&(alreadyHome||from.roster.length<105)){
-  if(!alreadyHome){if(from.roster.some(q=>q.jerseyNumber===p.jerseyNumber))delete p.jerseyNumber;from.roster.push(p);assignTeamJerseys(from);recordRosterMove(from,p,'portalIn')}
+  if(!alreadyHome){if(from.roster.some(q=>q.jerseyNumber===p.jerseyNumber))delete p.jerseyNumber;from.roster.push(p);assignTeamJerseys(from);recordRosterMove(from,p,'portalIn');
+   // A return restores a vacancy, and is not an incoming transfer.
+   const receipt=universe.offseason?.reports?.roster?.[from.id];
+   if(receipt&&universe.offseason.year===universe.year){
+    receipt.portalReturns=(receipt.portalReturns||0)+1;
+    const row=receipt.additions.find(r=>r.id===p.id&&r.kind==='portalIn');
+    if(row)row.returned=true;
+   }
+  }
   p.morale=clamp((p.morale??70)-8,20,99);p.staffTrust=clamp((p.staffTrust??70)-5,0,99);
   return {outcome:'returned',team:from};
  }
@@ -76,6 +97,7 @@ function offseasonPortal(){
  if(offseasonPhaseDone('portal')){if(os.phase==='portal')os.phase='spring';return true}
  // v0.26: every portal outcome that touches the coach's program is kept so the offseason stop can announce them in turn.
  universe.portalDay={year:universe.year,board:[],revealed:0,collecting:true};
+ portalRebuild(selected());
  // Place announced decisions before the draft or any fallback draws, exactly as the Finalize button does.
  if((universe.transferPortal||[]).some(x=>x.decision)){
   const {blocked}=resolvePortalCommitments();
@@ -89,6 +111,7 @@ function offseasonPortal(){
   if(dest){placedCount++;portalDayNote(x,dest.name);if(x.from===controlled||dest.name===controlled)movement.push(`${x.p.pos} ${x.p.name}: ${x.from} → ${dest.name} (${transferReasonLabel(x.reason)})`);return}
   const outcome=resolveUnplacedPortal(x);
   if(!outcome){universe.transferPortal.push(x);return}
+  refundLostPortalOffer(x,null);
   portalDayNote(x,null,outcome.outcome);
   if(outcome.outcome==='returned'){returnedCount++;if(x.from===controlled)movement.push(`${x.p.pos} ${x.p.name}: no landing spot, returned to ${x.from}`)}
   else{exitedCount++;if(x.from===controlled)movement.push(`${x.p.pos} ${x.p.name}: no landing spot, left the program`)}
@@ -124,7 +147,7 @@ function criticalPosition(t){
  for(const pos of Object.keys(CRITICAL_FLOOR))if((counts[pos]||0)<CRITICAL_FLOOR[pos])return pos;
  return null;
 }
-function repairRosterShape(t,receipt){
+function repairRosterShape(t,receipt,classYear=universe.year){
  const count=pos=>t.roster.filter(p=>p.pos===pos).length;
  for(let guard=0;guard<6;guard++){
   const need=criticalPosition(t);if(!need)break;
@@ -135,7 +158,7 @@ function repairRosterShape(t,receipt){
   if(!victim)break;
   t.roster=t.roster.filter(p=>p.id!==victim.id);
   addToArchive(victim,t,'Roster cut');recordRosterMove(t,victim,'cuts',receipt);
-  const added=generateFreshman(t,need);t.roster.push(added);recordRosterMove(t,added,'walkOns',receipt);
+  const added=rosterWalkOn(t,need,classYear);t.roster.push(added);recordRosterMove(t,added,'walkOns',receipt);
  }
 }
 // v0.15.1 — events are the one part of the core save that grows without limit (about 2 MB a season, 80% of it two
@@ -196,10 +219,10 @@ function offseasonPreseason(){
  const latePool=(universe.recruits||[]).filter(r=>!r.committed),lateControlled=$('#userTeam').value,latePoolSize=latePool.length;
  universe.year++;universe.week=0;resetNilSeason();universe.recoveredWeek=-1;universe.phase='regular';universe.latest=[];universe.confChamps=[];universe.playoffFieldIds=[];universe.playoffFieldUnavailable=false;universe.academicProgression={season:universe.year,week:0,teamIds:[]};universe.champion=null;universe.lastDetailedGame=null;universe.playLogs={};rollRecruitClass();universe.recruitClassCounts={};
  const controlled=selected();
- universe.teams.forEach(t=>{t.w=t.l=t.cw=t.cl=t.pf=t.pa=t.sos=0;t.rank=null;t.champ=false;t.commits=[];while(t.roster.length<85){const need=criticalPosition(t)||scarcePosition(t)||pick(POS),p=takeLatePlayer(latePool,t,need,lateControlled)||generateFreshman(t,need);t.roster.push(p);recordRosterMove(t,p,'walkOns',os.reports.roster?.[t.id])}repairRosterShape(t,os.reports.roster?.[t.id]);if(t.roster.length>105){const keep=t.roster.sort((a,b)=>b.trueNow-a.trueNow).slice(0,105),cut=t.roster.filter(p=>!keep.includes(p));for(const p of cut){addToArchive(p,t,'Roster cut');recordRosterMove(t,p,'cuts',os.reports.roster?.[t.id])}t.roster=keep}autoRedshirts(t);if(t===controlled&&t.depthChart){assignTeamJerseys(t);ensureRoleDepth(t)}else autoDepthTeam(t,false)});applyEarlyCommitments();
+ universe.teams.forEach(t=>{t.w=t.l=t.cw=t.cl=t.pf=t.pa=t.sos=0;t.rank=null;t.champ=false;t.commits=[];while(t.roster.length<85){const need=criticalPosition(t)||scarcePosition(t)||pick(POS),p=takeLatePlayer(latePool,t,need,lateControlled,os.year)||rosterWalkOn(t,need,os.year);t.roster.push(p);recordRosterMove(t,p,'walkOns',os.reports.roster?.[t.id])}repairRosterShape(t,os.reports.roster?.[t.id],os.year);if(t.roster.length>105){const keep=t.roster.sort((a,b)=>b.trueNow-a.trueNow).slice(0,105),cut=t.roster.filter(p=>!keep.includes(p));for(const p of cut){addToArchive(p,t,'Roster cut');recordRosterMove(t,p,'cuts',os.reports.roster?.[t.id])}t.roster=keep}autoRedshirts(t);if(t===controlled&&t.depthChart){assignTeamJerseys(t);ensureRoleDepth(t)}else autoDepthTeam(t,false)});applyEarlyCommitments();
  if(os.reports.roster)universe.lastOffseasonRecap={year:os.year,teams:Object.fromEntries(universe.teams.filter(t=>os.reports.roster[t.id]).map(t=>[t.id,offseasonReceiptView(t,os.reports.roster[t.id],os.year,true)]))};
  universe.lateMarket={year:universe.year,pool:latePoolSize,placed:latePoolSize-latePool.length};
- normalizePromiseState();universe.developmentState={year:universe.year,springRun:false,fallRun:false,springReport:[],fallReport:[],battles:[]};universe.offseasonDone=false;buildSchedule();ranked();buildPreseasonHub();autosaveAfter('preseason');
+ normalizePromiseState();universe.developmentState={year:universe.year,springRun:false,fallRun:false,springReport:[],fallReport:[],battles:[]};universe.offseasonDone=false;buildSchedule();ranked();deskForecast();buildPreseasonHub();autosaveAfter('preseason');
  return true;
 }
 function advanceOffseasonPhase(){
@@ -275,7 +298,7 @@ function captureRecruitment(r,t){
  const finalistIds=published.map(name=>universe.teams.find(team=>team.name===name)?.id).filter(id=>id!=null);
  const topFive=finalistIds.length?[...new Set(finalistIds)].slice(0,5):universe.teams.map(team=>({id:team.id,score:recruitPitch(team,r)})).sort((a,b)=>b.score-a.score).slice(0,5).map(x=>x.id);
  const actualOffers=universe.teams.filter(team=>{const rec=r.recruitingActions?.[team.id];return rec?.offered&&rec.season===universe.year}).map(team=>team.id);
- const recruiter=assignPrimaryRecruiter(r,t,r.coachRelationships?.[r.primaryRecruiterCoachId]),recruiterId=recruiter?.id||t.staff.RC.id;return {recruitId:r.id,season:universe.year,schoolId:t.id,topFiveSchoolIds:topFive,offerSchoolIds:[...new Set([t.id,r.promiseOffer?.schoolId,...actualOffers].filter(x=>x!=null))],recruiterCoachId:recruiterId,primaryRecruiterCoachId:recruiterId,relationship:coachRelationshipValue(r,recruiterId,50),coachRelationships:{...(r.coachRelationships||{})},stars:r.stars,homeRegion:r.homeRegion,lat:r.lat,lon:r.lon};
+ const recruiter=assignPrimaryRecruiter(r,t,r.coachRelationships?.[r.primaryRecruiterCoachId]),recruiterId=recruiter?.id||t.staff.RC.id;return {recruitId:r.id,season:universe.year,schoolId:t.id,...(r.juniorReport?{juniorReport:r.juniorReport}:{}),topFiveSchoolIds:topFive,offerSchoolIds:[...new Set([t.id,r.promiseOffer?.schoolId,...actualOffers].filter(x=>x!=null))],recruiterCoachId:recruiterId,primaryRecruiterCoachId:recruiterId,relationship:coachRelationshipValue(r,recruiterId,50),coachRelationships:{...(r.coachRelationships||{})},stars:r.stars,homeRegion:r.homeRegion,lat:r.lat,lon:r.lon};
 }
 function transferReason(p){return promisePenalty(p)>0?'BROKEN_PROMISE':(p.stats?.starts||0)<4?'PLAYING_TIME':'FRESH_START'}
 function transferReasonLabel(reason){return {BROKEN_PROMISE:'Broken promise',PLAYING_TIME:'Playing opportunity',FRESH_START:'Fresh start',ROSTER_RELEASE:'Roster release'}[reason]||reason}

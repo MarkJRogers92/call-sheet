@@ -7,22 +7,61 @@ function activeCareerInvitations(t=selected()){
  if(!t||board.year!==universe.year||board.schoolId!==t.id||universe.tenure?.school!==t.name)return [];
  return universe.offseason?.phase==='departures'?board.offers:[];
 }
-function acceptPost(schoolId){
+function moveCareerCoach(to,startYear){
+ const profile=universe.coachProfile,from=profile&&teamById(profile.programId);
+ if(!from||from===to||!profile.coachId)return;
+ const previous=from.staff.HC,reason='Accepted a head coaching post',salary=to.staff.HC.salary;
+ let coach;
+ if(previous?.id===profile.coachId&&previous.userControlled){
+  coach=moveCoach(previous,from,to,'HC',reason);
+ }else{
+  // An interim appointment may already have ended during the carousel.
+  const index=(universe.coachArchive||[]).findIndex(c=>c.id===profile.coachId&&c.userControlled);
+  if(index<0)return;
+  const displaced=to.staff.HC;
+  applyCoachRelationshipChange(displaced,to,null,'Head coach replaced');
+  archiveCoach(displaced,to,'Head coach replaced','DEPARTED',startYear-1);
+  addCoachEvent('COACH_DEPARTED',displaced,to,null,{role:displaced.role,reason:'Replaced'});
+  [coach]=universe.coachArchive.splice(index,1);
+  to.staff.HC=coach;openCoachStint(coach,to,'HC',startYear,reason);
+  addCoachEvent('COACH_HIRED',coach,from,to,{role:coach.role,reason});
+ }
+ if(!coach)return;
+ coach.interim=false;coach.salary=salary;coach.contractYears=3;
+ profile.programId=to.id;profile.programName=to.name;
+}
+function acceptPost(schoolId,assistantId=null){
  const t=universe.teams.find(x=>x.id===schoolId);
  if(!t)return {ok:false,reason:'That job is not on the board.'};
  const mandatory=(universe.jobOffers||[]).some(o=>o.schoolId===schoolId);
  if(!mandatory&&!activeCareerInvitations().some(o=>o.schoolId===schoolId))return {ok:false,reason:'That job is no longer available.'};
+ const profile=universe.coachProfile,from=profile&&teamById(profile.programId);
+ if(profile?.coachId&&(!from||from===t||!((from.staff?.HC?.id===profile.coachId&&from.staff.HC.userControlled)||
+   universe.coachArchive?.some(c=>c.id===profile.coachId&&c.userControlled))))
+  return {ok:false,reason:'Your coaching appointment changed. Review the available posts.'};
+ const assistant=assistantId&&careerAssistantChoices(from,t).find(c=>c.coachId===assistantId);
+ if(assistantId&&!assistant)
+  return {ok:false,reason:'That coordinator is no longer available within the staff budget.'};
+ const terms=postTerms(t,mandatory);
+ if(universe.callSheet&&typeof normalizeCallSheet==='function'){
+  const moved=globalThis.DynastyCardGameDay?.switchProgram(selected(),t);
+  if(moved&&!moved.ok)return moved;
+ }
  if(!mandatory)closeTenure('Accepted a new post',false);
+ else challengeLeaveSchool();
  universe.jobOffers=[];
  universe.careerInvitations=null;
- universe.tenure={startYear:universe.year+(mandatory?0:1),school:t.name,seasons:[],ended:null,closed:false};
+ const startYear=universe.year+Number(universe.phase==='complete');
+ moveCareerCoach(t,startYear);
+ if(assistant)carryCareerAssistant(from,t,assistant);
+ universe.tenure={startYear,contract:{kind:'standard',until:startYear+2},school:t.name,seasons:[],ended:null,closed:false};
  ensureAdminState(t);ensureNilState(t);
- t.adminConfidence=clamp(Math.round((t.admin_patience??60)*.6+30),15,95);
+ t.adminConfidence=terms.confidence;
  t.mandate=null;
  const order=universe.nextEventId++;universe.events??=[];
  universe.events.push({id:`EVT_${order}`,season:universe.year,week:universe.week,timestampOrder:order,
   type:'TENURE_STARTED',importance:80,schoolIds:[t.id],playerIds:[],coachIds:[],recruitIds:[],gameIds:[],
-  summary:`New post: ${t.name}.`,metadata:{schoolId:t.id,career:careerTotals()}});
+  summary:`New post: ${t.name}.`,metadata:{schoolId:t.id,career:careerTotals(),...terms}});
  return {ok:true,team:t};
 }
 function careerSummaryText(){
@@ -49,16 +88,22 @@ function careerPostHTML(){
  return `<div class="decision-card"><div class="decision-kicker">CAREER</div>
   <div class="decision-title">${gameEscape(title)}</div>
   <div class="decision-summary">${gameEscape(detail)}</div>
-  <div class="decision-options">${offers.map(o=>
-   `<button type="button" class="decision-option" data-post="${o.schoolId}"><strong>${gameEscape(o.name)}</strong><small>${gameEscape(o.why)}</small></button>`).join('')}
+  <div class="decision-options">${offers.map(o=>{
+    const to=teamById(o.schoolId),from=universe.coachProfile&&teamById(universe.coachProfile.programId),choices=careerAssistantChoices(from,to);
+    return `<div class="career-post-choice">${choices.length?`<label>Bring a coordinator to ${gameEscape(o.name)}
+      <select data-post-assistant="${o.schoolId}"><option value="">Keep the new staff</option>
+      ${choices.map(c=>`<option value="${gameEscape(c.coachId)}">${gameEscape(c.name)} · ${gameEscape(c.role)} · $${c.salary.toFixed(1)}M</option>`).join('')}</select></label>`:''}
+      <button type="button" class="decision-option" data-post="${o.schoolId}"><strong>${gameEscape(o.name)}</strong><small>${gameEscape(o.why)}</small><small>${postTermsText(o,mandatory)}</small></button></div>`}).join('')}
    ${mandatory?'':`<button type="button" class="decision-option" data-stay-post><strong>Stay at ${gameEscape(selected().name)}</strong><small>Decline these invitations</small></button>`}</div></div>`;
 }
 function renderCareerPost(){
+ renderCareerContract();
  const el=$('#careerPost');if(!el)return;
  el.innerHTML=careerPostHTML();
  el.querySelectorAll('[data-post]').forEach(b=>b.onclick=()=>{
-  const r=acceptPost(+b.dataset.post);
-  if(!r.ok){setStatus(r.reason);return}
+  const assistant=el.querySelector(`[data-post-assistant="${b.dataset.post}"]`)?.value||null;
+  const r=acceptPost(+b.dataset.post,assistant);
+  if(!r.ok){setStatus(r.reason);renderCareerPost();return}
   $('#userTeam').value=r.team.name;
   universe.weeklyHub=[];
   setStatus(`Took the ${r.team.name} job. ${careerSummaryText()}.`);
@@ -184,7 +229,7 @@ function buildSigningDay(){
   .sort((a,b)=>(b.pressure||0)-(a.pressure||0)||b.stars-a.stars)
   .slice(0,12);
  for(const r of wavering){
-  const from=r.committed,to=r.challenger,odds=signingDayOdds(r),flips=gameplayRandom()<odds&&canTakeCommit(to);
+  const from=r.committed,to=r.challenger,odds=signingDayOdds(r),flips=gameplayRandom()<odds&&canTakeCommit(to)&&dynastyRecruitAllowed(T(to),r);
   const entry={recruitId:r.id,name:r.name,pos:r.pos,stars:r.stars,from,challenger:to,
    pressure:r.pressure||0,odds:Math.round(odds*100),flipped:false};
   if(flips&&decommitRecruit(r,'SIGNING_DAY_FLIP')){
@@ -222,28 +267,33 @@ function revealNextSigning(){
 function revealAllSigning(){const s=universe.signingDay;if(!s)return[];const rest=s.board.slice(s.revealed);s.revealed=s.board.length;return rest}
 function signingDayHTML(){
  const s=universe.signingDay,u=selected();
- if(!s||s.year!==universe.year||!s.board.length)return '';
+ if(!s||s.year!==universe.year||!u)return '';
+ if(!s.board.length)return universe.recruitCycle?.signeesByTeam?classRecap(u):'';
  const mine=x=>x.from===u?.name||x.challenger===u?.name;
  const rows=s.board.slice(0,s.revealed).map(x=>{
   const good=(x.flipped&&x.challenger===u?.name)||(!x.flipped&&x.from===u?.name);
   const tone=mine(x)?(good?'good':'bad'):'muted';
   return `<div class="lineitem signing-row signing-${tone}">
-   <span>${'★'.repeat(x.stars)} ${x.pos} ${x.name}</span>
-   <strong>${x.flipped?`flips to ${x.challenger}`:`stays with ${x.from}`}</strong></div>`;
+   <span><span class="signing-stars">${'★'.repeat(clamp(Math.round(Number(x.stars)||0),0,5))}</span> ${gameEscape(x.pos)} ${gameEscape(x.name)}</span>
+   <strong>${x.flipped?`flips to ${gameEscape(x.challenger)}`:`stays with ${gameEscape(x.from)}`}</strong></div>`;
  }).join('');
  const left=signingDayPending();
- return `<div class="decision-card"><div class="decision-kicker">SIGNING DAY</div>
+ return `<div class="decision-card signing-stage"><div class="decision-kicker">SIGNING DAY</div>
+  <progress aria-label="Commitments announced" value="${s.revealed}" max="${s.board.length}"></progress>
   <div class="decision-title">${s.board.length} contested commitment${s.board.length===1?'':'s'}</div>
   <div class="decision-summary">${left?`${left} still to announce.`:`All ${s.board.length} announced — ${s.board.filter(x=>x.flipped).length} flipped.`}</div>
-  <div class="signing-board">${rows||'<div class="muted">Nothing announced yet.</div>'}</div>
-  ${left?`<div class="decision-options"><button class="decision-option" data-signing="next"><strong>Announce the next name</strong></button><button class="decision-option" data-signing="all"><strong>Announce the rest</strong></button></div>`:''}</div>`;
+  <div class="signing-board" tabindex="0" role="region" aria-label="Commitments announced">${rows||'<div class="muted">Nothing announced yet.</div>'}</div>
+  ${left?`<div class="decision-options"><button class="decision-option" data-signing="next"><strong>Announce the next name</strong></button><button class="decision-option" data-signing="all"><strong>Announce the rest</strong></button></div>`:classRecap(u)}</div>`;
 }
 function renderSigningDay(){
  const el=$('#signingDay');if(!el)return;
  el.innerHTML=signingDayHTML();
  $$('[data-signing]').forEach(b=>b.onclick=()=>{
   if(b.dataset.signing==='all')revealAllSigning();else revealNextSigning();
-  renderSigningDay();
+  autosaveAfter('management');renderSigningDay();
+  const results=el.querySelector('.signing-board');
+  if(results)results.scrollTop=results.scrollHeight;
+  (el.querySelector('[data-signing="next"]')||results)?.focus({preventScroll:true});
  });
 }
 function signingDayHubItems(){
@@ -385,6 +435,7 @@ function creditCoachingTree(t){
  const gain=Math.min(2,fresh.length);
  for(const x of fresh)t.coachTreeCredited.push(x.coachId);
  t.prestige=clamp((t.prestige||60)+gain,10,t.program_ceiling??100);
+ if(typeof leagueRecordPowerSource==='function')leagueRecordPowerSource(t,'coaching_tree',gain,{coaches:fresh.map(x=>x.coachId)});
  const order=universe.nextEventId++;universe.events??=[];
  universe.events.push({id:`EVT_${order}`,season:universe.year,week:universe.week,timestampOrder:order,
   type:'COACH_TREE',importance:64,schoolIds:[t.id],playerIds:[],coachIds:fresh.map(x=>x.coachId),

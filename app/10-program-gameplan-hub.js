@@ -309,6 +309,10 @@ function simulateUserDetailed(){const g=findUserGame();if(!g)return;const gate=g
 function completeScheduledGame(g,r,detailed=false){
  if(g.played)return;
  g.gameId=r.gameId;g.played=true;g.score=[r.ap,r.hp];g.winner=r.winner;
+ const record=universe.gameArchive?.at(-1),me=selected();
+ if(record?.id===r.gameId&&me&&(record.home.id===me.id||record.away.id===me.id)){
+  g.deskNote={homeRank:record.home.rank,awayRank:record.away.rank,star:deskHighlight(record)?.star||null};
+ }
  if(r.firstStart)g.firstStart=r.firstStart; // The schedule is available before saved box scores load.
  if(detailed)g.detailed=true;
  settleRivalryGame(g);
@@ -318,7 +322,7 @@ function hasPendingCareerChoice(){return !!(universe.jobOffers||[]).length}
 function simWeek(skipDecisions=false){
  const gate=guidanceActionEligibility(skipDecisions===true?'simulate-season':'advance-week');
  if(!gate.allowed){if(gate.blockers[0])setStatus(gate.blockers[0].message);return}
- recoverWeek();const u=selected(),beforeRank=u.rank;advanceAcademicsForWeek(u);
+ deskForecast();recoverWeek();const u=selected(),beforeRank=u.rank;advanceAcademicsForWeek(u);
  const results=[],pb=globalThis.DynastyPlaybook;
  // Record the controlled game first so a failed transaction can be retried before other matchups settle.
  const customGame=u.playbook&&pb&&!pb.isDefault(pb.get(u))?findUserGame():null;
@@ -329,7 +333,8 @@ function simWeek(skipDecisions=false){
   const r=gameSim(T(g.home),T(g.away),false,g.conf);completeScheduledGame(g,r);results.push(r);
   if(g.home===u.name||g.away===u.name)universe.lastDetailedGame=null;
  }
- const userGame=universe.schedule[universe.week].find(g=>g.played&&(g.home===u.name||g.away===u.name));universe.week++;if(results.length)universe.latest=results;ranked();advanceRecruiting();buildWeeklyHub(beforeRank);if(universe.week===12)universe.phase='confReady';setStatus(weekResultStatus(universe.week,u,userGame));autosaveAfter('week');render()}
+ const userGame=universe.schedule[universe.week].find(g=>g.played&&(g.home===u.name||g.away===u.name));universe.week++;if(results.length)universe.latest=results;
+ leagueMidseasonTick();ranked();deskFinishWeek();advanceRecruiting();deskForecast();buildWeeklyHub(beforeRank);if(universe.week===12)universe.phase='confReady';setStatus(weekResultStatus(universe.week,u,userGame));autosaveAfter('week');render()}
 // Postseason games never reach weekResultStatus, so the status line (and the ticker that mirrors it)
 // kept showing the Week 12 final through championship weekend, bowls and the playoff.
 function announceUserPostseason(fromIndex){const u=selected(),games=universe.gameArchive||[];if(!u)return;let r=null;for(let i=games.length-1;i>=Math.max(0,fromIndex);i--){const g=games[i];if(g?.home?.id===u.id||g?.away?.id===u.id){r=g;break}}if(!r?.label)return;const home=r.home?.id===u.id,us=Number(r.score?.[home?'home':'away'])||0,them=Number(r.score?.[home?'away':'home'])||0,opp=(home?r.away:r.home)?.name||'opponent',won=us>them;setStatus(`${r.label} final: ${won?'W':'L'} ${us}-${them} ${home||r.venue==='Neutral site'?'vs':'at'} ${opp}.${won&&r.label==='National Championship'?' National champions!':''}`)}
@@ -453,6 +458,7 @@ function championshipOpponent(year,champion){
  return latest?(latest.home===champion?latest.away:latest.home):null;
 }
 function archiveSeason(){
+ deskTitleResult();
  if(universe.history.some(h=>h.year===universe.year&&h.type==='season'))return;
  const champion=T(universe.champion),runnerUp=championshipOpponent(universe.year,universe.champion);
  universe.history.unshift({type:'season',year:universe.year,champion:universe.champion,championId:champion?.id??null,
@@ -461,6 +467,7 @@ function archiveSeason(){
   top10:ranked().slice(0,10).map(t=>({name:t.name,schoolId:t.id,record:`${t.w}-${t.l}`})),
   records:universe.teams.map(t=>({name:t.name,schoolId:t.id,conference:t.conference,w:t.w,l:t.l,cw:t.cw,cl:t.cl,pf:t.pf,pa:t.pa,prestige:t.prestige})),
   awards:universe.awards?.[universe.year]||projectedAwards(),userTeam:$('#userTeam').value});
+ challengeSeasonResult(champion);
 }
 // Per-dynasty game settings (engine side). The Program Lab card that edits them is game-settings.js.
 const GAME_SETTING_DEFS={
@@ -482,6 +489,7 @@ function recruitPitch(t,r){
 function scheduleVisit(r,week){
  const t=selected(),reschedule=!!r.visitWeek;
  if(reschedule&&week==null){r.visitWeek=null;r.visit=false;return}
+ if(!dynastyRecruitAllowed(t,r))return;
  const next=t.schedule.find(g=>!g.played&&g.home===t.name&&g.week>=universe.week+1);
  r.visitWeek=week??next?.week??Math.min(12,universe.week+1);
  r.visit=true;
@@ -490,7 +498,7 @@ function scheduleVisit(r,week){
 function scheduledVisitPitch(r,t,game){
  return game?.played?(game.winner===t.name?13:5):7;
 }
-function decommitRecruit(r,reason){if(!r.committed)return false;let from=r.committed,t=T(from);r.committed=null;r.commitWeek=null;r.flippedFrom=from;universe.recruitClassCounts[from]=Math.max(0,classCommitCount(from)-1);if(t?.commits)t.commits=t.commits.filter(x=>x.id!==r.id);universe.decommitLog??=[];universe.decommitLog.push({year:universe.year,week:universe.week,id:r.id,name:r.name,pos:r.pos,stars:r.stars,from,to:null,reason});if(universe.decommitLog.length>300)universe.decommitLog.splice(0,universe.decommitLog.length-300);return true}
+function decommitRecruit(r,reason){if(!r.committed)return false;let from=r.committed,t=T(from);unwindRecruitDeal(r,t);r.committed=null;r.commitWeek=null;r.flippedFrom=from;universe.recruitClassCounts[from]=Math.max(0,classCommitCount(from)-1);if(t?.commits)t.commits=t.commits.filter(x=>x.id!==r.id);universe.decommitLog??=[];universe.decommitLog.push({year:universe.year,week:universe.week,id:r.id,name:r.name,pos:r.pos,stars:r.stars,from,to:null,reason});if(universe.decommitLog.length>300)universe.decommitLog.splice(0,universe.decommitLog.length-300);return true}
 function pressureCommit(r,u){if(universe.week<6||(r.commitWeek??0)+2>universe.week)return;let home=T(r.committed);if(!home)return;let mine=r.committed===u.name,boost=(r.targeted?10:0)+r.relationship*.12+recruitPromiseBoost(r,u)+(r.visitWeek===universe.week?7:0)+(mine?recruitKeepBoost(r,u):0);if(r.visitWeek===universe.week)r.visit=false;let hold=recruitPitch(home,r)+(mine?boost:0)+6;let best=null,bestPitch=-1e9;for(const t of sample(universe.teams,12)){if(t.name===r.committed||!canTakeCommit(t.name))continue;let v=recruitPitch(t,r)+(t.name===u.name?(r.targeted&&userMayCommit(r,u)?boost:-1e9):0);if(v>bestPitch){bestPitch=v;best=t}}if(!best)return;let gap=bestPitch-hold;r.pressure=Math.round(gap);r.challenger=gap>-14?best.name:null;if(gap<-30)return;if(gameplayRandom()<.07/(1+Math.exp(-(gap+11)/4))){let from=r.committed;decommitRecruit(r,'flip');r.interest=clamp(Math.round(best.name===u.name?Math.max(r.interest,70):40+gauss()*8),1,100);if(commitRecruit(r,best.name)){let e=universe.decommitLog[universe.decommitLog.length-1];if(e&&e.id===r.id)e.to=best.name}r.trend=0}}
 // --- v0.9.11: scholarship scarcity ------------------------------------------
 // A class is bounded by the room the roster actually leaves, so every offer
@@ -517,7 +525,8 @@ function scholarshipCapacity(t){
  // 12.7, 22.7, 23.0, 12.4, 18.7, 15.5, 21.4. Blending toward the steady-state class
  // damps that echo so a thin or fat graduating class moves capacity halfway, not fully.
  const raw=SCHOLARSHIP_LIMIT-projectedReturning(t);
- return clamp(Math.round(raw*(1-CLASS_SMOOTHING)+CLASS_TARGET*CLASS_SMOOTHING),CLASS_FLOOR,25);
+ const normal=clamp(Math.round(raw*(1-CLASS_SMOOTHING)+CLASS_TARGET*CLASS_SMOOTHING),CLASS_FLOOR,25);
+ return Math.min(normal,challengeClassLimit(t)??normal);
 }
 function scholarshipRoom(t){return t?clamp(scholarshipCapacity(t)-classCommitCount(t.name),0,40):0}
 function scholarshipSummary(t){
@@ -552,7 +561,7 @@ function pulledOfferHubItems(t){
    sub:`${e.metadata.region||'His region'} pipeline took a hit. He will not consider ${t.name} again.`}));
 }
 // A recruit does not forget who pulled his offer.
-function recruitBlocked(t,r){return !!(r.pulledBy||[]).includes(t?.name)}
+function recruitBlocked(t,r){return !dynastyRecruitAllowed(t,r)||!!(r.pulledBy||[]).includes(t?.name)}
 // Any program that ends signing day over its limit has to let people go.
 // Signing day flips/stays can be given a `protect` set of recruit ids so a scholarship
 // cleanup moments later in the same cycle cannot undo what the board just told the

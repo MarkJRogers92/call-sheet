@@ -31,7 +31,7 @@ if(playerEvidenceModel){
  function peStoryRecorded(storyId){const arr=universe.events;if(!Array.isArray(arr))return false;const ix=peStoryIndex;if(ix.arr!==arr||arr.length<ix.scanned||(ix.scanned&&arr[ix.scanned-1]!==ix.last)){ix.arr=arr;ix.scanned=0;ix.ids=new Set()}for(let i=ix.scanned;i<arr.length;i++){const e=arr[i];if(e?.storyId!=null)ix.ids.add(e.storyId);if(e?.metadata?.storyId!=null)ix.ids.add(e.metadata.storyId)}ix.scanned=arr.length;ix.last=arr[arr.length-1];return ix.ids.has(storyId)}
  function peNewestGame(id){const archive=universe.gameArchive||[];if(id==null)return undefined;for(let i=archive.length-1;i>=0;i--)if(archive[i]?.id===id)return archive[i];return undefined}
  const finishGameBeforeEvidence=finishGame;
- finishGame=function finishGameWithPlayerStories(before,home,away,result){const out=finishGameBeforeEvidence(before,home,away,result),record=peNewestGame(out?.gameId);if(!record)return out;universe.events??=[];
+ finishGame=function finishGameWithPlayerStories(before,home,away,result){const out=finishGameBeforeEvidence.apply(this,arguments),record=peNewestGame(out?.gameId);if(!record)return out;universe.events??=[];
   const first=record.firstStart,team=first&&[home,away].find(t=>t.id===first.schoolId),player=team?.roster?.find(p=>p.id===first.playerId);
   const firstSide=team===home?'home':'away',line=player&&record.playerStats?.[firstSide]?.find(p=>p.id===player.id),storyId=player?`first-college-start:${player.id}`:null;
   if(player&&line?.stats?.starts===1&&player.recruitingMemory?.schoolId===team.id&&Number.isFinite(player.recruitingMemory.season)&&!peStoryRecorded(storyId)){

@@ -26,12 +26,15 @@ async function checkPauseSave(browser){
       await frame.waitForFunction(()=>window.__slice.req&&!window.__slice.busy);
       return frame;
     }
-    const checkpoint=()=>{const {b}=window.__slice;return {seed:b.seed,clock:b.game.clock,down:b.game.down,mode:b.backfieldMode[b.user]}};
+    const checkpoint=()=>{const {b}=window.__slice;return {seed:b.seed,clock:b.game.clock,down:b.game.down,mode:b.backfieldMode[b.user],pace:b.mode}};
     let frame=await openBattle();
     for(const enabled of [true,false]){
       await page.evaluate(enabled=>window.__DL_TEST__.setAutosave(enabled),enabled);
       await frame.evaluate(mode=>{const {b}=window.__slice;b.backfieldMode[b.user]=mode},enabled?'power':'receiving');
+      const targetPace=enabled?'key':'snap';
+      await frame.locator('[data-pace-mode="'+targetPace+'"]').click();
       const expected=await frame.evaluate(checkpoint);
+      assert.equal(expected.pace,targetPace);
       await frame.click('#battleSettings');
       if(!enabled){
         await page.evaluate(()=>{

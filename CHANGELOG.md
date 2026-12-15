@@ -1,5 +1,103 @@
 # Changelog
 
+## v1.3.1 — Fourth down with a purpose
+
+- In touchdown challenges the staff recommends going for it on fourth down and explains why. You can still choose to kick.
+- In Four-Minute Offense the staff recommends keeping the ball until a kick can use up the remaining clock. Ordinary games use the same field-position rules as before.
+
+## v1.3.0 — Build a Dynasty
+
+- Play three spring reps with two candidates against the same opposition, review the matchups and choose a starter. You can finish a comparison later.
+- Decide who to keep before departures. Offer NIL or promise four appearances next year. Your staff tracks the commitment during games.
+- Take a coordinator to your next job if the new program can afford it. When an old assistant faces you, see which parts of the previous system still apply.
+- Open Film Room from the last call or Match Hub. Watch a play, review both card totals and try another legal call. Practice leaves the score, rewards and next draw intact.
+- Share a Saturday Gauntlet code. Your friend starts with the same playbook and five opening situations, then makes their own calls and drafts.
+- Dynasty reuses installed artwork. Browsers compress large, compatible history chunks and the Mac app avoids measuring the same archive twice.
+- A combo now pays out when the play reaches the matchup it affects. A sack before the Key leaves a Key bonus available for another attempt. On a two-down plan, the staff puts more weight on avoiding a sack and setting up a short fourth.
+
+## v1.2.0 — Win the Matchup
+
+- Watch each bonus land on the card total, see who won each duel and understand an upset. New coaches see all coached snaps. Your replay choice, motion and skip controls still apply.
+- Use tempo and timeouts beside the score, act on first-half film and choose when to double a dangerous receiver. A defensive read has a cost when the offense counters.
+- Go back to play action after two strong runs in five snaps or two runs in a row. Both paths share a single Establish the Run reward.
+- Track visiting recruits and early role promises during the game. Staff prep follows the actual opponent through conference titles, bowls and every playoff round.
+
+## v1.1.1 — Trust and polish
+
+- Keep a chosen reward in view and see its name before deciding where it goes. Each school has its own crest in Quick Battle.
+- See consistent scouting confidence across a hand, even when different defensive looks predict the same yardage. Balanced coaches mix calls according to what they just ran.
+- Find Program under My team and see starter competitions on the weekly desk. The Quarters diagram shows four deep zones.
+- Carry Dynasty volume and mute into Card Game Day. Standalone Quick Battle keeps its own preference.
+
+## v1.1.0 — One More Game
+
+- See a reason for each quick call and compare the coach’s pick with your own read. The optional first drive teaches the next action on the field. Full Sheet and manual tactics stay available.
+
+- Jump into a single possession from Quick Battle. The next challenge rotates as you earn helmet stickers. Start a season with a kickoff or scout your opponent first.
+- Run out of time in Need Six and you can retry in hurry-up. Clear a drive and jump straight to the next unearned sticker.
+- Switch between Key Moments and Every Snap during a game, see why the staff handed you the headset and review what happened while they coached.
+- Choose Head Coach, Play Caller or Total Control in This Week. Mix responsibilities, review the staff’s choices and keep any prep you’ve set yourself.
+- Follow a player’s progress from the weekly desk. Open a school record in the museum to revisit the game where it happened.
+- Open a pack instantly or skip the remaining reveals. See what you own and how the card would fit before you take it.
+
+## v1.0.0 — Call Sheet
+
+- Make a promise to a player, follow his actual snaps and see how your decisions affect trust, development and transfers.
+- Recruit across several classes, answer rival pitches and choose where a shared NIL budget will have the biggest impact.
+- Scout returning opponents, follow the coaching carousel and see the league change through the Saturday Desk and season archives.
+- Build a formation deck, call an audible or practice a new play. Two deep safeties can take away a covered route. Coordinators adjust to recent calls without abandoning a staple all game.
+- See your team in illustrated player cards, home uniforms and stadiums. Relive a signing class or a championship, or skip straight to the next choice.
+- Fund campus projects, negotiate a contract and fill the school museum. Start a challenge, share a league template or commit to one Ironman timeline.
+- Install both game modes together for offline play. The desktop alpha uses a separate Call Sheet identity and local profile. Start a fresh career for this release.
+
+## v0.53.0 — Career challenges and League Workshop
+
+- Choose Fallen Giant, Death Penalty, Mercenary or Underdog in New Dynasty. Track the rules and your progress on This Week.
+- Generate a league by seed, edit schools, colors, conferences and rivals, then export a validated template. Ten or twelve conferences share the 120-school calendar and 16-team playoff.
+- Opt into Ironman for one continuing local checkpoint, separate from the three regular saves. Resume even during a card decision. A new run requires confirmation before replacing an existing one.
+- Preserve deferred history when copying a dynasty to another slot. Keep active decisions consistent through rapid autosaves, including pregame package changes.
+
+## v0.52.0 — Build the program
+
+- Fund a stadium, training facilities or football operations. Choose staff retention, recruiting time or player support from the same campus budget, and decide which booster pledges you can keep.
+- Design school colors, helmet, sleeves and crowd treatments. Open the school museum to revisit a season, opponent, coach, star or archived championship game.
+- Earn better offers, negotiate guarantees and exit clauses, and see the cost of a move. Coach specialties travel with you. School collections, facilities and accounts stay behind.
+
+## v0.51.0 — Saturday in the stands
+
+- Carry familiar illustrated faces from the roster into a player’s dossier. Home venues reflect the school, light and weather.
+- Follow live drives with a clearer score, ball camera and jersey numbers. See different card finishes in the hand and in packs.
+- Reopen the Signing Day desk after a save and skip the remaining announcements or celebrations.
+
+## v0.50.0 — Call it at the line
+
+- Build formation-specific wristbands with actual eligible players. Rotate tired receivers and keep a starter in when needed.
+- Spend one Command to check a call against the same defensive look. Save and return to the decision without a new hand or clock change.
+- Craft three reserve play variants, learn coaching specialties and review the matchup that swung a play.
+
+## v0.49.0 — Saturday Desk and familiar rivals
+
+- Watch one optional weekly report with advance picks, a changing playoff picture and highlights linked to recorded box scores.
+- Check program trends, track an interim head coach through the offseason and see which assistants carry a playbook to their next job.
+- Returning opponents can prepare for a favorite play or formation. Change personnel or call a different concept to exploit the adjustment.
+
+## v0.48.0 — Signing Day
+
+- Set the staff’s recruiting focus and decide who can reserve NIL. Renegotiate from a prospect’s dossier and see how a rival responds. A shared pool pays for recruiting, retention and transfers.
+- Follow three dated junior reports through enrollment. Pipeline gains reward playing time, graduating contributors and a continuing staff. Watch contested commitments or skip to the recap.
+
+## v0.47.0 — An opening in the slot
+
+- In Week 2, decide whether a reserve receiver has earned 12 snaps. Trust follows the actual rotation. See snaps, targets and your quarterback’s timing in the player file and pin the player for later.
+- Follow competition, mentorship, breakouts and slumps. Open the box scores behind player milestones. Card battles credit the players on the field, including reserves.
+
+## v0.46.0 — Coach’s Notebook
+
+- Track the season, open completed box scores and find recruiting needs by position. Pin players or prospects to a team’s save. Pins carry into enrollment and begin measuring staff grades instead of recruiting interest.
+- Browse numbered team jerseys, filter the roster by pins or availability, open coaching profiles from the staff cards and set individual training directly from any player file.
+- Schedule and Stats open directly even when a game is ready to play. Use section shortcuts on longer pages. Development holds the camp charts until results arrive.
+- Watch the last coached scrimmage play at three speeds. A separate replay field uses the recorded personnel, routes and outcome. Moving the scrubber has no effect on the game.
+
 ## v0.45.0 — Game day cards
 
 - The weekly dashboard puts the next matchup, the next decision and any saved drive up front. Team tools and league history have separate navigation groups.

@@ -59,7 +59,7 @@ const expectedVersion = 'v' + fs.readFileSync(path.join(__dirname, '..', 'VERSIO
       await page.evaluate(()=>{document.querySelector('#titleMotion').checked=false});
       await page.click('#titleSaveOptions');
       await page.waitForFunction(()=>!document.querySelector('#titleMainMenu').hidden);
-      const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('dynastyLabPreferences')));
+      const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('callSheetPreferences')));
       assert.deepEqual(saved,{motion:false,watchSpeed:'400'},`[${label}] Options persist on this device`);
 
       await page.click('#titleOptions');
@@ -69,7 +69,7 @@ const expectedVersion = 'v' + fs.readFileSync(path.join(__dirname, '..', 'VERSIO
       assert.equal(await page.$eval('#titleWatchSpeed',el=>el.value),'850',`[${label}] Restore Defaults returns Watch pace to Normal`);
       const expectedMotion=await page.evaluate(()=>!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
       assert.equal(await page.$eval('#titleMotion',el=>el.checked),expectedMotion,`[${label}] Restore Defaults follows device motion preference`);
-      const beforeSave=await page.evaluate(()=>JSON.parse(localStorage.getItem('dynastyLabPreferences')));
+      const beforeSave=await page.evaluate(()=>JSON.parse(localStorage.getItem('callSheetPreferences')));
       assert.deepEqual(beforeSave,{motion:false,watchSpeed:'400'},`[${label}] Restore Defaults waits for explicit save`);
       await page.click('#titleSaveOptions');
 

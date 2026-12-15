@@ -4,11 +4,11 @@
 // the card you wanted — and you'll see it used against you.
 (function(root,factory){
   const node=typeof module==='object'&&module.exports;
-  const deps=node?[require('./data.js'),require('./roster.js'),require('./packs.js'),require('./evolution.js'),require('../../../rng.js'),require('./signatures.js'),require('./classes.js')]
-    :[root.CallSheet.data,root.CallSheet.roster,root.CallSheet.packs,root.CallSheet.evolution,root.DynastyRng,root.CallSheet.signatures,root.CallSheet.classes];
+  const deps=node?[require('./data.js'),require('./roster.js'),require('./packs.js'),require('./evolution.js'),require('../../../rng.js'),require('./signatures.js'),require('./classes.js'),require('./film-memory.js')]
+    :[root.CallSheet.data,root.CallSheet.roster,root.CallSheet.packs,root.CallSheet.evolution,root.DynastyRng,root.CallSheet.signatures,root.CallSheet.classes,root.CallSheet.filmMemory];
   const api=factory(...deps);
   if(node)module.exports=api;else root.CallSheet.world=api;
-})(typeof window==='object'?window:globalThis,function(D,Ro,P,EV,DynastyRng,SG,CL){
+})(typeof window==='object'?window:globalThis,function(D,Ro,P,EV,DynastyRng,SG,CL,Film){
 'use strict';
 
 // Four generated programs join the presets so the league has eight teams.
@@ -23,6 +23,7 @@ const SPECS=Object.fromEntries([...Object.entries(Ro.PRESETS).map(([id,s])=>[id,
 function teamFor(id,playbook,lineup){
   const s=SPECS[id];if(!s)throw new Error(`Unknown program ${id}`);
   const t=Ro.makeTeam(s,`program:${id}`);t.id=id;if(lineup)t.lineup=JSON.parse(JSON.stringify(lineup));
+  t.staff={HC:{id:`${id}:coach`,name:t.coach.name}};
   if(playbook){SG.registerAll(playbook);t.decks=P.decksOf(playbook)}return t;
 }
 function freshLineup(id){return CL.assignYears(Ro.makeTeam(SPECS[id],`program:${id}`).lineup,id)}
@@ -117,6 +118,9 @@ function aiWeek(world,userPb,id,won,oppTendency){
 // Close out a week after the person's game. userResult: {won, opponentTendency, userTendency}
 function advanceWeek(world,userPb,userResult){
   const opp=opponentOf(world),news=[];
+  if(userResult.opponentStudy?.offense?.school===world.user&&userResult.opponentStudy?.defense?.school===opp){
+    world.opponentStudy=Film.record(world.opponentStudy,userResult.opponentStudy,world.season,world.week%world.order.length+1);
+  }
   world.userRecord??={w:0,l:0};world.userRecord[userResult.won?'w':'l']++;
   if(world.rival&&opp===world.rival){const holder=userResult.won?'user':opp;world.trophy.history.push({season:world.season,holder});if(holder!==world.trophy.holder)news.push({type:'trophy',holder});world.trophy.holder=holder}
   news.push(...aiWeek(world,userPb,opp,!userResult.won,userResult.userTendency));

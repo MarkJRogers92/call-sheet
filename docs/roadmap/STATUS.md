@@ -1,20 +1,26 @@
-# Roadmap execution status
+# Call Sheet 1.3.1 · Build a Dynasty
 
-Last reconciled: 2026-12-12, source `3520e89` (`v0.44.0`).
+Last reconciled: 2026-12-15, source `e453a46` (`v1.3.1`).
 
-## Current source and publication
+[Play Call Sheet](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) · [One drive](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/battle/?mode=drive) · [Saturday Gauntlet](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/battle/?mode=gauntlet) · [Dynasty](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/dynasty/) · [GitHub Pages](https://markjrogers92.github.io/call-sheet/)
 
-The local v0.44.0 build adds guided practice, specialty calls and recruiting follow-ups on top of the v0.43.2 source above. Publication is separate. [Call Sheet](https://markjrogers92.github.io/call-sheet/) is served from the fork's GitHub Pages branch. Release notes and deployment history are in `agent_docs/latest_session_work.md`.
+**1.3.1 is live.** The original ChatGPT Site is on version 40. [Pages 473b66e](https://github.com/MarkJRogers92/call-sheet/commit/473b66e024a7c3f284f16875a7a9b0feed0c7c6c) was published from [source e453a46](https://github.com/MarkJRogers92/call-sheet/tree/e453a46a405ed2a2bbf82041b061ef8b78e85951) on `work/call-sheet-1.3`. Both public games, the offline update and the installed universal Mac app use build `895b437131b8`. Each site and the Mac app keep separate saves.
 
-## Next action
+- [Roadmap](CALL-SHEET-1.3.md) covers 1.1.1 through 1.3.1.
+- [Release report](RELEASE-EVIDENCE.md) covers live play, a five-drive comparison, 1,080 matched games per release, the calibration and the offline checks.
+- [Validation](https://github.com/MarkJRogers92/call-sheet/actions/runs/49533730550), [publication](https://github.com/MarkJRogers92/call-sheet/actions/runs/49533735756) and [Pages deployment](https://github.com/MarkJRogers92/call-sheet/actions/runs/49541095571) passed.
 
-Gather playtesting feedback before expanding the simulation. Do not rebuild systems already present in v0.33.
+## Previous release · 1.1
 
-## Remaining work
+[Play Call Sheet](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) · [Play one drive](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/battle/?mode=drive) · [Dynasty on GitHub Pages](https://markjrogers92.github.io/call-sheet/)
 
-- Real iPhone/Safari and screen-reader checks. Automated desktop mobile viewports do not establish these.
-- Human playtesting for session length, onboarding and whether the world stays enjoyable without chores.
-- Fatigue, difficulty presets and alternate playoff formats are separate design/balance decisions, not part of this pass.
-- Signed installers and a licence/pricing decision were previously declined or deferred by the owner; do not silently reopen them as blockers.
+**One More Game is live.** The [source](https://github.com/MarkJRogers92/call-sheet/tree/9bc3d7c1ace4bce508a38e45d5798c092145736e) is on `work/call-sheet-1.1`. ChatGPT Site version 38 and [Pages e51279e](https://github.com/MarkJRogers92/call-sheet/commit/e51279ee11a42bfc978a0baa2aea18c34c74e710) serve game build `a7cd48130059`. The ChatGPT Site opens the game menu. The Pages home page opens Dynasty.
 
-Use `CHANGELOG.md` for release history and `docs/DYNASTY_WORLD_MEASUREMENTS.md` for balance evidence. Historical release plans are not current task lists.
+- [1.1 tracker](CALL-SHEET-1.1.md) records the design decisions, implementation, reviews and release.
+- [Results](RELEASE-EVIDENCE.md) cover play calls, the clock, two weeks of coaching, release tests and offline updates.
+- [Publishing instructions](PUBLISHING.md) cover GitHub Pages and public verification.
+- [Changelog](../../CHANGELOG.md) lists the changes by version.
+
+## Previous release · 1.0
+
+The [original roadmap](CODEX-PROGRESS.md) shipped at [Pages f29cf95](https://github.com/MarkJRogers92/call-sheet/commit/f29cf9583af5fa96e9dbaddaa2650878168eca7b), built from [source 666811f](https://github.com/MarkJRogers92/call-sheet/tree/666811f75214509e57481d2f519a628ef330bf64). The [tooling update](https://github.com/MarkJRogers92/call-sheet/tree/04c50b8389cf833f571377155c1ce9443692bd72) added the live checker and refreshed desktop packaging checks. The Mac and Windows packages remain unsigned 1.0 alphas.

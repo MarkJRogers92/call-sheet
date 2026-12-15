@@ -12,11 +12,11 @@
 //   sim    — the coordinators play everything
 (function(root,factory){
   const node=typeof module==='object'&&module.exports;
-  const deps=node?[require('./data.js'),require('./resolver.js'),require('../../../rng.js'),require('../../../game-engine-v2.js'),require('./roster.js')]
-    :[root.CallSheet.data,root.CallSheet.resolver,root.DynastyRng,root.DynastyGameEngineV2,root.CallSheet.roster];
+  const deps=node?[require('./data.js'),require('./resolver.js'),require('../../../rng.js'),require('../../../game-engine-v2.js'),require('./roster.js'),require('./film-memory.js'),require('./formations.js')]
+    :[root.CallSheet.data,root.CallSheet.resolver,root.DynastyRng,root.DynastyGameEngineV2,root.CallSheet.roster,root.CallSheet.filmMemory,root.CallSheet.formations];
   const api=factory(...deps);
   if(node)module.exports=api;else root.CallSheet.battle=api;
-})(typeof window==='object'?window:globalThis,function(D,R,DynastyRng,Engine,Ro){
+})(typeof window==='object'?window:globalThis,function(D,R,DynastyRng,Engine,Ro,Film,Form){
 'use strict';
 const VERSION=1;
 const other=s=>s==='home'?'away':'home';
@@ -43,6 +43,11 @@ function create(opts){
     telemetry:{decisions:{plan:0,snap:0,info:0,fourth:0},snaps:0,series:0,userSnaps:0,lineCounts:{},cardsPlayed:0},
     rng:DynastyRng.create(`${seed}:cards`).snapshot()};
   if(opts.classicSide==='home'||opts.classicSide==='away')b.classicSide=opts.classicSide;
+  const film=opts.filmMemory;
+  if(film){
+    const study=Film.study(film.history,b.teams,film.side,film.year,film.week,b.mode);
+    if(study)b.opponentStudy=study;
+  }
   if(opts.openingDrive&&b.user)b.driveCoach={opening:'pending',next:false,history:{}};
   if(b.user&&b.mode!=='sim'){
     const discipline=b.teams[other(b.user)].coach?.discipline;
@@ -55,8 +60,9 @@ function create(opts){
   // else shifts). Talent still decides each duel; form is what lets an underdog win on a good day.
   {const fr=DynastyRng.create(`${seed}:form`);b.form={};for(const side of ['home','away'])b.form[side]=Math.round(Math.max(-2*FORM_SIGMA,Math.min(2*FORM_SIGMA,fr.gauss()*FORM_SIGMA))*100)/100}
   for(const side of ['home','away']){
-    b.piles[side]={off:freshPiles(b,b.decks[side].off),def:freshPiles(b,b.decks[side].def)};
     const deck=b.decks[side].off;
+    const draw=deck.formations?Form.install(b.teams[side],deck,g=>packageLineup(b,side,g)):deck;
+    b.piles[side]={off:freshPiles(b,draw),def:freshPiles(b,b.decks[side].def)};
     if(D.canScriptOpener(deck,deck.openingScript))(b.pendingOpeners??={})[side]=deck.openingScript;
     const t=b.teams[side];
     for(const p of [...Object.values(t.lineup.off),...Object.values(t.lineup.def),...(t.backfield||[]),...(t.packageDepth||[])])b.personnel[p.id]=p;
@@ -166,15 +172,25 @@ function isUser(b,side){
   if(b.control==='both'||defendLead(b)||coachingDrive(b))return true;
   return(b.control==='offense')===(side===b.game.possession);
 }
-function keyMoment(b){
+function keyMoment(b){return !!keyMomentReason(b)}
+// Explain why the headset handed this snap to the player. Keep its priority
+// aligned with keyMoment so the broadcast describes the trigger consistently.
+function keyMomentReason(b){
   const g=b.game;
+  if(b.mode==='key'&&g.down===4&&!b.headset.fourth)return null;
+  if(g.period>4)return 'Overtime · sudden pressure on every possession.';
   if(b.mode==='key'){
-    if(g.down===4)return b.headset.fourth;
-    if(defendLead(b)||reached25(b))return true;
+    if(g.down===4)return g.possession===b.user?'Fourth down · the drive is on the line.':'Fourth down · one stop ends the drive.';
+    if(defendLead(b))return 'Protect the lead · take control of this defensive stand.';
+    if(reached25(b))return 'Scoring chance · at the 25 or closer.';
   }
-  return g.down>=3||g.fieldPosition>=D.RULES.redZone||((g.period===2||g.period===4)&&g.clock<=D.RULES.twoMinute)||g.period>4;
+  if((g.period===2||g.period===4)&&g.clock<=D.RULES.twoMinute)return 'Two-minute drill · the clock changes every decision.';
+  if(g.fieldPosition>=D.RULES.redZone)return 'Red zone · field position makes this snap matter.';
+  if(g.down>=3)return g.possession===b.user?'Conversion chance · keep the drive alive.':'Third down · force a fourth down.';
+  return null;
 }
 function leanFor(b){ // the defense leans when the offense's tendency reaches its coordinator's discipline
+  if(halftimeReadActive(b))return b.halfRead.family;
   const off=b.tend[offSide(b)],disc=b.teams[defSide(b)].coach.discipline??4;
   let best=null,bv=0;for(const f of ['run','quick','deep']){if(off[f]>bv){bv=off[f];best=f}}
   return bv>=disc?best:null;
@@ -265,6 +281,28 @@ function dealHand(b,side,role){
   if(tempoExtra)b.challengeDraft.tempoUsed=true;
   b.hands[side]={role,...script,wrinkles,...(tempoExtra?{tempoExtra:true}:{}),tactics:kept.concat(drawFrom(b,p.tactic,D.RULES.tacticHand-kept.length)),...(kept.length?{retained:kept[0]}:{}),command:D.RULES.seriesCommand+bonus+staffBonus,onceUsed:[]};
 }
+// At the break the defense can commit to a tendency it actually saw.
+// This replaces the natural lean for one possession. The normal counter
+// and play-action rules, including their downside, still resolve the Key.
+function halftimeReadActive(b){
+  return !!b.halfRead?.drive&&defSide(b)===b.user&&b.halfRead.drive===driveKey(b.game,offSide(b));
+}
+function halftimeReads(b,plays){
+  if(b.control==='offense')return [];
+  const plans=[
+    ['run','Play the run','runs','Play action can draw your linebackers in.'],
+    ['quick','Jump short routes','quick passes','A vertical shot can get behind you.']
+  ];
+  return plans.flatMap(([family,name,kind,risk])=>{
+    const seen=plays.filter(e=>e.defSide===b.user&&D.PLAYS[e.play]?.family===family);
+    const calls=b.decks[b.user].def.base.map(id=>D.CALLS[id]).filter(c=>c?.counters.includes(family));
+    if(seen.length<2||!calls.length)return [];
+    const yards=seen.reduce((total,e)=>total+(Number(e.yards)||0),0);
+    return [{id:'read:'+family,family,name,count:seen.length,yards,
+      evidence:`${seen.length} ${kind} for ${yards} yards`,
+      detail:`First defensive drive · +1 on the Key against ${kind} with ${calls.map(c=>c.name).join(' or ')}. ${risk}`}];
+  }).sort((a,c)=>c.count-a.count||c.yards-a.yards);
+}
 function halftimeRequest(b){
   const side=b.user,plays=b.log.filter(e=>e.type==='snap'&&e.sit?.period<=2&&!e.penalty&&e.duelResults);
   const lostProtection=plays.filter(e=>e.offSide===side&&D.PLAYS[e.play]?.duels.G.protect&&!e.duelResults[0].won).length;
@@ -288,14 +326,19 @@ function halftimeRequest(b){
       options.push({id,role});
     }
   }
+  const reads=halftimeReads(b,plays);
   const suggestion=lostProtection>0&&options.some(o=>o.id==='max_protect')?'max_protect':
-    bracketTarget&&options.some(o=>o.id==='bracket')?'bracket':null;
+    bracketTarget&&options.some(o=>o.id==='bracket')?'bracket':reads[0]?.id||null;
   const packages=b.control==='defense'?[]:groupingOptions(b,side).filter(o=>o.available&&o.id!==b.grouping?.[side]);
   const threat=threatId&&threatCount>=2?{id:threatId,name:b.personnel?.[threatId]?.name||null,count:threatCount}:null;
-  return {kind:'halftime',side,situation:situation(b),options,packages,suggestion,lostProtection,allowedPasses,...(bracketTarget?{bracketTarget}:{}),...(threat?{threat}:{})};
+  return {kind:'halftime',side,situation:situation(b),options,packages,reads,suggestion,lostProtection,allowedPasses,...(bracketTarget?{bracketTarget}:{}),...(threat?{threat}:{})};
 }
 function applyHalftimeChoice(b,req,id){
-  if(typeof id==='string'&&id.startsWith('package:')){
+  if(typeof id==='string'&&id.startsWith('read:')){
+    const pick=req.reads?.find(plan=>plan.id===id);
+    if(!pick)throw new Error('Choose a tendency on the halftime film.');
+    b.halfRead={family:pick.family,name:pick.name,drive:null};
+  }else if(typeof id==='string'&&id.startsWith('package:')){
     const mode=id.slice(8);
     if(!req.packages?.some(o=>o.id===mode))throw new Error('This personnel package is unavailable.');
     b.grouping[req.side]=mode;
@@ -373,7 +416,16 @@ const timeoutsLeft=(b,side)=>Number(b.game.timeouts?.[side]??3);
 const GROUPINGS={auto:'Auto','11':'11 · balanced','12':'12 · two tight ends','21':'21 · two backs','10':'10 · four wide'};
 const PACKAGE_ROLES=['X','Z','TE','SLOT'];
 const PACKAGE_POS={10:['WR','WR','WR','WR'],12:['WR','WR','TE','TE'],21:['WR','WR','TE','RB']};
+function formationPlans(team,deck){
+  const state={teams:{home:team},decks:{home:{off:deck}},game:{}};
+  return Form.groups.map(group=>Form.describe(team,deck,group,packageLineup(state,'home',group)));
+}
 function packageLineup(b,side,mode){
+  const lineup=packageBase(b,side,mode);
+  return Form.dress(b.teams[side],mode,lineup,b.decks?.[side]?.off?.formations?.[mode],{
+    workload:b.workload,rest:b.resting?.[side],rotate:!b.holdReceivers?.[side],feature:b.featured?.[side]?.id});
+}
+function packageBase(b,side,mode){
   const team=b.teams[side],off=team.lineup.off,base={...(team.packageStarters||off)};
   const excluded=new Set();
   if(b.resting?.[side]){
@@ -410,14 +462,20 @@ function groupingFor(b,side){
 }
 function groupingOptions(b,side){
   const team=b.teams[side],base=team.packageStarters||team.lineup.off;
+  const activeIds=[...new Set([...(b.decks?.[side]?.off?.base||[]),...(b.decks?.[side]?.off?.wrinkles||[])])];
   return Object.entries(GROUPINGS).map(([id,name])=>{
     if(id==='auto')return{id,name,available:true,detail:`Current package: ${GROUPINGS[groupingFor(b,side)]}. Changes with down, distance and field position.`};
     const lineup=packageLineup(b,side,id);
     if(!lineup)return{id,name,available:false,detail:`Eligible depth cannot field ${name}.`};
-    const swaps=PACKAGE_ROLES.filter(role=>lineup[role]?.id!==base[role]?.id)
+    const swaps=PACKAGE_ROLES.filter(role=>lineup[role]&&lineup[role].id!==base[role]?.id)
       .map(role=>`${lineup[role].name} (${lineup[role].pos}) for ${base[role]?.name||role}`);
+    const onField={...team.lineup.off,...lineup},players=Object.entries(onField).filter(([,p])=>p).map(([role,p])=>({role,name:p.name,position:p.pos,id:p.id})).filter((p,i,all)=>all.findIndex(x=>x.id===p.id)===i);
+    const unlocked=[],closed=[],standard={...team.lineup.off,...base};
+    for(const playId of activeIds){const play=D.PLAYS[playId];if(!play)continue;const before=R.playBlocked(play,standard,situation(b)),after=R.playBlocked(play,onField,situation(b));if(before&& !after)unlocked.push(play.name);if(!before&&after)closed.push(play.name)}
     const rule={10:'A fourth receiver spreads the coverage; Power and PA Boot need the inline end.',12:'The second tight end joins the run Gate and can release from the slot.',21:'The second back joins the run Gate; one fewer receiver runs routes.'}[id];
-    return{id,name,available:true,detail:[swaps.join(' · '),rule].filter(Boolean).join('. ')||'Starting receivers and tight end.'};
+    const deck=b.decks[side].off,call=Form.baseFor(deck,id,onField,situation(b))[3];
+    const installed=call&&call!==deck.base[3]?D.PLAYS[call].name+(deck.base[3]?' replaces '+D.PLAYS[deck.base[3]].name:' in the open slot'):'';
+    return{id,name,available:true,players,unlocked,closed,detail:[installed,swaps.join(' · '),rule].filter(Boolean).join('. ')||'Starting receivers and tight end.'};
   });
 }
 function dressPackage(b,side){
@@ -481,6 +539,18 @@ function sidelineOptions(b){
     tactics:req.role==='off'?[...new Set(hand.tactics)]:[],keep:hand.tactics.includes(hand.keepTactic)?hand.keepTactic:null,
     retained:hand.retained||null};
 }
+function canChangePace(b){
+  return ['snap','key'].includes(b?.mode)&&b.game?.status==='live'&&b.pending?.kind==='snap'&&b.user&&b.pending.side===b.user&&
+    !b.guidedDrive?.active&&!b.challenge&&!b.gauntlet&&b.replayDrive==null;
+}
+function setPaceMode(b,mode){
+  if(!['key','snap'].includes(mode))throw new Error('Choose Key Moments or Every Snap.');
+  if(!canChangePace(b))throw new Error('Change pace between your snap decisions in a regular game.');
+  if(mode===b.mode)return b.mode;
+  b.mode=mode;
+  if(mode==='snap'){delete b.coachedDrive;if(b.driveCoach)b.driveCoach.next=false}
+  return b.mode;
+}
 function setSideline(b,{keep=null,intent='normal',timeoutNext=false,feature=null,coachDrive}){
   const options=sidelineOptions(b);
   if(!options)throw new Error('Choose sideline instructions before a coached snap.');
@@ -498,7 +568,7 @@ function setSideline(b,{keep=null,intent='normal',timeoutNext=false,feature=null
   if(coachDrive===true){b.coachedDrive=driveKey(b.game,b.game.possession);if(b.driveCoach)driveHistory(b,b.coachedDrive).source??='chosen'}
   if(coachDrive===false)delete b.coachedDrive;
   if(pick&&!options.featured)(b.featured??={home:null,away:null})[b.user]={id:pick.id,half:halfOf(b.game),touches:0};
-  b.hands[b.user].keepTactic=keep;
+  if((b.hands[b.user].keepTactic??null)!==keep)b.hands[b.user].keepTactic=keep;
   b.clockIntent=intent;
   b.snap.timeoutNext=!!timeoutNext;
 }
@@ -512,13 +582,17 @@ function sneakAvailable(b){return b.game.distance>=1&&b.game.distance<=D.PLAYS.q
 // Wiped by a change of possession, including the same team taking consecutive overtime possessions.
 function driveKey(g,side){return `${possessionKey(g)}:${side}`}
 function popPassReady(b,side){return b.drive?.key===driveKey(b.game,side)&&b.drive.plays?.at(-1)===D.PLAYS.te_pop_pass.setupPlay}
+function baseCalls(b,side,role){
+  const deck=b.decks[side][role];
+  return role==='off'&&deck.formations?Form.baseFor(deck,b.snap?.grouping||groupingFor(b,side),b.teams[side].lineup.off,situation(b)):deck.base;
+}
 function freeCard(b,side,role,id){
-  if(b.decks[side][role].base.includes(id))return true;
+  if(baseCalls(b,side,role).includes(id))return true;
   return role==='off'&&((id==='qb_sneak'&&sneakAvailable(b))||(id==='te_pop_pass'&&popPassReady(b,side))||(id==='quick_out'&&showsQuickOut(b,side))||((D.DRILL_CARDS||[]).includes(id)&&drillOn(b)));
 }
 function offOptions(b,side){
   const hand=b.hands[side],team=b.teams[side],lineup=team.lineup.off;
-  const bases=[...b.decks[side].off.base];
+  const bases=[...baseCalls(b,side,'off')];
   if(sneakAvailable(b)&&!bases.includes('qb_sneak'))bases.push('qb_sneak');
   if(popPassReady(b,side)&&!bases.includes('te_pop_pass'))bases.push('te_pop_pass');
   if(showsQuickOut(b,side)&&!bases.includes('quick_out'))bases.push('quick_out');
@@ -562,6 +636,26 @@ function rivalryFilmPlay(b,side){
   const memory=b.rivalryPlan;
   return b.rivalry&&memory?.side===other(side)&&Object.hasOwn(D.PLAYS,memory.play)?D.PLAYS[memory.play]:null;
 }
+function studiedPlay(b,side){
+  const study=b.opponentStudy;
+  return study?.side===other(side)&&(!study.formation||study.formation===b.snap?.grouping)?D.PLAYS[study.play]:null;
+}
+function filmStudyRead(b,req=b?.pending){
+  const study=b?.opponentStudy;
+  if(!study||req?.role!=='off'||req.side!==study.side||!['snap','plan'].includes(req.kind))return null;
+  const play=D.PLAYS[study.play];if(!play)return null;
+  const group=Film.GROUP_NAMES[study.formation];
+  const call=group?`${group}, especially ${play.family==='run'?'runs':play.family==='deep'?'deep routes':play.family==='quick'?'quick routes':'misdirection'}`:play.name;
+  const source=study.source?`${study.source} brought film from a previous meeting.`:'This defense remembers your previous meetings.';
+  const options=req.options,grouping=b.snap?.grouping||groupingFor(b,req.side);
+  const answers=options.plays.filter(p=>!p.blocked&&p.cost<=options.command&&!Film.matches(study,p.card,grouping)&&
+    !p.card.drill&&!p.card.quickKick).sort((a,c)=>a.cost-c.cost);
+  const answer=answers.find(p=>p.card.family!==play.family)||answers[0];
+  return {summary:`${source} They’re preparing for ${call}.`,
+    detail:group?(study.formation===grouping?'Change your personnel package or attack with a different play family.':'Your current personnel package avoids this read.'):
+      'Mix in a different concept to keep their film edge off your Key matchup.',
+    counterPlay:answer?.id||null};
+}
 function defensePlanBonus(b,side,call,sit){
   const plan=b.opponentDefense;
   if(!plan||b.user!==other(side))return 0;
@@ -581,7 +675,13 @@ function chartDefenseCounter(b,result,play,call){
     plan.id==='two_high'&&play.family==='run'&&call.shell===2;
   if(counter)plan.counters++;
 }
-function utility(ev,sit){
+function utility(ev,sit,twoDown=false){
+  // With another down to work with, prioritize a short fourth over extra
+  // yards beyond the sticks. A sack can also put that second chance out of reach.
+  if(twoDown){
+    const shortFourth=ev.targetOdds?Math.max(0,ev.targetOdds[0]-ev.first):0;
+    return 22*ev.first+14*shortFourth+.125*ev.yards-30*ev.turnover-6*ev.sack;
+  }
   if(sit.down>=3)return 22*ev.first+.25*ev.yards-30*ev.turnover;
   return ev.yards+5*ev.first-30*ev.turnover;
 }
@@ -640,6 +740,14 @@ function updateRest(b,side){
     b.log.push({type:'rest',side,resting:b.resting[side],sit:situation(b),text:b.resting[side]?`${b.teams[side].short} rests its starters, up ${lead}.`:`${b.teams[side].short} sends its starters back in.`});
   }
 }
+// A balanced coordinator changes the question after a run or a pass. The
+// bonus ranks legal options, never overriding conversion or clock decisions.
+function coachIdentity(passRate,play,lastPlay){
+  if(passRate>=.56)return !!play.pass;
+  if(passRate<=.44)return !play.pass;
+  if(!lastPlay)return play.family==='quick'||play.family==='run';
+  return lastPlay.pass?play.family==='run':play.punishes==='run'||play.family==='quick';
+}
 function aiOffense(b,side,look,opts={}){
   const o=offOptions(b,side),team=b.teams[side],sit=situation(b),def=b.teams[other(side)].lineup.def;
   const call=presumedCall(look),cap=opts.cap??budget(b,side),closing=protectLead(sit,side);
@@ -647,8 +755,20 @@ function aiOffense(b,side,look,opts={}){
   const tacs=uniqTactics(o.tactics.filter(t=>!(closing&&t.id==='hurry_up')&&!t.card.info&&!R.signatureBlocked(t.card,team.lineup[b.hands[side].role])));
   // Coordinators keep to their scheme's run/pass mix: the further off it, the stronger the pull back.
   const bx=b.box[side],calls=bx.rushAtt+bx.passAtt+bx.sacks,runShare=calls?bx.rushAtt/calls:1-(team.coach.passRate??.5);
-  const balance=sit.down>=3&&sit.distance>4?0:6*((1-(team.coach.passRate??.5))-runShare)+1.1;
-  const recentCalls=b.log.filter(e=>e.type==='snap'&&e.offSide===side);
+  // Early-down carries keep the offense on schedule. Chasing a score and
+  // long conversions still put a premium on the sticks.
+  const chasing=sit.period===4&&sit.clock<=240&&sit.score[side]<sit.score[other(side)];
+  const balance=(sit.down>=3&&sit.distance>4)||chasing?0:12*((1-(team.coach.passRate??.5))-runShare)+(sit.down===1||sit.distance<=6?2.85:1.45);
+  // Repetition should discourage predictability for a drive or two. Don't
+  // make every staple in a small playbook unusable by the fourth quarter.
+  const recentCalls=new Map();
+  for(let i=b.log.length-1,left=12;i>=0&&left;i--){
+    const e=b.log[i];
+    if(e.type!=='snap'||e.offSide!==side||e.penalty?.dead)continue;
+    recentCalls.set(e.play,(recentCalls.get(e.play)||0)+1);
+    left--;
+  }
+  const lastPlay=D.PLAYS[recentCalls.keys().next().value];
   const lines=[];
   const bias=b.aiBias?.[side],shaped=bias&&o.plays.filter(p=>!p.blocked&&p.cost<=cap&&Object.entries(bias).every(([k,v])=>p.card[k]===v));
   for(const p of shaped?.length?shaped:o.plays){
@@ -657,16 +777,15 @@ function aiOffense(b,side,look,opts={}){
       const cost=p.cost+ts.reduce((s,t)=>s+t.cost,0);if(cost>cap)continue;
       if(ts.some(t=>R.tacticBlocked(t.card,p.card,team.lineup.off)))continue;
       const snap=R.buildSnap({weather:b.weather,...edgesFor(b,side),off:team.lineup.off,def,play:p.card,...knownEffects(b,p.card,call),call,offTactics:activeTactics(b,'off',ts.map(t=>t.id)),read:autoRead(sit,b.snap?.twoDown),situation:sit,lean:look.lean.confirmed?look.lean.value:null,heat:look.heat,motionConfirmed:!!b.snap?.motionConfirmed});
-      const ev=R.evaluate(snap,sit);
+      const twoDown=!!b.snap?.twoDown;
+      const ev=twoDown&&sit.distance>2?R.evaluate(snap,sit,[sit.distance-2]):R.evaluate(snap,sit);
       const isRun=!p.card.pass;
       // A safe carry is worth clock as well as yards. Don't trade a realistic conversion for a long-yardage handoff.
       const clockValue=closing?((p.card.family==='run'&&(sit.down<3||sit.distance<=3)?4:0)-(p.card.clockStop?4:0)-20*ev.turnover):0;
-      // A gain leaving fourth-and-one or two retains value when the coach intends to go.
-      const shortFourth=b.snap?.twoDown&&sit.distance>2?R.evaluate(snap,{...sit,distance:sit.distance-2}).first-ev.first:0;
-      const repeats=recentCalls.filter(e=>e.play===p.id).length;
-      const passPref=team.coach?.passRate??.5,identityMatch=passPref>=.56?!!p.card.pass:passPref<=.44?!p.card.pass:(p.card.family==='pa'||!!p.card.tempo);
+      const repeats=recentCalls.get(p.id)||0;
+      const identityMatch=coachIdentity(team.coach?.passRate??.5,p.card,lastPlay);
       const identityBonus=identityMatch?.55:0;
-      lines.push({play:p.id,tactics:ts.map(t=>t.id),u:utility(ev,sit)+14*shortFourth+clockValue-cost*(sit.down>=3?.2:.55)-(p.base?0:.15)-.85*repeats+identityBonus+(isRun?balance:-balance)});
+      lines.push({play:p.id,tactics:ts.map(t=>t.id),u:utility(ev,sit,twoDown)+clockValue-cost*(sit.down>=3?.2:.55)-(p.base?0:.15)-.85*repeats+identityBonus+(isRun?balance:-balance)});
     }
   }
   if(!lines.length)return{play:b.decks[side].off.base[0],tactics:[]};
@@ -679,6 +798,8 @@ function aiDefense(b,side,opts={}){
   const threat=revealedThreat(b,other(side));
   const remembered=rivalryFilmPlay(b,side);
   const studied=remembered&&(!opts.revealedFamily||remembered.family===opts.revealedFamily)&&!R.playBlocked(remembered,offTeam.lineup.off,sit)?remembered:null;
+  const forecast=studiedPlay(b,side);
+  const familiar=forecast&&(!opts.revealedFamily||forecast.family===opts.revealedFamily)&&!R.playBlocked(forecast,offTeam.lineup.off,sit)?forecast:null;
   const tacs=uniqTactics(o.tactics.filter(t=>!t.card.info&&!R.signatureBlocked(t.card,team.lineup[b.hands[side].role])));
   // A drive challenge's alternate look restricts the coordinator to calls with the documented shape, when it has one.
   const bias=b.aiBias?.[side],shaped=bias&&o.plays.filter(p=>!p.blocked&&p.cost<=cap&&Object.entries(bias).every(([k,v])=>p.card[k]===v));
@@ -691,12 +812,13 @@ function aiDefense(b,side,opts={}){
       const context={weather:b.weather,...edgesFor(b,other(side)),off:offTeam.lineup.off,def:team.lineup.def,call:p.card,bracketRole:o.bracketPlan?.role,
         defTactics:activeTactics(b,'def',ts.map(t=>t.id)),offTactics:b.snap?.offLook?.protection?.confirmed&&b.snap.offLook.protection.value?['max_protect']:[],read:autoRead(sit),situation:sit,lean,heat};
       const project=play=>utility(R.evaluate(R.buildSnap({...context,play,...knownEffects(b,play,p.card)}),sit),sit);
-      let u=0,rematchValue=null;
+      let u=0,rematchValue=null,filmValue=null;
       for(const f of OFF_FAMILIES){
         if(weights[f]<.02)continue;const reps=REP_PLAYS[f].filter(id=>!R.playBlocked(D.PLAYS[id],offTeam.lineup.off));let best=-99;
         for(const id of reps){
           const value=project(D.PLAYS[id]);
           if(id===studied?.id)rematchValue=value;
+          if(id===familiar?.id)filmValue=value;
           best=Math.max(best,value);
         }
         u+=weights[f]*(best===-99?0:best);
@@ -709,7 +831,8 @@ function aiDefense(b,side,opts={}){
       const film=(counters||doubles)?Math.min(1.25,threatWeight(threat)*.28):0;
       // Tilt the same legal call evaluation toward the actual card from the prior meeting, even if it wasn't a base representative.
       const rivalry=studied?Math.max(-2,Math.min(2,(u-(rematchValue??project(studied)))*.3)):0;
-      lines.push({play:p.id,tactics:ts.map(t=>t.id),u:-u+film+preference+rivalry-cost*(sit.down>=3?.2:.55)-(p.base?0:.15)});
+      const anticipated=familiar?Math.max(-1.6,Math.min(1.6,(u-(filmValue??project(familiar)))*.28+(p.card.counters?.includes(familiar.family)?.7:0))):0;
+      lines.push({play:p.id,tactics:ts.map(t=>t.id),u:-u+film+preference+rivalry+anticipated-cost*(sit.down>=3?.2:.55)-(p.base?0:.15)});
     }
   }
   const pick=withRng(b,rng=>softPick(rng,lines,sit.down>=3?.8:1.2));
@@ -741,7 +864,7 @@ function payAndRemove(b,side,kind,id){
       if(card.trick)(b.exhausted[side]??=[]).push(id);else b.piles[side][hand.role].wrinkle.discard.push(id)}
   }
   markCostUse(b,side,card);hand.command-=cost;
-  if(kind==='tactic'||(!['quick_out','qb_sneak','te_pop_pass'].includes(id)&&!b.decks[side][hand.role].base.includes(id)))b.box[side].cardsPlayed++;
+  if(kind==='tactic'||(!['quick_out','qb_sneak','te_pop_pass'].includes(id)&&!baseCalls(b,side,hand.role).includes(id)))b.box[side].cardsPlayed++;
 }
 // Line check / redraw: cycle current wrinkle plays or defensive calls once per series.
 function redrawCost(b,side){
@@ -803,7 +926,7 @@ function applyInfo(b,side,id){
     if(id==='identify_protection'&&s.off)s.offLook.protection={value:s.off.tactics.includes('max_protect'),confirmed:true};
   }
 }
-function commit(b,side,choice){
+function commit(b,side,choice,{inspect=false,fromDraw=false}={}){
   const hand=b.hands[side],role=hand.role;
   const printed=(role==='off'?D.PLAYS:D.CALLS)[choice.play];
   if(!printed)throw new Error(`Unknown play ${choice.play}.`);
@@ -826,9 +949,12 @@ function commit(b,side,choice){
   }
   const total=costOf(b,side,card)+tactics.reduce((s,id)=>s+costOf(b,side,D.TACTICS[id]),0);
   if(total>hand.command)throw new Error(`That costs ${total} Command; you have ${hand.command}.`);
-  if(!freeCard(b,side,role,choice.play)&&!hand.wrinkles.includes(choice.play))throw new Error('That play is not in hand.');
+  const draw=b.piles[side][role].wrinkle.draw;
+  if(fromDraw&&(!draw.includes(choice.play)||freeCard(b,side,role,choice.play)||hand.wrinkles.includes(choice.play)))throw new Error('That check is no longer available.');
+  if(!fromDraw&&!freeCard(b,side,role,choice.play)&&!hand.wrinkles.includes(choice.play))throw new Error('That play is not in hand.');
   if(tactics.some(id=>!hand.tactics.includes(id)))throw new Error('That tactic is not in hand.');
   const outs=tactics.filter(id=>TIMEOUT_CARDS.includes(id));if(outs.length>timeoutsLeft(b,side))throw new Error('No timeouts left.');
+  if(inspect)return {cost:total,card,tactics};
   // Capture a restore snapshot so a false start or dead-ball penalty can return spent cards and Command.
   const restore={
     role,
@@ -836,6 +962,10 @@ function commit(b,side,choice){
     discardTactics:b.piles[side][role].tactic.discard.length,exhausted:b.exhausted[side].length,
     cardsPlayed:b.box[side].cardsPlayed,timeouts:b.game.timeouts?.[side]
   };
+  if(fromDraw){
+    restore.drawIndex=draw.indexOf(choice.play);
+    hand.wrinkles.push(draw.splice(restore.drawIndex,1)[0]);
+  }
   payAndRemove(b,side,'play',choice.play);for(const id of tactics)payAndRemove(b,side,'tactic',id);
   if(outs.length&&b.game.timeouts)b.game.timeouts[side]=Math.max(0,b.game.timeouts[side]-outs.length);
   return{play:choice.play,tactics,...(choice.edgeAssignment?{edgeAssignment:choice.edgeAssignment}:{}),...(restore?{restore}:{}),...(choice.target?{target:choice.target}:{}),...(choice.bracketRole?{bracketRole:choice.bracketRole}:{}),...(role==='off'&&choice.read==='primary'?{read:'primary'}:{})};
@@ -844,6 +974,7 @@ function commit(b,side,choice){
 // ---------------------------------------------------------------- the loop
 function startSnap(b){
   const off=offSide(b),def=defSide(b);
+  if(b.halfRead&&def===b.user&&!b.halfRead.drive)b.halfRead.drive=driveKey(b.game,off);
   const grouping=dressPackage(b,off);
   b.snap={grouping,off:null,def:null,offInfo:[],defInfo:[],look:null,offLook:{family:{value:null,confirmed:false},protection:{value:null,confirmed:false}},motionConfirmed:false,falseStart:false};
   // Whoever is not the person commits first; with no person, the defense commits first.
@@ -881,7 +1012,7 @@ function possessionKey(g){
 function rememberDrive(b){
   const g=b.game;
   if(!b.classicSide||g.period<3||b.classicDrive?.drive===possessionKey(g)||b.snap)return;
-  const checkpoint={...b,classicDrive:undefined,classicSide:undefined,guidedDrive:undefined,coachedSnap:undefined,
+  const checkpoint={...b,classicDrive:undefined,classicSide:undefined,guidedDrive:undefined,coachedSnap:undefined,filmReel:undefined,
     log:b.log.slice(-4),game:{...g,events:g.events.filter(e=>e.points).map((e,i)=>({...e,seq:i+1}))}};
   b.classicDrive={drive:possessionKey(g),side:b.classicSide,battle:JSON.stringify(checkpoint)};
 }
@@ -1190,7 +1321,7 @@ function snapSucceeded(e){
 }
 function snapEvidence(e){
   const reached=e.duelResults.slice(0,e.duelResults[0].won?Math.min(3,e.duels?.length||0):1);
-  const wlw=reached.length>=3&&!reached[1].won&&reached[2].won;
+  const wlw=!e.safetyHelp&&reached.length>=3&&!reached[1].won&&reached[2].won;
   const loss=reached.findIndex(r=>!r.won),index=wlw||loss<0?reached.length-1:loss;
   const result=snapResultLabel(e);
   return{reached,index,result,recovery:wlw&&snapSucceeded(e)&&!wasCheckdown(e)};
@@ -1230,6 +1361,7 @@ function snapVerdict(e,side=e?.offSide){
     else if(lead.credit==='none')detail=`${lead.name} did not change a matchup on this play. ${decisive}`;
     else detail=`${lead.name} cost a step on this play. ${decisive}`;
   }
+  if(e.safetyHelp)detail+=' The second safety closed the deep route.';
   return{result,detail,text:`${result}. ${detail}`,won:mineWon,decisive:{key:d.key,label:d.label,won:mineWon},tactics};
 }
 
@@ -1267,8 +1399,9 @@ function advance(b){
       if(userSide){
         const scripted=scriptedCall(b,userSide);
         if(liveFor(b,userSide)&&!scripted){
+          b.pending=snapRequest(b,userSide);
           if(reached25(b))b.headset25Drive=g.drive;
-          b.pending=snapRequest(b,userSide);b.telemetry.decisions.snap++;return b.pending;
+          b.telemetry.decisions.snap++;return b.pending;
         }
         if(scripted)fillScripted(b,userSide,scripted);else fillAI(b,userSide);
       }else if(!b.snap.off)b.snap.off=decideAI(b,off,'off');
@@ -1286,7 +1419,7 @@ function fillScripted(b,side,call){
   const role=b.hands[side].role;
   let res;try{res=commit(b,side,call)}catch(e){res=null}
   if(!res){fillAI(b,side);return}
-  if(role==='off')b.snap.off=res;else{b.snap.def=res;b.snap.look=lookFor(b,res)}
+  if(role==='off'){b.snap.off=res;b.snap.offScripted=true}else{b.snap.def=res;b.snap.look=lookFor(b,res)}
 }
 
 // ---------------------------------------------------------------- requests (what the sandbox renders)
@@ -1299,9 +1432,14 @@ function snapRequest(b,side){
     const cue=setupCue(b,req);if(cue)req.setupCue=cue;
     const payoff=comboPayoff(b,req);if(payoff)req.comboPayoff=payoff;
     const defensePlan=opponentPlanRead(b,req);if(defensePlan)req.defensePlan=defensePlan;
+    if(role==='def'&&halftimeReadActive(b))req.halfRead={name:b.halfRead.name,family:b.halfRead.family};
     const key=driveKey(b.game,b.game.possession);
     if(role==='off')(b.telemetry.handoff??={})[key]??={down:req.situation.down,distance:req.situation.distance,command:req.options.command};
     if(cue&&b.driveCoach){const h=driveHistory(b,key);h.cuesShown??=[];if(!h.cuesShown.includes(cue.id))h.cuesShown.push(cue.id)}
+    if(b.mode==='key'){
+      const reason=keyMomentReason(b);
+      if(reason)req.keyMomentReason=reason;
+    }
   }
   return req;
 }
@@ -1312,6 +1450,21 @@ function planRequest(b,side){
 function followsTwoDownPlan(b){
   const last=b.lastResult;
   return !!(last?.twoDown&&last.offSide===offSide(b)&&last.sit.down===3);
+}
+// A single-drive challenge ends on a change of possession. Field position
+// on the next drive has no value here. Keep the full-game rules elsewhere.
+function driveFourthAdvice(b){
+  const g=b.game;
+  if(g.possession!==b.user)return null;
+  if(b.gauntlet?.goal==='touchdown'||b.challenge==='need_six'){
+    return {choice:'go',reason:'You need a touchdown on this drive. Kicking ends the attempt.'};
+  }
+  if(b.challenge!=='four_minute_offense')return null;
+  if(g.clock<=Engine.FIELD_GOAL_SECONDS&&Engine.fieldGoalInRange(g,Engine.FG_OFFER_CHANCE)){
+    return {choice:'field_goal',reason:'The attempt runs out the clock with the lead.'};
+  }
+  if(g.clock<=Engine.PUNT_SECONDS)return {choice:'punt',reason:'A punt uses the remaining time. Cover the return.'};
+  return {choice:'go',reason:'Keep the ball to run out the clock. A kick leaves time.'};
 }
 function fourthRecommendation(b){
   const g=b.game,off=offSide(b);
@@ -1328,7 +1481,7 @@ function fourthChoice(b){
   const g=b.game,off=offSide(b);
   if(g.period>4){if(g.fieldPosition>=55&&Engine.fieldGoalInRange(g))return'ot_fg';return'go'}
   if(isUser(b,off)&&b.mode!=='sim'&&(b.mode!=='key'||b.headset.fourth||coachingDrive(b)))return'ask';
-  return fourthRecommendation(b);
+  return driveFourthAdvice(b)?.choice||fourthRecommendation(b);
 }
 function fourthReason(b,rec){
   const g=b.game,off=offSide(b),deficit=g.score[other(off)]-g.score[off];
@@ -1340,8 +1493,9 @@ function fourthReason(b,rec){
 }
 function fourthRequest(b){
   const g=b.game,opts=['go','punt'];if(Engine.fieldGoalInRange(g,Engine.FG_OFFER_CHANCE))opts.push('field_goal');
-  const ke=kickerEdge(b,offSide(b)),twoDown=followsTwoDownPlan(b),recommended=fourthRecommendation(b);
-  return{kind:'fourth',twoDown,side:offSide(b),situation:situation(b),options:opts,recommended,reason:fourthReason(b,recommended),fgChance:Math.max(.02,Math.min(.99,Engine.fieldGoalChance(g,Engine.fieldGoalDistance(g))+ke.adjust)),kicker:ke};
+  const ke=kickerEdge(b,offSide(b)),twoDown=followsTwoDownPlan(b),drive=driveFourthAdvice(b);
+  const recommended=drive?.choice||fourthRecommendation(b);
+  return{kind:'fourth',twoDown,side:offSide(b),situation:situation(b),options:opts,recommended,reason:drive?.reason||fourthReason(b,recommended),fgChance:Math.max(.02,Math.min(.99,Engine.fieldGoalChance(g,Engine.fieldGoalDistance(g))+ke.adjust)),kicker:ke};
 }
 function kick(b,choice){
   const g=b.game,off=offSide(b),before=g.fieldPosition;
@@ -1349,12 +1503,25 @@ function kick(b,choice){
   const sit=situation(b),drive=driveKey(g,off);
   if(choice==='punt'){const pe=punterEdge(b,off);Engine.punt(g,{netAdjust:pe.netAdjust});b.box[off].punts++;b.log.push({type:'kick',kick:'punt',drive,side:off,sit,after:situation(b),score:{...g.score},text:`${b.teams[off].short} punts from the ${yardLine(before)}${pe.name&&pe.netAdjust?` (${pe.name}: ${pe.netAdjust>0?'+':''}${pe.netAdjust} yards)`:''}.`})}
   else{const ke=kickerEdge(b,off),evStart=g.events.length;armSpecials(b,off);const made=Engine.attemptFieldGoal(g,{adjust:ke.adjust});const notes=settleSpecials(b,off,evStart);
-    b.log.push({type:'kick',kick:'field_goal',drive,made,side:off,sit,after:situation(b),score:{...g.score},text:`${b.teams[off].short} ${made?'makes':'misses'} a ${100-before+17}-yard field goal${ke.adjust?` (${ke.name?ke.name+': ':''}${ke.adjust>0?'+':''}${Math.round(ke.adjust*100)}%)`:''}.${notes.length?' '+notes.join('. ')+'.':''}`})}
+    b.log.push({type:'kick',kick:'field_goal',drive,made,side:off,sit,after:situation(b),score:{...g.score},text:`${b.teams[off].short} ${made?'makes':'misses'} a ${100-before+17}-yard field goal${ke.adjust?` (${ke.name?ke.name+' ':'Kicker '}${ke.adjust>0?'+':''}${Math.round(ke.adjust*100)}%)`:''}.${notes.length?' '+notes.join('. ')+'.':''}`})}
 }
 
 // ---------------------------------------------------------------- submit
 function submit(b,action){
   const req=b.pending;if(!req)throw new Error('Nothing is waiting for a decision.');
+  if(req.kind==='audible'){
+    if(action.type==='auto')action={type:'audible',choice:'run'};
+    if(action.type!=='audible'||!['run','switch'].includes(action.choice))throw new Error('Run the held call or switch to a compatible play.');
+    const alt=action.choice==='switch'?audibleOptions(b,req.side,req.held,0).find(o=>o.id===action.play):null;
+    if(action.choice==='switch'&&(!alt||!req.alternatives.some(p=>p.id===alt.id)))throw new Error('Choose a compatible play on the wristband.');
+    const choice=alt?{...req.held,play:alt.id,target:undefined,coachingReview:undefined}:req.held;
+    const options=offOptions(b,req.side);
+    if(alt?.fromDraw)options.plays.push({id:alt.id,card:D.PLAYS[alt.id],cost:costOf(b,req.side,D.PLAYS[alt.id])});
+    const live={...req,kind:'snap',options};
+    const res=commit(b,req.side,choice,{fromDraw:!!alt?.fromDraw});
+    res.audibleFrom=req.held.play;res.audibleSwitch=!!alt;
+    return finishUserCall(b,live,{...choice,coachingReview:choice.coachingReview||{}},res);
+  }
   if(req.kind==='mesh'){
     const choice=action.choice;
     if(action.type!=='auto'&&(action.type!=='mesh'||!['give','keep'].includes(choice)))throw new Error('Choose Give or Keep at the mesh.');
@@ -1406,34 +1573,76 @@ function submit(b,action){
       b.pending=snapRequest(b,side);return b.pending;
     }
     if(action.type==='auto'){b.pending=null;fillAI(b,side);resolveSnap(b);return advance(b)}
-    if(action.type==='call'){
-      const res=commit(b,side,action);
-      if(role==='off')b.snap.off=res;else{b.snap.def=res;b.snap.look=lookFor(b,res)}
-      b.pending=null;b.telemetry.userSnaps++;b.snap.userCalled=true;
-      if(action.coachingReview&&side===b.user)b.snap.coachingReview=prepareCoachingReview(b,req,res,action.coachingReview.estimate);
-      if(req.setupCue&&b.driveCoach&&[res.play,D.PLAYS[res.play]?.evolvedFrom,D.PLAYS[res.play]?.upgradeOf].includes(req.setupCue.play)){
-        const h=driveHistory(b,driveKey(b.game,b.game.possession));h.cuesUsed??=[];if(!h.cuesUsed.includes(req.setupCue.id))h.cuesUsed.push(req.setupCue.id);
-      }
-      if(role==='def'&&!b.snap.off)b.snap.off=decideAI(b,offSide(b),'off');
-      const card=D.PLAYS[res.play];
-      // Opt-in: the cue states the end's real first step, so the prompt is a choice only for coaches who want it.
-      if(role==='off'&&b.headset?.readOption&&keyMoment(b)&&(card.evolvedFrom||card.upgradeOf||card.id)==='read_option'){
-        const snap=committedSnap(b,req.situation,res,b.snap.def);
-        const off=b.teams[side].lineup.off,def=b.teams[other(side)].lineup.def;
-        const firstStep=snap.edgeAssignment==='crash'?'steps inside toward the back':'stays wide with the quarterback';
-        b.pending={kind:'mesh',side,situation:req.situation,cue:`${def.SET.name} ${firstStep}.`,qb:off.QB.name,back:off.RB.name,linebacker:def.WILL.name};
-        return b.pending;
-      }
-      resolveSnap(b);return advance(b);
+    if(action.type==='hold_call'){
+      if(role!=='off'||!req.options.plays.some(p=>p.id===action.play&&!p.blocked))throw new Error('Choose a legal offensive call to hold.');
+      if(b.lastAudible?.[side]===driveKey(b.game,side))throw new Error('One audible per possession.');
+      const held={type:'call',play:action.play,target:action.target,tactics:[...new Set(action.tactics||[])],read:action.read,coachingReview:action.coachingReview};
+      const checked=commit(b,side,held,{inspect:true});
+      if(checked.cost+1>b.hands[side].command)throw new Error('An audible costs 1 additional Command.');
+      const alternatives=audibleOptions(b,side,held);
+      if(!alternatives.length)throw new Error('No affordable check fits this formation and tactics.');
+      (b.lastAudible??={})[side]=driveKey(b.game,side);
+      b.hands[side].command--;
+      b.pending={kind:'audible',side,role,situation:req.situation,setupCue:req.setupCue,held,alternatives,look:b.snap.look,command:b.hands[side].command,
+        text:'The defense is set. Keep the call or check to another play with the same personnel. Tactics stay on. A new play uses its usual target.'};
+      return b.pending;
     }
+    if(action.type==='call')return finishUserCall(b,req,action,commit(b,side,action));
   }
   throw new Error(`Unknown action for ${req.kind}.`);
+}
+// A paid check can reach an installed concept still in the draw pile, once
+// per possession. Sort by card id so neither the draw order nor coverage leaks.
+function audibleOptions(b,side,held,fee=1){
+  if(fee&&b.lastAudible?.[side]===driveKey(b.game,side))return [];
+  const initial=D.PLAYS[held?.play];
+  if(!initial||initial.trick||initial.signature||initial.drill||initial.setupPlay||initial.quickKick)return [];
+  const options=offOptions(b,side),inHand=new Set(options.plays.map(x=>x.id));
+  const wrist=[...new Set(b.piles[side].off.wrinkle.draw)].filter(id=>!inHand.has(id)).sort();
+  const result=[];
+  for(const id of [...wrist,...inHand]){
+    const play=D.PLAYS[id];
+    if(!play||id===held.play||play.trick||play.signature||play.drill||play.quickKick||play.setupPlay)continue;
+    const root=play.evolvedFrom||play.upgradeOf||id;
+    const linked=initial.family==='run'&&root==='pa_boot'||initial.family==='deep'&&root==='quick_slant';
+    if(play.family!==initial.family&&!linked)continue;
+    const fromDraw=!inHand.has(id);
+    try{
+      const {cost}=commit(b,side,{play:id,tactics:held.tactics},{inspect:true,fromDraw});
+      if(cost+fee<=b.hands[side].command)result.push({id,name:play.name,cost,fromDraw});
+    }catch{} // A target, ability or installed tactic prevents this combination.
+  }
+  return result;
+}
+function finishUserCall(b,req,action,res){
+  const {side,role}=req;
+  if(role==='off')b.snap.off=res;else{b.snap.def=res;b.snap.look=lookFor(b,res)}
+  b.pending=null;b.telemetry.userSnaps++;b.snap.userCalled=true;
+  if(action.coachingReview&&side===b.user)b.snap.coachingReview=prepareCoachingReview(b,req,res,action.coachingReview.estimate);
+  if(req.setupCue&&b.driveCoach&&[res.play,D.PLAYS[res.play]?.evolvedFrom,D.PLAYS[res.play]?.upgradeOf].includes(req.setupCue.play)){
+    const h=driveHistory(b,driveKey(b.game,b.game.possession));h.cuesUsed??=[];if(!h.cuesUsed.includes(req.setupCue.id))h.cuesUsed.push(req.setupCue.id);
+  }
+  if(role==='def'&&!b.snap.off)b.snap.off=decideAI(b,offSide(b),'off');
+  const card=D.PLAYS[res.play];
+  // Opt-in: the cue states the end's real first step, so the prompt is a choice only for coaches who want it.
+  if(role==='off'&&b.headset?.readOption&&keyMoment(b)&&(card.evolvedFrom||card.upgradeOf||card.id)==='read_option'){
+    const off=b.teams[side].lineup.off,def=b.teams[other(side)].lineup.def;
+    // A depleted lineup has no personal read to offer. Resolve it through the
+    // normal automatic assignment instead of pausing on a missing player.
+    if(!off.QB||!off.RB||!def.SET||!def.WILL){resolveSnap(b);return advance(b)}
+    const snap=committedSnap(b,req.situation,res,b.snap.def);
+    const firstStep=snap.edgeAssignment==='crash'?'steps inside toward the back':'stays wide with the quarterback';
+    b.pending={kind:'mesh',side,situation:req.situation,cue:`${def.SET.name} ${firstStep}.`,qb:off.QB.name,back:off.RB.name,linebacker:def.WILL.name};
+    return b.pending;
+  }
+  resolveSnap(b);return advance(b);
 }
 function restoreCommitted(b,side,committed,role='def'){
   if(!committed)return;
   const g=b.game;
   if(committed.restore){
     const r=committed.restore,rRole=r.role||role,piles=b.piles[side][rRole];
+    if(Number.isInteger(r.drawIndex))piles.wrinkle.draw.splice(r.drawIndex,0,committed.play);
     b.hands[side]=r.hand;piles.wrinkle.discard.length=r.discardPlays;
     piles.tactic.discard.length=r.discardTactics;b.exhausted[side].length=r.exhausted;
     b.box[side].cardsPlayed=r.cardsPlayed;
@@ -1527,6 +1736,7 @@ function equippedComboSetup(b,req=b?.pending){
   const spec=OFFENSIVE_SETUP[recipe.id];
   if(!spec)return view;
   const drive=b.drive?.key===driveKey(b.game,offSide(b))?b.drive:{};
+  if(recipe.id==='establish')return{...view,step:D.establishProgress(drive),steps:2};
   const history=(spec.plays?drive.plays:spec.yards?drive.results:drive.fams)||[];
   const counts=value=>spec.plays?spec.plays.includes(value):spec.yards?value?.family===spec.family&&value.yards>=spec.yards:value===spec.family;
   let step=0;
@@ -1541,7 +1751,7 @@ function setupProgress(b,card,role='off'){
   const fams=dr.fams||[],calls=dr.calls||[],results=dr.results||[],root=card.evolvedFrom||card.upgradeOf||card.id;
   if(role==='off'){
     if(root==='out_and_up'&&boundaryOuts(b,offSide(b))===1)return{step:1,of:2,label:'SET UP 1/2 · 1 more Quick Out'};
-    if(root==='pa_boot'&&!used.includes('establish')&&fams.at(-1)==='run'&&fams.at(-2)!=='run')return{step:1,of:2,label:'SET UP 1/2 · 1 more run'};
+    if(root==='pa_boot'&&!used.includes('establish')&&D.establishProgress(dr)===1)return{step:1,of:2,label:fams.at(-1)==='run'?'SET UP 1/2 · 1 more run':'SET UP 1/2 · run for 4+'};
     if(card.family==='deep'&&!card.trick&&!used.includes('shot_after_run')&&fams.at(-1)==='run'&&fams.at(-2)!=='run')return{step:1,of:2,label:'SET UP 1/2 · 1 more run'};
     if(card.family==='deep'&&!card.trick&&!used.includes('sell_the_slant')&&fams.at(-1)==='quick'&&fams.at(-2)!=='quick')return{step:1,of:2,label:'SET UP 1/2 · 1 more quick'};
     if(D.INSIDE_RUNS.includes(root)&&!used.includes('rhythm_and_bruise')&&results.at(-1)?.family==='quick'&&results.at(-1)?.yards>=5&&!(results.at(-2)?.family==='quick'&&results.at(-2)?.yards>=5))return{step:1,of:2,label:'SET UP 1/2 · 1 more quick'};
@@ -1644,7 +1854,12 @@ function committedContext(b,sit,offCall,defCall,cornerRoll){
   const off=offSide(b),def=defSide(b),players=b.teams[off].lineup.off;
   const play=R.targetedPlay(D.PLAYS[offCall.play],offCall.target,players),call=D.CALLS[defCall.play];
   const read=offCall.read||(b.snap.userCalled&&isUser(b,off)?'auto':autoRead(sit,b.snap.twoDown));
-  return {weather:b.weather,cornerRoll,...edgesFor(b,off),off:players,def:b.teams[def].lineup.def,play,call,
+  const edges=edgesFor(b,off),study=b.opponentStudy;
+  if(study?.side===off&&Film.matches(study,play,b.snap.grouping)&&call.counters?.includes(play.family)){
+    const clue=study.formation?Film.GROUP_NAMES[study.formation]:D.PLAYS[study.play].name;
+    edges.defEdges.push({duel:'K',v:.75,src:`Opponent film: ${clue}`});
+  }
+  return {weather:b.weather,cornerRoll,...edges,off:players,def:b.teams[def].lineup.def,play,call,
     bracketRole:defCall.bracketRole,edgeAssignment:defCall.edgeAssignment,meshChoice:offCall.meshChoice,offTactics:activeTactics(b,'off',offCall.tactics),
     defTactics:activeTactics(b,'def',offCall.tactics.includes('hurry_up')?[]:defCall.tactics),
     situation:sit,lean:leanFor(b),heat:heatFor(b),motionConfirmed:b.snap.motionConfirmed,read,...knownEffects(b,play,call)};
@@ -1660,7 +1875,9 @@ function prepareCoachingReview(b,req,choice,estimate){
       choice.tactics.length===1&&choice.tactics[0]===id||R.signatureBlocked(card,lineup)||offense&&R.tacticBlocked(card,play,lineup))continue;
     alternatives.push(id);
   }
-  return{role,estimate:typeof estimate==='string'?estimate.slice(0,160):'',alternatives};
+  const plays=[...new Set(options.plays.filter(p=>p.id!==choice.play&&!p.blocked&&p.cost<=options.command&&
+    !p.card.quickKick&&p.id!=='spike'&&p.id!=='kneel').map(p=>p.id))];
+  return{role,estimate:typeof estimate==='string'?estimate.slice(0,160):'',alternatives,plays};
 }
 function resolveSnap(b){
   const g=b.game,off=offSide(b),def=defSide(b),s=b.snap;
@@ -1678,6 +1895,10 @@ function resolveSnap(b){
   const hurried=s.off.tactics.includes('hurry_up')&&s.def.tactics.length>0;
   const pen=g.period>4?null:rollPenalty(b,play);
   const deadBall=!!pen?.spec?.dead;
+  // Sample from the pre-snap personnel, scouting and tendencies, with the
+  // same duel draws. Only short, public result descriptions survive the snap.
+  const film=!pen&&!play.quickKick&&play.id!=='spike'&&s.coachingReview?.plays?.length?
+    alternateCallFilm(b,sit,s,cornerRoll):null;
   if(!deadBall){
     b.telemetry.snaps++;b.seriesSnap++;
     const lineKey=`${play.id}${s.off.tactics.length?'+'+[...s.off.tactics].sort().join('+'):''}`;b.telemetry.lineCounts[lineKey]=(b.telemetry.lineCounts[lineKey]||0)+1;
@@ -1693,7 +1914,9 @@ function resolveSnap(b){
     }
   }
   const lineups={off:Object.fromEntries(Object.entries(b.teams[off].lineup.off).map(([r,p])=>[r,p.id])),def:Object.fromEntries(Object.entries(b.teams[def].lineup.def).map(([r,p])=>[r,p.id]))};
-  const result={drive:dkey,lineups,...(s.twoDown?{twoDown:true}:{}),...(snap.edgeAssignment?{edgeAssignment:snap.edgeAssignment,meshChoice:play.carrier==='QB'?'keep':'give'}:{}),primaryTarget:play.target||null,bracketRole:snap.bracketRole,grouping:s.grouping||groupingFor(b,off),userCalled:!!s.userCalled,sit,offSide:off,defSide:def,play:play.id,call:call.id,offTactics:[...s.off.tactics],defTactics:[...s.def.tactics],offInfo:[...s.offInfo],defInfo:[...s.defInfo],lean,heat,duels:snap.duels,look:s.look};
+  const result={drive:dkey,lineups,...(s.off?.audibleFrom?{audibleFrom:s.off.audibleFrom,audibleSwitch:s.off.audibleSwitch}:{}),...(s.twoDown?{twoDown:true}:{}),...(snap.edgeAssignment?{edgeAssignment:snap.edgeAssignment,meshChoice:play.carrier==='QB'?'keep':'give'}:{}),primaryTarget:play.target||null,bracketRole:snap.bracketRole,grouping:s.grouping||groupingFor(b,off),userCalled:!!s.userCalled,sit,offSide:off,defSide:def,play:play.id,call:call.id,offTactics:[...s.off.tactics],defTactics:[...s.def.tactics],offInfo:[...s.offInfo],defInfo:[...s.defInfo],lean,heat,duels:snap.duels,look:s.look};
+  if(s.offScripted)result.offScripted=true;
+  if(b.grouping?.[off]===result.grouping)result.groupingExplicit=true;
   if(s.coachingReview){
     const {role,estimate,alternatives}=s.coachingReview;
     const practice=!pen&&!play.quickKick&&play.id!=='spike'&&alternatives.length?clone({
@@ -1736,10 +1959,24 @@ function resolveSnap(b){
       out.yards=ev.type==='interception'?0:ev.yards;
       ev.kind=out.engineKind;if(typeof out.completed==='boolean')ev.completed=out.completed;if(out.kind==='sack')ev.sack=true;
       const P=out.participants,O=b.teams[off].lineup.off,Df=b.teams[def].lineup.def,id=(lu,r)=>r&&lu[r]?String(lu[r].id):null;
-      ev.card={play:play.id,call:call.id,category:out.category,actors:{qb:play.pass?id(O,'QB'):null,carrier:id(O,P.carrier),target:id(O,P.target),
+      ev.card={lineups,play:play.id,call:call.id,category:out.category,actors:{qb:play.pass?id(O,'QB'):null,carrier:id(O,P.carrier),target:id(O,P.target),
         sacker:id(Df,P.sacker),...(out.kind==='sack'?{blockers:play.duels.G.protect?[...new Set(snap.duels[0].offRoles.map(r=>id(O,r)).filter(Boolean))]:[]}:{}),tackler:out.kind==='sack'||out.turnover==='interception'||ev.state.fieldPosition===100?null:id(Df,P.defender),interceptor:out.turnover==='interception'?id(Df,P.defender):null}};break}
-    Object.assign(result,{category:out.category,kind:out.kind,yards:out.yards,turnover:out.turnover||null,completed:out.completed,...(out.checkdown?{checkdown:true}:{}),duelResults:out.duels,participants:out.participants});
-    b.workload??={};for(const p of [...Object.values(b.teams[off].lineup.off),...Object.values(b.teams[def].lineup.def)])b.workload[p.id]=(b.workload[p.id]||0)+1;
+    Object.assign(result,{category:out.category,kind:out.kind,yards:out.yards,turnover:out.turnover||null,completed:out.completed,...(out.checkdown?{checkdown:true}:{}),...(out.safetyHelp?{safetyHelp:true}:{}),duelResults:out.duels,participants:out.participants});
+    b.workload??={};
+    const active=new Set([...Object.values(b.teams[off].lineup.off),...Object.values(b.teams[def].lineup.def)].map(p=>p.id));
+    for(const id of active)b.workload[id]=(b.workload[id]||0)+1;
+    // Only linemen and linebackers actually engaged at the point of attack
+    // take the extra work. Their normal durability and halftime recovery apply.
+    if(play.family==='run'&&play.carrier==='RB'){
+      const front=new Set(snap.duels[0].defRoles.filter(role=>['NT','DT3','MIKE','WILL','SET','RUSH'].includes(role)).map(role=>lineups.def[role]));
+      for(const id of front)if(id&&active.has(id))b.workload[id]+=.5;
+    }
+    const rotating=b.teams[off],rested=new Set();
+    for(const p of [...Object.values(rotating.packageStarters||{}),...(rotating.backfield||[]),...(rotating.packageDepth||[])]){
+      if(p&&!active.has(p.id)&&!rested.has(p.id)&&b.workload[p.id]){
+        b.workload[p.id]=Math.max(0,b.workload[p.id]-2);rested.add(p.id);
+      }
+    }
     recordStats(b,off,def,out,before);
     const featured=b.featured?.[off],recipient=touchRole(out);
     if(featured&&featured.half===halfOf(sit)&&recipient&&lineups.off[recipient]===featured.id){
@@ -1769,6 +2006,9 @@ function resolveSnap(b){
     const sameSeries=g.status==='live'&&g.possession===off&&!out.turnover&&seriesKeyOf(g)===b.seriesKey
       &&halfOf(g)===halfOf(sit)&&g.score[off]===before.score[off]&&g.score[def]===before.score[def];
     for(const combo of combos){
+      // A lost Gate ends the play. The resolver still draws all three rolls
+      // for deterministic replays, but a later duel cannot earn a combo.
+      if(combo.duel!=='G'&&!out.duels[0].won)continue;
       b.drive.combos.push(combo.id);
       const earner=combo.side==='def'?def:off,half=halfOf(sit),hand=b.hands[earner];
       const used=((b.comboLog??={})[earner]??={});
@@ -1806,7 +2046,11 @@ function resolveSnap(b){
     evaluateVisitorShowcase(b,result,play,call,out,before);
   }
   result.after=situation(b);result.score={...g.score};
-  b.lastResult=result;b.log.push({type:'snap',...result});
+  b.lastResult=result;
+  // A whistle before the snap refunds both calls. Keep the flag in the
+  // timeline without teaching the opponent a play that was never run.
+  b.log.push(deadBall?{...result,type:'penalty',side:result.penalty.against,yards:result.penalty.yards}:{type:'snap',...result});
+  if(film?.length)keepFilmClip(b,b.log.length-1,film);
   chartDefenseCounter(b,result,play,call);
   b.snap=null;b.fourthGo=false;
   return result;
@@ -1826,6 +2070,17 @@ function updateFire(b,off,def,snap,wins,events){
   }
 }
 
+function swingReview(e,side){
+  const verdict=snapVerdict(e,side);
+  if(!verdict)return null;
+  const d=e.duels.find(duel=>duel.key===verdict.decisive.key);
+  if(!d)return null;
+  const offense=side===e.offSide,odds=offense?d.p:1-d.p;
+  const uncertainty=Math.abs(odds-.5)<.09?'A close contest':odds>.5?'Your side had the edge':'Their side had the edge';
+  const factors=(d.mods||[]).filter(m=>m.src&&m.v&&m.src!=='Play design').map(m=>({label:m.src,helped:offense?m.v>0:m.v<0,v:Math.abs(m.v)}))
+    .sort((a,c)=>c.v-a.v).slice(0,3);
+  return {matchup:d.label,uncertainty,factors,won:verdict.won};
+}
 function coachedSnapReview(b){
   const review=b?.coachedSnap,e=b?.log?.[review?.index];
   if(!e?.userCalled)return null;
@@ -1840,19 +2095,68 @@ function practiceCoachedSnap(b,tactic){
   if(!e?.userCalled||!practice?.alternatives.includes(tactic))return null;
   const {context,rng,ownInfo,opposingDefense,opposingInfo,hurried}=practice;
   const tactics=tactic?[...ownInfo,tactic]:ownInfo,offense=review.role==='off';
-  const situ=context.situation,adjusted=offense?{...context,offTactics:tactics,defTactics:tactic==='hurry_up'?opposingInfo:opposingDefense}:
+  const adjusted=offense?{...context,offTactics:tactics,defTactics:tactic==='hurry_up'?opposingInfo:opposingDefense}:
     {...context,defTactics:hurried?ownInfo:tactics};
-  const snap=R.buildSnap(adjusted),out=R.resolve(snap,DynastyRng.create(rng),situ);
+  return practiceResult(b,e,adjusted,rng);
+}
+function practiceResult(b,e,adjusted,rng){
+  const situ=adjusted.situation,snap=R.buildSnap(adjusted),out=R.resolve(snap,DynastyRng.create(rng),situ);
   const yards=out.turnover==='interception'?0:Math.max(-situ.field,Math.min(100-situ.field,out.yards));
   const score={...situ.score};
   if(!out.turnover&&situ.field+yards>=100)score[e.offSide]+=6;
   else if(situ.field+yards<=0)score[e.defSide]+=2;
   const first=yards>=situ.distance&&!out.turnover;
   const after={down:first?1:situ.down+1,possession:out.turnover||!first&&situ.down===4?e.defSide:e.offSide};
-  const sampled={...e,...out,turnover:out.turnover||null,checkdown:!!out.checkdown,text:'',duels:snap.duels,duelResults:out.duels,yards,score,after,
+  const sampled={offSide:e.offSide,defSide:e.defSide,sit:situ,play:snap.play.id,call:snap.call.id,...out,
+    turnover:out.turnover||null,checkdown:!!out.checkdown,text:'',duels:snap.duels,duelResults:out.duels,yards,score,after,
     offTactics:adjusted.offTactics,defTactics:adjusted.defTactics};
   const verdict=snapVerdict(sampled,b.user);
   return{actual:verdict?.result||snapResultLabel(sampled),detail:verdict?.detail};
+}
+
+// The only changed choice is our side's play or coverage. Use that card's
+// normal target and no extra tactics. Any information already bought stays.
+function alternateCallFilm(b,sit,s,cornerRoll){
+  const {role,plays}=s.coachingReview,offense=role==='off';
+  const event={offSide:offSide(b),defSide:defSide(b)};
+  return plays.map(id=>{
+    const choice={play:id,tactics:[]};
+    const off=offense?choice:s.off,def=offense?s.def:choice;
+    const root=D.PLAYS[off.play],double=(root.evolvedFrom||root.upgradeOf||root.id)==='out_and_up';
+    const step=double?(cornerRoll??DynastyRng.create(b.rng).next()):undefined;
+    const alt=committedContext(b,sit,off,def,step);
+    const {actual,detail}=practiceResult(b,event,alt,b.rng);
+    return{id,name:(offense?alt.play:alt.call).name,actual,detail};
+  });
+}
+function keepFilmClip(b,index,options){
+  const e=b.log[index],sit=e.sit;
+  const weight=(e.turnover?8:0)+(e.score[e.offSide]>sit.score[e.offSide]?6:0)+
+    (sit.down===4?5:sit.down===3?3:0)+(Math.abs(e.yards)>=18?3:0)+(e.kind==='sack'?2:0)+
+    (sit.period>=4&&Math.abs(sit.score.home-sit.score.away)<=8?2:0);
+  // Always keep the last decision, plus the four highest-impact earlier
+  // clips. A long game costs no more storage than a short one here.
+  const prior=(b.filmReel||[]).filter(c=>c.index!==index).sort((a,c)=>c.weight-a.weight||c.index-a.index);
+  b.filmReel=[{index,weight,options},...prior.slice(0,4)];
+}
+function filmClips(b){
+  if(!Array.isArray(b?.filmReel))return [];
+  return b.filmReel.slice(0,5).flatMap(c=>{
+    const e=b.log?.[c?.index];
+    if(e?.type!=='snap'||!e.userCalled||e.penalty||!Array.isArray(c.options))return [];
+    const offense=e.offSide===b.user;
+    const card=offense?D.PLAYS[e.play]:D.CALLS[e.call];
+    const opponent=offense?D.CALLS[e.call]:D.PLAYS[e.play];
+    if(!card||!opponent)return [];
+    return [{index:c.index,call:card.name,opponent:opponent.name,actual:snapResultLabel(e),offense,
+      detail:snapVerdict(e,b.user)?.detail,plays:c.options.map(({id,name})=>({id,name}))}];
+  });
+}
+function tryFilmCall(b,index,id){
+  const clip=filmClips(b).find(c=>c.index===index);
+  if(!clip?.plays.some(p=>p.id===id))return null;
+  const option=b.filmReel.find(c=>c.index===index).options.find(o=>o.id===id);
+  return {name:option.name,actual:option.actual,detail:option.detail};
 }
 
 // Two players run the same eight scripted snaps with the same teammates and draws. Count only
@@ -1888,6 +2192,52 @@ function practiceRoleReps({lineup,role,players,seed}){
     }
     return result;
   });
+}
+
+// Three spring situations. Each option includes the same opponent and the same
+// starting random draw for both candidates. Individual assignments are graded
+// even when another part of the play breaks down.
+function practiceRoleChallenges({lineup,role,rep}){
+  const side=Object.hasOwn(D.OFF_ROLES,role)?'off':Object.hasOwn(D.DEF_ROLES,role)?'def':null;
+  if(!side||!lineup?.off?.QB||!Number.isInteger(rep)||rep<0||rep>2)return [];
+  const situations=[{down:1,distance:10,field:30,period:1},{down:3,distance:5,field:55,period:2},
+    {down:2,distance:4,field:82,period:3}];
+  const situation=situations[rep];
+  const plays=Object.values(D.PLAYS).filter(p=>p.duels&&!p.quickKick&&!p.signature&&!p.setupPlay&&!p.needs&&p.id!=='spike'&&
+    !R.playBlocked(p,lineup.off,situation)&&Object.values(p.duels).some(d=>d[side].includes(role)));
+  const calls=D.DEFAULT_DECKS.def.base.map(id=>D.CALLS[id]).filter(Boolean);
+  if(!plays.length||calls.length<3)return [];
+  const rotate=(xs,n)=>[...xs.slice(n%xs.length),...xs.slice(0,n%xs.length)];
+  const base=plays.filter(p=>!p.trick&&!p.upgradeOf&&!p.evolvedFrom);
+  const ordered=rotate(base.length>=3?base:plays,rep*3),options=[];
+  if(side==='off'){
+    const families=new Set();
+    for(const p of ordered)if(!families.has(p.family)){options.push(p);families.add(p.family);if(options.length===3)break}
+    for(const p of ordered)if(options.length<3&&!options.includes(p))options.push(p);
+    return options.map(p=>({id:p.id+'|'+calls[rep%calls.length].id,playId:p.id,callId:calls[rep%calls.length].id,
+      label:p.name,description:p.text,opponent:calls[rep%calls.length].name,situation}));
+  }
+  const play=ordered[0];
+  return rotate(calls,rep*2).slice(0,3).map(c=>({id:play.id+'|'+c.id,playId:play.id,callId:c.id,
+    label:c.name,description:c.text,opponent:play.name,situation}));
+}
+function practiceRoleSnap({lineup,role,players,seed,rep,challenge}){
+  if(players?.length!==2)return null;
+  const choice=practiceRoleChallenges({lineup,role,rep}).find(x=>x.id===challenge);
+  if(!choice)return null;
+  const side=Object.hasOwn(D.OFF_ROLES,role)?'off':'def',roles=side+'Roles';
+  const results=players.map(player=>{
+    const rng=DynastyRng.create(String(seed)+':spring:'+rep);
+    const snap=R.buildSnap({...lineup,[side]:{...lineup[side],[role]:player},play:D.PLAYS[choice.playId],
+      call:D.CALLS[choice.callId],situation:choice.situation,cornerRoll:rng.next()});
+    const out=R.resolve(snap,rng,choice.situation);
+    const assignments=snap.duels.flatMap((d,i)=>d[roles].includes(role)?[{label:d.label,
+      opponents:(side==='off'?d.defNames:d.offNames).filter(Boolean),chance:Math.round(100*(side==='off'?d.p:1-d.p)),won:out.wins[i]===(side==='off')}]:[]);
+    return {snaps:1,assignments:assignments.length,wins:assignments.filter(x=>x.won).length,
+      conversions:Number(!out.turnover&&out.yards>=choice.situation.distance),duels:assignments,
+      yards:out.yards,turnover:out.turnover||null,category:out.category};
+  });
+  return {choice,results};
 }
 
 // A reward tryout uses the players from a legal game snap, then rolls one isolated practice rep.
@@ -2138,7 +2488,7 @@ function callReason(req,c){
     if(fam==='run'&&c.box==='loaded')return 'Film shows run. The loaded box makes their first block harder.';
     if(fam==='run'&&c.box==='light')return 'Film shows run. The light box gives their blockers a head start.';
     if(c.counters?.includes(fam))return `Film shows ${fam}. This call is built to disrupt their Key duel.`;
-    if(fam==='deep'&&c.shell===2)return 'Film shows a deep pass. Two deep safeties make separation harder.';
+    if(fam==='deep'&&c.shell===2)return 'Film shows a deep pass. Win the Key with two safeties back to take away the deep route.';
     return '';
   }
   if(c.quickKick||c.id==='spike')return '';
@@ -2153,7 +2503,7 @@ function callReason(req,c){
   }
   if(c.family==='run'&&box==='light')return 'The light box helps your blockers at the Gate.';
   if(c.family==='run'&&box==='loaded')return 'The loaded box gives your blockers a tougher Gate.';
-  if(c.family==='deep'&&shell===2)return 'Two deep safeties make the Key matchup harder.';
+  if(c.family==='deep'&&shell===2)return 'Two deep safeties make the deep ball harder. Lose the Key and only a short throw is left.';
   if(c.family==='deep'&&shell===0)return 'No deep safety helps your receiver at the Key.';
   if(origin==='pa_boot'&&box==='loaded')return 'Crowded linebackers give the run fake help at the Key.';
   if(origin==='screen'&&rush===true)return 'The confirmed rush helps the screen at the Gate.';
@@ -2264,10 +2614,14 @@ function sameLookPair(b,req,id){
       mate:{id:option?.id||mate,name,cost:option?.cost,reason:option?reason:missing}};
   }
   if(base==='quick_out'||base==='out_and_up'){
-    const receiver=line.X?.name||'X',corner=def.BCB?.name||'the boundary corner',look=setupLook(b,side),away=look.elsewhere;
+    if(!line.X||!def.BCB)return {title:'Quick Out / Out-and-Up',diagrams:['quick_out','out_and_up'],
+      read:'The double move still goes deep. Read the safety help before calling it.',
+      setup:'A receiver and a boundary corner both need to be on the field to set up the double move.',
+      mate:{id:option?.id||mate,name,cost:option?.cost,reason}};
+    const receiver=line.X.name,corner=def.BCB.name,look=setupLook(b,side),away=look.elsewhere;
     const canHold=!!away&&b.pending===req&&!b.snap?.off;
     const setup=away?`${corner} saw ${away.outs}/2 quick outs from ${away.name}. ${look.outs?`He has seen ${look.outs}/2 from your current ${look.name}.`:`This down you are in ${look.name}, so his read of the out starts over.`}`
-      :`Quick outs completed against ${corner} from ${look.name} in your last eight snaps: ${look.outs}/2. ${look.outs===2?'He has seen it twice and may jump it.':'Counts are separate for each grouping. Quick Out keeps the double move in hand.'}`;
+      :`Quick outs completed against ${corner} from ${look.name} in your last eight snaps: ${look.outs}/2. ${look.outs===2?'He has seen it twice and may jump it.':'Each grouping counts separately. Quick Out is free. A first down deals a new hand.'}`;
     return {title:'Quick Out / Out-and-Up',read:`${receiver} breaks toward the sideline on both calls. On the double move he plants and goes deep. Watch whether ${corner} drives on his break.`,
       setup,diagrams:['quick_out','out_and_up'],mate:{id:option?.id||mate,name,cost:option?.cost,reason},
       ...(canHold?{hold:{grouping:away.grouping,name:away.name,outs:away.outs}}:{})};
@@ -2276,7 +2630,7 @@ function sameLookPair(b,req,id){
   const ready=comboFor(b,D.PLAYS.pa_boot)?.id==='establish';
   const half=b.game.period<=2?1:b.game.period<=4?2:3;
   const spent=b.comboLog?.[side]?.[half]?.includes('establish');
-  const setup=ready?'Two straight runs set up +1 Key on the next boot.':spent?'Establish the Run has been used this half.':'Two straight runs on this drive set up +1 Key on the following boot.';
+  const setup=ready?'Your ground game has set up +1 Key on the next boot.':spent?'Establish the Run has been used this half.':'Run twice in a row or gain 4+ on two of the last five snaps to set up +1 Key on the following boot.';
   const lean=req.look?.lean,box=req.look?.box;
   const tell=lean?.confirmed&&lean.value==='run'?'The defense is leaning run. The fake gets help.':
     box?.confirmed&&box.value==='loaded'?'The loaded box crowds the give and helps sell the fake.':
@@ -2301,7 +2655,7 @@ function coachingRead(req,playId){
     if(l.box.confirmed&&l.box.value==='light')cues.push('Light box: a run gets help at the Gate.');
     if(l.heat&&l.pressure.confirmed&&!l.pressure.value)cues.push('They rushed often on film, but the current read confirms no extra rush.');
     else if(l.pressure.value||l.heat)cues.push(`${l.pressure.confirmed?'Confirmed pressure':l.heat?'Repeated pressure on film':'Pressure shown, not confirmed'}: protection or a screen may help.`);
-    if(l.shell.confirmed&&l.shell.value===2)cues.push('Two deep safeties: deep routes face a tougher Key duel.');
+    if(l.shell.confirmed&&l.shell.value===2)cues.push('Two deep safeties. A deep route must win the Key to get behind them.');
     if(l.shell.confirmed&&l.shell.value===0)cues.push('No deep safety: a deep shot has help at the Key, if protection holds.');
     if(!l.coverage?.confirmed&&l.covTend)cues.push(`${l.covTend==='man'?'Man':'Zone'} coverage tendency on film.`);
     if(cues.length===(play?1:0))cues.push('No clear tell yet. Motion can confirm coverage; an unconfirmed shell may be a disguise.');
@@ -2353,6 +2707,7 @@ function matchupStory(e){
     else if(sign*ratingEdge>0)detail='The winner had the player-rating edge in the traits this duel tested.';
   }
   if(e.kind==='inc'&&!e.turnover&&reached.every(r=>r.won))detail='The offense won every reached duel. The pass still fell incomplete. '+detail;
+  else if(e.safetyHelp)detail='Two deep safeties kept the receiver in front. Only a shorter throw was available. '+detail;
   else if(recovery)detail=`${d.label} recovered the play after losing ${e.duels[1].label.toLowerCase()}. ${detail}`;
   const duelSummary=`${d.label}: ${names.filter(Boolean).join(' & ')||'The winner'} beat ${losers.filter(Boolean).join(' & ')||'the matchup'}.`;
   return{result,duelSummary,summary:`${result}. ${duelSummary}`,detail,defense:defenseNote(e,d,offWon),key:d.key,winnerSide,winnerRoles:offWon?d.offRoles:d.defRoles,loserRoles:offWon?d.defRoles:d.offRoles,offWon,ratingEdge,setupEdge};
@@ -2545,7 +2900,7 @@ function turningPointSnaps(b,limit=3){
   if(!b?.log?.length)return [];
   const scored=[];
   let index=0;
-  for(const e of b.log){
+  for(const [logIndex,e] of b.log.entries()){
     if(e.type!=='snap'||e.penalty||e.category==='kick')continue;
     index++;
     const sit=e.sit||{},down=sit.down||1,dist=sit.distance||10,yards=Number(e.yards)||0;
@@ -2559,7 +2914,8 @@ function turningPointSnaps(b,limit=3){
     else if(down===3){score+=2.5;swungBy=swungBy||(converted?'3rd-down conversion':'3rd-down stop')}
     if(Math.abs(yards)>=18){score+=2.5;swungBy=swungBy||'Explosive gain'}
     if(e.kind==='sack'){score+=2.5;swungBy=swungBy||'Pass rush sack'}
-    if(score<3)continue;
+    const replay=b.filmReel?.find(c=>c.index===logIndex);
+    if(score<3&&!replay)continue;
     const play=D.PLAYS[e.play],call=D.CALLS[e.call];
     const userOff=e.offSide===b.user;
     let counterId=null;
@@ -2568,7 +2924,7 @@ function turningPointSnaps(b,limit=3){
     else counterId=(userOff?play?.id:call?.id)||null;
     const counterDef=counterId?(D.PLAYS[counterId]||D.CALLS[counterId]||D.TACTICS[counterId]):null;
     scored.push({
-      score,snap:index,quarter:sit.period||sit.quarter||1,clock:sit.clock||0,down,distance:dist,spot:sit.field||25,
+      score:score+(replay?3:0),snap:index,...(replay?{practice:replay.options}:{}),quarter:sit.period||sit.quarter||1,clock:sit.clock||0,down,distance:dist,spot:sit.field||25,
       offSide:e.offSide,playId:e.play,playName:play?.name||e.play||'Play',
       defId:e.call,defName:call?.name||e.call||'Defense',yards,
       result:e.text||`${yards} yd`,swungBy:swungBy||'Key snap',
@@ -2613,8 +2969,9 @@ function callFilm(b,side=b?.user){
   const memory=win&&[...win.values()].filter(t=>t.count>=2||t.combo||t.scored||t.peak>=20)
     .sort((a,b)=>b.count-a.count||Number(!!b.combo)-Number(!!a.combo)||b.yards-a.yards)[0];
   if(memory){const {play,count,yards,combo}=memory;film.rivalryWin={play,count,yards,...(combo?{combo}:{})}}
-  const tp=turningPointSnaps(b);
+  const tp=turningPointSnaps(b,5);
   if(tp.length)film.turningPoints=tp;
+  const observation=Film.observe(b,side);if(observation)film.opponentStudy=observation;
   return film.def.total||film.off.total||film.own.snaps||tp.length?film:null;
 }
 // A season of card battles summed by the dynasty: { games, snaps, mine, plays:{id:{n,yards,stops,mine}}, players:{id:{name,w,l}} }.
@@ -2740,7 +3097,8 @@ function publicRead(b,req,id,confidence,target,tactics=[],read='auto',includeSpr
     yardsRange=[Math.round(Math.min(...perCall.map(x=>x.yards))*10)/10,Math.round(Math.max(...perCall.map(x=>x.yards))*10)/10];
     firstRange=[Math.round(Math.min(...perCall.map(x=>x.first))*100),Math.round(Math.max(...perCall.map(x=>x.first))*100)];
   }
-  const unconfirmed=yardsRange[0]!==yardsRange[1]||firstRange[0]!==firstRange[1];
+  // Matching forecasts can still come from two different defensive calls.
+  const unconfirmed=lookUncertain(req.look);
   return{u:utility(ev,sit),ev,gate:snap.duels[0],forecast:{yards:yardsRange,first:firstRange,goal,confidence:confidence==null?(unconfirmed?'Unconfirmed look':'Shown look'):(unconfirmed?'Unconfirmed look':'Full film')}};
 }
 function publicChoiceRead(b,req,choice,confidence){
@@ -2892,6 +3250,9 @@ function snapDecisions(b,req=b?.pending,selection={},confidence){
   }
   // Keep the shortlist varied even when several calls have similar estimates.
   for(const o of ranked)if(chosen.length<3&&!families.has(catalog[o.id].family))pick(o);
+  // A thin hand may have several distinct calls in the same family. Keep
+  // real alternatives visible without filling an empty slot with a punt.
+  for(const o of ranked)if(chosen.length<3&&o.id!=='spike'&&!catalog[o.id].quickKick)pick(o);
   for(const o of ranked)if(chosen.length<2)pick(o);
   const lineup=b?.teams?.[req.side]?.lineup?.[req.role]||{};
   const names=(roles,fallback)=>[...new Set((roles||[]).map(r=>lineup[r]?.name).filter(Boolean))].join(' & ')||fallback;
@@ -2907,7 +3268,7 @@ function snapDecisions(b,req=b?.pending,selection={},confidence){
       else if(c.family==='run')detail=`${actor} carries it. Repeating the run can make them lean in and open up play action.`;
       else if(c.family==='quick')detail=look.coverage?.confirmed&&look.coverage.value==='man'?`Find ${actor} quickly; tight man coverage makes the release harder.`:`Find ${actor} quickly; if they play tight man, the release gets harder.`;
       else if(c.family==='deep'){const sh=look.shell?.confirmed?look.shell.value:null;
-        detail=`Look deep for ${actor}; protection must hold, and ${sh===2?'two safeties limit the shot':sh===0?'no deep safety can help':'a deep safety can still take it away'}.`}
+        detail=`Look deep for ${actor}; protection must hold, and ${sh===2?'two safeties force a short throw if the Key is lost':sh===0?'no deep safety can help':'a deep safety can still take it away'}.`}
       else if(origin(c)==='screen')detail=`Screen to ${actor}; invite the rush, but risk calling into a bluff.`;
       else detail=`Use ${actor} off the fake; the setup still needs winning player matchups.`;
       const fit=callReason(req,c);if(fit)detail=`${actor}: ${fit}`;
@@ -3017,6 +3378,9 @@ function decidingMoments(b){
 function save(b){return JSON.stringify(b)}
 function load(text){
   const b=JSON.parse(text);if(b.version!==VERSION)throw new Error('Unsupported battle version.');
+  const study=b.opponentStudy;
+  if(study&&(!['home','away'].includes(study.side)||!Object.hasOwn(D.PLAYS,study.play)||
+    study.formation&&!Object.hasOwn(Film.GROUP_NAMES,study.formation)||typeof study.source!=='string'))delete b.opponentStudy;
   // Older mid-snap saves hold a copy of the printed card. Keep the dealt slots and prices, but use
   // the registered definition the resolver will actually play. Do not deal again or reveal the opponent.
   const req=b.pending;
@@ -3102,8 +3466,8 @@ function comboRadar(b,req=b?.pending){
   const hasAny=ids=>ids.some(id=>deckIds.has(id)||[...deckIds].some(d=>(D.PLAYS[d]?.evolvedFrom||D.CALLS[d]?.evolvedFrom)===id));
   if(role==='off'){
     const hasShot=[...deckIds].some(id=>D.PLAYS[id]?.family==='deep'&&!D.PLAYS[id].trick);
-    if(!used.includes('establish')&&fams.at(-1)==='run'&&fams.at(-2)!=='run'&&hasAny(['pa_boot']))
-      oneAway.push({id:'establish',name:'Establish the Run',hint:'1 more run arms PA Boot (Key +1, +1 CMD)'});
+    if(!used.includes('establish')&&D.establishProgress(dr)===1&&hasAny(['pa_boot']))
+      oneAway.push({id:'establish',name:'Establish the Run',hint:(fams.at(-1)==='run'?'1 more run':'A run of 4+ yards')+' arms PA Boot (Key +1, +1 CMD)'});
     if(!used.includes('shot_after_run')&&fams.at(-1)==='run'&&fams.at(-2)!=='run'&&hasShot)
       oneAway.push({id:'shot_after_run',name:'Shot After the Run',hint:'1 more run arms a deep shot (Finish +1, +1 CMD)'});
     if(!used.includes('sell_the_slant')&&fams.at(-1)==='quick'&&fams.at(-2)!=='quick'&&hasShot)
@@ -3187,6 +3551,34 @@ const SATURDAY_GAUNTLET={
       goal:'stop',draft:['bracket','spy','press']}
   ]
 };
+// Versioned codes describe a fresh run only. Book numbers are fixed for CS1.
+const GAUNTLET_SHARE_BOOKS=['smashmouth','air_raid','option_chaos','lockdown_blitz'];
+function gauntletShareSeed(token){
+  if(/^\d{8}$/.test(token)){
+    const year=Number(token.slice(0,4)),month=Number(token.slice(4,6)),day=Number(token.slice(6,8));
+    if(year<2000||year>2099)return null;
+    const date=new Date(Date.UTC(year,month-1,day));
+    if(date.getUTCFullYear()!==year||date.getUTCMonth()!==month-1||date.getUTCDate()!==day)return null;
+    return `${token.slice(0,4)}-${token.slice(4,6)}-${token.slice(6,8)}`;
+  }
+  return /^[A-Z0-9]{6}$/.test(token)?token:null;
+}
+function gauntletShareCode(seed,playbook){
+  if(typeof seed!=='string'||seed.length>10)return null;
+  const book=GAUNTLET_SHARE_BOOKS.indexOf(playbook);
+  if(book<0)return null;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(seed)&&!/^[A-Z0-9]{6}$/.test(seed))return null;
+  const token=seed.replace(/-/g,'');
+  if(!gauntletShareSeed(token))return null;
+  return `CS1-${token}-${book+1}`;
+}
+function parseGauntletShareCode(input){
+  if(typeof input!=='string'||input.length>32)return null;
+  const match=/^CS1-([A-Z0-9]{6}|\d{8})-([1-4])$/.exec(input.trim().toUpperCase());
+  if(!match)return null;
+  const seed=gauntletShareSeed(match[1]);
+  return seed?{seed,playbook:GAUNTLET_SHARE_BOOKS[Number(match[2])-1]}:null;
+}
 function createGauntlet(opts={}){
   const stageIdx=Math.max(0,Math.min(SATURDAY_GAUNTLET.stages.length-1,Number(opts.stage)||0));
   const stage=SATURDAY_GAUNTLET.stages[stageIdx];
@@ -3281,10 +3673,10 @@ function cardProgramEdges(b,req,card){
   const out=[],seen=new Set();
   for(const e of edges){
     if(!e?.src||!e.v||e.v<=0)continue;
-    if(e.play&&e.play!==card.id&&e.play!==card.evolvedFrom)continue;
+    if(e.play&&![card.id,card.evolvedFrom,card.upgradeOf].includes(e.play))continue;
     if(e.family&&card.family!==e.family)continue;
     if(e.pressureCall&&!(card.pressure>0))continue;
-    if(e.thirdDown&&req.situation?.down<3)continue;
+    if(e.thirdDown&&req.situation?.down!==3)continue;
     const tag=e.src.startsWith('Weekly prep')?'PREP':e.src.startsWith('Scheme fit')?'SCHEME':e.src.startsWith('Crowd')?'CROWD':e.src.includes('Era')?'ERA':'EDGE';
     const key=`${tag}:${e.v}`;if(seen.has(key))continue;seen.add(key);
     out.push({v:e.v,src:e.src,short:`${tag} +${e.v}`});
@@ -3312,5 +3704,5 @@ function momentumShare(b){
   return Math.max(8,Math.min(92,Math.round(share)));
 }
 
-return{driveSummary,delegatedRecap,driveLog,tendencyCounts,covTendFor,setupProgress,canRedraw,redrawCost,setupCue,equippedComboSetup,lookUncertain,lookCertainty,snapVerdict,coachedSnapReview,practiceCoachedSnap,practiceRoleReps,turningPointSnaps,DRIVE_CHALLENGES,THREE_DRIVE_CHALLENGE,SATURDAY_GAUNTLET,createGauntlet,gauntletDriveResult,gauntletStars,visitorMatchesCard,cardProgramEdges,momentumShare,createChallenge,challengeResult,setupLook,dressPackage,packageLineup,archivedDrive,replayDrive,tryRewardCard,sameLookPair,seasonRecap,callFilm,duelSum,filmFog,scoutedForecast,quickForecast,quickTactics,lastCallRecap,lastUserCall,VERSION,HEADSET_RULES,headsetSettings,sidelineOptions,setSideline,revealedThreat,GROUPINGS,setGrouping,groupingFor,groupingOptions,bracketOptions:R.bracketOptions,kickerEdge,punterEdge,decidingMoments,comboFor,comboRead,comboRadar,buildGameObjectives,evaluateGameObjectives,create,advance,submit,preview,save,load,simulate,offOptions,defOptions,leanFor,presumedCall,lookFor,duelTally,BACKFIELD_MODES,setBackfield,snapLineup,leanRead,counterBadge,callReason,tacticRead,coachingRead,explainSnap,matchupStory,postgameTakeaway,adaptationRead,snapDecisions};
+return{gauntletShareCode,parseGauntletShareCode,practiceRoleChallenges,practiceRoleSnap,filmClips,tryFilmCall,coachIdentity,canChangePace,setPaceMode,keyMomentReason,snapResultLabel,swingReview,formationPlans,audibleOptions,driveSummary,delegatedRecap,driveLog,tendencyCounts,covTendFor,setupProgress,canRedraw,redrawCost,setupCue,equippedComboSetup,lookUncertain,lookCertainty,snapVerdict,coachedSnapReview,practiceCoachedSnap,practiceRoleReps,turningPointSnaps,DRIVE_CHALLENGES,THREE_DRIVE_CHALLENGE,SATURDAY_GAUNTLET,createGauntlet,gauntletDriveResult,gauntletStars,visitorMatchesCard,cardProgramEdges,momentumShare,createChallenge,challengeResult,setupLook,dressPackage,packageLineup,archivedDrive,replayDrive,tryRewardCard,sameLookPair,seasonRecap,callFilm,duelSum,filmFog,scoutedForecast,quickForecast,quickTactics,lastCallRecap,lastUserCall,VERSION,HEADSET_RULES,headsetSettings,sidelineOptions,setSideline,revealedThreat,GROUPINGS,setGrouping,groupingFor,groupingOptions,bracketOptions:R.bracketOptions,kickerEdge,punterEdge,decidingMoments,comboFor,comboRead,comboRadar,buildGameObjectives,evaluateGameObjectives,create,advance,submit,preview,save,load,simulate,offOptions,defOptions,leanFor,presumedCall,lookFor,duelTally,BACKFIELD_MODES,setBackfield,snapLineup,leanRead,counterBadge,callReason,tacticRead,coachingRead,explainSnap,matchupStory,postgameTakeaway,adaptationRead,filmStudyRead,snapDecisions};
 });

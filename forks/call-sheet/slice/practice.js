@@ -12,7 +12,7 @@ const front=[
   ['sim_pressure','Hide an extra rusher until the snap.']
 ];
 const drills=[
-  {name:'Move the chains',tab:'Short yardage',id:'four_minute_offense',
+  {name:'Move the chains',scoutPlay:'run_fit',tab:'Short yardage',id:'four_minute_offense',
     goal:'Gain three yards for a new set of downs.',
     hint:'The defense crowded the line. Power pulls a guard across to help. Compare its first-down chance with the free runs.',
     calls:[
@@ -20,7 +20,7 @@ const drills=[
       ['power','Pull a guard across the line to clear a lane.'],
       ['outside_zone','Race the defenders to the sideline.']
     ]},
-  {name:'Buy time to throw',tab:'Pass rush',id:'need_six',
+  {name:'Buy time to throw',scoutPlay:'cover0',tab:'Pass rush',id:'need_six',
     goal:'Pick up ten yards before the rush gets home.',
     hint:'A deep route takes time. Try it once with Max Protect and once without. Watch the first matchup.',
     calls:[
@@ -28,18 +28,18 @@ const drills=[
       ['quick_slant','Throw inside on a short break.'],
       ['vertical_shot','Send a receiver straight downfield.','max_protect']
     ]},
-  {name:'Plug the middle',tab:'Goal line',id:'goal_line_stand',
+  {name:'Plug the middle',scoutPlay:'power',tab:'Goal line',id:'goal_line_stand',
     goal:'Keep them out of the end zone for one snap. Expect a downhill run.',
     hint:'The box is the area near the line. A loaded box puts more defenders there and makes the first block harder.',
     calls:front},
-  {name:'Beat the fake',tab:'Play action',id:'goal_line_stand',alternate:true,
+  {name:'Beat the fake',scoutPlay:'pa_boot',tab:'Play action',id:'goal_line_stand',alternate:true,
     goal:'Prevent a touchdown again. This time they’ll fake the handoff and throw.',
     hint:'The quarterback needs time to sell the fake. Surprise him with an extra rusher while he turns his back.',
     calls:front},
-  {name:'Split the safeties',tab:'New plays',stage:1,seed:'film-15',
+  {name:'Split the safeties',scoutPlay:'two_high',tab:'New plays',stage:1,seed:'film-15',
     goal:'Gain ten yards from their 19. Try any of the four new offensive plays on loan.',
     hint:'Two safeties are playing deep. Mills Post sends a receiver between them while a shorter route draws one safety down.'},
-  {name:'Stop the screen',tab:'New calls',stage:4,seed:'film-5',
+  {name:'Stop the screen',scoutPlay:'screen',tab:'New calls',stage:4,seed:'film-5',
     goal:'Hold them under ten yards in overtime. Try four new defensive calls on loan.',
     hint:'The offense wants you to blitz so they can throw over the rush. Peel Blitz keeps a defender with the running back.'}
 ];
@@ -49,6 +49,13 @@ function prepare(index){
   const battle=drill.id?B.createChallenge(drill.id,{alternate:!!drill.alternate}):
     B.createGauntlet({stage:drill.stage,playbook:'lockdown_blitz',seed:drill.seed});
   const req=battle.pending;
+  // A lesson promises a particular opponent. Script that side of this isolated
+  // practice rep even if the live coordinator would now choose another call.
+  const side=req.role==='off'?'def':'off';
+  if(battle.snap[side]?.play!==drill.scoutPlay){
+    battle.snap[side]={play:drill.scoutPlay,tactics:[]};
+    battle.snap[side+'Info']=[];
+  }
   let calls=drill.calls;
   if(!calls){
     // These four borrowed cards replace the practice hand for just this snap.

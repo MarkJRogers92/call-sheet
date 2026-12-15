@@ -18,6 +18,13 @@
   "app/15-render-program-recruiting.js",
   "app/16-history-save-format.js",
   "app/17-save-validation.js",
-  "app/18-persistence-session.js"
+  "app/18-persistence-session.js",
+  "app/19-player-stories.js",
+  "app/20-league.js",
+  "app/21-recruiting-races.js",
+  "app/22-saturday-desk.js",
+  "app/23-challenges.js",
+  "app/24-coach-contracts.js",
+  "app/25-coaching-duties.js"
  ]
 }

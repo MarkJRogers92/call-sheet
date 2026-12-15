@@ -13,7 +13,7 @@ on:
         required: true
         type: string
       title:
-        description: Short release title, shown after "Dynasty Lab vX.Y.Z — "
+        description: Short release title, shown after "Call Sheet vX.Y.Z — "
         required: true
         type: string
       target:
@@ -78,13 +78,15 @@ jobs:
 
           ### Installing the desktop alpha
 
-          **Mac (Apple silicon and Intel):** download the `macOS` ZIP, open it and drag **Dynasty Lab** into Applications. The alpha is not yet notarised by Apple, so the first launch is blocked: open it once, choose **Done** when macOS says it cannot verify the app, then go to **System Settings → Privacy & Security** and click **Open Anyway** next to Dynasty Lab. On macOS 14 or earlier you can instead Control-click the app and choose **Open**. After that it opens normally.
+          The desktop builds are optional. When attached, their checksums appear in `SHA256SUMS`.
 
-          **Windows:** download the `Windows` ZIP, extract it and run **Dynasty Lab.exe**. If SmartScreen appears, choose **More info → Run anyway**.
+          **Mac** users can extract the universal ZIP and move **Call Sheet** to Applications. This alpha uses an ad hoc signature and has no Apple notarization.
 
-          Saves carry over between versions. `SHA256SUMS` lists the checksum of each download.
+          **Windows** users can extract the entire x64 ZIP into a folder and open **Call Sheet.exe**. The build is unsigned.
+
+          Call Sheet keeps a separate local profile. Start a new dynasty on this release.
           INSTALL
-          args=(--target "$target" --title "Dynasty Lab v${VERSION} — ${TITLE}" --notes-file notes.md)
+          args=(--target "$target" --title "Call Sheet v${VERSION} — ${TITLE}" --notes-file notes.md)
           if [ "$PRERELEASE" = "true" ]; then args+=(--prerelease); fi
           gh release create "v${VERSION}" "${args[@]}"
           echo "Created v${VERSION} at ${target}" >> "$GITHUB_STEP_SUMMARY"

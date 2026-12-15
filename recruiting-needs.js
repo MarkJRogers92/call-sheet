@@ -31,11 +31,13 @@ else // Roster needs — read-only Recruiting-tab card. Thin groups are derived 
  }
  function auditionHTML(audition,roleId,label){
   if(!audition)return '';
-  if(audition.ready)return `<button type="button" data-succession-audition="${esc(roleId)}" aria-label="Run first-team audition for ${esc(label)}">Run first-team audition</button>`;
+  const spring=audition.spring?`<button type="button" data-spring-reps="${esc(roleId)}">${audition.report?'Review position battle':audition.inProgress?'Resume position battle · '+audition.inProgress+'/3':'Play 3 spring reps'}</button>`:'';
+  if(audition.inProgress)return spring;
+  if(audition.ready)return `${spring}<button type="button" data-succession-audition="${esc(roleId)}" aria-label="Run first-team audition for ${esc(label)}">Run first-team audition</button>`;
   if(!audition.report)return `<p class="small muted">${esc(audition.reason)}</p>`;
   const {report,choices,next}=audition,chosen=report.players.find(p=>p.id===report.selectedId);
   return `<div class="succession-audition" tabindex="-1"><h6>First-team audition</h6>
-   <p class="small muted">Same eight scripted snaps per player.</p>
+   <p class="small muted">${report.mode==='spring'?'Same '+esc(report.players[0].snaps)+' spring reps per player.':'Same eight scripted snaps per player.'}</p>${spring}
    <ul>${report.players.map(p=>`<li><strong>${esc(p.name)}</strong> · ${esc(p.wins)}/${esc(p.assignments)} duels won · ${esc(p.conversions)}/${esc(p.snaps)} offense conversions</li>`).join('')}</ul>
    ${chosen?`<p>Depth chart choice · ${esc(chosen.name)}</p>`:''}
    ${next?`<p class="small muted">${esc(next)}</p>`:''}
@@ -85,6 +87,10 @@ else // Roster needs — read-only Recruiting-tab card. Thin groups are derived 
    const pos=tab.querySelector('[data-rising-pos]');if(pos){pos.value=b.dataset.needRising;pos.dispatchEvent(new Event('change',{bubbles:true}));tab.querySelector('[data-rising-pos]')?.focus({preventScroll:true})}
   });
   node.querySelectorAll('[data-succession-recruit]').forEach(b=>b.onclick=()=>api.openRecruit(b.dataset.successionRecruit));
+  node.querySelectorAll('[data-spring-reps]').forEach(b=>b.onclick=()=>{
+   const role=b.dataset.springReps;
+   api.openSpringReps(role,()=>{render();node.querySelector(`[data-spring-reps="${CSS.escape(role)}"]`)?.focus({preventScroll:true})});
+  });
   node.querySelectorAll('[data-succession-audition],[data-succession-pick]').forEach(b=>b.onclick=()=>{
    const role=b.dataset.successionAudition||b.dataset.successionPick;
    if(!api.audition(role,b.dataset.auditionPlayer))return;

@@ -18,6 +18,7 @@ test('Practice Field offers legal, repeatable one-snap choices with both success
         assert.deepEqual(result,practice.prepare(index).snap(choice.id,withTactic));
         assert.throws(()=>rep.snap(choice.id),/another rep/);
         assert.ok(result.result&&result.detail&&result.opponent);
+        assert.equal(result.opponent,(D.PLAYS[drill.scoutPlay]||D.CALLS[drill.scoutPlay]).name);
         assert.ok([1,3].includes(result.duels.length));
         outcomes.add(result.success);
       }
@@ -43,6 +44,13 @@ test('Defensive success comes from stopping the actual play, including the play-
   assert.equal(run.snap('run_fit').success,true);
   assert.equal(fake.snap('run_fit').success,false);
   assert.equal(practice.prepare(3).snap('sim_pressure').success,true);
+});
+
+test('the screen lesson puts the blitzer in conflict and the peel defender stays with the back',()=>{
+  const blitz=practice.prepare(5).snap('double_a'),peel=practice.prepare(5).snap('peel_blitz');
+  assert.equal(blitz.opponent,D.PLAYS.screen.name);
+  assert.equal(peel.opponent,blitz.opponent);
+  assert.equal(blitz.success,false);assert.equal(peel.success,true);
 });
 
 test('Practice loans all eight new calls without changing another game or its playbook',()=>{

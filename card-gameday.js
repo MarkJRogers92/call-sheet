@@ -30,7 +30,7 @@ function normalizeCardPlaybook(pb,maxSignatures=3){
   const legal=(id,side,tactic)=>{const table=tactic?D?.TACTICS:side==='off'?D?.PLAYS:D?.CALLS;return table&&Object.hasOwn(table,id)&&table[id].side===side&&!table[id].signature};
   const deck=(d,side)=>({base:ids(d?.base).filter(id=>legal(id,side,false)),wrinkles:ids(d?.wrinkles,40).filter(id=>legal(id,side,false)),tactics:ids(d?.tactics,40).filter(id=>legal(id,side,true)),
     ...(typeof d?.comboPlan?.id==='string'&&typeof d.comboPlan.play==='string'?{comboPlan:{id:d.comboPlan.id,play:d.comboPlan.play}}:{})});
-  const opener=pb.off?.openingScript;
+  const opener=pb.off?.openingScript,formations=pb.off?.formations;
   pb.off=deck(pb.off,'off');pb.def=deck(pb.def,'def');
   // Repaired sheets can overflow the editor's storage limit. Keep their owned
   // play copies on later loads as well, including duplicates moved from base.
@@ -58,6 +58,10 @@ function normalizeCardPlaybook(pb,maxSignatures=3){
     d.base=base;
   }
   if(D.canScriptOpener(pb.off,opener))pb.off.openingScript=opener;
+  if(formations&&CS.formations){
+    const current=CS.formations.sanitize(pb.off,formations);
+    if(Object.keys(current).length)pb.off.formations=current;
+  }
   pb.achievements=[...new Set(ids(pb.achievements,30))].filter(id=>CS.packs.ACHIEVEMENTS.some(a=>a.id===id));
   pb.capacity={wrinkles:int(pb.capacity?.wrinkles,10,30,14),tactics:int(pb.capacity?.tactics,10,30,14)};
   if(pb.signatureSlots!==undefined)pb.signatureSlots=int(pb.signatureSlots,3,4,3);
@@ -126,6 +130,54 @@ function cleanRivalryWin(x,teamId=x?.teamId){
   const combo=D.COMBOS.find(c=>c.id===x.combo&&c.side==='off');
   return{teamId,play:x.play,count:x.count,yards:x.yards,...(combo?{combo:combo.id}:{})};
 }
+// One irreversible choice at each career milestone. The coordinator manages
+// an unchosen tier only when it has been explicitly delegated.
+const CARD_CLINICS=[
+ {games:1,options:[
+  {id:'off',label:'Offensive architect',detail:'Run blocking +½ on the first matchup.',edge:{family:'run',duel:'G'}},
+  {id:'def',label:'Defensive architect',detail:'Pressure calls get +½ at the line.',edge:{pressureCall:true,duel:'G'}}]},
+ {games:4,options:[
+  {id:'zone',parent:'off',label:'Zone footwork',detail:'Inside Zone gains +1 on the read.',edge:{play:'inside_zone',duel:'K',v:1}},
+  {id:'boot',parent:'off',label:'Sell the fake',detail:'PA Boot gains +1 on the finish.',edge:{play:'pa_boot',duel:'F',v:1}},
+  {id:'gaps',parent:'def',label:'Close the gaps',detail:'Run defense gains +½ on the read.',edge:{family:'run',duel:'K'}},
+  {id:'break',parent:'def',label:'Jump the route',detail:'Defend quick passes with +½ on the finish.',edge:{family:'quick',duel:'F'}}]},
+ {games:10,options:[
+  {id:'money',label:'Move the sticks',detail:'Offense gains +½ on third-down reads.',unit:'off',edge:{thirdDown:true,duel:'K'}},
+  {id:'stop',label:'Get off the field',detail:'Defense gains +½ on third-down finishes.',unit:'def',edge:{thirdDown:true,duel:'F'}}]}
+];
+function cleanCoachPath(raw,games){
+ const path=[];
+ for(const [i,tier] of CARD_CLINICS.entries()){
+  if(!(Number(games)>=tier.games)||!Array.isArray(raw))break;
+  const skill=tier.options.find(o=>o.id===raw[i]&&(!o.parent||o.parent===path[0]));
+  if(!skill)break;
+  path.push(skill.id);
+ }
+ return path;
+}
+function coachPathEffects(path){
+ const result={off:[],def:[]};
+ for(const [i,id] of path.entries()){
+  const skill=CARD_CLINICS[i]?.options.find(o=>o.id===id);
+  if(skill)result[skill.unit||path[0]].push({v:.5,...skill.edge,src:'Coach · '+skill.label});
+ }
+ return result;
+}
+// Only school-specific ledgers move between the active desk and a saved program.
+// Playbooks stay in ai while away so transfers and staff changes still reach them.
+const SCHOOL_CARD_FIELDS=['combos','milestones','honors','rewardPacks','rewardKeys','programPackKeys','gradeSnap',
+ 'cardStreak','springStandout','springGameYear','installFocus','fieldStudy','protectionFilm','runDefenseFilm',
+ 'filmLog','seasonCalls','rivalryPrep','oppFilm','visitorBuzzKeys','pregameSwap','lastInstallPayoff','lastTurningPoints'];
+function schoolCardLedger(cs){
+ return Object.fromEntries(SCHOOL_CARD_FIELDS.filter(key=>Object.hasOwn(cs,key)).map(key=>[key,cs[key]]));
+}
+function cleanSchoolLedger(raw){
+ const saved=schoolCardLedger(raw&&typeof raw==='object'?raw:{});
+ // Normalize dormant rewards and film with the same rules used for the active desk.
+ // The allowlist above excludes the vault itself and all coach and session fields.
+ normalizeCallSheet({callSheet:saved});
+ return schoolCardLedger(saved);
+}
 function normalizeCallSheet(u){
   const cs=u?.callSheet;if(cs===undefined)return;
   if(!cs||typeof cs!=='object'||Array.isArray(cs)){delete u.callSheet;return}
@@ -144,9 +196,22 @@ function normalizeCallSheet(u){
   if(['auto','primary'].includes(st.readMode))cs.settings.readMode=st.readMode;
   if(st.fieldHighlights===false)cs.settings.fieldHighlights=false;
   for(const key of ['guidedDrivePending','guidedDriveDone'])if(Object.hasOwn(st,key))cs.settings[key]=st[key]===true;
+  if(cs.coachPath!=null)cs.coachPath=cleanCoachPath(cs.coachPath,cs.games);
   cs.games=Number.isFinite(Number(cs.games))?Math.max(0,Math.min(99999,Math.round(Number(cs.games)))):0;cs.seenHelp=!!cs.seenHelp;
-  // AI programs' playbooks, keyed by team id. Kept small: only programs you play, plus your rival.
-  const ai={};for(const [id,pb] of Object.entries(cs.ai&&typeof cs.ai==='object'?cs.ai:{}).slice(0,40)){const n=normalizeCardPlaybook(pb,2);if(n)ai[id]=n}
+  // Keep the ordinary opponent cache small without evicting a former employer.
+  const schools=new Set((u.teams||[]).map(t=>String(t.id)));
+  if(cs.schoolVault){
+    cs.schoolVault=Object.fromEntries(Object.entries(cs.schoolVault).filter(([id])=>schools.has(id)&&id!==String(cs.schoolId))
+      .map(([id,ledger])=>[id,cleanSchoolLedger(ledger)]));
+  }
+  const ai={};let ordinary=0;
+  for(const [id,pb] of Object.entries(cs.ai&&typeof cs.ai==='object'?cs.ai:{})){
+    if((schools.size&&!schools.has(id))||id==='__proto__')continue;
+    const former=Object.hasOwn(cs.schoolVault||{},id);
+    if(!former&&ordinary>=40)continue;
+    const n=normalizeCardPlaybook(pb,former?3:2);
+    if(n){ai[id]=n;if(!former)ordinary++}
+  }
   cs.ai=ai;
   // Old saves may still carry an alumnus in the rolling ledger. Preserve it before trimming.
   for(const book of [cs.playbook,...Object.values(ai)])for(const honor of book?.ringOfHonor||[]){
@@ -203,6 +268,7 @@ function normalizeCallSheet(u){
   const plan=cs.rivalryPrep;
   if(plan&&typeof plan.match==='string'&&plan.match.length<=240&&typeof plan.id==='string'&&plan.id.length<=64)cs.rivalryPrep={match:plan.match,id:plan.id};
   else delete cs.rivalryPrep;
+  if(cs.opponentStudy!==undefined&&globalThis.CallSheet?.filmMemory)cs.opponentStudy=globalThis.CallSheet.filmMemory.cleanLedger(cs.opponentStudy);
   // Last three card meetings per opponent, with one studied call and at most two remembered catches per rivalry meeting.
   const fc=(o,keys)=>Object.fromEntries(keys.map(k=>[k,ci(o?.[k])]));
   cs.oppFilm=Object.fromEntries(Object.entries(cs.oppFilm&&typeof cs.oppFilm==='object'?cs.oppFilm:{}).filter(([k,v])=>k.length<64&&Array.isArray(v)).slice(-80)
@@ -218,8 +284,31 @@ function normalizeCallSheet(u){
   const DEFAULT_SETTINGS={mode:'key',control:'offense',fast:false,sound:true,integrations:{}};
   function cardMeta(){
     universe.callSheet??={version:CALL_SHEET_SAVE_VERSION,playbook:null,combos:[],settings:{...DEFAULT_SETTINGS,integrations:{}},games:0,seenHelp:false,ai:{}};
+    universe.callSheet.schoolId??=selected()?.id;
     universe.callSheet.ai??={};universe.callSheet.newsLog??=[];universe.callSheet.players??={};universe.callSheet.moments??=[];universe.callSheet.settings??={...DEFAULT_SETTINGS,integrations:{}};universe.callSheet.settings.integrations??={};
     return universe.callSheet;
+  }
+  function switchProgram(previous,next){
+    const m=universe?.callSheet;
+    if(!m||!next)return {ok:true};
+    const old=teamById(m.schoolId)??previous;
+    if(!old||old.id===next.id){m.schoolId=next.id;return {ok:true}}
+    if(m.activeBattle||m.pendingPostseason||universe.liveGameDay||v2InteractiveGameDay)
+      return {ok:false,reason:'Finish the game in progress before changing programs.'};
+    const ai=m.ai??={},vault=m.schoolVault??={};
+    const incoming=ai[next.id]||CS.packs.newPlaybook(),ledger=cleanSchoolLedger(vault[next.id]);
+    if(m.playbook){
+      m.playbook.staffLoans=m.schemeGrants||{};
+      ai[old.id]=m.playbook;
+    }
+    vault[old.id]=schoolCardLedger(m);
+    for(const key of SCHOOL_CARD_FIELDS)delete m[key];
+    for(const key of ['postseasonBattle','recordedBattleSeed','lastPostseasonGameId'])delete m[key];
+    m.schoolId=next.id;m.playbook=incoming;
+    m.schemeGrants=incoming.staffLoans||{};delete incoming.staffLoans;
+    delete ai[next.id];delete vault[next.id];
+    Object.assign(m,ledger);
+    return {ok:true};
   }
   function userPlaybook(){const m=cardMeta();if(!m.playbook&&CS.packs)m.playbook=CS.packs.newPlaybook();return m.playbook}
 
@@ -242,8 +331,14 @@ function normalizeCallSheet(u){
     hooks:{launch(ctx){
       const info=(team,opp,home)=>{
         const fam=side=>{try{const f=schemeFamiliarity(team,side);return Number.isFinite(Number(f))?Number(f):100}catch(err){return 100}};
-        const wp=team.weeklyPrep,prep=wp&&wp.opponent===opp.name&&wp.year===universe.year&&wp.week===universe.week?[...(wp.focuses||[])]:[];
-        return{familiarity:{off:fam('off'),def:fam('def')},prep,home};
+        const wp=team.weeklyPrep,post=postseasonCoachingPrepFor(team,opp.name);
+        const prep=post?[...(post.focuses||[])]:universe.phase==='regular'&&wp&&wp.opponent===opp.name&&wp.year===universe.year&&wp.week===universe.week?[...(wp.focuses||[])]:[];
+        const cs=cardMeta(),current=cleanCoachPath(cs.coachPath,cs.games);
+        const attack=(team.staff?.OC?.playCall||0)>=(team.staff?.DC?.playCall||0);
+        const scheme=String(team.offScheme||'');
+        const cpu=attack?['off',/pass|air|spread/i.test(scheme)?'boot':'zone','money']:['def',/press|man/i.test(team.defScheme||'')?'break':'gaps','stop'];
+        const path=team===ctx.me?current:cpu.slice(0,current.length);
+        return{familiarity:{off:fam('off'),def:fam('def')},prep,home,coaching:coachPathEffects(path)};
       };
       ctx.cfg.program={home:info(ctx.home,ctx.away,!ctx.cfg.neutral),away:info(ctx.away,ctx.home,false)};
     }}});
@@ -349,7 +444,8 @@ function normalizeCallSheet(u){
     run_fits:['run_fit','cover3'],coverage:['two_high','cover1'],pressure:['zone_pressure','cover1']};
   const PRACTICE_REPS=5;
   function practiceReps(team,opp){
-    const wp=team.weeklyPrep;if(universe.phase!=='regular'||!wp||wp.opponent!==opp.name||wp.year!==universe.year||wp.week!==universe.week)return{};
+    const post=postseasonCoachingPrepFor(team,opp.name),wp=post||team.weeklyPrep;
+    if(!wp||wp.opponent!==opp.name||wp.year!==universe.year||(!post&&(universe.phase!=='regular'||wp.week!==universe.week)))return{};
     const out={};for(const f of wp.focuses||[])for(const root of PRACTICE[f]||[])out[root]=(out[root]||0)+PRACTICE_REPS;
     return out;
   }
@@ -390,7 +486,9 @@ function normalizeCallSheet(u){
     return info.trouble(review)?`Film flagged ${info.area}. ${info.evidence(review)}.`:'';
   }
   function cleanTurningPoints(list){
-    return Array.isArray(list)?list.slice(0,3).filter(tp=>tp&&typeof tp==='object').map(tp=>({
+    return Array.isArray(list)?list.slice(0,5).filter(tp=>tp&&typeof tp==='object').map(tp=>({
+      ...(Array.isArray(tp.practice)?{practice:tp.practice.slice(0,12).filter(o=>o&&typeof o.name==='string'&&typeof o.actual==='string')
+        .map(o=>({name:o.name.slice(0,80),actual:o.actual.slice(0,110),detail:String(o.detail||'').slice(0,310)}))}:{}),
       snap:Number(tp.snap)||1,quarter:Number(tp.quarter)||1,down:Number(tp.down)||1,distance:Number(tp.distance)||10,
       playName:String(tp.playName||'Play'),defName:String(tp.defName||'Defense'),
       yards:Number(tp.yards)||0,swungBy:String(tp.swungBy||'Key snap'),result:String(tp.result||''),
@@ -425,7 +523,10 @@ function normalizeCallSheet(u){
       const train=!choice?'':root===focus?`<span class="cpn-foot" data-turning-confirmed tabindex="-1">${escH(choice.name)} scheduled for +${INSTALL_REPS} mastery reps (${afterReps}/${choice.need}${readyText}) when you advance.</span>`:
         `<button type="button" class="cpn-link" data-train-turning-card="${escH(root)}">Train ${escH(choice.name)} (+${INSTALL_REPS} → ${afterReps}/${choice.need}${readyText})</button>`;
       const period=tp.quarter<=4?`Q${tp.quarter}`:tp.quarter===5?'OT':`OT${tp.quarter-4}`;
-      return `<li><b>${period} · ${tp.down}&amp;${tp.distance} · ${escH(tp.swungBy)}</b> · ${escH(tp.playName)} vs ${escH(tp.defName)} (${tp.yards>=0?'+':''}${tp.yards} yd)${preview||train?`<div class="cpn-film-actions">${preview}${train}</div>`:''}${preview?'<p class="cpn-foot cpn-practice-result" role="status" data-turning-status></p>':''}</li>`;
+      const practice=tp.practice?.length?`<details class="cpn-what-if"><summary>Try a different call</summary>
+        <p class="cpn-foot">Same players and rolls. Try a base call without extra tactics. The final stands.</p>
+        ${tp.practice.map(p=>`<details><summary>${escH(p.name)}</summary><p class="cpn-foot"><b>${escH(p.actual)}</b> · ${escH(p.detail)}</p></details>`).join('')}</details>`:'';
+      return `<li><b>${period} · ${tp.down}&amp;${tp.distance} · ${escH(tp.swungBy)}</b> · ${escH(tp.playName)} vs ${escH(tp.defName)} (${tp.yards>=0?'+':''}${tp.yards} yd)${practice}${preview||train?`<div class="cpn-film-actions">${preview}${train}</div>`:''}${preview?'<p class="cpn-foot cpn-practice-result" role="status" data-turning-status></p>':''}</li>`;
     }).join('');
     const previewNote=interactive&&!prompt?'<p class="cpn-foot" data-turning-preview-only>These clips are preview-only (cards are unequipped, maxed, or lack an evolution branch). <button type="button" class="cpn-link" data-focus-install-picker>Choose another card to practice</button></p>':'';
     return `<section${interactive?' id="turningPointFilm" tabindex="-1"':''} class="cpn-turning-film" aria-label="Turning-point drive film"><h3>Turning-point drive film</h3>${prompt}${previewNote}<ul>${rows}</ul></section>`;
@@ -515,7 +616,8 @@ function normalizeCallSheet(u){
     for(const [id,pb] of Object.entries(m.ai))if(String(id)!==String(exceptId))out.push(...(pb.legendaries||[]));
     // Existing program packs promise their exact IDs. Keep their unclaimed one-of-ones out
     // of subsequent draws and game-pack exchanges until the program pack is resolved.
-    for(const p of m.rewardPacks||[])for(const id of p.cards)if(CS.data.rarityOf(id)==='legendary')out.push(id);
+    for(const desk of [m,...Object.values(m.schoolVault||{})])for(const p of desk.rewardPacks||[])
+      for(const id of p.cards)if(CS.data.rarityOf(id)==='legendary')out.push(id);
     return out;
   }
   function aiWeek(team){
@@ -633,6 +735,18 @@ function normalizeCallSheet(u){
       return{id:String(r.id),name:r.name,pos:r.pos,stars:r.stars||3,portraitSeed:r.portraitSeed||`rec-${r.id}`,role,side,playNames:fit.plays||[],playIds};
     });
   }
+  // Use the same year, school and injury adjustment as the season audit.
+  // A snap is evidence for this game. Only recording a final adds an appearance.
+  function roleStakesFor(me){
+    const open=[];
+    for(const p of me.roster||[]){
+      const q=p.promises?.find(q=>q.type==='EARLY_ROLE'&&q.status==='ACTIVE'&&q.schoolId===me.id&&q.firstSeason===universe.year);
+      if(!q)continue;
+      const expected=Math.min(q.expectedGames,Math.max(0,12-promiseInjuryWeeks(p,universe.year))),played=p.stats?.games||0;
+      if(played<expected)open.push({id:String(p.id),name:p.name,pos:p.pos,expected,played});
+    }
+    return open.sort((a,b)=>(b.expected-b.played)-(a.expected-a.played));
+  }
   function targetPlaysFor(me){
     const targets=(universe?.recruits||[]).filter(r=>r?.targeted&&!r.committed).slice(0,6);
     const out=new Set();for(const r of targets)for(const n of recruitingFit(me,r).plays||[])out.add(n);
@@ -655,6 +769,7 @@ function normalizeCallSheet(u){
     }
   }
   // Everything a battle needs for this week's game, from the dynasty, after every integration has had its say.
+  function filmMemoryFor(side,year,week){return{history:cardMeta().opponentStudy,side,year,week}}
   function buildLaunch(){
     const g=currentCardGame(),home=T(g.home),away=T(g.away),me=selected(),meta=cardMeta(),seed=battleSeed(g);
     if(meta.activeBattle&&meta.activeBattle.seed!==seed)meta.activeBattle=null;
@@ -665,12 +780,16 @@ function normalizeCallSheet(u){
     const seasonOpener=!homeOpener&&g.week===1&&!g.postseason;
     const stakes=CS.packs.packStakes({rivalry:(me.protectedRivalIds||[]).includes(opp.id),stage:g.stage||null});
     const cfg={home,away,userSide,week:g.week,season:universe.year,neutral:!!g.neutral,stage:g.stage||null,homeOpener,seasonOpener,
-      visitors:visitingRecruitsForGame(me,g),targetPlays:targetPlaysFor(me),
+      visitors:visitingRecruitsForGame(me,g),roleStakes:roleStakesFor(me),targetPlays:targetPlaysFor(me),
       walkoutStakes:stakes.elevated?stakes.text:'',
       label:g.postseason?g.label:`Week ${g.week} · ${g.conf?'Conference':'Non-conference'}`,record:{w:me.w||0,l:me.l||0},
       weather:battleWeather(conditions),conditions,rivalry:(me.protectedRivalIds||[]).includes(opp.id),
+      venue:globalThis.DynastyVenue?.snapshot(home,{week:g.week,conditions,postseason:!!g.postseason,stage:g.stage,neutral:!!g.neutral,
+        rivalry:(me.protectedRivalIds||[]).includes(opp.id),capacity:globalThis.DynastyFacilities?.stadiumCapacity?.(home),
+        level:globalThis.DynastyFacilities?.level?.(home,'stadium')}),
       activeBattle:meta.activeBattle?.seed===seed?meta.activeBattle:null,playbook:meta.playbook,combos:meta.combos,settings:meta.settings,games:meta.games,seenHelp:meta.seenHelp,
-      seed,moves:[],practiceReps:{},worldTaken:takenLegendaries(),program:{home:{enabled:false},away:{enabled:false}}};
+      seed,moves:[],practiceReps:{},worldTaken:takenLegendaries(),program:{home:{enabled:false},away:{enabled:false}},
+      filmMemory:filmMemoryFor(userSide,universe.year,g.week)};
     runHook('launch',{cfg,g,home,away,me,opp,userSide:cfg.userSide});
     applyRivalryPrep(cfg,opp);
     // Eligibility is a game rule, not an optional program bonus. Apply after hooks replace program info.
@@ -684,7 +803,7 @@ function normalizeCallSheet(u){
     CS.signatures.registerAll(pb);for(const p of Object.values(cardMeta().ai))CS.signatures.registerAll(p);
     const mine=CS.packs.decksOf(pb),theirs=cfg.oppPlaybook?CS.packs.decksOf(cfg.oppPlaybook):null;
     const team=(t,side)=>AD.battleTeam(t,side===cfg.userSide?mine:theirs,cfg.program?.[side]);
-    const b=CS.battle.simulate({home:team(cfg.home,'home'),away:team(cfg.away,'away'),seed:`${cfg.seed}:sim`,user:cfg.userSide,headset:cardMeta().settings.headset,classicSide:cfg.userSide,weather:cfg.weather,conditions:cfg.conditions,rivalry:cfg.rivalry,rivalryPlan:cfg.rivalryPlan});
+    const b=CS.battle.simulate({home:team(cfg.home,'home'),away:team(cfg.away,'away'),seed:`${cfg.seed}:sim`,user:cfg.userSide,headset:cardMeta().settings.headset,classicSide:cfg.userSide,weather:cfg.weather,conditions:cfg.conditions,rivalry:cfg.rivalry,rivalryPlan:cfg.rivalryPlan,filmMemory:cfg.filmMemory||filmMemoryFor(cfg.userSide,cfg.season,cfg.week)});
     return{cfg,b};
   }
   function simWithCardsOn(){return!!universe?.callSheet&&integrationOn(SIM_WITH_CARDS)&&!!globalThis.CallSheet?.battle}
@@ -718,6 +837,10 @@ function normalizeCallSheet(u){
     const opp=teamById(oppId),theirs=new Set((opp?.roster||[]).map(p=>String(p.id)));
     const star=Object.entries(tally&&typeof tally==='object'?tally:{}).filter(([id,t])=>theirs.has(String(id))&&(t.w|0)>=4).sort((a,c)=>((c[1].w|0)-(c[1].l|0))-((a[1].w|0)-(a[1].l|0))||(c[1].w|0)-(a[1].w|0))[0];
     const me=selected(),play=cleanRivalryPlay(film.rivalryPlay);
+    const observation=film.opponentStudy;
+    if(observation?.offense?.school===String(me?.id)&&observation.defense?.school===key){
+      meta.opponentStudy=CS.filmMemory.record(meta.opponentStudy,observation,universe.year,week);
+    }
     if((me?.protectedRivalIds||[]).includes(oppId)){
       if(play&&theirs.has(play.id))entry.rivalryPlay=play;
       // The compact film ledger is available when permanent box scores are still deferred.
@@ -1057,7 +1180,7 @@ function normalizeCallSheet(u){
         return `<button type="button" data-take="${escH(c.id)}" data-destination="${want}" aria-label="${escH(label+' · '+cardName(c.id))}"${full?' disabled':''}>${escH(label)}</button>`;
       }).join('');
       const note=c.exchangeFor?`Alternate for ${cardName(c.exchangeFor)}: ${c.why}`:c.why;
-      const footer=`${fit?.id===c.id?`<small data-pack-fit="${escH(c.id)}"><b>Coach’s pick:</b> ${escH(fit.reason)}</small>`:target?.missing.includes(c.id)?`<small>For your ${escH(target.name)} album</small>`:''}${note?`<small>${escH(note)}</small>`:''}<div class="rp-actions">${actions}${game?`<button type="button" data-try-card="${escH(c.id)}" aria-label="${escH('Try '+cardName(c.id))}">Try this card</button>`:''}</div>`;
+      const footer=`<small data-card-inventory>${escH(CS.packs.rewardPreview(pb,c))}</small>${fit?.id===c.id?`<small data-pack-fit="${escH(c.id)}"><b>Coach’s pick:</b> ${escH(fit.reason)}</small>`:target?.missing.includes(c.id)?`<small>For your ${escH(target.name)} album</small>`:''}${note?`<small>${escH(note)}</small>`:''}<div class="rp-actions">${actions}${game?`<button type="button" data-try-card="${escH(c.id)}" aria-label="${escH('Try '+cardName(c.id))}">Try this card</button>`:''}</div>`;
       return UI.faceHTML(c.id,{footer,teamColors});
     };
     dialog.innerHTML=`<style>#rewardPack{width:min(900px,94vw);padding:22px;border:1px solid #66592e;border-radius:16px;background:#10151f;color:#f2efe5;font:15px system-ui}#rewardPack::backdrop{background:#03060bd9}#rewardPack h2{margin:0 0 4px;color:#ffd76a}
@@ -1066,7 +1189,7 @@ function normalizeCallSheet(u){
 .rp-hint{grid-column:1/-1;margin:0}.rp-actions{display:grid;gap:2px}.rp-actions button:disabled{opacity:.6;cursor:not-allowed}.rp-cards .cs-face button,#rewardPack [data-later]{margin-top:6px;padding:9px;border-radius:8px;border:1px solid #66592e;background:#2a2412;color:#ffd76a;cursor:pointer;font-weight:700}.rp-cards .cs-face button:focus-visible,#rewardPack [data-later]:focus-visible{outline:2px solid #ffd76a;outline-offset:2px}
 .rp-no-motion .rp-cards .cs-face{animation:none!important}
 @media(prefers-reduced-motion:reduce){.rp-cards .cs-face{animation:none!important}}</style>
-      <h2>${escH(pack.title)}</h2><p>${game?`${pack.year} · ${escH(pack.source)}<br>`:''}${escH(pack.subtitle||'')}</p>${UI.packWrapperHTML(pack)}<div class="rp-cards" hidden><p class="rp-hint">Add to deck to make a card available next game. Add to collection to keep it for later.${game?' Upgrades replace the original card.':''}</p>${choices.map(card).join('')}</div><p role="status" data-pack-status></p><button type="button" data-later>Open later</button>`;
+      <h2>${escH(pack.title)}</h2><p>${game?`${pack.year} · ${escH(pack.source)}<br>`:''}${escH(pack.subtitle||'')}</p><p class="pack-school">${escH(team.name)}</p>${UI.packWrapperHTML(pack)}<button type="button" data-pack-instant>Open instantly</button><div class="rp-cards" hidden><p class="rp-hint">Add to deck to make a card available next game. Add to collection to keep it for later.${game?' Upgrades replace the original card.':''}</p>${choices.map(card).join('')}</div><p role="status" data-pack-status></p><button type="button" data-later>Open later</button>`;
     document.body.appendChild(dialog);
     const close=(claimed=false)=>{
       dialog.close();dialog.remove();paintCardProgram();
@@ -1075,12 +1198,13 @@ function normalizeCallSheet(u){
     };
     dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
     dialog.querySelector('[data-later]').onclick=()=>close();
-    const rip=dialog.querySelector('[data-rip]');rip.onclick=async()=>{
-      await UI.peelPack(rip,{reduced});
+    const rip=dialog.querySelector('[data-rip]');
+    UI.bindPackReveal(rip,dialog.querySelector('[data-pack-instant]'),{reduced,show:instant=>{
       if(!dialog.open)return;
-      rip.remove();dialog.querySelector('.rp-cards').hidden=false;
+      if(instant())dialog.classList.add('rp-no-motion');
+      dialog.querySelector('.rp-cards').hidden=false;
       (dialog.querySelector('[data-take]:not(:disabled)')||dialog.querySelector('[data-later]')).focus({preventScroll:true});
-    };
+    }});
     dialog.querySelectorAll('[data-try-card]').forEach(el=>el.onclick=()=>{
       const id=el.dataset.tryCard;
       dialog.querySelector('[data-pack-status]').textContent=pack.tryouts?.[id]||CS.battle.tryRewardCard({team:CS.adapter.battleTeam(selected(),null,availabilityFor(selected())),seed:pack.key},id);
@@ -1492,11 +1616,30 @@ function normalizeCallSheet(u){
   function labelNextButton(){
     const btn=document.querySelector('#hubAdvance');if(!btn)return;
     if(!btn.__cardObserver&&typeof MutationObserver==='function'){btn.__cardObserver=new MutationObserver(()=>{try{labelNextButton()}catch(err){}});btn.__cardObserver.observe(btn,{childList:true,characterData:true,subtree:true})}
+    const h=cardGameIsDefault()&&!btn.disabled&&btn.dataset.openingPreseason!=='true'?weekHandoff():null;
+    const handoff=staffKickoffLabel(h);
+    if(handoff){
+      const before=btn.__weekHandoff;
+      const original=before&&before.label===btn.textContent?before.original:btn.textContent;
+      btn.__weekHandoff={world:universe,key:h.key,label:handoff,original};
+      if(btn.textContent!==handoff)btn.textContent=handoff;
+      btn.title='Let your staff handle the listed duties and open this game. No other weeks will advance.';
+      return;
+    }
+    if(btn.__weekHandoff){
+      const old=btn.__weekHandoff;delete btn.__weekHandoff;
+      if(btn.textContent===old.label)btn.textContent=old.original;
+    }
     const label=nextIsAdvance(btn)?nextLabel():null;
     if(label&&btn.textContent!==label){btn.textContent=label;btn.title='Coach this game as a card battle. Sim Week (season controls) lets your coordinators play it instead.'}
   }
   if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('click',e=>{
     const t=e.target?.closest?.('#hubAdvance,[data-client-tab="gamelab"],[data-tab="gamelab"],#broadcastFeature [data-sports-tab="gamelab"]');if(!t)return;
+    if(t.id==='hubAdvance'&&t.__weekHandoff){
+      e.preventDefault();e.stopImmediatePropagation();
+      if(t.textContent!==t.__weekHandoff.label){labelNextButton();return}
+      runStaffKickoff(t.__weekHandoff);return;
+    }
     if(t.id==='hubAdvance'&&!nextIsAdvance(t))return;
     if(!coachableGame())return;
     e.preventDefault();e.stopImmediatePropagation();openCardGameDay();
@@ -1516,13 +1659,30 @@ function normalizeCallSheet(u){
   }
   // Specialists (kickers, punters) have no battle role but still get a card; card OVR does not depend on the role.
   const roleLabel=(role,p)=>role?(ROLE_NAMES[role]||role):({K:'Kicker',P:'Punter',LS:'Long snapper'}[p.pos]||`${p.pos} · special teams`);
+  // Use the program’s actual uniform and jersey number. Portraits stay in the dossier.
+  function uniformArt(p){
+    const group={QB:[2,11,3],RB:[0,3,12],WR:[1,10,14],TE:[10,1,4],K:[7,9],P:[9,7],
+      CB:[5,6,11],S:[6,11,5],LB:[15,6,4],EDGE:[15,13,4]}[p.pos]||[13,4,15];
+    const number=p.jerseyNumber??'';
+    const shot=group[(Number(number)||0)%group.length];
+    return `<span class="nb-uniform">${CS.playbookUI?.photograph?.(shot)||''}
+      <svg viewBox="0 0 110 88" aria-hidden="true">
+        <path fill="var(--tc)" stroke="#ffffff96" d="M40 5Q55 10 70 5L95 12Q101 14 107 44L87 51L80 43L83 84H27L30 43L23 51L3 44Q9 14 15 12Z"/>
+        <path fill="#0006" d="M27 84L30 43L23 51L3 44L5 38L21 41L28 27L34 57L30 84ZM83 84L80 43L87 51L107 44L105 38L89 41L82 27L76 57L80 84Z"/>
+        <path fill="#ffffff23" d="M8 25L16 13L40 6L51 22L31 17ZM102 25L94 13L70 6L59 22L79 17Z"/>
+        <path fill="#09111d" stroke="var(--tc2)" stroke-width="3" d="M41 6Q55 10 69 6Q67 15 55 21Q43 15 41 6Z"/>
+        <path stroke="var(--tc2)" stroke-width="5" d="M6 32L26 39M104 32L84 39"/>
+        <path stroke="#fff9" stroke-width="1.5" d="M5 38L24 45M105 38L86 45"/>
+        <text x="55" y="67" text-anchor="middle" fill="white" stroke="#071220" stroke-width="3" paint-order="stroke" font-weight="800" font-size="47">${escH(number)}</text>
+      </svg></span>`;
+  }
   function miniCardHTML(p,team,{role=null,note='',year=false}={}){
     const r=role?{role}:battleRoleOf(p,team)||{role:null};
     const bp=CS.adapter.toBattlePlayer(p,r.role),sig=cardOf(p,team),stamp=developmentStamp(p,team,bp.ovr);
     const nem=selected()&&String(team.id)!==String(selected().id)&&isNemesis(p,team,selected());
     const badge=nem?'NEMESIS':sig?.legacy?'LEGACY':sig?'SIGNATURE':isWalkOn(p)&&r.role&&battleRoleOf(p,team)?.depth===0?'WALK-ON':'';
     return`<button type="button" class="cs-mini${sig?' sig':''}${nem?' nem':''}" data-card-player="${escH(p.id)}" style="--tc:${escH(team?.primary||'#2a3550')};--tc2:${escH(team?.secondary||'#e8e2d0')}" title="${escH(p.name)} · card OVR ${bp.ovr}">
-      <span class="cs-mini-ovr">${bp.ovr}</span>${portraitTag(p,56,'card')}<b>${escH(p.name)}</b><small>${escH(roleLabel(r.role,p))}</small><small>${escH(bp.archetype||p.pos)}</small>
+      <span class="cs-mini-ovr">${bp.ovr}</span>${year?'<span class="roster-likeness">'+portraitTag(p,94,'card')+uniformArt(p)+'</span>':uniformArt(p)}<b>${escH(p.name)}</b><small>${escH(roleLabel(r.role,p))}</small><small>${escH(bp.archetype||p.pos)}</small>
       ${year?`<span class="cs-year">${escH(p.year||'')}</span>`:''}${badge?`<em>${badge}</em>`:''}${stamp?`<i class="${stamp.now>stamp.was?'up':'down'}">${stamp.now>stamp.was?'▲':'▼'} ${Math.abs(stamp.now-stamp.was)}</i>`:''}${note?`<small class="cs-mini-note">${escH(note)}</small>`:''}</button>`;
   }
   function prospectMiniHTML(r,u){
@@ -1582,11 +1742,11 @@ function normalizeCallSheet(u){
     const groups=[...new Set([...POS_ORDER,...players.map(p=>p.pos)])].filter(pos=>players.some(p=>p.pos===pos));
     const previous=grid.querySelector('[data-roster-group]')?.value||'all',query=grid.querySelector('[data-roster-search]')?.value||'';
     grid.innerHTML=`<div class="cs-roster-tools"><input type="search" data-roster-search placeholder="Find a player or archetype" aria-label="Find a player or archetype">
-      <select data-roster-group aria-label="Show players"><option value="all">All players</option><option value="starter">Card starters</option><option value="reserve">Backups &amp; specialists</option><option value="senior">Seniors</option><option value="under">Freshmen &amp; sophomores</option></select>
+      <select data-roster-group aria-label="Show players"><option value="all">All players</option><option value="watch">Pinned</option><option value="out">Unavailable</option><option value="starter">Card starters</option><option value="reserve">Backups &amp; specialists</option><option value="senior">Seniors</option><option value="under">Freshmen &amp; sophomores</option></select>
       <span role="status"></span></div>`+groups.map(pos=>{
       const list=players.filter(p=>p.pos===pos).map(p=>{
         const role=starters.get(String(p.id)),bp=CS.adapter.toBattlePlayer(p,role||battleRoleOf(p,me)?.role);
-        const note=role?`Starter · ${role}`:typeof gameAvailable==='function'&&!gameAvailable(p)?'Unavailable':'';
+        const note=role?`Starter · ${role}`:p.injuryWeeks?`Out · ${p.injuryWeeks} wk`:p.redshirtActive?'Redshirt':!gameAvailable(p)?'Unavailable':'';
         return {p,html:miniCardHTML(p,me,{year:true,role,note}),ovr:bp.ovr};
       }).sort((a,b)=>b.ovr-a.ovr);
       return `<section class="cs-roster-group" data-pos="${escH(pos)}"><h4>${escH(pos)} · ${list.length}</h4><div class="cs-mini-row">${list.map(x=>x.html).join('')}</div></section>`;
@@ -1600,11 +1760,15 @@ function normalizeCallSheet(u){
         let visible=0;
         for(const card of section.querySelectorAll('[data-card-player]')){
           const id=card.dataset.cardPlayer,p=byId.get(id);
-          const matches=mode==='all'||mode==='starter'&&starters.has(id)||mode==='reserve'&&!starters.has(id)||mode==='senior'&&p.year==='SR'||mode==='under'&&['FR','SO'].includes(p.year);
-          card.hidden=!matches||!card.textContent.toLowerCase().includes(term);
+          const following=notebookFollowing(me,'player',p);
+          card.classList.toggle('nb-marked',following);
+          const matches=mode==='all'||mode==='watch'&&following||mode==='out'&&!gameAvailable(p)||mode==='starter'&&starters.has(id)||mode==='reserve'&&!starters.has(id)||mode==='senior'&&p.year==='SR'||mode==='under'&&['FR','SO'].includes(p.year);
+          card.hidden=!matches||!(card.textContent+' '+p.pos+' #'+(p.jerseyNumber??'')).toLowerCase().includes(term);
           if(!card.hidden)visible++;
         }
-        section.hidden=!visible;section.querySelector('h4').textContent=`${section.dataset.pos} · ${visible}`;
+        section.hidden=!visible;section.dataset.visible=String(visible);
+        section.style.setProperty('--position-width',Math.max(1,visible)*168-10+'px');
+        section.querySelector('h4').textContent=`${section.dataset.pos} · ${visible}`;
         count+=visible;
       }
       grid.querySelector('[role=status]').textContent=count?`${count} of ${players.length} players`:'No match. Clear search or change filters.';
@@ -1641,8 +1805,8 @@ function normalizeCallSheet(u){
     const roleName={HC:'Head coach',OC:'Offensive coordinator',DC:'Defensive coordinator',SC:'Strength coach',RC:'Recruiting coordinator'};
     const cards=['HC','OC','DC','SC','RC'].map(k=>[k,me.staff?.[k]]).filter(([,c])=>c).map(([k,c])=>{
       const lines=[],tree=CS.data.SCHEME_CARDS?.[c.preferredScheme];
-      if(k==='OC')lines.push(cmd.off?'Play calling 80+: +1 Command on offense':'Play calling under 80: no Command bonus');
-      if(k==='DC')lines.push(cmd.def?'Play calling 80+: +1 Command on defense':'Play calling under 80: no Command bonus');
+      if(k==='OC')lines.push(cmd.off?'+1 offensive Command':'Command unlocks at 80');
+      if(k==='DC')lines.push(cmd.def?'+1 defensive Command':'Command unlocks at 80');
       if((k==='OC'||k==='DC')&&tree){
         const holds=universe.callSheet.schemeGrants?.[tree];
         lines.push(holds&&String(holds.coachId)===String(c.id)?`${c.name} supplies one copy of ${cardName(tree)}. That copy leaves when he does.`:`Scheme card: ${cardName(tree)} (${c.preferredScheme})`);
@@ -1657,9 +1821,17 @@ function normalizeCallSheet(u){
       if(k==='HC')lines.push(`Program schemes: ${me.offScheme} / ${me.defScheme}`);
       if(k==='RC')lines.push('Signing Day Pack is built from the class he lands');
       if(k==='SC')lines.push('Development stamps show what his camp work changed');
-      return`<article><small>${escH(roleName[k]||k)}</small><b>${escH(c.name||'Vacant')}</b>${c.preferredScheme?`<small>${escH(c.preferredScheme)}</small>`:''}<ul>${lines.map(x=>`<li>${escH(x)}</li>`).join('')}</ul></article>`});
+      const terms=c.contractYears?`${c.contractYears} yr${c.contractYears===1?'':'s'} left`:'';
+      const key={HC:'adaptability',OC:'playCall',DC:'playCall',SC:'development',RC:'recruiting'}[k];
+      const metric={HC:'Adaptability',OC:'Play calling',DC:'Play calling',SC:'Development',RC:'Recruiting'}[k];
+      const effect=k==='OC'||k==='DC'?lines.shift():(c.preferredScheme||terms);
+      return`<article><small>${escH(roleName[k]||k)}</small>
+        <button type="button" data-nb-coach="${escH(c.id)}">${escH(c.name||'Vacant')}</button>
+        <div class="nb-grade">${metric}<strong>${Number.isFinite(c[key])?escH(grade(c[key])):'—'}</strong></div>
+        <span>${escH(effect)}</span><details><summary>Impact</summary><ul>${lines.map(x=>`<li>${escH(x)}</li>`).join('')}</ul></details></article>`});
     if(!box){const head=host.querySelector('.section-head');(head||host.firstElementChild)?.insertAdjacentHTML('afterend','<div id="staffCards" class="cs-cards card"></div>');box=host.querySelector('#staffCards')}
-    box.innerHTML=`<h3>Coach cards</h3><div class="cs-coach">${cards.join('')}</div>`;injectMiniCardStyles();
+    box.innerHTML=`<div class="cs-coach">${cards.join('')}</div>`;injectMiniCardStyles();
+    box.querySelectorAll('[data-nb-coach]').forEach(b=>b.onclick=()=>showCoachProfile(b.dataset.nbCoach));
   }
   // Development: players whose card OVR moved since the season ended.
   function paintGrowthCards(){
@@ -1862,7 +2034,7 @@ function normalizeCallSheet(u){
     if(di<0||ri<0)return{ok:false,reason:'missing'};
     deck.splice(di,1,s.addId);res.splice(ri,1,s.removeId);
     meta.pregameSwap={seed:s.seed,side:s.side,slot:s.slot,addId:s.addId,removeId:s.removeId,addName:s.addName,removeName:s.removeName,reason:s.reason};
-    try{autosaveAfter('card-pregame-swap')}catch(err){}
+    autosaveAfter('game')
     return{ok:true,swap:meta.pregameSwap};
   }
   function revertPregameSwap(){
@@ -1875,7 +2047,7 @@ function normalizeCallSheet(u){
     if(di<0||ri<0){meta.pregameSwap=null;return{ok:false,reason:'missing'}}
     deck.splice(di,1,sw.removeId);res.splice(ri,1,sw.addId);
     meta.pregameSwap=null;
-    try{autosaveAfter('card-pregame-swap')}catch(err){}
+    autosaveAfter('game')
     return{ok:true};
   }
   // The matchup: their four best starters as cards (nemeses marked).
@@ -1949,8 +2121,13 @@ function normalizeCallSheet(u){
     const sub=head.querySelector('.muted'),row=head.querySelector('.button-row');
     if(sub){sub.dataset.classic??=sub.textContent;sub.textContent=on?'Coach your game as a card battle, or let your coordinators sim it with your playbook.':sub.dataset.classic}
     let btn=row?.querySelector('[data-coach-cards]');
-    if(on&&row&&!btn)row.insertAdjacentHTML('afterbegin','<button type="button" class="bi-primary" data-coach-cards id="gamelabCoachCards">Coach with Cards</button>');
-    else if(!on)btn?.remove();
+    if(!on){btn?.remove();return}
+    if(!row)return;
+    if(!btn){
+      row.insertAdjacentHTML('afterbegin','<button type="button" class="bi-primary" data-coach-cards id="gamelabCoachCards"></button>');
+      btn=row.querySelector('[data-coach-cards]');
+    }
+    btn.textContent=coachableGame()?.active?'Resume Battle':'Coach with Cards';
   }
 
   // ============================================================== 12. the dynasty's big moments, in cards
@@ -2138,6 +2315,8 @@ function normalizeCallSheet(u){
     if(side==='off'&&pb.off.openingScript===from){
       if(CS.data.canScriptOpener(pb.off,to))pb.off.openingScript=to;else delete pb.off.openingScript;
     }
+    if(side==='off')for(const plan of Object.values(pb.off.formations||{}))if(plan.play===from)plan.play=to;
+    CS.packs.repairComboPlans(pb);
     pb.evolved[root]=to;pb.retoolYear=universe.year;
     const finish=pb.finishes?.[from];
     if(finish&&(!pb.finishes[to]||finish==='gold'))pb.finishes[to]=finish;
@@ -2191,8 +2370,8 @@ function normalizeCallSheet(u){
     if(!pb)return '';
     const offDeck=new Set([...(pb.off?.base||[]),...(pb.off?.wrinkles||[])]);
     const defDeck=new Set([...(pb.def?.base||[]),...(pb.def?.wrinkles||[])]);
-    const offCol=new Set(pb.collection?.off?.wrinkles||[]);
-    const defCol=new Set(pb.collection?.def?.wrinkles||[]);
+    const offCol=new Set(pb.reserve?.off?.wrinkles||[]);
+    const defCol=new Set(pb.reserve?.def?.wrinkles||[]);
     const roots=s=>new Set([...s].map(id=>CS.data.PLAYS[id]?.evolvedFrom||CS.data.CALLS[id]?.evolvedFrom||id));
     const oR=roots(offDeck),dR=roots(defDeck),oC=roots(offCol),dC=roots(defCol);
     const reqs={
@@ -2214,6 +2393,60 @@ function normalizeCallSheet(u){
     const nearNote=near.slice(0,2).map(n=>`Equip <b>${escH(n.card)}</b> to unlock <b>${escH(n.c.name)}</b>`).join(' · ');
     return `<section class="cpn-combos" aria-label="Deck combos"><h3>Deck Combos (${armed.length}/${CS.data.COMBOS.length} supported)</h3>${armedBadges?`<div class="cpn-combo-row">${armedBadges}</div>`:'<p class="cpn-foot">Add complementary plays to unlock combo chains.</p>'}${nearNote?`<p class="cpn-foot">1 card away in Collection: ${nearNote}</p>`:''}</section>`;
   }
+  function learnClinic(id){
+    const cs=cardMeta(),path=cleanCoachPath(cs.coachPath,cs.games);
+    if(deckEditsLocked()||path.length>=CARD_CLINICS.length||!integrationOn(PROGRAM_EDGES))return false;
+    const next=cleanCoachPath([...path,id],cs.games);
+    if(next.length!==path.length+1)return false;
+    cs.coachPath=next;autosaveAfter('game');return true;
+  }
+  function clinicHTML(cs,locked){
+    const path=cleanCoachPath(cs.coachPath,cs.games),next=CARD_CLINICS[path.length];
+    const learned=path.map((id,i)=>CARD_CLINICS[i].options.find(o=>o.id===id));
+    const active=integrationOn(PROGRAM_EDGES),ready=active&&next&&cs.games>=next.games;
+    const choices=ready?next.options.filter(o=>!o.parent||o.parent===path[0]):[];
+    const status=!active?'Enable Program edges in Card Settings to use your coaching skills.':ready?'Choose one. This decision follows your career.':next?'Next choice after '+next.games+' card games. You have finished '+cs.games+'.':'Your coaching path is complete.';
+    return `<details class="cpn-fold" data-card-fold="career"><summary>Coaching path · ${ready?'choose a specialty':path.length+' of 3'}</summary>
+      ${learned.map(o=>`<p><b>${o.label}</b> · ${o.detail}</p>`).join('')}<p>${status}</p>
+      <div class="cs-pair">${choices.map(o=>`<article class="cs-package"><h4>${o.label}</h4><p>${o.detail}</p><button type="button" class="cpn-link" data-card-clinic="${o.id}"${locked?' disabled':''}>Learn ${o.label}</button></article>`).join('')}</div>
+      <p class="cpn-foot">Each choice is permanent. A rival coach gets the same number of specialties, selected to fit that staff.</p></details>`;
+  }
+  function formationChoices(pb){
+    const me=selected();
+    const team=CS.adapter.battleTeam(me,null,availabilityFor(me));
+    return CS.battle.formationPlans(team,pb.off);
+  }
+  function formationHTML(pb,locked){
+    if(!pb||!CS.formations)return '';
+    const deck=pb.off,swap=cardName(deck.base[3]);
+    const rows=formationChoices(pb).map(x=>{
+      const label=CS.battle.GROUPINGS[x.group],disabled=locked||!x.available?' disabled':'';
+      const planned=x.configured.player&&!x.player,role=CS.formations.positions[x.group];
+      const players=x.players.map(p=>`<option value="${escH(p.id)}"${p.id===x.player?' selected':''}>${escH(p.name)} · ${escH(p.pos)}</option>`).join('');
+      const calls=x.calls.map(id=>`<option value="${escH(id)}"${x.active===id?' selected':''}>${escH(cardName(id))} · ${CS.data.PLAYS[id].cost} CMD</option>`).join('');
+      const alignment=Object.entries(x.lineup||{}).map(([r,p])=>r+' '+p.name).join(' · ');
+      const note=!x.available?'Needs more eligible players. Auto uses a balanced lineup.':planned?'Your designated player is unavailable. The depth chart fills in.':x.active?cardName(x.active)+' moves out of the draw pile. '+swap+' sits in this formation.':'Keep '+swap+' or move a play from your draw pile.';
+      return `<article class="cs-package"><h4>${escH(label)}</h4>
+        <p>${escH(note)}</p><div class="cs-pair">
+        <label>Slot · ${role}<select data-formation="${x.group}" data-assignment="player"${disabled}><option value="">By depth</option>${players}</select></label>
+        <label>Fourth base call<select data-formation="${x.group}" data-assignment="play"${disabled}><option value="">${escH(swap)} · default</option>${calls}</select></label>
+        </div>${alignment?`<p class="cpn-foot">${escH(alignment)}</p>`:''}</article>`;
+    }).join('');
+    return `<details class="cpn-fold cs-formations" data-card-fold="formations"><summary>Formation decks · ${Object.keys(CS.formations.sanitize(deck)).length} set</summary>
+      <p>Choose a slot player and one call to keep on the wristband for each formation. Your other three base calls stay. Auto switches packages by situation, or change personnel before the snap.</p>
+      <p class="cpn-foot">Each package uses one owned copy. Scripted openers, combo finishes, tactics and plays that need different personnel stay out of these slots.</p>${rows}</details>`;
+  }
+  function updateFormation(group,field,value){
+    if(deckEditsLocked())return false;
+    const pb=userPlaybook(),choice=formationChoices(pb).find(x=>x.group===group);
+    if(!choice?.available||!['play','player'].includes(field))return false;
+    if(value&&(field==='play'?!choice.calls.includes(value):!choice.players.some(p=>String(p.id)===value)))return false;
+    const plans=CS.formations.sanitize(pb.off);
+    plans[group]={...plans[group],[field]:value};
+    pb.off.formations=CS.formations.sanitize(pb.off,plans);
+    if(!Object.keys(pb.off.formations).length)delete pb.off.formations;
+    autosaveAfter('game');return true;
+  }
   function cardProgramHTML(){
     const cs=universe.callSheet,pb=cs.playbook,on=INTEGRATIONS.filter(integrationOn).length;
     const stat=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
@@ -2226,9 +2459,10 @@ function normalizeCallSheet(u){
     const locked=deckEditsLocked();
     const coach=locked?'<button type="button" class="cpn-btn" data-coach-cards>Resume Battle</button>':postCoachHTML()||(coachableGame()?'<button type="button" class="cpn-link" data-coach-cards>Coach this game</button>':'');
     return`<div id="cardProgram" class="card cpn">
-      <span class="eyebrow">CARDS &amp; DECK / CALL SHEET</span><h2>Deck Room</h2><p class="cpn-intro">Your four base calls are always available. The rest come from your draw piles.</p>
+      <span class="eyebrow">CARDS &amp; DECK / CALL SHEET</span><h2>Deck Room</h2><p class="cpn-intro">Keep four base calls ready. A formation can change the fourth. Other plays and tactics come from separate piles.</p>
       <div class="cpn-actions"><button type="button" class="cpn-btn" data-card-deck${locked?' disabled':''}>Build Deck</button>${coach}${globalThis.CallSheetBundle?'<button type="button" data-quick-battle data-practice class="cpn-link">Practice Field</button><button type="button" id="deckDriveChallenges" class="cpn-link" data-drive-challenges aria-haspopup="dialog">Drive Challenges</button>':''}</div>
       ${locked?'<p class="cpn-foot">Your deck is locked for the current battle. Finish it before editing.</p>':''}
+      ${formationHTML(pb,locked)}${clinicHTML(cs,locked)}
       ${studyHTML()}
       ${Object.keys(FILM_PREP).map(filmPrepHTML).join('')}
       ${turningPointFilmHTML(latestTurningFilm()?.points,true)}
@@ -2248,6 +2482,10 @@ function normalizeCallSheet(u){
     const team=selected(),teamColors=[team?.primary,team?.secondary];
     const recent=(pb.history||[]).findLast(entry=>typeof entry?.pack==='string'||['signing','booster','album','reward'].includes(entry?.kind));
     const recentId=recent&&CS.packs.awardedId(pb,recent.id),locked=deckEditsLocked();
+    const crafts=CS.crafting?.preview(pb)||[];
+    const craftHTML=crafts.length?`<details class="cpn-fold cpn-crafting" data-card-fold="crafting"><summary>Craft a sidegrade · ${crafts.filter(x=>x.available).length} ready</summary><p class="cpn-foot">Trade two spare cards for one new play or call. Only plain copies in your collection can be used. Your active deck, finishes and mastery choices stay intact.</p>${crafts.map(({recipe,available,output,reason,progress})=>`<article class="cpn-craft"><b>${escH(recipe.name)}</b><p>${recipe.inputs.map(i=>escH(cardName(i.id))).join(' + ')} → ${escH(output?.name||recipe.output)}</p><small>${escH(recipe.tradeoff)} · ${output.cost} CMD</small>
+      ${progress?`<small>${escH(cardName(recipe.inputs[0].id))} mastery · ${progress.reps}/${progress.need} reps. The original can still evolve.</small>`:''}
+      ${available&&!locked?`<details><summary>Review trade</summary><p>Use one copy of each ingredient. This cannot be undone.</p><button type="button" class="cpn-link" data-card-craft="${escH(recipe.id)}">Craft ${escH(recipe.name)}</button></details>`:`<small>${escH(locked?'Finish the active battle first.':reason)}</small>`}</article>`).join('')}</details>`:'';
     let latest='';
     // Use the actual inventory piles, not album roots (which include historic card IDs).
     CS.signatures.registerAll(pb);
@@ -2270,7 +2508,7 @@ function normalizeCallSheet(u){
       <p class="cpn-intro">Every card your program owns, including the ones you haven’t picked for your deck.</p>
       ${banked.length?`<section class="cpn-locker"><h3>Saved game packs · ${banked.length}</h3><p class="cpn-foot">Open these between games. If a legendary gets claimed or an upgrade no longer fits, its slot offers a rare alternate.</p><button type="button" class="cpn-btn cpn-reward" data-game-pack="${escH(banked[0].key)}" ${cs.activeBattle?'disabled':''}>Open ${escH(banked[0].title)}</button> <span class="cpn-foot">${banked[0].year} · ${escH(banked[0].source)}</span></section>`:''}
       <div class="cpn-actions">${packs.length?`<button type="button" class="cpn-btn cpn-reward" data-reward-pack ${cs.activeBattle?'disabled':''}>Open ${escH(packs[0].title)}${packs.length>1?` (+${packs.length-1} more)`:''}</button>`:banked.length?'':'<span class="cpn-foot">No unopened reward packs.</span>'}<button type="button" data-card-deck class="cpn-link"${locked?' disabled aria-describedby="collectionDeckLock"':''}>Build Deck</button>${locked?'<span id="collectionDeckLock" class="cpn-foot">Deck locked during active game</span>':''}</div>
-      ${latest}
+      ${latest}${craftHTML}
       ${binder}${pursuitHTML()}${albumsHTML()}${ringHTML()}${trophyCaseHTML()}
       <div class="cpn-league"><h3>Around the League</h3>${log.length?`<ul class="cpn-feed">${log.map(newsHTML).join('')}</ul>`:'<p class="muted cpn-empty">Sim a week and opponents on your schedule start opening packs.</p>'}</div></div>`;
   }
@@ -2281,6 +2519,25 @@ function normalizeCallSheet(u){
     host.innerHTML=activeTab==='deckroom'?cardProgramHTML():collectionHTML();
     try{CS.playbookUI?.wireCardTilt?.(host)}catch(err){}
     for(const btn of host.querySelectorAll('[data-card-alumnus]'))btn.onclick=()=>showPlayerProfile(btn.dataset.cardAlumnus);
+    for(const btn of host.querySelectorAll('[data-card-clinic]'))btn.onclick=()=>{
+      if(!learnClinic(btn.dataset.cardClinic))return;
+      paintCardRoom();
+      const panel=host.querySelector('[data-card-fold="career"]');
+      if(panel){panel.open=true;panel.querySelector('summary')?.focus({preventScroll:true})}
+      setStatus('Coaching specialty learned. See its effect in the matchup review.');
+    };
+    for(const input of host.querySelectorAll('[data-formation]'))input.onchange=()=>{
+      const {formation,assignment}=input.dataset;
+      const ok=updateFormation(formation,assignment,input.value);
+      paintCardRoom();
+      const panel=host.querySelector('.cs-formations');
+      if(panel){panel.open=true;panel.querySelector(`[data-formation="${formation}"][data-assignment="${assignment}"]`)?.focus({preventScroll:true})}
+      setStatus(ok?'Formation saved. The new package is ready for kickoff.':'That assignment is no longer available.');
+    };
+    for(const btn of host.querySelectorAll('[data-card-craft]'))btn.onclick=()=>{
+      if(deckEditsLocked()||!CS.crafting)return;
+      try{const made=CS.crafting.craft(universe.callSheet.playbook,btn.dataset.cardCraft);autosaveAfter('game');paintCardRoom();host.querySelector('.cpn-crafting')?.setAttribute('open','');setStatus(`${made.card.name} crafted and added to your collection.`)}catch(err){setStatus(err.message);paintCardRoom()}
+    };
     for(const button of host.querySelectorAll('[data-film-prep]'))button.onclick=()=>{
       const kind=button.dataset.filmPrep;
       if(applyFilmPrep(kind)){paintCardRoom();host.querySelector(`[data-film-prep-confirmed="${kind}"]`)?.focus()}
@@ -2329,7 +2586,11 @@ function normalizeCallSheet(u){
       const owner=ownerOf?.(r);
       return !owner||owner===String(me.id);
     }).length;
-    return guests?`${guests} priority guest${guests===1?'':'s'} this week`:'No visit booked';
+    if(guests)return `${guests} priority guest${guests===1?'':'s'} this week`;
+    const targets=(universe.recruits||[]).filter(r=>r.targeted&&!r.committed&&!r.funnel?.cut);
+    const finalists=targets.filter(r=>r.funnel?.top3?.includes(me.name));
+    if(finalists.length)return 'Top 3 for '+finalists.length+(finalists.length===1?' recruit':' recruits');
+    return targets.length?targets.length+' active target'+(targets.length===1?'':'s'):'No visit booked';
   }
   extendRender('dashboard',()=>{
     const visits=document.querySelector('#cardDeskLink [data-rundown-visits]'),me=selected();
@@ -2349,7 +2610,8 @@ function normalizeCallSheet(u){
     const starters=typeof roleDesignations==='function'?Object.values(roleDesignations(me).off||{}).concat(Object.values(roleDesignations(me).def||{})).filter(Boolean):[];
     const outCount=starters.filter(p=>typeof gameAvailable==='function'&&!gameAvailable(p)).length;
     const limCount=starters.filter(p=>p?.injury?.status==='limited').length;
-    const availText=outCount?`${outCount} starter${outCount===1?'':'s'} out${limCount?`, ${limCount} limited`:''}`:limCount?`${limCount} starter${limCount===1?'':'s'} limited`:'Starters clear';
+    const battles=typeof guidanceStoredDecisions==='function'?guidanceStoredDecisions(me).filter(d=>d.type==='STARTER_CHALLENGE').length:0;
+    const availText=outCount?`${outCount} starter${outCount===1?'':'s'} out${limCount?`, ${limCount} limited`:''}`:limCount?`${limCount} starter${limCount===1?'':'s'} limited`:battles?`${battles} starter battle${battles===1?'':'s'}`:'Starters healthy';
     const availCell=`<div class="cpn-rundown-cell">${picture(14)}<span>Availability</span><b>${availText}</b><button type="button" class="cpn-link" data-card-dynasty-tab="depth">Roles &amp; Depth</button></div>`;
     const goals=(me.seasonGoals||[]).filter(x=>x.type!=='wager');
     const goalLine=goals[0]&&typeof seasonGoalStatus==='function'?seasonGoalStatus(me,goals[0]).progress:`${me.w||0}–${me.l||0}${me.rank?` · #${me.rank}`:''}`;
@@ -2357,22 +2619,173 @@ function normalizeCallSheet(u){
     return `<div class="cpn-rundown" aria-label="Saturday rundown">${oppCell}${visitCell}${availCell}${stakeCell}</div>`;
   }
   function quickWeekSummary(){
-    const me=selected();if(!me||universe?.phase!=='regular')return null;
-    const g=currentCardGame(),opp=g?T(g.home===me.name?g.away:g.home):null;
-    const pending=(universe.weeklyDecisions||[]).filter(d=>d.season===universe.year&&d.week===universe.week&&d.teamId===me.id&&!d.resolved&&d.type!=='WEEKLY_GAMEPLAN');
-    const prep=opp&&typeof v0102WeeklyPrepFor==='function'?v0102WeeklyPrepFor(me,opp.name):null;
+    const me=selected();if(!me)return null;
+    const g=coachingDutyGame(me);if(universe.phase!=='regular'&&!g)return null;
+    const opp=g?T(g.home===me.name?g.away:g.home):null;
+    const pending=universe.phase==='regular'?guidanceStoredDecisions(me).filter(d=>d.type!=='WEEKLY_GAMEPLAN'):[];
+    const prep=opp&&v0102WeeklyPrepFor(me,opp.name);
     const prepCount=(prep?.focuses||[]).length;
     const canKick=!!(g&&!g.played&&!cardGameBlocker()&&!deckEditsLocked());
-    const canAdvance=!!(g?.played&&typeof guidanceActionEligibility==='function'&&guidanceActionEligibility('advance-week',me).allowed);
+    const canAdvance=!!(universe.phase==='regular'&&g?.played&&guidanceActionEligibility('advance-week',me).allowed);
     return {pendingDecisions:pending.length,prepCount,opponent:opp?.name||null,canKick,canAdvance};
   }
-  function quickSaturdayBarHTML(){
+  // One live projection for the desk, the action button and all click guards.
+  // Postseason uses the actual scheduled game. Byes and games already in
+  // progress retain their existing navigation.
+  function weekHandoff(){
+    if(!universe)return null;
+    const me=selected();
+    if(!me||!canAssignCoach(me))return null;
+    const g=coachingDutyGame(me),opponent=g&&!g.played?T(g.home===me.name?g.away:g.home):null;
+    const plan=weeklyStaffPlan(me),prep=opponent&&v0102WeeklyPrepFor(me,opponent.name);
+    const usePrep=!!(opponent&&plan.duties.prep&&!prep);
+    const action={confReady:'conference-championships',bowlReady:'bowls',playoffReady:'playoff'}[universe.phase]||'detailed-game';
+    const gate=guidanceActionEligibility(action,me);
+    const canPlay=!!(cardGameIsDefault()&&opponent&&gate.phaseAllowed&&gate.blockers.every(x=>x.kind==='weekly_decisions')&&
+      !plan.manual.length&&(plan.assigned.length||usePrep));
+    const key=JSON.stringify([me.id,me.staff.HC.id,universe.year,universe.phase,universe.week,g?.week,g?.label,g?.home,g?.away,
+      plan.duties,plan.assigned,plan.manual,prep?.focuses]);
+    return {me,opponent,plan,prep,usePrep,canPlay,key};
+  }
+  function staffKickoffLabel(h){
+    if(!h?.canPlay)return '';
+    const count=h.plan.assigned.length;
+    return count?'Delegate '+count+' & play':'Staff prep & play';
+  }
+  function staffWorkReceipt(result){
+    if(!result)return 'This week changed. Review the current decisions.';
+    const done=result.done.map(r=>r.label||r.title).join(' · ');
+    const left=result.remaining.length;
+    return [done?'Staff chose '+done+'.':'',left?'Review '+left+' unresolved '+(left===1?'choice':'choices')+' before kickoff.':''].filter(Boolean).join(' ');
+  }
+  function staffPrep(h){
+    if(!h?.opponent||h.prep||!canAssignCoach(h.me))return false;
+    if(universe.phase==='regular'){
+      if(!v0102DelegateWeeklyPrep(h.me,h.opponent))return false;
+    }else{
+      const report=v0102WeeklyOpponentReport(h.me,h.opponent);
+      if(!report||!setPostseasonCoachingPrep(h.me,h.opponent,report.recommendedFocuses))return false;
+    }
+    autosaveAfter('management');return true;
+  }
+  function runStaffKickoff(token){
+    const h=weekHandoff();
+    if(!h?.canPlay||token.world!==universe||token.key!==h.key||document.getElementById('cardGameDay')){
+      setStatus('This week changed. Check your choices before kickoff.');render();return;
+    }
+    const ids=h.plan.assigned.map(d=>d.id);
+    if(ids.length){
+      const result=assignWeeklyWork(h.me,ids);
+      if(!result||result.remaining.length||hasPendingWeeklyDecisions(h.me)){
+        render();setStatus(staffWorkReceipt(result));return;
+      }
+    }
+    // A manual plan always wins. Never open the field if staff cannot finish.
+    if(h.usePrep&&!staffPrep(h)){render();setStatus('Prep still needs your review.');return}
+    if(!h.usePrep)render();
+    if(!coachableGame()){setStatus(cardGameBlocker()||'Review the upcoming game.');return}
+    openCardGameDay();
+  }
+  function coachingControlsHTML(h,wasOpen){
+    const {plan}=h,{duties}=plan;
+    const styles=Object.entries(COACHING_STYLES).map(([id,p])=>`<button type="button" data-coaching-style="${id}" aria-pressed="${duties.style===id}">${p.label}</button>`).join('');
+    const switches=Object.entries(COACHING_DUTIES).map(([id,label])=>`<label><input type="checkbox" data-coaching-duty="${id}"${duties[id]?' checked':''}>${label}</label>`).join('');
+    const names={head:'You choose the lineup, answer requests and set prep.',play:'Your staff can clear the desk and prepare the matchup in one tap.',total:'You make every choice and manage your recruiting hours.',custom:'Your staff handles only the duties you check.'};
+    return `<details class="coach-controls" data-coaching-controls ${wasOpen?'open':''}>
+      <summary><span>Coaching</span> <b>${duties.label}</b></summary>
+      <div class="coach-settings">
+        <div role="group" aria-label="Coaching style" class="coach-styles">${styles}</div>
+        <p aria-live="polite">${names[duties.style]}</p>
+        <fieldset><legend>Staff duties</legend>${switches}</fieldset>
+        <p>${universe.phase==='regular'?'Staff never promise a role or switch a player’s position. Recruiting uses only hours left when the week advances.':'Opponent prep follows each postseason matchup. Changes to other duties carry into next season.'}</p>
+        <button type="button" class="cpn-link" data-coaching-done>Done</button>
+      </div></details>`;
+  }
+  function handoffPreviewHTML(h){
+    const {assigned}=h.plan;
+    if(!assigned.length)return '';
+    return `<details class="coach-preview"><summary>Staff picks · ${assigned.length}</summary><ul>${assigned.map(d=>`<li>${escH(d.title)} <b>${escH(d.label)}</b></li>`).join('')}</ul></details>`;
+  }
+  function weekStoryHTML(me){
+    const story=oneMorePlayerStory(me),p=story&&me.roster?.find(p=>p.id===story.playerId);
+    if(!p)return '';
+    const portrait=portraitTag({id:escH(p.id)},52,'chip');
+    return `<button type="button" data-week-player="${escH(p.id)}" class="cpn-link week-player">
+      ${portrait}<span><small>${escH(story.eyebrow)}</small><b>${escH(story.headline)}</b>
+      <span>${escH(story.detail)}</span></span><i aria-hidden="true">›</i></button>`;
+  }
+  function matchupReadHTML(h){
+    if(!h?.opponent)return '';
+    const {me,opponent,prep}=h;
+    const report=v0102WeeklyOpponentReport(me,opponent);if(!report)return '';
+    const share=report.passEstimate;
+    const read=share>=56?'Expect passes on '+share+'% of plays':share<=44?'Expect runs on '+(100-share)+'% of plays':'Balanced · '+share+'% pass estimate';
+    const focuses=prep?prep.focuses:report.recommendedFocuses;
+    const names=v0102WeeklyApi.focusSummary(focuses||[]).map(x=>x.label).join(' + ');
+    const status=prep?(names?'Prep set':'Prep cleared'):h.usePrep?'Prep at kickoff':'Try';
+    const prepBtn=!prep&&!h.usePrep?'<button type="button" class="cpn-quick-btn" data-quick-delegate-prep>Use staff prep</button>':'';
+    return `<div class="coach-scout"><div><small>Opponent scout</small><b>${read}</b>
+      <span>${status}${names?(status==='Try'?' ':' · ')+escH(names):''}</span></div>${prepBtn}</div>`;
+  }
+  function quickSaturdayBarHTML(h,wasOpen){
     if(deckEditsLocked())return '';
     const sum=quickWeekSummary();if(!sum)return '';
-    const decBtn=sum.pendingDecisions?`<button type="button" class="cpn-quick-btn" data-quick-delegate-decisions>Delegate ${sum.pendingDecisions} decision${sum.pendingDecisions===1?"":"s"}</button>`:``;
-    const prepBtn=sum.opponent&&!currentCardGame()?.played?(sum.prepCount?`<span class="cpn-quick-ok">✓ Prep set (${sum.prepCount})</span>`:`<button type="button" class="cpn-quick-btn" data-quick-delegate-prep>Apply Staff Prep</button>`):'';
-    const cta=cardGameIsDefault()?'':sum.canKick?`<button type="button" class="cpn-btn cpn-quick-go" data-coach-cards>Kickoff vs ${escH(sum.opponent)} →</button>`:sum.canAdvance?`<button type="button" class="cpn-btn cpn-quick-go" data-quick-advance>Next Saturday →</button>`:'';
-    return `<div class="cpn-quick-week" aria-label="Quick Saturday Huddle">${decBtn}${prepBtn}${cta}</div>`;
+    if(cardGameIsDefault()){
+      if(!h)return '';
+      const n=h.plan.pending.length,assigned=h.plan.assigned.length;
+      const review=n&&h.canPlay?'<button type="button" class="cpn-quick-btn" data-review-week aria-label="Review decisions before delegating">Review</button>':'';
+      const delegate=n&&!h.canPlay?`<button type="button" class="cpn-quick-btn" data-quick-delegate-decisions>${assigned?'Staff handles '+assigned:'Delegate '+n}</button>`:'';
+      return `<div class="cpn-quick-week coach-huddle" aria-label="This week’s coaching">
+        ${coachingControlsHTML(h,wasOpen)}<div class="coach-work">${review}${delegate}${handoffPreviewHTML(h)}</div>
+      </div>${matchupReadHTML(h)}${weekStoryHTML(h.me)}`;
+    }
+    const decBtn=h&&sum.pendingDecisions?`<button type="button" class="cpn-quick-btn" data-quick-delegate-decisions>Delegate ${sum.pendingDecisions} decision${sum.pendingDecisions===1?"":"s"}</button>`:``;
+    const prepBtn=h?.opponent?(h.prep?`<span class="cpn-quick-ok">✓ Prep set (${sum.prepCount})</span>`:`<button type="button" class="cpn-quick-btn" data-quick-delegate-prep>Apply Staff Prep</button>`):'';
+    const cta=sum.canKick?`<button type="button" class="cpn-btn cpn-quick-go" data-coach-cards>Kickoff vs ${escH(sum.opponent)} →</button>`:sum.canAdvance?`<button type="button" class="cpn-btn cpn-quick-go" data-quick-advance>Next Saturday →</button>`:'';
+    const controls=h?coachingControlsHTML(h,wasOpen):'';
+    return `<div class="cpn-quick-week" aria-label="Quick Saturday Huddle">${controls}${decBtn}${prepBtn}${cta}</div>`;
+  }
+  function bindWeekActions(host,h){
+    if(!host||!h)return;
+    const world=universe;
+    const live=()=>world===universe&&host.isConnected&&weekHandoff()?.key===h.key;
+    const update=(button,choice,on)=>{
+      if(!live()||!changeCoachingDuties(h.me,choice,on))return;
+      const selector=button.dataset.coachingStyle?'[data-coaching-style="'+choice+'"]':'[data-coaching-duty="'+choice+'"]';
+      render();labelNextButton();
+      const panel=document.querySelector('#cardDeskLink [data-coaching-controls]');
+      if(panel){panel.open=true;panel.querySelector(selector)?.focus({preventScroll:true})}
+    };
+    const settings=host.querySelector('[data-coaching-controls]');
+    for(const b of host.querySelectorAll('[data-coaching-style]'))b.onclick=()=>update(b,b.dataset.coachingStyle);
+    for(const b of host.querySelectorAll('[data-coaching-duty]'))b.onchange=()=>update(b,b.dataset.coachingDuty,b.checked);
+    const done=host.querySelector('[data-coaching-done]');
+    if(done)done.onclick=()=>{settings.open=false;settings.querySelector('summary').focus()};
+    const review=host.querySelector('[data-review-week]');
+    if(review)review.onclick=()=>{
+      if(!live())return;
+      const item=h.plan.pending.slice().sort((a,b)=>b.priority-a.priority)[0];
+      if(item&&!globalThis.DynastyDecisionRoom?.open(item.id))document.querySelector('#weeklyDecisions')?.scrollIntoView({block:'center'});
+    };
+    const delegate=host.querySelector('[data-quick-delegate-decisions]');
+    if(delegate){
+      const preview=h.plan.assigned.length&&cardGameIsDefault()?h.plan.assigned.map(r=>r.label):
+        h.plan.pending.map(d=>delegatedWeeklyOption(d,h.me)?.label);
+      delegate.title=preview.filter(Boolean).join(' · ');
+    }
+    if(delegate)delegate.onclick=()=>{
+      if(!live())return;
+      const rows=cardGameIsDefault()&&h.plan.assigned.length?h.plan.assigned:h.plan.pending;
+      const result=assignWeeklyWork(h.me,rows.map(d=>d.id));
+      render();setStatus(staffWorkReceipt(result));
+    };
+    const prep=host.querySelector('[data-quick-delegate-prep]');
+    if(prep)prep.onclick=()=>{if(!live())return;if(!staffPrep(h))setStatus('Check your prep before kickoff.');else render()};
+    const player=host.querySelector('[data-week-player]');
+    if(player){
+      player.onclick=()=>{if(live()){const p=h.me.roster?.find(p=>String(p.id)===player.dataset.weekPlayer);if(p)showPlayerProfile(p.id)}};
+      paintPortraits(player);
+    }
   }
   function paintCardProgram(){
     if(typeof document==='undefined'||typeof document.getElementById!=='function'||typeof document.createElement!=='function')return;
@@ -2390,10 +2803,17 @@ function normalizeCallSheet(u){
     const withDeck=cardGameIsDefault()&&universe.phase==='regular';
     const rundown=saturdayRundownHTML(withDeck);
     const deckLink=withDeck?'':'<button type="button" data-card-dynasty-tab="deckroom">Deck Room</button>';
-    const quickBar=quickSaturdayBarHTML();
+    const handoff=weekHandoff();
+    const wasOpen=!!old?.querySelector('[data-coaching-controls]')?.open;
+    const quickBar=quickSaturdayBarHTML(handoff,wasOpen);
     const payoffLine=installPayoffHTML();
-    const shortcut=`<div id="cardDeskLink" class="card cpn-shortcut" data-dview="week">${deckLink}${packs?`<button type="button" data-card-dynasty-tab="collection">${packs} unopened pack${packs===1?'':'s'}</button>`:''}${quickBar}${rundown}${payoffLine}${wonLine}${tipLine}</div>`;
+    const movement=typeof notebookPeople==='function'?notebookHighlight(notebookPeople(selected())):'';
+    const pinned=movement?`<button class="cpn-link nb-week" type="button" data-nb-week>${escH(movement)} ›</button>`:'';
+    const shortcut=`<div id="cardDeskLink" class="card cpn-shortcut" data-dview="week">${deckLink}${packs?`<button type="button" data-card-dynasty-tab="collection">${packs} unopened pack${packs===1?'':'s'}</button>`:''}${quickBar}${rundown}${pinned}${payoffLine}${wonLine}${tipLine}</div>`;
     if(old)old.outerHTML=shortcut;else dash.insertAdjacentHTML('beforeend',shortcut);
+    bindWeekActions(dash.querySelector('#cardDeskLink'),handoff);
+    const weeklyPin=dash.querySelector('[data-nb-week]');
+    if(weeklyPin)weeklyPin.onclick=()=>globalThis.DynastyNotebook?.pinned();
     try{
       if(cardGameIsDefault()){
         const desk=dash.querySelector(':scope > .command-center');
@@ -2418,6 +2838,14 @@ function normalizeCallSheet(u){
   function injectCardProgramStyles(){
     if(document.getElementById('cardProgramStyles'))return;
     const st=document.createElement('style');st.id='cardProgramStyles';st.textContent=`
+.cs-package,.cpn-craft{border-top:1px solid #314459;padding:14px 0}
+.cs-package h4,.cpn-craft h4{margin:0;font-size:18px;color:#ffe1a1}
+.cpn .cs-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:10px}
+.cs-pair label{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:14px;font-weight:700;color:#c5d4e2}
+.cs-pair select{color:#fff;background:#0c1620;border:1px solid #426078;border-radius:7px;padding:8px;min-height:44px;width:100%;min-width:0;font-size:16px}
+.cpn-craft small{display:block;line-height:1.5;font-size:14px;color:#cad9e9;margin:6px 0}
+.cpn-craft button{min-height:44px}
+.cpn-craft summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;color:#ffda8c}
 .cpn{padding:clamp(16px,3vw,32px);border-radius:14px;background:linear-gradient(155deg,#101925,#0a111a);color:#eef2ff;border:1px solid #243447}
 .cpn h2{font-size:clamp(26px,4vw,40px);margin:4px 0;color:#fff;line-height:1.1}.cpn .eyebrow{color:#e3b04b;letter-spacing:.12em;font-size:12px}
 .cpn h3{margin:22px 0 8px;font-size:20px;color:#fff}.cpn-intro{margin:5px 0 12px;color:#d3dded}.cpn-actions,.cpn-shortcut{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.cpn-shortcut{padding:10px 14px}.cpn-rundown{flex-basis:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 2px}.cpn-rundown-cell{background:rgba(255,255,255,.05);border:1px solid #394365;border-radius:9px;padding:8px 10px;display:grid;gap:2px;min-width:0}.cpn-rundown-cell span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#aebfff}.cpn-rundown-cell b{font-size:13px;color:#fff;overflow-wrap:anywhere}.cpn-rundown-cell .cpn-link{margin:2px 0 0;min-height:44px;text-align:left}@media(max-width:720px){.cpn-rundown{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:359px){.cpn-rundown{grid-template-columns:1fr}}
@@ -2435,6 +2863,7 @@ function normalizeCallSheet(u){
 .cpn-badge{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;border:1px solid #8a7432;background:#ffd34d1f;color:#ffe291;font:700 10px/1.3 sans-serif;letter-spacing:.05em;text-transform:uppercase}
 .cpn-btn:focus-visible,#cardSettings :focus-visible{outline:3px solid #9fe3ff;outline-offset:2px}
 .cpn-film-prep{padding:12px 14px;margin:12px 0 16px;border:1px solid #6b603d;border-radius:10px;background:#e7c76b12}.cpn-film-prep h3{margin:0 0 6px;font-size:18px}.cpn-film-prep p{margin:5px 0 8px;line-height:1.45}.cpn-film-prep button{min-height:44px}
+.cpn-what-if{padding:6px 10px;border:1px solid #657582;border-radius:8px;margin-top:8px}.cpn-what-if summary{cursor:pointer;min-height:40px;line-height:1.3;padding:9px 2px;font-weight:700}.cpn-what-if details{border-top:1px solid #65758266}.cpn-what-if p{margin:2px 0 8px}
 .cpn-turning-film{scroll-margin-top:60px}.cpn-turning-film ul{padding-inline-start:20px}.cpn-turning-film li+li{margin-top:10px}.cpn-film-actions{display:flex;gap:4px 10px;align-items:center;flex-wrap:wrap}.cpn-practice-result:empty{margin:0}
 .cpn-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:12px 0}
 .cpn-stats div{background:rgba(255,255,255,.06);border-radius:10px;padding:8px 10px}
@@ -2475,7 +2904,7 @@ function normalizeCallSheet(u){
       <fieldset><legend>How much you call</legend>${MODES.map(m=>radio('mode',m[0],m[1],m[2],s.mode===m[0])).join('')}</fieldset>
       <fieldset><legend>You coach</legend><div class="seg">${CONTROLS.map(c=>radio('control',c[0],c[1],'',s.control===c[0])).join('')}</div></fieldset>
       <fieldset><legend>Key Moments headset</legend>${CS.battle.HEADSET_RULES.map(({id,label})=>box('headset:'+id,label,'',headset[id])).join('')}</fieldset>
-      <fieldset><legend>Game feel</legend><div class="seg">${box('fast','Fast animations','',s.fast)}${box('sound','Sound','',s.sound!==false)}</div></fieldset>
+      <fieldset><legend>Game feel</legend><div class="seg">${box('fast','Fast animations','',s.fast)}${box('sound','Sound','',globalThis.DynastySound?.enabled??s.sound!==false)}</div></fieldset>
       <fieldset><legend>Dynasty connections</legend>${INTEGRATIONS.map(x=>box('int:'+x.id,x.label,x.about,integrationOn(x))).join('')}</fieldset>
       <div class="cps-actions"><button type="button" data-cps-cancel>Cancel</button><button type="submit" class="go">Save</button></div></form>`;
     document.body.appendChild(el);injectCardProgramStyles();
@@ -2485,6 +2914,7 @@ function normalizeCallSheet(u){
       meta.settings.mode=f.get('mode')||meta.settings.mode;meta.settings.control=f.get('control')||meta.settings.control;
       meta.settings.headset=Object.fromEntries(CS.battle.HEADSET_RULES.map(({id})=>[id,f.has('headset:'+id)]));
       meta.settings.fast=f.has('fast');meta.settings.sound=f.has('sound');
+      globalThis.DynastySound?.setEnabled(meta.settings.sound);
       for(const x of INTEGRATIONS)meta.settings.integrations[x.id]=f.has('int:'+x.id);
       try{autosaveAfter('game')}catch(err){console.error(err)}
       closeCardSettings(false);try{applyCardMode()}catch(err){}paintCardProgram();document.querySelector('#cardProgram [data-card-settings]')?.focus();try{setStatus('Card settings saved.')}catch(err){}
@@ -2982,6 +3412,10 @@ function normalizeCallSheet(u){
     if(existing){existing.querySelector('iframe')?.focus?.();return}
     const why=cardGameBlocker();if(why){setStatus(why);return}
     if(!globalThis.CallSheetBundle){setStatus('The card battle is unavailable in this build.');return}
+    if(POST_PHASES.includes(universe.phase)){
+      const h=weekHandoff();
+      if(h?.usePrep&&!staffPrep(h)){setStatus('Check your postseason prep before kickoff.');return}
+    }
     battleInvoker=document.activeElement;
     host=document.createElement('div');host.id='cardGameDay';host.setAttribute('role','dialog');host.setAttribute('aria-modal','true');host.setAttribute('aria-label','Call Sheet card battle');
     host.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#07090f';
@@ -2992,7 +3426,7 @@ function normalizeCallSheet(u){
   }
   globalThis.DynastyRecruitCard={dossierHTML:id=>{try{return recruitDossierCardHTML(id)}catch(err){console.error(err);return''}}};
   if(typeof document!=='undefined'&&document.head&&typeof document.createElement==='function'&&!document.getElementById('rwCardHintStyles')){const st=document.createElement('style');st.id='rwCardHintStyles';st.textContent='.rw-card-hint{margin:12px 0;padding:10px 12px;border:1px dashed #8ea2d6aa;border-radius:10px;background:#141c30}.rw-card-hint p{margin:4px 0;color:#e6ecf7;font-size:14px;line-height:1.4}.rw-card-hint small{color:#9fb0c8}.cs-fit-plays{margin:8px 0;display:grid;gap:6px}.cs-fit-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cs-fit-grade{padding:2px 8px;border-radius:999px;background:#ffd34d22;border:1px solid #ffd34d88;color:#ffe694;font:800 11px/1.2 system-ui}.cs-visit-tag{padding:2px 8px;border-radius:999px;background:#9f8eff26;border:1px solid #9f8eff99;color:#e5dcff;font:800 11px/1.2 system-ui}.cs-fit-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px}.cs-fit-chip{display:grid;gap:3px;padding:5px;border-radius:7px;border:1px solid #304157;background:#0e1722;text-align:center}.cs-fit-chip .cs-face-diagram{height:30px;margin:0}.cs-fit-chip b{font-size:11px;color:#e6ecf7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';document.head.appendChild(st)}
-  globalThis.DynastyCardGameDay={signingGoals:(season=universe.year)=>{const me=selected();const cls=(me.roster||[]).filter(p=>String(recruitmentOf(p)?.schoolId)===String(me.id)&&Number(recruitmentOf(p)?.season)===season);return signingGoals(cls,me,season)},seasonRecap:()=>CS.battle.seasonRecap(universe.callSheet?.seasonCalls?.[String(universe.year)]),hireFilmEffect,setRivalryPrep,rivalryHistory:()=>{const g=currentCardGame(),me=selected(),opp=g&&me?T(g.home===me.name?g.away:g.home):null;return opp?rivalryHistory(me,opp):null},opponentIdentity:()=>{const g=currentCardGame(),me=selected(),opp=g&&me?T(g.home===me.name?g.away:g.home):null;return opp?opponentIdentityFor(me,opp):null},packStakes:()=>{const g=currentCardGame(),me=selected(),opp=g&&me?T(g.home===me.name?g.away:g.home):null;return opp?CS.packs.packStakes({rivalry:(me.protectedRivalIds||[]).includes(opp.id),stage:g.stage||null}):null},filmNote:()=>{const g=currentCardGame(),me=selected();return g&&me?filmNote(me,T(g.home===me.name?g.away:g.home),g):null},installTip,cardProgramHTML:()=>cardProgramHTML(),recruitDeckFit:id=>{const r=universe?.recruits?.find(x=>String(x.id)===String(id)),pe=r&&selected()?prospectEstimate(r,selected()):null;return pe?{fit:prospectDeckFit(pe.bp),ovr:[pe.lo,pe.hi],archetype:pe.bp.archetype}:null},open:openCardGameDay,blocker:cardGameBlocker,weather:battleWeather,
+  globalThis.DynastyCardGameDay={switchProgram,signingGoals:(season=universe.year)=>{const me=selected();const cls=(me.roster||[]).filter(p=>String(recruitmentOf(p)?.schoolId)===String(me.id)&&Number(recruitmentOf(p)?.season)===season);return signingGoals(cls,me,season)},seasonRecap:()=>CS.battle.seasonRecap(universe.callSheet?.seasonCalls?.[String(universe.year)]),hireFilmEffect,setRivalryPrep,rivalryHistory:()=>{const g=currentCardGame(),me=selected(),opp=g&&me?T(g.home===me.name?g.away:g.home):null;return opp?rivalryHistory(me,opp):null},opponentIdentity:()=>{const g=currentCardGame(),me=selected(),opp=g&&me?T(g.home===me.name?g.away:g.home):null;return opp?opponentIdentityFor(me,opp):null},packStakes:()=>{const g=currentCardGame(),me=selected(),opp=g&&me?T(g.home===me.name?g.away:g.home):null;return opp?CS.packs.packStakes({rivalry:(me.protectedRivalIds||[]).includes(opp.id),stage:g.stage||null}):null},filmNote:()=>{const g=currentCardGame(),me=selected();return g&&me?filmNote(me,T(g.home===me.name?g.away:g.home),g):null},installTip,cardProgramHTML:()=>cardProgramHTML(),recruitDeckFit:id=>{const r=universe?.recruits?.find(x=>String(x.id)===String(id)),pe=r&&selected()?prospectEstimate(r,selected()):null;return pe?{fit:prospectDeckFit(pe.bp),ovr:[pe.lo,pe.hi],archetype:pe.bp.archetype}:null},open:openCardGameDay,blocker:cardGameBlocker,weather:battleWeather,
     applyFilmPrep,applyProtectionPrep:()=>applyFilmPrep('protection'),setRecruitingBracket,pregameSwapSuggestion,applyPregameSwap,revertPregameSwap,quickWeekSummary,
     recruitingMatchup:()=>{
       const g=currentCardGame(),me=selected(),opp=g&&me?T(g.home===me.name?g.away:g.home):null;
@@ -3003,21 +3437,9 @@ function normalizeCallSheet(u){
     meta:()=>universe?.callSheet?JSON.parse(JSON.stringify(universe.callSheet)):null,
     integrations:()=>INTEGRATIONS.map(x=>({id:x.id,label:x.label,about:x.about,on:integrationOn(x)})),
     setIntegration(id,on){cardMeta().settings.integrations[id]=!!on;try{applyCardMode()}catch(err){}},
-    connectionsHTML,openDynastyConnection,retrainBranch,offseasonRetools,recruitingFit,trainingFor,syncProgramCapacity,programAwards,takeRewardCard,takeGamePack,miniCard:(id)=>{const h=findPlayer(id);return h?miniCardHTML(h.p,h.team):''},prospectMini:(id)=>prospectMiniHTML(universe.recruits.find(x=>x.id===id),selected()),applyCardMode,cardGameIsDefault,coachableGame,nextLabel,eraFor,wornPlays,setInstallFocus,fieldStudies,installable,noteUsage,installWeek,addRingForTest:entry=>{if(!globalThis.__DL_TEST__)return;const pb=userPlaybook();(pb.ringOfHonor??=[]).push({id:`sig_${entry.playerId}`,...entry})},returnBorrowed,albumProgress,trackAlbum,pursuit,checkAlbums,markArchive,trophyCaseHTML,walkOnBreakouts,bowlTheme,honorTiers,trophyEdge,coachDepartures,programMilestones,springGame,isWalkOn,rewards:{booster:boosterPack,signing:signingPack,scheme:schemeCards,legacy:legacyCards,portal:portalCards,potw:potwBreakouts,mentor:mentorCards,snapshot:gradeSnapshot},isNemesis,campAudition,register:registerCardIntegration,openSettings:openCardSettings,paint:paintCardProgram,news:()=>JSON.parse(JSON.stringify(universe?.callSheet?.newsLog||[])),recruitCard:(id)=>recruitCardHTML(universe.recruits.find(x=>x.id===id),selected()),playerCard:(id)=>profileCard(findPlayer(id)),launch:()=>buildLaunch(),enable:()=>{cardMeta();userPlaybook()}};
+    learnClinic,formationChoices,updateFormation,connectionsHTML,openDynastyConnection,retrainBranch,offseasonRetools,recruitingFit,trainingFor,syncProgramCapacity,programAwards,takeRewardCard,takeGamePack,miniCard:(id)=>{const h=findPlayer(id);return h?miniCardHTML(h.p,h.team):''},prospectMini:(id)=>prospectMiniHTML(universe.recruits.find(x=>x.id===id),selected()),applyCardMode,cardGameIsDefault,coachableGame,nextLabel,eraFor,wornPlays,setInstallFocus,fieldStudies,installable,noteUsage,installWeek,addRingForTest:entry=>{if(!globalThis.__DL_TEST__)return;const pb=userPlaybook();(pb.ringOfHonor??=[]).push({id:`sig_${entry.playerId}`,...entry})},returnBorrowed,albumProgress,trackAlbum,pursuit,checkAlbums,markArchive,trophyCaseHTML,walkOnBreakouts,bowlTheme,honorTiers,trophyEdge,coachDepartures,programMilestones,springGame,isWalkOn,rewards:{booster:boosterPack,signing:signingPack,scheme:schemeCards,legacy:legacyCards,portal:portalCards,potw:potwBreakouts,mentor:mentorCards,snapshot:gradeSnapshot},isNemesis,campAudition,register:registerCardIntegration,openSettings:openCardSettings,paint:paintCardProgram,news:()=>JSON.parse(JSON.stringify(universe?.callSheet?.newsLog||[])),recruitCard:(id)=>recruitCardHTML(universe.recruits.find(x=>x.id===id),selected()),playerCard:(id)=>profileCard(findPlayer(id)),launch:()=>buildLaunch(),enable:()=>{cardMeta();userPlaybook()}};
   document.addEventListener('click',e=>{
     if(e.target.closest('[data-coach-cards]')){openCardGameDay();return}
-    if(e.target.closest('[data-quick-delegate-decisions]')){
-      const me=selected();if(!me||typeof delegatedWeeklyOption!=='function'||typeof applyWeeklyDecision!=='function')return;
-      const pending=(universe.weeklyDecisions||[]).filter(d=>d.season===universe.year&&d.week===universe.week&&d.teamId===me.id&&!d.resolved&&d.type!=='WEEKLY_GAMEPLAN');
-      for(const d of pending){const opt=delegatedWeeklyOption(d,me);if(opt)applyWeeklyDecision(d.id,opt.id,{selectedBy:'staff',coachId:me.staff?.HC?.id})}
-      if(pending.length){render();setStatus?.(`Staff resolved ${pending.length} weekly decision${pending.length===1?'':'s'}.`)}
-      return;
-    }
-    if(e.target.closest('[data-quick-delegate-prep]')){
-      const me=selected(),g=currentCardGame(),opp=g&&me?T(g.home===me.name?g.away:g.home):null;
-      if(me&&opp&&typeof v0102DelegateWeeklyPrep==='function')v0102DelegateWeeklyPrep(me,opp);
-      return;
-    }
     if(e.target.closest('[data-quick-advance]')){document.querySelector('#hubAdvance')?.click()}
   });
 })();

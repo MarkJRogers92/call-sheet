@@ -53,7 +53,7 @@ function recordV2GameLabResult(options={}){
     v2RecordApplyPlayerStats(home,candidate.playerStats.home);v2RecordApplyPlayerStats(away,candidate.playerStats.away);const win=recordGame(home,away,candidate.hp,candidate.ap,candidate.conference,homeProfile,awayProfile);
     if(options.testFault==='afterStats')throw new Error('Injected v2 rollback fault after live stat application.');
     postGameCondition(home);postGameCondition(away);const drives=v2RecordDriveArchive(preview),log=(preview.state.events||[]).slice(-160).map(e=>prepared.api.eventText(e,preview.names));
-    const result=finishGame(before,home,away,{home:home.name,away:away.name,hp:candidate.hp,ap:candidate.ap,winner:win.name,box:candidate.box,detailed:true,drives,log,engine:'v2',transactionVersion:prepared.tx.VERSION});
+    const result=finishGame(before,home,away,{home:home.name,away:away.name,hp:candidate.hp,ap:candidate.ap,winner:win.name,box:candidate.box,detailed:true,drives,log,engine:'v2',transactionVersion:prepared.tx.VERSION},preview.attribution.participation);
     const record=(universe.gameArchive||[]).find(x=>x.id===result.gameId);if(!record)throw new Error('Recorded v2 game was not found in the permanent archive.');
     record.engine='v2';record.transactionVersion=prepared.tx.VERSION;record.eventCount=candidate.eventCount;record.seed=candidate.seed;record.conditions=preview.state.rules?.conditions||null;
     for(const side of ['home','away']){const drivePoints=drives.filter(d=>d.side===side).reduce((n,d)=>n+(Number(d.points)||0),0);record.scoreAdjustment[side]=record.score[side]-drivePoints}

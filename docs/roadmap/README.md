@@ -1,4 +1,8 @@
-# Dynasty Lab implementation packets
+# Call Sheet roadmap
+
+Read the [1.0 status](STATUS.md), [playable milestones](CODEX-PROGRESS.md), [release results](RELEASE-EVIDENCE.md) and [Pages guide](PUBLISHING.md) for the current game.
+
+## Historical Dynasty Lab implementation packets
 
 Baseline inspected: `89727e8` (`0.12.9`, 2026-10-25). These packets are planning artifacts;
 they do not authorize publishing, merging, or changing production.

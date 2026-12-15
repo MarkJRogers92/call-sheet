@@ -75,7 +75,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #field .pl.edge .glow{stroke:#3dff86;opacity:1;animation:plpulse .9s ease-in-out infinite alternate}
 #field .pl.risk .glow{stroke:#ff3b4f;stroke-dasharray:4 3;opacity:1;animation:plpulse .9s ease-in-out infinite alternate}
 #field .pl.threat .glow{stroke:#ffb03c;opacity:.85;stroke-dasharray:2 3}
-#field .pl.won .glow{stroke:#ffe066;opacity:1;stroke-width:9;animation:none}
+#field .pl.won .glow{stroke:#ffe066;opacity:1;stroke-width:3;animation:none;filter:none}
 #field .pl.decisive .glow{stroke:var(--sequence-brass);opacity:1;stroke-width:7;animation:none}
 #field .pl.decisive .cbody{stroke:var(--sequence-brass);stroke-width:3}
 #field .play-route{pointer-events:none;fill:none;stroke:var(--sequence-brass);stroke-linecap:round;stroke-linejoin:round;stroke-width:2.5;filter:drop-shadow(0 1px 2px #131715)}
@@ -176,7 +176,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 @keyframes spend{to{opacity:.35;transform:translateY(-3px)}}
 .cmdl{font-family:var(--cond);font-weight:800;letter-spacing:.12em;font-size:13px;color:var(--gold)}
 .snap{font-family:var(--cond);font-weight:800;font-size:28px;letter-spacing:.1em;padding:10px 26px;border-radius:14px;color:#1a1200;background:linear-gradient(180deg,#fff2a8,#ffcc33 55%,#d48f08);border:3px solid #fff;box-shadow:0 0 0 3px #000,0 8px 30px rgba(255,204,51,.5);animation:breathe 1.1s infinite alternate}
-.snap:disabled{filter:grayscale(1) brightness(.5);animation:none;cursor:not-allowed}
+.snap:disabled{filter:none;animation:none;cursor:not-allowed}
 @keyframes breathe{to{transform:scale(1.05);box-shadow:0 0 0 3px #000,0 8px 44px rgba(255,204,51,.9)}}
 .auto{font-family:var(--cond);font-weight:800;font-size:13px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;padding:4px 8px}
 .auto:hover{color:var(--ink)}
@@ -539,7 +539,7 @@ html.motion-reduced .fan .card{--rx:0deg!important;--ry:0deg!important;--lift:0p
   #hand .cmd .snap{margin-left:auto;min-height:40px;padding:4px 18px;font-size:21px;border-radius:8px;animation:none}
 }
 .sheet-error{color:#ffb8b1;grid-column:1/-1}
-#fieldLocator{position:absolute;right:9px;top:8px;width:92px;height:10px;border:1px solid #a3b2ab;border-radius:2px;background:repeating-linear-gradient(90deg,#173b29 0 9%,#52765c 9% 10%);pointer-events:none;box-shadow:0 0 0 2px #111a25}
+#fieldLocator{position:absolute;right:9px;top:8px;width:92px;height:10px;border:1px solid #a3b2ab;border-radius:2px;background:repeating-linear-gradient(90deg,#173b29 0 9%,#52765c 9% 10%);cursor:help;box-shadow:0 0 0 2px #111a25}
 #fieldLocator .field-window{position:absolute;top:0;height:100%;background:#cfe8d653;outline:1px solid #e9f2e8}
 #fieldLocator i,#fieldLocator b{position:absolute;top:-2px;height:12px;width:2px;background:#ffe066}
 #fieldLocator b{width:6px;transform:translateX(-50%);background:#78ceff;border-radius:2px}
@@ -724,6 +724,19 @@ html.motion-reduced #hand .fan .card.dealt{animation:none!important}
 .challenge-option .challenge-progress,.challenge-progress{display:block;font:600 12px/1.45 system-ui,sans-serif;color:#c7d4db}
 .challenge-alt{padding:0 4px}
 .challenge-alt .tbtn{min-height:44px;margin-bottom:4px}
+.drive-finish>.statline{margin:0 0 8px;color:#ffcf85}
+.drive-finish .drive-actions{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0}
+.drive-finish .btn{margin:0;border-radius:5px;letter-spacing:.05em;padding:11px 16px;font-size:17px;min-height:46px}
+.drive-finish .drive-actions .btn.go{color:#121d2e;background:#ffcc76;border:1px solid #ffe6af;box-shadow:inset 0 -3px 0 #de982e}
+.drive-finish .drive-actions .btn:hover{border-color:#ffdd98;filter:brightness(1.1)}
+.drive-tip{color:#c5dfed;line-height:1.4;margin:6px 0}
+.drive-prize{display:flex;align-items:center;flex-wrap:wrap;gap:6px;color:#ffe3ae}
+@media(max-width:550px){
+ .drive-finish .drive-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .drive-finish .drive-actions .go{grid-column:1/-1}
+ .drive-finish .drive-actions .btn:not(.go){font-size:15px;padding:8px 9px}
+ .drive-finish .drive-actions .btn:last-child:nth-child(2){grid-column:1/-1}
+}
 .challenge-record{padding:10px 12px;border-left:2px solid var(--sequence-brass);background:#20313d}
 .challenge-record strong{display:block;margin-bottom:4px;color:#f8df97}
 .challenge-objective{display:block;margin:8px 0;color:#f6dc91}
@@ -851,8 +864,44 @@ html.motion-reduced .quick-choice.dealt,html.motion-reduced #stage.stage-impact{
 /* Illustrated program and pre-snap decisions */
 #modal:has(.qb-menu){background:linear-gradient(180deg,#070e177a,#0a1018e3 53%,#0a1018 95%),url('../../../assets/title-stadium-v1.jpg') center center/cover}
 .qb-menu{color:#fff5de;text-align:left}
-#modal .qb-menu .big.gold{background:none;color:#ffcf78;filter:none;font:800 clamp(46px,6vw,86px)/.98 var(--cond);text-shadow:0 4px 12px #0007;transform:skew(-6deg);letter-spacing:-.02em}
+#modal .qb-menu .big.gold{width:fit-content;max-width:calc(100% - 6px);background:none;color:#ffcf78;filter:none;font:800 clamp(46px,6vw,86px)/.98 var(--cond);text-shadow:0 4px 12px #0007;transform:skew(-6deg);letter-spacing:-.02em}
 #modal .qb-menu .tbtn{background:#0d1d2d;border-radius:3px;border:1px solid #678298;margin:14px 4px 4px 0;color:#fff4da}
+.qb-menu .qb-feature{position:relative;isolation:isolate;margin-top:16px;border:1px solid #607891;border-left:4px solid var(--stripe,#ffca70);border-radius:5px;background:#0c1928;overflow:hidden;padding:clamp(15px,2.7vw,28px)}
+.qb-menu .qb-feature .cs-film{inset:0 0 0 38%;z-index:-2}
+.qb-menu .qb-feature::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0c1928 39%,#0c1928b3 58%,#0c19281a 98%),linear-gradient(0deg,#08131fe6,transparent 80%)}
+.qb-feature .qb-kicker{color:#ffce7e;text-transform:uppercase;font:800 15px/1.2 var(--cond);letter-spacing:.08em}
+.qb-menu .qb-feature h2{font:800 clamp(32px,4.1vw,53px)/1.05 var(--cond);margin:6px 0 10px;letter-spacing:0;color:#fff5e1;text-shadow:0 2px 6px #090f17}
+.qb-menu .qb-feature p{color:#dce5ef;font:500 14px/1.4 system-ui;margin:3px 0;max-width:40ch;text-shadow:0 1px 5px #000}
+.qb-menu .qb-feature .qb-situation{font-weight:750;color:#fffbf0}
+.qb-menu .qb-actions,.qb-menu .qb-training{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.qb-menu .qb-actions{margin-top:17px}
+.qb-menu .qb-actions .btn{margin:0;min-height:46px;padding:10px 21px;letter-spacing:.06em;font-size:18px;background:#0a1726;border:1px solid #92a6b7;color:#ffeed4}
+.qb-menu .qb-actions .go{background:#ffcc76;color:#121d2e;border-color:#ffe6af;box-shadow:inset 0 -3px 0 #de982e}
+.qb-menu .qb-training{margin:12px 0 16px}
+#modal .qb-menu .qb-training .tbtn{margin:0;padding:8px 15px}
+#modal .qb-menu #reset{margin:0;padding:7px 0;letter-spacing:.05em;background:none;color:#c9d0d9;border:1px solid transparent}
+.qb-menu .qb-training .mini,.qb-menu>.mini,.qb-menu .pace-explainer,.qb-menu .qb-league .mini{color:#cdd8e5;font-size:13px;line-height:1.4}
+.qb-menu .qb-options{margin-top:15px}
+.qb-menu .qb-options .opt{min-height:44px}
+.qb-menu .qb-league{padding:2px 12px;background:#0d1a29d9;border:1px solid #465c71;border-radius:4px}
+.qb-menu .qb-league summary,.qb-menu .headset-options summary{cursor:pointer;padding:12px 0;font-size:15px}
+.qb-menu .qb-league .stand{margin-bottom:10px}
+.qb-menu .qb-league>.mini{margin-bottom:10px}
+.qb-menu :is(button,summary):focus-visible,.stand button:focus-visible{outline:3px solid #ffdc93;outline-offset:2px}
+.qb-menu .qb-actions .btn:hover,.qb-menu .qb-training .tbtn:hover{border-color:#ffcd79;filter:brightness(1.13)}
+.stand .scout-program{font:inherit;font-weight:700;text-align:left;color:inherit;background:transparent;padding:2px 0}
+@media(max-width:600px){
+ .qb-menu .qb-feature .cs-film{left:25%}
+ .qb-menu .qb-feature::before{background:linear-gradient(90deg,#0c1928 25%,#0c19289e 62%,#0c19281f 99%),linear-gradient(0deg,#08131f 2%,#08131f99 52%,transparent)}
+ .qb-menu .qb-actions .btn{padding:10px 13px;font-size:16px}
+ .qb-menu .qb-feature p{font-size:13px}
+ .qb-menu .qb-training{gap:6px}
+ #modal .qb-menu .qb-training .tbtn,.qb-menu .qb-options .opt{letter-spacing:.04em;padding-inline:10px}
+ .qb-menu .qb-league{padding-inline:7px}
+ .qb-menu .qb-league :is(th,td){padding:5px 3px;font-size:12px}
+ .qb-menu .qb-league .mini{overflow-wrap:anywhere}
+ .qb-menu .qb-league .stand .scout-program{min-height:38px}
+}
 .qb-menu .statline{font-weight:800;letter-spacing:.07em;color:#e4e9ed}
 .qb-menu .teams{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0 14px}
 .qb-menu .tcard{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;position:relative;overflow:hidden;isolation:isolate;gap:5px;border:1px solid #55606b;border-radius:7px;background:#0a131d;text-align:left;min-height:clamp(155px,21vh,220px);padding:13px;border-bottom:3px solid var(--stripe)}
@@ -1279,17 +1328,227 @@ html.motion-reduced .quick-choice.dealt,html.motion-reduced #stage.stage-impact{
  #root .quick-choices .quick-choice .quick-choice-title b{font-size:21px}
  #root .quick-choices .quick-choice .quick-estimate{padding-bottom:5px}
 }
+.coaching-dialog.snap-film{width:min(760px,96vw);max-width:96vw;max-height:94dvh;padding:16px;overflow:auto;background:#0c1522;border:1px solid #455669;border-radius:14px}
+.snap-film .film-header,.snap-film .film-controls{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.snap-film .film-header h2{margin:0;font:800 25px/1.1 var(--cond)}
+.snap-film .film-stage{border-radius:9px;overflow:hidden;margin:12px 0;background:#091b1d}
+.snap-film svg{display:block;width:100%;max-height:53dvh;text-anchor:middle;font-family:var(--cond);font-weight:800}
+.snap-film .film-man text{fill:#fff;font-size:21px}
+.snap-film input{min-width:0;flex:1;width:100%;height:44px;accent-color:#ffcf7f}
+.snap-film button,.recent-snaps [data-film]{min-height:44px;min-width:72px}
+.snap-film p{color:#ccdae7;margin:7px 0 0}
+@media(max-width:600px){.coaching-dialog.snap-film{padding:11px}.snap-film .film-header h2{font-size:21px}}
+.audible-choice .quick-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:7px;padding:3px 0 10px}
+#root .audible-choice .quick-choices button{min-height:48px;width:100%;height:auto;padding:10px 12px;white-space:normal;line-height:1.3;font-size:15px}
+#root .audible-choice [data-audible-play]{background:#213645;color:#f3f7fa;border:1px solid #7894a5}
+#root .audible-choice button:focus-visible{outline:3px solid #ffce74;outline-offset:2px}
+#holdCallBtn{border-color:#b5914a;color:#ffdb87}
+/* Keep the why on the card, close to its cost and projected gain. */
+#root .quick-choices .quick-choice .play-why{flex:1 0 100%;color:#dce8f3;font:550 14px/1.24 system-ui;text-align:left;white-space:normal;overflow-wrap:anywhere}
+#root .quick-choice[aria-pressed=true] .call-context .play-why{color:#263443}
+#root .quick-choice .play-pick{display:inline-flex;align-items:center;gap:5px;color:#ffd38c;font:750 12px/1.25 system-ui}
+#root .quick-choice .play-pick::before{content:"";display:inline-block;width:7px;height:4px;border-bottom:2px solid;border-left:2px solid;transform:translateY(-1px) rotate(-45deg)}
+#root .quick-choice[aria-pressed=true] .play-pick{color:#714400}
+#root .drive-lesson{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 10px;background:#122938;border-left:3px solid #7ad0c9;color:#ecfaf9;font:550 14px/1.35 system-ui}
+#root .drive-lesson button{white-space:nowrap;min-height:40px;color:#fcda97}
+#root .setup-result{display:block;padding:4px 0;color:#bce7e0;font:550 14px/1.32 system-ui}
+@media(max-width:700px){
+ #root .quick-choices .quick-choice .play-why{font-size:12px}
+ #root .quick-choice .play-pick{font-size:11px}
+ #root .quick-choice .call-context{align-content:center}
+ #root .drive-lesson{font-size:13px}
+}
+/* Leave the entire bottom row for thumb controls on narrow screens. */
+@media(max-width:480px){
+ #root .quick-footer{grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:3px 8px}
+ #root .quick-footer .quick-receipt{grid-area:1/1;line-height:1.1}
+ #root .quick-footer .quick-receipt strong{font-size:17px;overflow-wrap:break-word}
+ #root .quick-footer .call-forecast{grid-area:1/2;justify-content:flex-end;text-align:right;gap:1px 7px}
+ #root .quick-footer .call-forecast small{flex:1 0 100%}
+ #root .quick-footer .quick-actions{grid-area:2/1/3/-1;display:flex;justify-content:space-between;gap:4px}
+ #root .quick-footer .quick-actions .auto{flex:1;min-width:44px;min-height:44px;font-size:13px!important;letter-spacing:0}
+ #root .quick-footer .quick-actions .snap{min-width:88px;min-height:44px}
+ #root .quick-footer:not(:has(.call-forecast)) .quick-receipt{grid-column:1/-1}
+ #root .quick-footer:not(:has(.call-forecast)) .quick-receipt strong{font:600 13px/1.15 system-ui;color:#c3d2e0}
+}
+#root .key-moment-reason{display:block;font:650 13px/1.35 system-ui;color:#f8d999;margin-bottom:2px}
+#root .staff-recap ol{padding-left:20px;font-size:13px}
+#root .staff-recap ol li{margin:.35em 0}
+#root .quick-heading .shared-read{display:none}
+@media(max-width:760px){
+ #root #scorebar:has(#coachDriveBtn:not([hidden]),#challengeExit) button:is(.tbtn,#sheetToggle){flex:1 1 0;min-width:0;max-width:none;padding-inline:1px;line-height:1.14;min-height:44px;overflow-wrap:anywhere}
+}
+@media(max-width:480px){
+ #root .quick-board .quick-heading{flex-direction:row;align-items:center;flex-wrap:wrap;gap:2px 5px}
+ #root .quick-heading .shared-read{display:inline-block;font:500 11px/1.2 system-ui;color:#b7c9da}
+ #root .quick-choices.shared-estimates .quick-estimate small{display:none}
+ #root .quick-choices .quick-choice{min-height:102px}
+ #root .quick-choices .quick-choice .quick-choice-title{padding-top:6px}
+ #root .quick-choices .quick-choice .quick-estimate{padding-block:1px 5px}
+ #root .quick-choices{gap:6px}
+ #root.quick-snap:not(.playback) #hand{max-height:68dvh}
+}
+@media(max-width:365px){
+ #root.quick-snap:not(.playback) #hand{max-height:71dvh}
+ #root .quick-choices .quick-choice{grid-template-columns:minmax(0,1fr) 28%}
+ #root .quick-choices .quick-choice .quick-actor{font-size:11px}
+}
+#root [data-pace-mode]{color:#ffe1a6;border-color:#85683a;min-height:40px}
+/* Keep the choice and its destination together at every pack size. */
+.pack-choice{min-width:0}
+.pack-choice .reveal{margin:12px 0;padding:10px 7px;gap:16px}
+.pack-choice .slot{flex:none;height:264px}
+.pack-choice .slot.pickable:hover{transform:none}
+.pack-choice .slot:has([aria-pressed=true]) .front{outline:3px solid #ffcf7c;outline-offset:3px;border-radius:12px}
+.pack-choice .slot:has([aria-pressed=true])::after{content:'✓ Selected';position:absolute;inset:217px 0 auto;border-radius:6px;background:#ffcf7c;color:#111b26;font:800 14px/1.6 system-ui;letter-spacing:.015em}
+.pack-choice .slot:has([aria-pressed=true]) .why{top:234px}
+.pack-actions{padding:8px;background:#0c1826;border:1px solid #425771;border-radius:12px;max-width:760px;margin:auto}
+.pack-actions #pkMsg{font:500 14px/1.5 system-ui;margin:0 0 6px;color:#cfdef0}
+.pack-actions #pkMsg b{color:#ffdb99}
+.pack-actions .pick-label{color:#8addc2;font-size:12px;font-weight:750;text-transform:uppercase}
+.pack-actions .btn,.pack-step button{min-height:44px;font:750 14px/1.25 system-ui;letter-spacing:0;padding:9px 11px;border-radius:7px;margin:0}
+#pkBtns,.pack-step{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px}
+#pkBtns .btn:not([data-pack-destination]){background:#22344a;color:#f3f6fc;box-shadow:none;border:1px solid #65829c}
+#pkBtns p{margin:0;flex-basis:100%}
+#pkBtns p:empty{display:none}
+.pack-step{justify-content:space-between;max-width:440px;margin:6px auto 0;font-weight:600;color:#c0cdd8}
+.pack-step button{min-width:44px;background:#1d3145;color:#ffe0ac;border:1px solid #526982;font-size:24px;line-height:1}
+.pack-step button:disabled{opacity:.4}
+@media(max-width:920px),(max-height:715px){
+ .pack-choice:has(.slot) .big{font-size:30px!important;margin:0}
+ .pack-choice:has(.slot)>.statline,.pack-choice:has(.slot) .pack-school{font-size:12px;line-height:1.25;margin:5px auto}
+ .pack-choice #rv{display:flex;flex-wrap:nowrap;overflow:auto;justify-content:safe center;gap:12px;scroll-snap-type:x proximity;scroll-padding-inline:8px;scrollbar-width:thin;margin:3px 0}
+ .pack-choice #rv:empty{display:none}
+ .pack-choice .slot{scroll-snap-align:center}
+ .pack-choice .slot:first-child{scroll-snap-align:start}
+ .pack-choice .slot:last-child{scroll-snap-align:end}
+ .pack-choice .pack-actions{padding:7px}
+ .pack-choice .pack-actions .btn{flex:1 1 42%;padding:7px 5px}
+}
+#root .quick-scroll{padding-bottom:12px;scroll-padding-bottom:18px}
+#root .quick-footer .quick-actions .snap:disabled{opacity:1;background:#304459;color:#e2edf7}
+.qb-menu .tcard::after{background:linear-gradient(0deg,#050e1a 2%,#091420ec 42%,#0b16275c 76%,transparent);opacity:1}
+.qb-menu .school-crest{align-self:flex-end;margin:0 0 auto;display:grid;place-items:center;min-height:37px;width:39px;background:linear-gradient(135deg,#ffffff2b,transparent 70%),var(--uniform);color:white;text-shadow:0 1px 4px #06101b;border-top:4px solid var(--stripe);clip-path:polygon(0 0,100% 0,97% 76%,50% 100%,3% 76%);font:850 15px/1 var(--cond);letter-spacing:.04em;padding-bottom:5px;box-shadow:inset 0 0 0 1px #edf1ff66}
+.qb-menu .tcard .mini{overflow-wrap:anywhere}
+/* Win the Matchup. Give each total and the verdict a permanent lane. */
+#clash .cl{overflow:clip}
+#clash .duel-track,#clash .duel-result{grid-column:1/-1;display:flex;gap:8px;align-items:center;justify-content:center}
+#clash .duel-track span{flex:1;max-width:200px;text-align:center;color:#aabbcf;font:800 15px/1.2 var(--cond);letter-spacing:.08em;text-transform:uppercase;padding:5px 6px;background:#0b1525ed;border-bottom:3px solid #495970}
+#clash .duel-track .current{color:#ffdc95;border-color:#ffca69}
+#clash .duel-track .won{border-color:var(--win);color:var(--win)}
+#clash .duel-track .lost{border-color:var(--lose);color:var(--lose)}
+#clash .dcol .add:not(.counted){visibility:hidden}
+#clash .dtotal b{transform-origin:right center}
+#clash .dtotal span{font-weight:800;color:#fff1cc}
+#clash .duel-result{min-height:62px;padding:6px 12px;background:#091426fa;border:1px solid #8ba6bc45;border-radius:9px;font:700 15px/1.35 system-ui;color:#edf5ff;opacity:0}
+#clash .duel-result.decided{opacity:1}
+#clash .cl .duel-result .stamp{position:static;transform:none;opacity:1;font-size:clamp(26px,4vw,38px);flex:none;padding:0 12px;border-radius:5px}
+@media(max-width:540px),(max-height:540px){
+ #clash .cl{padding:3px;gap:5px}
+ #clash .duel-result{min-height:52px;font-size:13px;padding:5px 8px}
+ #clash .duel-track span{padding:3px 5px;font-size:13px}
+ #clash .dcol .dtotal b{font-size:20px}
+ #clash .dcol .dtotal span{font-size:11px}
+ #clash .dcol .add b{font-size:15px}
+}
+@media(max-height:480px){
+ #clash .cl .fighter{min-height:0;padding-block:3px}
+ #clash .cl .fighter .cs-signature-illustration,#clash .cl .fighter .ar{display:none}
+ #clash .cl .fighter .nm,#clash .cl .lab{font-size:16px}
+ #clash .cl .fighter .gr{font-size:21px}
+ #clash .dcol{gap:0}
+ #clash .clashmath{padding:5px}
+}
+/* Two-minute controls stay with the score even on the full sheet. */
+#clockTools:not([hidden]){display:flex;order:1;flex:1 0 100%;min-width:0;gap:8px;align-items:center;justify-content:center;padding:3px 8px;background:#112434;font:700 13px/1.2 system-ui;color:#ffe3a5}
+#clockTools label:not([hidden]){display:flex;min-width:0;gap:6px;align-items:center}
+#clockTools select,#clockTools button{min-width:0;min-height:42px;border-radius:6px;background:#081824;color:#fff;border:1px solid #5f7c91;font:650 13px/1.2 system-ui;padding:3px 6px}
+#clockTools button{flex:none}
+#clockTools button[aria-pressed=true]{color:#111b27;background:#ffcf83}
+#clockTools button:disabled{opacity:.65}
+@media(max-width:430px){
+ #clockTools:not([hidden]){padding:2px 4px;gap:5px;font-size:12px}
+ #clockTools select,#clockTools button{font-size:12px;padding-inline:4px}
+ #clockTools select{flex:1 1 auto}
+}
+.half-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,188px),1fr));gap:8px;margin:12px 0}
+.half-board button,.live-counter button{min-height:44px;background:#132337;color:#eff6ff;border:1px solid #56718c;border-radius:8px;text-align:left;padding:8px;font:700 14px/1.3 system-ui;cursor:pointer}
+.half-board button[aria-pressed=true],.live-counter button[aria-pressed=true]{border-color:#ffcf83;background:#ffe8bd;color:#201a12;box-shadow:0 0 0 1px #ffcf83}
+.half-board button small{display:block;font-size:12px;font-weight:500}
+.half-board button strong{display:block;font:800 20px/1.15 var(--cond);margin-top:4px}
+.live-counter{display:flex;gap:8px;align-items:center;padding:5px 0;color:#ffdd9d;font:600 12px/1.35 system-ui;margin:0}
+.live-counter button{flex:1}
+.live-counter span{max-width:40%}
+.stakes-cue{margin:0;padding:7px 10px;background:#142433;border-left:3px solid #f9c878;font:600 12px/1.35 system-ui;color:#e3edfa}
+.stakes-cue strong{color:#ffdb98}
+#clockTools b,#battleSettings svg{display:none}
+@media(max-width:760px){
+ #root #scorebar:has(#clockTools:not([hidden])){column-gap:1px;padding:0}
+ #root #scorebar:has(#clockTools:not([hidden])) button:is(.tbtn,#sheetToggle){flex:1 1 0;min-height:44px;min-width:0;max-width:95px;font-size:12px;line-height:1.08;overflow-wrap:normal;padding:0}
+ #root #scorebar:has(#clockTools:not([hidden])) #sidelineBtn{min-width:48px}
+ #root #scorebar:has(#clockTools:not([hidden])) #battleSettings{max-width:44px;min-width:32px}
+ #scorebar:has(#clockTools:not([hidden])) #battleSettings span,#clockTools #liveTimeout span{display:none}
+ #scorebar:has(#clockTools:not([hidden])) #battleSettings svg{display:inline-block;vertical-align:middle}
+ #root #scorebar #clockTools:not([hidden]){display:contents}
+ #root #clockTools label:not([hidden]),#root #clockTools #liveTimeout{position:relative;display:flex;flex:1 1 0;flex-direction:column;gap:0;align-items:center;justify-content:center;min-width:48px;max-width:90px;min-height:44px;padding:0;font:650 12px/1.2 system-ui;border-radius:5px}
+ #root #clockTools label:not([hidden]){background:#192c3d}
+ #root #clockTools b{display:block;font-weight:750}
+ #root #clockTools #liveTempo{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+ #root #clockTools label:focus-within{outline:2px solid #a8e3ff;outline-offset:-2px}
+}
+@media(max-width:360px){
+ #root #scorebar:has(#clockTools:not([hidden])) button:is(.tbtn,#sheetToggle){font-size:11px}
+ #root #scorebar:has(#clockTools:not([hidden])) #battleSettings{flex:0 0 32px}
+}
+.coaching-dialog.film-room{width:min(94vw,610px);max-height:min(93dvh,870px);overflow:auto}
+.film-room .film-header{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:2;background:#141e2b;padding:6px 0;border-bottom:1px solid #425368;margin-bottom:10px}
+.film-room .film-header h2{margin:0}
+.film-room :is(.film-real,.film-trial:not(:empty)){background:#0a1420;padding:12px;border-radius:8px;margin:12px 0;border:1px solid #425368}
+.film-room .film-trial:not(:empty){border-color:#84b6e6;background:#102641}
+.film-room h3,.film-room h4{margin:.4em 0;color:#ffdb98}
+.film-room .film-trial h3{color:#c4e4ff}.film-room .film-trial small{display:block;border-top:1px solid #557496;padding-top:7px;font-size:.9rem}
+.film-room details{margin-top:9px}
+.film-room summary{cursor:pointer;padding:10px 0;font-weight:700}
+.film-room p{line-height:1.42;margin:.5em 0}
+.film-room select{width:100%;min-width:0;max-width:100%;margin-bottom:8px;text-overflow:ellipsis}
+.film-room button{min-height:44px}
+.film-room .dverdict{margin-bottom:10px}
+@media(max-width:420px){.film-room .dsum{grid-template-columns:1fr;gap:1px}.film-room .dvs{display:none}.film-room .dcol{padding:5px 8px}}
+.gauntlet-book{display:grid;gap:5px;align-content:start;min-width:0}
+.gauntlet-book .challenge-option{width:100%}
+.gauntlet-book .tbtn{justify-self:start}
+.gauntlet-shared,.gauntlet-share-form{margin:12px 0;padding:10px 12px;border:1px solid #39495a;border-radius:8px;background:#151e29}
+.gauntlet-share-form label,.gauntlet-share-tools label{display:block;color:#e8dfc8;font-weight:700}
+.gauntlet-share-form>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.gauntlet-share-form input,.gauntlet-share-tools input{min-width:0;max-width:100%;padding:8px 10px;border:1px solid #536578;border-radius:6px;background:#101720;color:#fff;font:600 16px system-ui}
+.gauntlet-share-form input{flex:1 1 160px}
+.gauntlet-share-tools [hidden]{display:none!important}
+.gauntlet-share-tools p,.gauntlet-share-form p{font-size:13px;color:#c0ccda;margin:4px 0}
+.gauntlet-book button[data-g-share]{min-height:44px;font-weight:700;text-transform:none;letter-spacing:normal}
+.gauntlet-share-form input{min-height:44px;font:inherit;box-sizing:border-box}
+.gauntlet-share-tools input{font-size:16px;box-sizing:border-box}
+.gauntlet-share-form p:empty,.gauntlet-share-tools p:empty{display:none}
+.gauntlet-share-form .tbtn,.challenge-menu [data-join-code]{min-height:44px}
+.challenge-menu [data-join-code]{color:#ffda96;margin:0 0 10px}
+.gauntlet-shared strong{overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="../core/film.css">
 </head>
 <body>
 <div id="root">
-  <header id="scorebar"><div id="bug"></div><span id="driveHeat" class="heat-pill" hidden></span><button type="button" class="tbtn" id="coachDriveBtn" hidden>Coach this drive</button><button type="button" class="tbtn" id="matchHubBtn" aria-haspopup="dialog" hidden>Match Hub</button><button type="button" class="tbtn" id="sidelineBtn" aria-haspopup="dialog" hidden>Sideline</button><button id="sheetToggle" type="button" aria-expanded="false" aria-controls="side hand" hidden>Full call sheet</button><button type="button" id="battleSettings" class="tbtn" aria-haspopup="dialog" hidden>Game settings</button></header>
+  <header id="scorebar"><div id="bug"></div><span id="driveHeat" class="heat-pill" hidden></span><button type="button" class="tbtn" id="coachDriveBtn" hidden>Coach this drive</button><button type="button" class="tbtn" id="matchHubBtn" aria-haspopup="dialog" hidden>Match Hub</button><button type="button" class="tbtn" id="sidelineBtn" aria-haspopup="dialog" hidden>Sideline</button><button id="sheetToggle" type="button" aria-expanded="false" aria-controls="side hand" hidden>Full call sheet</button><button type="button" id="battleSettings" class="tbtn" aria-haspopup="dialog" aria-label="Game settings" hidden><span>Game settings</span><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h5m4 0h9M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button>
+    <div id="clockTools" hidden>
+      <label>Tempo <b id="tempoName" aria-hidden="true"></b><select id="liveTempo" aria-label="Tempo for the last two minutes">
+        <option value="normal">Normal</option><option value="preserve">Hurry · save up to 13s</option><option value="drain">Drain · use up to 10s</option>
+      </select></label>
+      <button type="button" id="liveTimeout" aria-pressed="false" title="Use after this snap only if the clock would run">Timeout</button>
+    </div></header>
   <div id="momentumBar" class="momentum-bar" aria-hidden="true" hidden><i class="mb-home"></i><span class="mb-mid"></span><i class="mb-away"></i></div>
   <aside id="side"></aside>
   <main id="stage">
+    <div id="venueBackdrop" aria-hidden="true"></div>
     <div class="rays" id="rays"></div>
-    <div id="fieldWrap"><svg id="field" viewBox="0 0 1200 533" role="group" aria-label="Field players. Use arrow keys to inspect the lineup."></svg><div id="fieldFocus" hidden aria-hidden="true"></div><div id="fieldLocator" aria-hidden="true" hidden><span class="field-window"></span><i></i><b></b></div></div>
+    <div id="fieldWrap"><svg id="field" viewBox="0 0 1200 533" role="group" aria-label="Field players. Use arrow keys to inspect the lineup."></svg><div id="fieldFocus" hidden aria-hidden="true"></div><div id="fieldLocator" role="img" aria-label="Field position. Blue marks the ball, gold marks the target and white shows the camera view." title="Field position · Blue is the ball, gold is the target, white is the camera view" hidden><span class="field-window"></span><i></i><b></b></div></div>
     <div id="look"></div>
     <div id="ticker" aria-live="polite"></div>
     <div id="drop">DROP TO CALL IT</div>
@@ -1329,19 +1588,24 @@ html.motion-reduced .quick-choice.dealt,html.motion-reduced #stage.stage-impact{
 <script src="../../../game-conditions.js"></script>
 <script src="../../../game-engine-v2.js"></script>
 <script src="../core/data.js"></script>
+<script src="../core/film-memory.js"></script>
 <script src="../core/resolver.js"></script>
+<script src="../core/formations.js"></script>
 <script src="../../../jersey-numbers.js"></script>
 <script src="../core/roster.js"></script>
 <script src="../core/battle.js"></script>
 <script src="../core/onboarding.js"></script>
 <script src="../core/packs.js"></script>
 <script src="../core/evolution.js"></script>
+<script src="../core/crafting.js"></script>
 <script src="../core/signatures.js"></script>
 <script src="../core/classes.js"></script>
 <script src="../core/program.js"></script>
 <script src="../core/adapter.js"></script>
 <script src="../core/world.js"></script>
 <script src="../../../portraits/renderer-v1.js"></script>
+<script src="../../../portraits/renderer-v2.js"></script>
+<script src="../../../venue-panorama.js"></script>
 <script src="fx.js"></script>
 <script src="cards.js"></script>
 <script src="../core/playbook-ui.js"></script>

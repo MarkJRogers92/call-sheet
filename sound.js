@@ -7,20 +7,23 @@
  else{root.DynastySound=api;api.mount?.()}
 })(typeof window!=='undefined'?window:this,function(){
 'use strict';
-const KEY='dynastyLabSound';
+const KEY='callSheetSound';
 const automated=typeof navigator!=='undefined'&&!!navigator.webdriver;
 let prefs={enabled:true,volume:.6};
-try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')prefs={enabled:saved.enabled!==false,volume:Math.min(1,Math.max(0,Number(saved.volume??.6)))}}catch(e){}
+try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')prefs={enabled:saved.enabled!==false,volume:Math.min(1,Math.max(0,Number(saved.volume??.6)||0))}}catch(e){}
 let ctx=null,master=null,noiseBuf=null,forced=null,crowdBed=null;
-const log=[];
+const log=[],listeners=new Set();
+function notify(){for(const fn of listeners){try{fn({enabled:prefs.enabled,volume:prefs.volume})}catch(e){}}}
+function subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn)}
+const gain=()=>prefs.enabled?prefs.volume:0;
 function active(){return(forced??(!automated))&&prefs.enabled&&prefs.volume>0}
 function audio(){
  if(ctx)return ctx;const AC=typeof window!=='undefined'&&(window.AudioContext||window.webkitAudioContext);if(!AC)return null;
- ctx=new AC();master=ctx.createGain();master.gain.value=prefs.volume;master.connect(ctx.destination);
+ try{ctx=new AC();master=ctx.createGain();master.gain.value=gain();master.connect(ctx.destination);
  const len=ctx.sampleRate*2;noiseBuf=ctx.createBuffer(1,len,ctx.sampleRate);const d=noiseBuf.getChannelData(0);
  // Brown-ish noise from a fixed linear-congruential sequence: no Math.random, same sound every time.
  let s=12345,last=0;for(let i=0;i<len;i++){s=(s*1103515245+12345)&0x7fffffff;const white=s/0x3fffffff-1;last=(last+.04*white)/1.04;d[i]=last*3.2+white*.18}
- return ctx;
+ return ctx;}catch(e){ctx=null;master=null;noiseBuf=null;return null}
 }
 function env(g,t,a,peak,hold,release){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),t+a);g.gain.setValueAtTime(Math.max(.0002,peak),t+a+hold);g.gain.exponentialRampToValueAtTime(.0001,t+a+hold+release)}
 function noise(t,{dur=.3,type='bandpass',freq=1000,q=1,peak=.4,attack=.005,release=.2,dest=master}={}){
@@ -51,7 +54,7 @@ const CUES={
 };
 function play(name,opts){
  if(!CUES[name])return false;log.push(name);if(log.length>200)log.shift();
- if(!active())return false;const c=audio();if(!c)return false;if(c.state==='suspended')c.resume?.();
+ if(!active())return false;const c=audio();if(!c)return false;if(c.state==='suspended'){try{const r=c.resume?.();r?.catch?.(()=>{});}catch(e){return false}}
  try{CUES[name](c.currentTime+.02,opts);return true}catch(e){return false}
 }
 // A low crowd bed under a live Game Day, faded in and out.
@@ -74,8 +77,8 @@ async function renderWav(name,seconds=4){
  return out.buffer;
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(prefs))}catch(e){}}
-function setEnabled(v){prefs.enabled=!!v;save();if(!v)bed(false);sync()}
-function setVolume(v){prefs.volume=Math.min(1,Math.max(0,Number(v)||0));if(master)master.gain.value=prefs.volume;save();sync()}
+function setEnabled(v){prefs.enabled=!!v;if(master)master.gain.value=gain();if(!v&&crowdBed){try{crowdBed.src.stop()}catch(e){}crowdBed=null}save();sync();notify()}
+function setVolume(v){prefs.volume=Math.min(1,Math.max(0,Number(v)||0));if(master)master.gain.value=gain();save();sync();notify()}
 function sync(){
  const btn=typeof document!=='undefined'&&document.querySelector('#soundToggle');
  if(btn){btn.setAttribute('aria-pressed',String(prefs.enabled));btn.title=prefs.enabled?'Sound on':'Sound off';btn.classList.toggle('is-muted',!prefs.enabled)}
@@ -116,5 +119,5 @@ function mount(){
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 }
-return{play,bed,renderWav,setEnabled,setVolume,mount,cues:Object.keys(CUES),log,get enabled(){return prefs.enabled},get volume(){return prefs.volume},enableForTests(v=true){forced=v}};
+return{play,bed,renderWav,setEnabled,setVolume,subscribe,mount,cues:Object.keys(CUES),log,get enabled(){return prefs.enabled},get volume(){return prefs.volume},enableForTests(v=true){forced=v}};
 });

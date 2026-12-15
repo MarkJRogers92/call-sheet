@@ -15,7 +15,7 @@ const CONFERENCES=Object.freeze({
  'Pacific':{short:'PAC',primary:'#244E70',secondary:'#62B9A7',accent:'#E6B85A',tagline:'FROM COAST TO KICKOFF'},
  'Metro':{short:'MET',primary:'#272B34',secondary:'#E05A55',accent:'#83B9DA',tagline:'THE GAME NEVER SLEEPS'}
 });
-const FALLBACK={short:'DL',primary:'#234875',secondary:'#73A8FF',accent:'#D6B45E',tagline:'DYNASTY LAB FOOTBALL'};
+const FALLBACK={short:'CS',primary:'#234875',secondary:'#73A8FF',accent:'#D6B45E',tagline:'CALL SHEET FOOTBALL'};
 
 function identity(name){return CONFERENCES[String(name||'').trim()]||FALLBACK}
 function hexToRgb(hex){

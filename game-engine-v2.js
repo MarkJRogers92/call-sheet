@@ -287,6 +287,7 @@ function fieldGoalChance(state,distance){
 // One rule for every caller (simulated games, staff advice, the options a coach is offered): a kick is in range when
 // it is made often enough in these conditions. Wind and rain shorten the range because they lower the odds.
 const FG_TRY_CHANCE=0.42,FG_DESPERATE_CHANCE=.12,FG_OFFER_CHANCE=.05;
+const FIELD_GOAL_SECONDS=5,PUNT_SECONDS=7;
 function fieldGoalDistance(state){return Math.round(100-state.fieldPosition+17)}
 function fieldGoalInRange(state,floor=FG_TRY_CHANCE){return fieldGoalChance(state,fieldGoalDistance(state))>=floor}
 // The default fourth-down call. goShort is the profile-driven sim's extra rule: keep the ball on 4th and 2 or less past the own 45.
@@ -305,7 +306,7 @@ function attemptFieldGoal(state,opts={}){
   const side=state.possession;if(!side)throw new Error('No possession for field goal.');
   const distance=Math.round(100-state.fieldPosition+17),rng=rngFor(state);
   const probability=clamp(fieldGoalChance(state,distance)+(Number(opts.adjust)||0),.02,.99),made=rng.next()<probability;finishRng(state,rng);
-  consumeClock(state,5);
+  consumeClock(state,FIELD_GOAL_SECONDS);
   if(made){addPoints(state,side,3,'field_goal',{distance,made:true});kickoffAfterScore(state,other(side),'post_field_goal')}
   else{pushEvent(state,'field_goal',{team:side,points:0,distance,made:false});setPossession(state,other(side),Math.max(20,100-state.fieldPosition),'missed_field_goal')}
   endRegulationPeriodIfNeeded(state);validateState(state);return made;
@@ -315,7 +316,7 @@ function punt(state,opts={}){
   requireStatus(state,'live');if(state.period>4)throw new Error('Punts are not used in overtime.');
   const rules=rulesOf(state);
   if(rules&&rules.returns!==false)return puntWithReturn(state,opts);
-  const side=state.possession,rng=rngFor(state),net=clamp(Math.round(40+(Number(opts.netAdjust)||0)+rng.gauss()*5),28,52);finishRng(state,rng);consumeClock(state,7);
+  const side=state.possession,rng=rngFor(state),net=clamp(Math.round(40+(Number(opts.netAdjust)||0)+rng.gauss()*5),28,52);finishRng(state,rng);consumeClock(state,PUNT_SECONDS);
   const landing=state.fieldPosition+net;pushEvent(state,'punt',{team:side,net,touchback:landing>=100});
   setPossession(state,other(side),landing>=100?TOUCHBACK_SPOT:100-landing,'punt');endRegulationPeriodIfNeeded(state);validateState(state);return state;
 }
@@ -325,7 +326,7 @@ function punt(state,opts={}){
 function puntWithReturn(state,opts={}){
   const side=state.possession,receiver=other(side),rng=rngFor(state),e=effectsOf(state);
   const grossDraw=rng.gauss(),coverRoll=rng.next(),retDraw=rng.gauss(),breakRoll=rng.next();finishRng(state,rng);
-  consumeClock(state,7);
+  consumeClock(state,PUNT_SECONDS);
   const net=clamp(Math.round(40+e.puntYards+(Number(opts.netAdjust)||0)+grossDraw*5.5),24,62),landing=state.fieldPosition+net;
   if(landing>=100){
     pushEvent(state,'punt',{team:side,net,touchback:true,ret:0});
@@ -465,5 +466,5 @@ function validateGame(state){
   return true;
 }
 
-return{ENGINE_VERSION,RULES_VERSION,PENALTY_TYPES,fieldGoalChance,fieldGoalDistance,fieldGoalInRange,defaultFourthDown,FG_TRY_CHANCE,FG_DESPERATE_CHANCE,FG_OFFER_CHANCE,QUARTER_SECONDS,PLAYBOOK_OPTIONS,normalizeRules,effectsOf,kickoffTo,TWO_POINT_CHART,playbookFourthDown,playbookTwoPoint,playbookTempo,playbookClock,sanitizePlaybook,createGame,startGame,step,simulate,applyScrimmage,attemptFieldGoal,punt,snapshot,restore,scoringTotals,validateState,validateGame,generateOutcome};
+return{ENGINE_VERSION,RULES_VERSION,PENALTY_TYPES,fieldGoalChance,fieldGoalDistance,fieldGoalInRange,defaultFourthDown,FG_TRY_CHANCE,FG_DESPERATE_CHANCE,FG_OFFER_CHANCE,FIELD_GOAL_SECONDS,PUNT_SECONDS,QUARTER_SECONDS,PLAYBOOK_OPTIONS,normalizeRules,effectsOf,kickoffTo,TWO_POINT_CHART,playbookFourthDown,playbookTwoPoint,playbookTempo,playbookClock,sanitizePlaybook,createGame,startGame,step,simulate,applyScrimmage,attemptFieldGoal,punt,snapshot,restore,scoringTotals,validateState,validateGame,generateOutcome};
 });

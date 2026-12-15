@@ -65,6 +65,21 @@ function installedPayoff(challenge,plan,history,source){
   b.drive={key:`${b.game.drive}:${b.game.possession}`,fams:[],plays:[],calls:[],results:[],firsts:0,...history};
   return B.load(B.save(b));
 }
+test('a play stopped at the Gate cannot spend or award a Key combo, even after resume',()=>{
+  const plan={id:'establish',play:'pa_boot'};
+  const b=installedPayoff('need_six',plan,runs,'discard');
+  B.submit(b,{type:'combo_payoff'});
+  const start=b.log.length;
+  B.submit(b,{type:'call',play:plan.play,read:'primary',tactics:[]});
+  const snap=b.log.slice(start).find(e=>e.userCalled);
+  assert.equal(snap.duelResults[0].won,false);
+  assert.ok(snap.duels[1].mods.some(m=>m.src==='COMBO: Establish the Run'),'the planned bonus exists');
+  assert.equal(snap.events.some(e=>e.type==='combo'&&e.id===plan.id),false);
+  for(const state of [b,B.load(B.save(b))]){
+    assert.ok(!state.comboLog?.home?.[2]?.includes(plan.id),'the half limit is still available');
+    assert.ok(!state.combosHit?.some(x=>x.id===plan.id),'no mastery or challenge credit');
+  }
+});
 test('an installed payoff moves one physical copy after the real setup, once per possession and across a reload',()=>{
   const plan={id:'establish',play:'pa_boot'};
   let b=installedPayoff('need_six',plan,{fams:['run'],plays:['inside_zone']},'discard');
@@ -95,7 +110,7 @@ test('defensive combo payoff readiness uses the prior loss and keeps enough Comm
   assert.ok(next.options.plays.some(c=>c.id===plan.play));assert.equal(next.options.command,4);
 });
 
-test('full games: combos are occasional, both sides earn them, and the duel shows the label',()=>{
+test('full games: combos are occasional, both sides earn them, and the duel shows the label',t=>{
   const newRecipes=new Set(['red_zone_pa','two_minute_dagger','double_move_trap','zero_trap']);
   const seen={};let labeled=0,defEarned=0,comboSnaps=0,legacyComboSnaps=0,totalSnaps=0;
   for(let i=0;i<60;i++){
@@ -109,6 +124,7 @@ test('full games: combos are occasional, both sides earn them, and the duel show
       if(combos.length)comboSnaps++;
       if(combos.some(ev=>!newRecipes.has(ev.id)))legacyComboSnaps++;
       for(const ev of combos){
+        assert.ok(ev.duel==='G'||e.duelResults[0]?.won,'only a reached duel can earn a combo');
         seen[ev.id]=(seen[ev.id]||0)+1;
         if(ev.side===e.defSide)defEarned++;
       }
@@ -117,6 +133,7 @@ test('full games: combos are occasional, both sides earn them, and the duel show
   }
   // Both sides can earn one on the same play. Measure how often a snap has a combo.
   const rate=comboSnaps/totalSnaps;
+  t.diagnostic(`${legacyComboSnaps} original and ${comboSnaps} total combo snaps across ${totalSnaps} plays`);
   assert.ok(legacyComboSnaps/totalSnaps<=1/12,'existing recipes still fire on at most one snap in twelve');
   assert.ok(comboSnaps>=60&&rate<=1/10,`combos on ${(rate*100).toFixed(1)}% of snaps`);
   assert.ok(Object.keys(seen).length>=5,`recipes seen: ${JSON.stringify(seen)}`);

@@ -10,7 +10,7 @@ function gameSim(home,away,neutral=false,confOverride=null,context={}){
   const plays=clamp(Math.round(60+(scheme.pace-68)*.10+gauss()*4),52,72),passRate=clamp(scheme.pass+(O.qb-D.coverage)*.0012,.25,.64),passAtt=Math.round(plays*passRate),pressure=clamp(.13+(D.front-O.ol)*.0035+(DEF_SCHEMES[(team===home?away:home).defScheme].pressure-70)*.001+(D.prepPressure||0),.06,.30),sacksTaken=Math.round(passAtt*pressure*rng(.18,.34)),intRate=clamp(.018+(D.coverage-O.qb)*.0008,.008,.052),ints=Math.min(4,Math.round(passAtt*intRate+rng(-.25,.65))),compPct=clamp(.61+(O.qb-D.coverage)*.0032+gauss()*.025,.43,.78),passComp=clamp(Math.round(passAtt*compPct),0,passAtt-ints),form=clamp(flow*sign+gauss()*QUICK_SIM_FORM_SD,-.5,.5),ypc=clamp(9.8+(O.skill-D.coverage)*.045+gauss()*.7,7.0,13.8),passYds=Math.max(40,Math.round(passComp*ypc*(1+form))),rushAtt=Math.max(15,plays-passAtt-sacksTaken),ypcRush=clamp(4.15+(O.ol-D.front)*.035+(O.skill-D.front)*.015+gauss()*.35,2.5,7.0),rushYds=Math.max(25,Math.round(rushAtt*ypcRush*(1+form))),totalYds=passYds+rushYds,edge=(O.offense-D.defense)/12,tds=clamp(Math.round(totalYds/128+edge*QUICK_SIM_EDGE_TD+gauss()*.75),0,7),passTD=clamp(Math.round(tds*clamp(passRate+rng(-.10,.10),.25,.82)),0,tds),rushTD=tds-passTD,fgAtt=clamp(Math.round(1.55+(totalYds-300)/240+gauss()*.7),0,5),fg=quickFieldGoals(team,fgAtt,O,D),fumblesLost=gameplayRandom()<clamp(.45+(D.front-O.skill)*.01,.18,.80)?1:0,pts=tds*7+fg*3,firstDowns=Math.round(totalYds/18+rng(-2,3)),punts=clamp(Math.round(5.4-(tds+fg)*.42+gauss()*1.1),1,9);
   return {pts,plays,firstDowns,passAtt,passComp,passYds,passTD,int:ints,sacksTaken,rushAtt,rushYds,rushTD,fumblesLost,turnovers:ints+fumblesLost,recYds:passYds,recTD:passTD,fgMade:fg,fgAtt,punts};
  }
- const hs=side(H,A,home,OFF_SCHEMES[home.offScheme],1),as=side(A,H,away,OFF_SCHEMES[away.offScheme],-1);let hp=hs.pts+homeFieldScoreBonus(home,neutral),ap=as.pts;if(hp===ap)(gameplayRandom()<.5?()=>hp+=3:()=>ap+=3)();const conf=confOverride??home.conference===away.conference,win=recordGame(home,away,hp,ap,conf,H,A);applyGameStats(home,hs,as);applyGameStats(away,as,hs);postGameCondition(home);postGameCondition(away);return finishGame(before,home,away,{home:home.name,away:away.name,hp,ap,winner:win.name,box:{home:hs,away:as}});
+ const hs=side(H,A,home,OFF_SCHEMES[home.offScheme],1),as=side(A,H,away,OFF_SCHEMES[away.offScheme],-1);let hp=hs.pts+homeFieldScoreBonus(home,neutral),ap=as.pts;if(hp===ap)(gameplayRandom()<.5?()=>hp+=3:()=>ap+=3)();const conf=confOverride??home.conference===away.conference,win=recordGame(home,away,hp,ap,conf,H,A);applyGameStats(home,hs,as);applyGameStats(away,as,hs);const participation={home:legacyQuickRotation(home,hs,as),away:legacyQuickRotation(away,as,hs)};postGameCondition(home);postGameCondition(away);return finishGame(before,home,away,{home:home.name,away:away.name,hp,ap,winner:win.name,box:{home:hs,away:as}},participation);
 }
 function detailedDriveCount(homeScheme,awayScheme,noise=gauss()){
  const averagePace=((homeScheme?.pace??68)+(awayScheme?.pace??68))/2;
@@ -20,24 +20,26 @@ function detailedGame(home,away,neutral=false,confOverride=null,context={}){
  const before=beginGame(home,away,neutral,context),drives=[];
  const H=gameProfiles(home,away.name),A=gameProfiles(away,home.name),hScheme=OFF_SCHEMES[home.offScheme],aScheme=OFF_SCHEMES[away.offScheme],log=[];
  const totals={home:{plays:0,firstDowns:0,passAtt:0,passComp:0,passYds:0,passTD:0,int:0,rushAtt:0,rushYds:0,rushTD:0,recYds:0,recTD:0,sacksTaken:0,fumblesLost:0,turnovers:0,fgMade:0,fgAtt:0,punts:0},away:{plays:0,firstDowns:0,passAtt:0,passComp:0,passYds:0,passTD:0,int:0,rushAtt:0,rushYds:0,rushTD:0,recYds:0,recTD:0,sacksTaken:0,fumblesLost:0,turnovers:0,fgMade:0,fgAtt:0,punts:0}};
+ const units=new Map([home,away].map(t=>[t,legacySkillUnit(t)]));
  const exact={home:new Map(),away:new Map()},exactDef={home:new Map(),away:new Map()};
  function drive(off,def,O,D,scheme,out,label,actors,defenders){let pos=25,down=1,toGo=10,plays=0,last=null;const qb=starter(off,'QB'),oc=off.staff.OC,dc=def.staff.DC;while(plays<16){plays++;out.plays++;let pass=scheme.pass+(down===3?.18:0)+(toGo>=8?.09:0)-(toGo<=2?.13:0),pen=gameplayRandom()<.045;if(pen){if(gameplayRandom()<.65){pos=Math.max(1,pos-5);toGo+=5;log.push(`${label}: ${off.name} false start; backed up five.`)}else{pos=Math.min(99,pos+5);toGo=Math.max(1,toGo-5);log.push(`${label}: defensive penalty gives ${off.name} five.`)}continue}
  const isPass=gameplayRandom()<pass;if(isPass){
   const target=weightedPlayer(receivingShares(off))||starter(off,'WR'),qs=exactOffenseLine(actors,qb),ts=exactOffenseLine(actors,target),pressure=clamp(.17+(D.front-O.ol)*.005+(DEF_SCHEMES[def.defScheme].pressure-70)*.0015+(dc.playCall-70)*.001-(oc.playCall-70)*.0008+(D.prepPressure||0),.08,.48),pressured=gameplayRandom()<pressure,rushDef=pressured?(defensiveActor(def,'rush',['EDGE','DT','LB'])||starter(def,'EDGE')):null,rushStats=rushDef?exactDefenseLine(defenders,rushDef):null;
+  legacySnap(units.get(off),qb,target,Math.abs(hp-ap)<24);
   if(rushStats)rushStats.pressures++;
   if(pressured&&gameplayRandom()<.28){let loss=gi(3,10);pos=Math.max(1,pos-loss);out.sacksTaken++;qs.sacksTaken++;rushStats.sacks++;rushStats.tackles++;rushStats.tfl++;down++;toGo+=loss;last=null;log.push(`${label}: ${rushDef.name} sacks ${qb.name} for ${loss}.`)}
   else{out.passAtt++;qs.passAtt++;ts.targets++;let intP=clamp(.027+(D.coverage-O.qb)*.0014+(75-qb.iq)*.0007+(pressured?.009:0),.008,.09);if(gameplayRandom()<intP){const thief=defensiveActor(def,'takeaway',['CB','S','LB'])||starter(def,'CB'),ds=exactDefenseLine(defenders,thief);out.int++;out.turnovers++;qs.int++;ds.intDef++;log.push(`${label}: ${thief.name} intercepts ${qb.name} targeting ${target.name} near the ${Math.min(99,pos+gi(5,22))}.`);return {points:0,result:'INT',plays}}let comp=clamp(.61+(O.qb-D.coverage)*.004+(qb.technique-70)*.0015+(target.technique-70)*.0007-(pressured?.07:0),.38,.81);if(gameplayRandom()<comp){let y=Math.round(clamp(7+(O.skill-D.coverage)/8+gauss()*6,0,38));if(gameplayRandom()<.055+(qb.speed+target.speed-140)*.0005)y+=gi(12,38);pos+=y;out.passComp++;out.passYds+=y;out.recYds+=y;qs.passComp++;qs.passYds+=y;ts.receptions++;ts.recYds+=y;ts.yac+=Math.round(y*rng(.25,.48));last={type:'pass',qs,ts};const tackler=pos<100?(defensiveActor(def,'tackle')||starter(def,'LB')):null;if(tackler)exactDefenseLine(defenders,tackler).tackles++;if(y>=toGo){out.firstDowns++;down=1;toGo=Math.min(10,100-pos)}else{down++;toGo-=y}log.push(`${label}: ${qb.name} to ${target.name} for ${y}${tackler?`; tackle by ${tackler.name}`:''}.`)}else{const dropped=gameplayRandom()<clamp((90-target.technique)/250,0,.15);if(dropped)ts.drops++;const cover=!dropped&&gameplayRandom()<.35?(defensiveActor(def,'coverage',['CB','S','LB'])||starter(def,'CB')):null;if(cover)exactDefenseLine(defenders,cover).passBreakups++;last=null;down++;log.push(`${label}: ${qb.name} incomplete for ${target.name}${cover?`; broken up by ${cover.name}`:''}.`)}}
  }
- else{const rusher=weightedPlayer(rushingShares(off))||starter(off,'RB'),rs=exactOffenseLine(actors,rusher);out.rushAtt++;rs.rushAtt++;let runEdge=(O.ol*.38+O.skill*.25+rusher.power*.15+rusher.speed*.12+oc.playCall*.10)-(D.front*.60+DEF_SCHEMES[def.defScheme].run*.20+dc.playCall*.20),y=Math.round(clamp(3.7+runEdge/20+gauss()*3.2,-4,24));if(gameplayRandom()<.045+Math.max(0,rusher.speed-82)*.001)y+=gi(10,32);pos+=y;out.rushYds+=y;rs.rushYds+=y;last={type:'run',rs};const tackler=pos<100?(defensiveActor(def,'tackle')||starter(def,'LB')):null;if(tackler){const ds=exactDefenseLine(defenders,tackler);ds.tackles++;if(y<0)ds.tfl++}if(y>=toGo){out.firstDowns++;down=1;toGo=Math.min(10,100-pos)}else{down++;toGo=Math.max(1,toGo-y)}log.push(`${label}: ${rusher.name} ${rusher===qb?'keeps':'runs'} for ${y}${tackler?`; tackle by ${tackler.name}`:''}.`)}
+ else{legacySnap(units.get(off),qb,null,Math.abs(hp-ap)<24);const rusher=weightedPlayer(rushingShares(off))||starter(off,'RB'),rs=exactOffenseLine(actors,rusher);out.rushAtt++;rs.rushAtt++;let runEdge=(O.ol*.38+O.skill*.25+rusher.power*.15+rusher.speed*.12+oc.playCall*.10)-(D.front*.60+DEF_SCHEMES[def.defScheme].run*.20+dc.playCall*.20),y=Math.round(clamp(3.7+runEdge/20+gauss()*3.2,-4,24));if(gameplayRandom()<.045+Math.max(0,rusher.speed-82)*.001)y+=gi(10,32);pos+=y;out.rushYds+=y;rs.rushYds+=y;last={type:'run',rs};const tackler=pos<100?(defensiveActor(def,'tackle')||starter(def,'LB')):null;if(tackler){const ds=exactDefenseLine(defenders,tackler);ds.tackles++;if(y<0)ds.tfl++}if(y>=toGo){out.firstDowns++;down=1;toGo=Math.min(10,100-pos)}else{down++;toGo=Math.max(1,toGo-y)}log.push(`${label}: ${rusher.name} ${rusher===qb?'keeps':'runs'} for ${y}${tackler?`; tackle by ${tackler.name}`:''}.`)}
  if(pos>=100){if(last?.type==='pass'){out.passTD++;out.recTD++;last.qs.passTD++;last.ts.recTD++}else{out.rushTD++;if(last?.rs)last.rs.rushTD++}log.push(`${label}: TOUCHDOWN ${off.name}.`);return {points:7,result:'TD',plays}}
  if(down>=4){if(pos>=62){const dist=117-pos,k=roleStarter(off,'K1')||starter(off,'K'),pct=fieldGoalChance(k,dist,true);out.fgAtt++;if(gameplayRandom()<pct){out.fgMade++;log.push(`${label}: ${k.name} field goal good from ${Math.round(dist)}.`);return {points:3,result:'FG',plays}}log.push(`${label}: ${k.name} misses the field goal from ${Math.round(dist)}.`);return {points:0,result:'MISS',plays}}const p=roleStarter(off,'P1')||starter(off,'P');out.punts++;log.push(`${label}: ${p.name} punts.`);return {points:0,result:'PUNT',plays}}
  }return {points:0,result:'END',plays}}
- let hp=0,ap=0;const driveCount=detailedDriveCount(hScheme,aScheme),openingSide=gameplayRandom()<.5?'home':'away',sideCounts={home:0,away:0};for(let i=0;i<driveCount;i++){const side=i%2?(openingSide==='home'?'away':'home'):openingSide,isHome=side==='home',label=`${isHome?'H':'A'}${++sideCounts[side]}`,logStart=log.length,d=drive(isHome?home:away,isHome?away:home,isHome?H:A,isHome?A:H,isHome?hScheme:aScheme,totals[side],label,exact[side],exactDef[isHome?'away':'home']);d.playByPlay=log.slice(logStart).map(x=>x.startsWith(label+': ')?x.slice(label.length+2):x);if(isHome)hp+=d.points;else ap+=d.points;drives.push({side,label,...d})}hp+=homeFieldScoreBonus(home,neutral);if(hp===ap){log.push('Overtime required.');if(gameplayRandom()<.5)hp+=3;else ap+=3}const conf=confOverride??home.conference===away.conference,win=recordGame(home,away,hp,ap,conf,H,A);totals.home.pts=hp;totals.away.pts=ap;applyGameStats(home,totals.home,totals.away,exact.home,exactDef.home);applyGameStats(away,totals.away,totals.home,exact.away,exactDef.away);postGameCondition(home);postGameCondition(away);return finishGame(before,home,away,{home:home.name,away:away.name,hp,ap,winner:win.name,log:log.slice(-160),box:totals,detailed:true,drives});
+ let hp=0,ap=0;const driveCount=detailedDriveCount(hScheme,aScheme),openingSide=gameplayRandom()<.5?'home':'away',sideCounts={home:0,away:0};for(let i=0;i<driveCount;i++){const side=i%2?(openingSide==='home'?'away':'home'):openingSide,isHome=side==='home',label=`${isHome?'H':'A'}${++sideCounts[side]}`,logStart=log.length,d=drive(isHome?home:away,isHome?away:home,isHome?H:A,isHome?A:H,isHome?hScheme:aScheme,totals[side],label,exact[side],exactDef[isHome?'away':'home']);d.playByPlay=log.slice(logStart).map(x=>x.startsWith(label+': ')?x.slice(label.length+2):x);if(isHome)hp+=d.points;else ap+=d.points;drives.push({side,label,...d})}hp+=homeFieldScoreBonus(home,neutral);if(hp===ap){log.push('Overtime required.');if(gameplayRandom()<.5)hp+=3;else ap+=3}const conf=confOverride??home.conference===away.conference,win=recordGame(home,away,hp,ap,conf,H,A);totals.home.pts=hp;totals.away.pts=ap;applyGameStats(home,totals.home,totals.away,exact.home,exactDef.home);applyGameStats(away,totals.away,totals.home,exact.away,exactDef.away);postGameCondition(home);postGameCondition(away);return finishGame(before,home,away,{home:home.name,away:away.name,hp,ap,winner:win.name,log:log.slice(-160),box:totals,detailed:true,drives},{home:units.get(home).pairs,away:units.get(away).pairs});
 }
 function seasonScore(p,t){let s=p.stats||{},teamBonus=(t?.w||0)*1.5,base=p.perceived*.12;if(p.pos==='QB')return base+s.passYds*.010+s.passTD*2.4-s.int*1.4+(s.passAtt?((s.passComp/s.passAtt)-.58)*35:0)+(s.rushYds||0)*.018+(s.rushTD||0)*2-(s.fumbles||0)*.8+teamBonus;if(p.pos==='RB')return base+s.rushYds*.026+s.rushTD*3+(s.receptions||0)*.12+(s.recYds||0)*.012+(s.recTD||0)*1.6-(s.fumbles||0)*.8+teamBonus;if(['WR','TE'].includes(p.pos))return base+s.recYds*.028+s.recTD*3.1+(s.receptions||0)*.28-(s.drops||0)*.8+teamBonus;if(['EDGE','DT','LB','CB','S'].includes(p.pos))return base+s.tackles*.30+s.tfl*.65+s.sacks*4.7+s.pressures*.22+s.intDef*6.2+s.passBreakups*.45+teamBonus;if(['OT','OG','C'].includes(p.pos))return base+(s.snaps||0)*.012-(s.sacksAllowed||0)*2.8-(s.pressuresAllowed||0)*.32+playerSchemeFit(p,t)*.22+teamBonus;if(p.pos==='K')return base+(s.fgMade||0)*1.5-Math.max(0,(s.fgAtt||0)-(s.fgMade||0))*.8+teamBonus;if(p.pos==='P')return base+(s.punts||0)*.12+(s.punts?(s.puntYds/s.punts-40)*1.4:0)+teamBonus;return base+playerSchemeFit(p,t)*.25+teamBonus}
 function allActivePlayers(){let a=[];for(const t of universe.teams)for(const p of t.roster)a.push({p,t});return a}
-function awardOne(name,list,scoreFn=x=>seasonScore(x.p,x.t)){let w=list.slice().sort((a,b)=>scoreFn(b)-scoreFn(a))[0];if(!w)return null;return {name,playerId:w.p.id,playerName:w.p.name,team:w.t.name,pos:w.p.pos}}
-function projectedAwards(){let all=allActivePlayers(),off=all.filter(x=>OFF_POS.has(x.p.pos)&&!['K','P'].includes(x.p.pos)),def=all.filter(x=>!OFF_POS.has(x.p.pos));let awards=[];for(const x of [awardOne('National Player of the Year',all),awardOne('Offensive Player of the Year',off),awardOne('Defensive Player of the Year',def),awardOne('Quarterback of the Year',all.filter(x=>x.p.pos==='QB')),awardOne('Running Back of the Year',all.filter(x=>x.p.pos==='RB')),awardOne('Receiver of the Year',all.filter(x=>['WR','TE'].includes(x.p.pos))),awardOne('Lineman of the Year',all.filter(x=>['OT','OG','C'].includes(x.p.pos))),awardOne('Freshman of the Year',all.filter(x=>eligibilityBase(x.p)===0&&!x.p.redshirtActive))])if(x)awards.push(x);const coachScore=t=>coachSeasonRecord(t).w*7-t.prestige*.3;let coach=universe.teams.slice().sort((a,b)=>coachScore(b)-coachScore(a))[0];if(coach)awards.push({name:'Coach of the Year',playerId:null,playerName:coach.staff.HC.name,team:coach.name,pos:'HC'});return awards}
+function awardOne(name,list,scoreFn=x=>seasonScore(x.p,x.t)){let w=list.slice().sort((a,b)=>scoreFn(b)-scoreFn(a))[0];if(!w)return null;return {name,playerId:w.p.id,playerName:w.p.name,team:w.t.name,schoolId:w.t.id,pos:w.p.pos}}
+function projectedAwards(){let all=allActivePlayers(),off=all.filter(x=>OFF_POS.has(x.p.pos)&&!['K','P'].includes(x.p.pos)),def=all.filter(x=>!OFF_POS.has(x.p.pos));let awards=[];for(const x of [awardOne('National Player of the Year',all),awardOne('Offensive Player of the Year',off),awardOne('Defensive Player of the Year',def),awardOne('Quarterback of the Year',all.filter(x=>x.p.pos==='QB')),awardOne('Running Back of the Year',all.filter(x=>x.p.pos==='RB')),awardOne('Receiver of the Year',all.filter(x=>['WR','TE'].includes(x.p.pos))),awardOne('Lineman of the Year',all.filter(x=>['OT','OG','C'].includes(x.p.pos))),awardOne('Freshman of the Year',all.filter(x=>eligibilityBase(x.p)===0&&!x.p.redshirtActive))])if(x)awards.push(x);const coachScore=t=>coachSeasonRecord(t).w*7-t.prestige*.3;let coach=universe.teams.slice().sort((a,b)=>coachScore(b)-coachScore(a))[0];if(coach)awards.push({name:'Coach of the Year',playerId:null,playerName:coach.staff.HC.name,team:coach.name,schoolId:coach.id,coachId:coach.staff.HC.id,pos:'HC'});return awards}
 function finalizeSeasonHonors(){if(universe.awards[universe.year])return universe.awards[universe.year];let awards=projectedAwards();for(const a of awards){if(!a.playerId)continue;let f=findPlayer(a.playerId);if(f?.p){f.p.awards??=[];if(!f.p.awards.some(x=>x.year===universe.year&&x.name===a.name))f.p.awards.push({year:universe.year,name:a.name})}}universe.awards[universe.year]=awards;updateSeasonRecords();return awards}
 function updateSeasonRecords(){universe.records??={nationalSeason:{},nationalCareer:{}};universe.records.nationalSeason??={};for(const t of universe.teams){t.records??={};for(const p of t.roster){for(const [k,label] of Object.entries(RECORD_CATS)){let v=p.stats?.[k]||0;if(v>(universe.records.nationalSeason[k]?.value||0))universe.records.nationalSeason[k]={label,value:v,playerId:p.id,playerName:p.name,team:t.name,year:universe.year};if(v>(t.records[k]?.value||0))t.records[k]={label,value:v,playerId:p.id,playerName:p.name,year:universe.year}}}}}
 function updateCareerRecords(){universe.records??={nationalSeason:{},nationalCareer:{}};universe.records.nationalCareer??={};let all=[];for(const t of universe.teams)for(const p of t.roster)all.push({p,t:t.name});for(const p of universe.playerArchive||[])all.push({p,t:p.lastTeam||'—'});for(const x of all)for(const [k,label] of Object.entries(RECORD_CATS)){let v=x.p.career?.[k]||0;if(v>(universe.records.nationalCareer[k]?.value||0))universe.records.nationalCareer[k]={label,value:v,playerId:x.p.id,playerName:x.p.name,team:x.t,year:universe.year}}}
@@ -72,7 +74,7 @@ function seasonStageLabel(target=universe){
 }
 function beginSeason(){
  const gate=guidanceActionEligibility('begin-season');if(!gate.allowed){setStatus('The season can begin only from the opening preseason at Week 0.');return false}
- universe.phase='regular';buildWeeklyHub();autosaveAfter('preseason');setStatus('Season begun. Week 1 is ready.');render();return true
+ universe.phase='regular';deskForecast();buildWeeklyHub();autosaveAfter('preseason');setStatus('Season begun. Week 1 is ready.');render();return true
 }
 // Rivals are derived, never authored: the nearest school in your own conference. Weeks 4-11 are a
 // conference round-robin, so a same-conference rival is guaranteed on the schedule every season
@@ -194,10 +196,22 @@ function takeoverRegularRecord(t,takeover){
  return record;
 }
 function coachSeasonRecord(t,coach=t.staff?.HC){
- const takeover=takeoverSeason(t),inherited=takeover&&takeover.coachId===coach?.id?takeover.inherited:null;
+ const takeover=takeoverSeason(t),prior=coach?.inheritedRecord;
+ const inherited=takeover&&takeover.coachId===coach?.id?takeover.inherited:
+  prior?.year===universe.year&&prior.schoolId===t.id?prior:null;
  return {w:Math.max(0,(t.w||0)-(inherited?.w||0)),l:Math.max(0,(t.l||0)-(inherited?.l||0))};
 }
-function regularSeasonExpectation(t){return clamp(Math.round(((t?.prestige??60)-30)/8),4,10)}
+// Conference games mark t.champ. The national final records a separate winner.
+// A few legacy files only carry a winner flag and no conference result.
+function wonNationalTitle(t,year=universe.year){
+ if(!t)return false;
+ const row=(universe.history||[]).find(x=>x.type==='season'&&x.year===year);
+ if(row?.championId!=null)return String(row.championId)===String(t.id);
+ const winner=row?.champion||universe.champion;
+ if(winner)return winner===t.name;
+ return !!t.champ&&!conferenceChampionIdsFor().includes(t.id);
+}
+function regularSeasonExpectation(t,year=universe?.year){return Math.min(challengeWinTarget(t,year)??10,clamp(Math.round(((t?.prestige??60)-30)/8),4,10))}
 function seasonExpectation(t){const takeover=takeoverSeason(t);return takeover?takeover.inherited.w+takeover.targetWins:regularSeasonExpectation(t)}
 function ensureAdminState(t){
  if(!t)return null;
@@ -223,8 +237,9 @@ function ensureSeasonGoals(t){
  const add=(id,weight,type,label,target=null)=>goals.push({id,weight,tier:weight==='Critical'?'Primary':weight==='Important'?'Secondary':'Stretch',type,label,target,year:universe.year});
  add('wins','Critical','wins',`Win at least ${exp} games`,exp);
  if(rival)add('rivalry','Important','rivalry',`Beat ${rival.name}`,rival.id);
- const recruitType=seasonGoalChoice(t,['bluechips','classSize'],3);
- if(recruitType==='bluechips')add('recruiting','Important','bluechips',`Sign ${blueTarget} blue-chip recruits`,blueTarget);
+ const recruitType=seasonGoalChoice(t,['bluechips','classSize'],3),classGoal=challengeClassGoal(t);
+ if(classGoal!=null)add('recruiting','Important','classSize',`Sign at least ${classGoal} recruits`,classGoal);
+ else if(recruitType==='bluechips')add('recruiting','Important','bluechips',`Sign ${blueTarget} blue-chip recruits`,blueTarget);
  else {const target=t.prestige>=82?18:t.prestige>=60?15:12;add('recruiting','Important','classSize',`Sign at least ${target} recruits`,target)}
  const p=t.prestige||0;
  if(p>=90){const type=seasonGoalChoice(t,['nationalTitle','conferenceTitle'],7);if(type==='nationalTitle')add('stretch','Bonus','nationalTitle','Win the national championship');else add('stretch','Bonus','conferenceTitle','Win the conference championship')}
@@ -248,7 +263,7 @@ function seasonGoalStatus(t,g,final=false){
  if(g.type==='bluechips'){const n=(universe.recruits||[]).filter(r=>r.committed===t.name&&(r.stars||0)>=4).length,done=n>=g.target;return{state:done?'complete':final?'failed':late&&n<Math.ceil(g.target/2)?'at_risk':'on_track',progress:`${n}/${g.target} blue chips`}}
  if(g.type==='classSize'){const n=(universe.recruits||[]).filter(r=>r.committed===t.name).length,done=n>=g.target;return{state:done?'complete':final?'failed':late&&n<Math.ceil(g.target*.55)?'at_risk':'on_track',progress:`${n}/${g.target} signees`}}
  if(g.type==='conferenceTitle'){const done=conferenceChampionIdsFor().includes(t.id);return{state:done?'complete':final?'failed':'on_track',progress:done?'Conference champion':final?'Missed':'Still alive'}}
- if(g.type==='nationalTitle'){const done=universe.champion===t.name||!!t.champ;return{state:done?'complete':final?'failed':'on_track',progress:done?'National champion':final?'Missed':'Still alive'}}
+ if(g.type==='nationalTitle'){const done=wonNationalTitle(t);return{state:done?'complete':final?'failed':'on_track',progress:done?'National champion':final?'Missed':'Still alive'}}
  if(g.type==='rank'){const rank=t.rank||999,done=rank<=g.target,atRisk=late&&rank>g.target+12;return{state:done?'complete':final?'failed':atRisk?'at_risk':'on_track',progress:rank<999?`#${rank} nationally`:'Unranked'}}
  if(g.type==='bowl'){const done=(t.w||0)>=6||t.bowlResult?.year===universe.year,impossible=(t.w||0)+remaining<6;return{state:done?'complete':final?'failed':impossible?'at_risk':'on_track',progress:`${t.w||0}/6 wins`}}
  return{state:final?'failed':'on_track',progress:'—'};
@@ -277,15 +292,14 @@ function adminSeasonReview(t){
  ensureAdminState(t);
  const takeover=takeoverSeason(t),record=takeover?takeoverRegularRecord(t,takeover):{w:t.w||0,l:t.l||0};
  const exp=takeover?.targetWins??seasonExpectation(t),diff=record.w-exp,
-  swing=clamp(1.6-((t.admin_patience??60)/100),.7,1.5),
   goalReview=evaluateSeasonGoals(t,true),
-  titleBonus=(t.champ?14:0)+(conferenceChampionIdsFor().includes(t.id)?6:0),
-  pull=diff*6*swing,delta=Math.round((pull<0?pull/gameSetting('boardPatience'):pull)+titleBonus+goalReview.adjustment);
+  titleBonus=(wonNationalTitle(t)?14:0)+(conferenceChampionIdsFor().includes(t.id)?6:0),
+  {delta,contractAdjustment}=reviewChange(t,diff,titleBonus,goalReview.adjustment);
  const before=t.adminConfidence;
  t.adminConfidence=clamp(before+delta,0,100);
- const review={year:universe.year,...record,...(takeover?{takeover:true}:{}),champ:!!t.champ,confChamp:conferenceChampionIdsFor().includes(t.id),expected:exp,delta,before,after:t.adminConfidence,
+ const review={year:universe.year,...record,...(takeover?{takeover:true}:{}),champ:wonNationalTitle(t),confChamp:conferenceChampionIdsFor().includes(t.id),expected:exp,delta,contractAdjustment,before,after:t.adminConfidence,
   goalAdjustment:goalReview.adjustment,goals:goalReview.results,label:adminConfidenceLabel(t.adminConfidence)};
- const nextTarget=regularSeasonExpectation(t);
+ const nextTarget=regularSeasonExpectation(t,universe.year+1);
  t.mandate=t.adminConfidence<40?{year:universe.year+1,wins:nextTarget,
   text:`The administration expects ${nextTarget} wins in ${universe.year+1}.`}:null;
  return review;
@@ -295,7 +309,7 @@ function adminSeasonReview(t){
 function adminReviewSummary(t,review){
  const winPart=review.w===review.expected?`met the ${review.expected}-win target`:review.w>review.expected?`beat the ${review.expected}-win target by ${review.w-review.expected}`:`fell ${review.expected-review.w} short of the ${review.expected}-win target`;
  const missed=(review.goals||[]).filter(g=>g&&g.weight!=='Critical'&&g.state!=='complete').length,goalPart=review.goalAdjustment?`; season goals ${review.goalAdjustment>0?'added':'cost'} ${Math.abs(review.goalAdjustment)}${review.goalAdjustment<0&&missed?` (${missed} missed)`:''}`:'';
- const contract=review.appointment==='permanent'?' The board awarded a permanent three-year contract.':review.appointment==='ended'?' The interim contract ended. Choose a new job.':'';
+ const contract=review.contractAdjustment?' Contract protection added '+review.contractAdjustment+' confidence.':review.appointment==='permanent'?' The board awarded a permanent three-year contract.':review.appointment==='ended'?' The interim contract ended. Choose a new job.':'';
  return `${t.name} review: ${review.w}-${review.l}${review.takeover?' since the takeover':''} ${winPart}${goalPart}. Confidence ${review.before} to ${review.after} (${review.label}).${contract}`;
 }
 // Applied to the controlled program only, and recorded so the tenure has a history.
@@ -314,6 +328,7 @@ function reviewControlledProgram(t){
   takeover.appointment=review.appointment=review.w>=review.expected?'permanent':'ended';
   if(review.appointment==='permanent'){coach.interim=false;coach.contractYears=3}
  }
+ renewCoachAgreement(t,review);
  universe.tenure.seasons.push(review.takeover?{...review,...coachedRecord,boardRecord:{w:review.w,l:review.l}}:review);
  const order=universe.nextEventId++;
  universe.events??=[];
@@ -362,15 +377,22 @@ function adminHubItems(t){
 // The point is that it is finite: holding the disgruntled starter and signing the blue-chip are the
 // same pool of money, so the allocation is the decision.
 function nilBudgetFor(t){return t?clamp(Math.round(((t.nil??60)*.7+(t.resources??60)*.3)/8),3,14):0}
-function nilRemaining(t){return Math.max(0,nilBudgetFor(t)-(t?.nilSpent||0))}
+// Signed and reserved deals share one seasonal pool. Reservations matter for recruiting, where
+// a school needs to make a credible offer before the prospect signs. Legacy nilSpent stays the
+// source for already signed deals in older saves.
+function nilReserved(t){return Math.max(0,Number(t?.nilReserved)||0)}
+function nilRemaining(t){return Math.max(0,nilBudgetFor(t)-(t?.nilSpent||0)-nilReserved(t))}
 function nilDealCost(x,isRecruit){return isRecruit?clamp((x.stars||2)-1,1,4):clamp(Math.round(((x.perceived||60)-50)/10),1,5)}
 function nilDealActive(x,t){const d=x?.nilDeal;if(!d||d.year!==universe.year)return null;return (!t||d.schoolId==null||d.schoolId===t.id)?d:null}
 // Retention pressure is the whole point of a player deal: it pushes back on everything transferRisk sums.
 function nilRetentionRelief(p){const d=nilDealActive(p);return d?Math.min(30,d.amount*6):0}
 function signNilDeal(t,x,isRecruit){
  if(!t||!x)return {ok:false,reason:'No target.'};
+ if(isRecruit&&!dynastyRecruitAllowed(t,x))return {ok:false,reason:UNDERDOG_RULE};
  ensureNilState(t);
  if(nilDealActive(x,t))return {ok:false,reason:'A deal is already in place this year.'};
+ if(!isRecruit&&retentionConversationActive(x,t))return {ok:false,reason:'A role conversation already covers this player this offseason.'};
+ if(isRecruit&&x.nilOffers?.[t.id]?.year===universe.year&&x.nilOffers[t.id].status==='reserved')return{ok:false,reason:'A NIL offer is already reserved for this recruit.'};
  const cost=nilDealCost(x,isRecruit);
  if(cost>nilRemaining(t))return {ok:false,reason:`Not enough NIL left — ${nilRemaining(t)} of ${nilBudgetFor(t)} available, this costs ${cost}.`};
  x.nilDeal={amount:cost,year:universe.year,schoolId:t.id};
@@ -382,22 +404,49 @@ function signNilDeal(t,x,isRecruit){
   summary:`${x.name} signed a ${cost}-unit NIL deal with ${t.name}.`,metadata:{amount:cost,isRecruit:!!isRecruit}});
  return {ok:true,cost};
 }
+function reserveRecruitNil(t,r,amount){
+ if(!t||!r||!Number.isInteger(amount)||amount<1||amount>5)return{ok:false,reason:'Choose a NIL offer from 1 to 5 units.'};
+ if(r.committed)return{ok:false,reason:'NIL offers close when a recruit commits.'};
+ if((t===selected()&&r.funnel?.cut)||recruitBlocked(t,r)||!canTakeCommit(t.name))return{ok:false,reason:'No scholarship available for this offer.'};
+ if(nilDealActive(r,t))return{ok:false,reason:'A deal is already signed this year.'};
+ ensureNilState(t);r.nilOffers??={};const prior=r.nilOffers[t.id];
+ if(prior?.year===universe.year&&prior.status==='reserved')return{ok:false,reason:'A NIL offer is already reserved.'};
+ if(amount>nilRemaining(t))return{ok:false,reason:`Not enough NIL left — ${nilRemaining(t)} of ${nilBudgetFor(t)} available.`};
+ r.nilOffers[t.id]={year:universe.year,schoolId:t.id,amount,status:'reserved'};
+ t.nilReserved=nilReserved(t)+amount;
+ return{ok:true,amount,status:r.nilOffers[t.id].status,remaining:nilRemaining(t)};
+}
+function settleRecruitNil(r,t){
+ const offer=r?.nilOffers?.[t?.id];if(!offer||offer.year!==universe.year||offer.status!=='reserved'||r.committed!==t.name)return{ok:false,reason:'No current reserved offer to settle.'};
+ const amount=Math.max(0,Number(offer.amount)||0);t.nilReserved=Math.max(0,nilReserved(t)-amount);t.nilSpent=(t.nilSpent||0)+amount;offer.status='signed';r.nilDeal={amount,year:universe.year,schoolId:t.id};
+ universe.nextEventId??=1;universe.events??=[];const order=universe.nextEventId++;
+ universe.events.push({id:`EVT_${order}`,season:universe.year,week:universe.week,timestampOrder:order,type:'NIL_DEAL',importance:44,schoolIds:[t.id],playerIds:[],coachIds:[],recruitIds:[r.id],gameIds:[],summary:`${r.name} signed a ${amount}-unit NIL deal with ${t.name}.`,metadata:{amount,isRecruit:true}});
+ return{ok:true,amount};
+}
+function releaseRecruitNil(r,t){
+ const offer=r?.nilOffers?.[t?.id];if(!offer||offer.year!==universe.year||offer.status!=='reserved')return{ok:false,reason:'No reserved offer to release.'};
+ t.nilReserved=Math.max(0,nilReserved(t)-offer.amount);offer.status='released';return{ok:true,amount:offer.amount,status:'released'};
+}
 // Reversible while it is still the season it was signed in, so a misallocation is not permanent.
 function cancelNilDeal(t,x){
  const d=nilDealActive(x,t);if(!d)return {ok:false,reason:'No active deal.'};
  t.nilSpent=Math.max(0,(t.nilSpent||0)-d.amount);x.nilDeal=null;
  return {ok:true,refund:d.amount};
 }
-function ensureNilState(t){if(!t)return null;t.nilSpent??=0;return t}
+function ensureNilState(t){if(!t)return null;t.nilSpent??=0;if(!Number.isFinite(t.nilReserved)){t.nilReserved=(universe.recruits||[]).reduce((sum,r)=>{const o=r?.nilOffers?.[t.id];return sum+(o?.year===universe.year&&o.status==='reserved'?Math.max(0,Number(o.amount)||0):0)},0)}return t}
 function resetNilSeason(){
- for(const t of universe.teams){t.nilSpent=0;for(const p of t.roster)if(p.nilDeal&&p.nilDeal.year<universe.year)p.nilDeal=null}
+ // Every extension wraps this boundary. A retry may already have new-season
+ // reservations, salaries and gifts in place and must preserve them together.
+ if(universe.nilResetYear===universe.year)return{duplicate:true};
+ universe.nilResetYear=universe.year;
+ for(const t of universe.teams){t.nilSpent=0;t.nilReserved=0;for(const p of t.roster)if(p.nilDeal&&p.nilDeal.year<universe.year)p.nilDeal=null}
  for(const r of universe.recruits||[])if(r.nilDeal&&r.nilDeal.year<universe.year)r.nilDeal=null;
 }
 function nilSummaryText(t){return `${nilRemaining(t)} of ${nilBudgetFor(t)} available`}
 function nilCellHTML(p,t){
- const d=nilDealActive(p,t),cost=nilDealCost(p,false),afford=cost<=nilRemaining(t);
+ const d=nilDealActive(p,t),cost=nilDealCost(p,false),role=retentionConversationActive(p,t),afford=cost<=nilRemaining(t)&&!role;
  return d?`<button class="rs-button rs-active" data-nil-player="${p.id}" title="Release this deal">Held · ${d.amount}</button>`
-  :`<button class="rs-button" data-nil-player="${p.id}" ${afford?'':'disabled'} title="${afford?`Costs ${cost}`:'Not enough NIL left'}">Offer · ${cost}</button>`;
+  :`<button class="rs-button" data-nil-player="${p.id}" ${afford?'':'disabled'} title="${role?'Role conversation already made':afford?`Costs ${cost}`:'Not enough NIL left'}">Offer · ${cost}</button>`;
 }
 function toggleNilPlayer(id){
  const t=selected(),p=t?.roster.find(x=>x.id===id);if(!p)return;
@@ -407,8 +456,8 @@ function toggleNilPlayer(id){
 }
 function toggleNilRecruit(id){
  const t=selected(),r=universe.recruits.find(x=>x.id===id);if(!r)return;
- const res=nilDealActive(r,t)?cancelNilDeal(t,r):signNilDeal(t,r,true);
- setStatus(res.ok?(res.refund!=null?`Pulled the NIL offer to ${r.name} — ${res.refund} back. ${nilSummaryText(t)}.`:`${r.name} offered ${res.cost} in NIL. ${nilSummaryText(t)}.`):res.reason);
+ const res=r.nilOffers?.[t.id]?.status==='reserved'?releaseRecruitNil(r,t):reserveRecruitNil(t,r,nilDealCost(r,true));
+ setStatus(res.ok?(res.status==='released'?`Released ${r.name}'s NIL offer (${res.amount} units). ${nilSummaryText(t)}.`:`Reserved ${res.amount} NIL units for ${r.name}. ${nilSummaryText(t)}.`):res.reason);
  renderRecruiting();
 }
 // The career arc. v0.9.21 gave the hot seat an ending and nowhere to go; a dynasty that can only
@@ -447,7 +496,7 @@ function careerWinPct(){const c=careerTotals(),g=c.w+c.l;return g?c.w/g:0}
 function hiringCeiling(){
  const c=careerTotals(),pct=careerWinPct(),
   best=Math.max(0,...(universe.careerHistory||[]).map(x=>x.prestige||0),(universe.tenure?T(universe.tenure.school)?.prestige:0)||0);
- return clamp(Math.round(best*.72+pct*46+Math.min(10,c.seasons)),18,96);
+ return clamp(Math.round(best*.72+pct*46+Math.min(10,c.seasons)+coachStanding().marketBonus),18,96);
 }
 function hiringMarket({above=0,limit=3}={}){
  const ceiling=hiringCeiling(),current=universe.tenure?.school;
@@ -460,16 +509,18 @@ function hiringMarket({above=0,limit=3}={}){
 }
 function openCareerInvitations(t,review){
  universe.careerInvitations=null;
- if(universe.phase!=='complete'||universe.tenure?.closed||review.after<55)return;
- if(!review.champ&&!review.confChamp&&(review.w<8||review.w-review.expected<3))return;
- const offers=hiringMarket({above:t.prestige,limit:2});
+ if(universe.phase!=='complete'||universe.tenure?.closed)return;
+ const champions=mercenaryInvitations(t);
+ if(!champions&&(review.after<55||!review.champ&&!review.confChamp&&(review.w<8||review.w-review.expected<3)))return;
+ const offers=champions??hiringMarket({above:t.prestige,limit:2});
  if(offers.length)universe.careerInvitations={year:universe.year,schoolId:t.id,offers};
 }
 function closeTenure(reason,seekPost=true){
  const tn=universe.tenure;if(!tn||tn.closed)return null;
+ challengeLeaveSchool();
  const rec=tenureRecord(),school=T(tn.school);
  universe.careerHistory??=[];
- universe.careerHistory.push({school:tn.school,prestige:school?.prestige??null,
+ universe.careerHistory.push({school:tn.school,schoolId:school?.id,prestige:school?.prestige??null,
   startYear:tn.startYear,endYear:universe.year,seasons:tn.seasons.length,w:rec.w,l:rec.l,reason,...tenureDigest(tn.seasons)});
  tn.closed=true;
  universe.careerInvitations=null;

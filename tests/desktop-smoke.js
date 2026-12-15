@@ -2,20 +2,21 @@
 // The invoking script is responsible for building index.html or the Alpha artifact first.
 const assert = require('assert/strict');
 const {execFileSync} = require('child_process');
-const extract = require('extract-zip');
+const {fileURLToPath} = require('node:url');
+const {verifyArchive, windowsBundle} = require('../tools/verify-desktop-archive');
 const fs = require('fs');
-const net = require('net');
+const {launchMacBundle} = require('./helpers/launch-mac-bundle');
 const os = require('os');
 const path = require('path');
-const {chromium, _electron: electron} = require('playwright-core');
+const {_electron: electron} = require('playwright-core');
 const {startNewDynasty} = require('./helpers/start-new-dynasty');
 
 const root = path.join(__dirname, '..');
 const electronPath = require('electron');
 const packaged = process.argv.includes('--packaged');
 const packagedTarget = process.platform === 'win32'
-  ? {platform: 'win32', arch: 'x64', name: 'Dynasty-Lab-Desktop-Alpha-Windows-x64.zip'}
-  : {platform: 'darwin', arch: 'universal', name: 'Dynasty-Lab-Desktop-Alpha-macOS-universal.zip'};
+  ? {platform: 'win32', arch: 'x64', name: 'Call-Sheet-Desktop-Alpha-Windows-x64.zip'}
+  : {platform: 'darwin', arch: 'universal', name: 'Call-Sheet-Desktop-Alpha-macOS-universal.zip'};
 const artifact = path.join(root, 'out', 'make', 'zip', packagedTarget.platform,
   packagedTarget.arch, packagedTarget.name);
 const bridgeKeys = ['kind', 'listSlots', 'load', 'readArchive', 'readGames', 'rename', 'save'];
@@ -25,28 +26,36 @@ async function extractPackagedBundle(destinationRoot) {
     'the packaged Alpha smoke test requires macOS or Windows');
   assert.equal(fs.existsSync(artifact), true, `packaged Alpha ZIP is required at ${artifact}`);
   fs.mkdirSync(destinationRoot, {recursive: true});
-  await extract(artifact, {dir: destinationRoot});
+  // Use the ZIP tools supplied by each target OS. macOS frameworks rely on symlinks.
+  if (process.platform === 'darwin') {
+    execFileSync('/usr/bin/ditto', ['-x', '-k', artifact, destinationRoot]);
+  } else {
+    // Git Bash may put GNU tar on PATH ahead of the Windows ZIP reader.
+    const tar = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe');
+    execFileSync(tar, ['-xf', artifact, '-C', destinationRoot]);
+  }
 
   if (process.platform === 'win32') {
-    // cross-zip uses CreateFromDirectory on Windows, which puts the packaged
-    // directory's contents at the archive root instead of retaining its name.
-    const executable = path.join(destinationRoot, 'Dynasty Lab.exe');
-    const asar = path.join(destinationRoot, 'resources', 'app.asar');
+    const bundle = windowsBundle(destinationRoot);
+    const executable = path.join(bundle, 'Call Sheet.exe');
+    const asar = path.join(bundle, 'resources', 'app.asar');
     assert.equal(fs.existsSync(executable), true, `packaged executable is required at ${executable}`);
     assert.equal(fs.existsSync(asar), true, `packaged ASAR is required at ${asar}`);
+    verifyArchive(asar);
     return executable;
   }
 
-  const bundle = path.join(destinationRoot, 'Dynasty Lab.app');
-  const executable = path.join(bundle, 'Contents', 'MacOS', 'Dynasty Lab');
+  const bundle = path.join(destinationRoot, 'Call Sheet.app');
+  const executable = path.join(bundle, 'Contents', 'MacOS', 'Call Sheet');
   const plist = path.join(bundle, 'Contents', 'Info.plist');
   assert.equal(fs.existsSync(executable), true, `packaged executable is required at ${executable}`);
+  verifyArchive(path.join(bundle, 'Contents', 'Resources', 'app.asar'));
   const plistValue = key => execFileSync('/usr/libexec/PlistBuddy', ['-c', `Print :${key}`, plist],
     {encoding: 'utf8'}).trim();
-  assert.equal(plistValue('CFBundleName'), 'Dynasty Lab', 'packaged app keeps its established name');
-  assert.equal(plistValue('CFBundleExecutable'), 'Dynasty Lab', 'packaged executable keeps its established name');
-  assert.equal(plistValue('CFBundleIdentifier'), 'com.electron.dynasty-lab',
-    'packaged app keeps its established bundle identity');
+  assert.equal(plistValue('CFBundleName'), 'Call Sheet', 'packaged app uses the Call Sheet name');
+  assert.equal(plistValue('CFBundleExecutable'), 'Call Sheet', 'packaged executable uses the Call Sheet name');
+  assert.equal(plistValue('CFBundleIdentifier'), 'io.github.markjrogers92.callsheet',
+    'packaged app has a separate Call Sheet bundle identity');
   if (packagedTarget.arch === 'universal') {
     // One download serves every Mac: the executable must carry both Apple silicon and Intel code.
     const archs = execFileSync('lipo', ['-archs', executable], {encoding: 'utf8'}).trim().split(/\s+/);
@@ -54,59 +63,6 @@ async function extractPackagedBundle(destinationRoot) {
   }
   execFileSync('codesign', ['--verify', '--deep', '--strict', bundle]);
   return bundle;
-}
-
-function availablePort() {
-  return new Promise((resolve, reject) => {
-    const server = net.createServer();
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      const {port} = server.address();
-      server.close(error => error ? reject(error) : resolve(port));
-    });
-  });
-}
-
-async function waitForEndpoint(url, wanted, timeout = 15000) {
-  const end = Date.now() + timeout;
-  while (Date.now() < end) {
-    let available = false;
-    try {
-      const response = await fetch(url);
-      available = response.ok;
-    } catch {}
-    if (available === wanted) return;
-    await new Promise(resolve => setTimeout(resolve, 100));
-  }
-  throw new Error(`Timed out waiting for packaged app endpoint to ${wanted ? 'open' : 'close'}: ${url}`);
-}
-
-async function launchMacBundle(bundle, profile, applicationArgs = []) {
-  const port = await availablePort();
-  const endpoint = `http://127.0.0.1:${port}`;
-  execFileSync('open', [
-    '-n', bundle, '--args', `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`,
-    ...applicationArgs,
-  ]);
-  await waitForEndpoint(`${endpoint}/json/version`, true);
-  const browser = await chromium.connectOverCDP(endpoint);
-  const page = browser.contexts().flatMap(context => context.pages())[0];
-  assert.ok(page, 'packaged app must expose its renderer page');
-  const listenerPid = Number(execFileSync('lsof', [
-    '-n', '-P', `-iTCP:${port}`, '-sTCP:LISTEN', '-t',
-  ], {encoding: 'utf8'}).trim().split('\n')[0]);
-  assert.ok(Number.isInteger(listenerPid) && listenerPid > 1,
-    'the desktop app process must own its debugging endpoint');
-  return {
-    page,
-    close: async () => {
-      await browser.close().catch(() => {});
-      try { process.kill(listenerPid, 'SIGTERM'); } catch (error) {
-        if (error.code !== 'ESRCH') throw error;
-      }
-      await waitForEndpoint(`${endpoint}/json/version`, false);
-    },
-  };
 }
 
 async function launchPackagedApplication(application, profile) {
@@ -134,7 +90,7 @@ function watchPage(page, pageErrors, consoleErrors) {
 
 async function verifyRenderer(page) {
   await page.waitForFunction(() => document.querySelector('#titleTeam')?.options.length > 0, {timeout: 60000});
-  assert.match(await page.title(), /^Call Sheet v\d/);
+  assert.equal(await page.title(), 'Call Sheet v'+require('../package.json').version);
   assert.equal(await page.evaluate(() => location.protocol), 'file:');
   assert.equal(await page.evaluate(() => typeof window.require), 'undefined');
   const rendererStorage = await page.evaluate(() => ({
@@ -182,10 +138,41 @@ async function startAndSave(page, profile) {
   assert.equal(nativeWrapper.core.userTeam, 'Chicago Metropolitan');
   assert.equal(nativeWrapper.core.universe.phase, 'preseason',
     'native saves preserve the opening preseason phase');
+
+  // Exercise the same protected timeline through the actual preload/IPC boundary.
+  await page.reload({waitUntil: 'domcontentloaded'});
+  await page.waitForSelector('#titleContinue:enabled');
+  await page.click('#titleNew');
+  await page.click('#setupContinue');
+  await page.fill('#setupCoachName', 'Jules Rivers');
+  for (let i = 0; i < 3; i++) await page.click('#setupContinue');
+  await page.check('#setupIronman');
+  await page.click('#setupContinue');
+  await page.waitForSelector('#setupContinue:enabled', {timeout: 60000});
+  await page.click('#setupContinue');
+  await page.click('#setupContinue');
+  await page.waitForSelector('#app:not([hidden])', {timeout: 120000});
+  await page.click('#hubAdvance');
+  await page.waitForFunction(() => {
+    const status = window.DynastySessionStatus.read();
+    return status.slot === 'ironman' && status.state === 'saved' && status.week === 0;
+  }, null, {timeout: 120000});
+  const ironFile = path.join(profile, 'Saves', 'Ironman', 'dynasty.json');
+  const iron = JSON.parse(fs.readFileSync(ironFile, 'utf8'));
+  assert.equal(iron.core.universe.phase, 'regular');
+  assert.ok(iron.core.universe.ironman.step >= 2);
+  assert.equal(iron.meta.ironmanId, iron.core.universe.ironman.id);
+  assert.equal(JSON.parse(fs.readFileSync(nativeSave, 'utf8')).core.revision, nativeWrapper.core.revision);
 }
 
 async function restoreSave(page) {
   await page.waitForFunction(() => !document.querySelector('#titleContinue')?.disabled, {timeout: 60000});
+  await page.click('#titleIronman');
+  await page.waitForSelector('#app:not([hidden])', {timeout: 90000});
+  assert.match(await page.locator('#weekLine').innerText(), /Week 1/);
+  assert.equal(await page.locator('#saveSlot').isVisible(), false);
+  assert.equal(await page.evaluate(() => window.DynastySessionStatus.read().slot), 'ironman');
+  await page.locator('#newUniverse').evaluate(button => button.click());
   await page.click('#titleContinue');
   await page.locator('#app').waitFor({state: 'visible', timeout: 30000});
   assert.match(await page.locator('#teamName').textContent(), /Chicago Metropolitan/i);
@@ -258,11 +245,14 @@ async function runPackaged(smokeRoot, profile, pageErrors, consoleErrors) {
     const firstBundle = await extractPackagedBundle(firstRoot);
     launched = await launchPackagedApplication(firstBundle, profile);
     watchPage(launched.page, pageErrors, consoleErrors);
-    const packagedUrl = decodeURIComponent(await launched.page.evaluate(() => location.href));
-    assert.equal(packagedUrl.startsWith(`file://${root}`), false,
-      'packaged app must run outside the repository');
-    assert.match(packagedUrl, /app\.asar\/index\.html$/,
-      'packaged app must load the game from its own ASAR');
+    await launched.page.waitForURL(url => url.protocol === 'file:', {waitUntil:'commit'});
+    const entry = fileURLToPath(await launched.page.evaluate(() => location.href));
+    const chosenArchive = process.platform === 'darwin'
+      ? path.join(firstBundle,'Contents','Resources','app.asar')
+      : path.join(path.dirname(firstBundle),'resources','app.asar');
+    assert.equal(path.basename(entry),'index.html');
+    assert.equal(fs.realpathSync(path.dirname(entry)),fs.realpathSync(chosenArchive),
+      'packaged app must open the ASAR extracted from this ZIP');
     await verifyRenderer(launched.page);
     await startAndSave(launched.page, profile);
     await launched.close();
@@ -281,7 +271,7 @@ async function runPackaged(smokeRoot, profile, pageErrors, consoleErrors) {
 }
 
 (async () => {
-  const smokeRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'dynasty-lab-desktop-smoke-'));
+  const smokeRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'call-sheet-desktop-smoke-'));
   const profile = path.join(smokeRoot, 'profile');
   const pageErrors = [];
   const consoleErrors = [];

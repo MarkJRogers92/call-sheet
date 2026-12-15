@@ -1,13 +1,14 @@
 module.exports = {
   packagerConfig: {
-    // Keep the production web build inside the packaged app. The package's
-    // productName remains the existing "Dynasty Lab" identity so desktop
-    // userData and existing saves remain compatible.
+    // A distinct product name and bundle ID keep this application and
+    // its default profile independent from the separate Dynasty Lab game.
     asar: true,
-    appBundleId: 'com.electron.dynasty-lab',
-    ignore: [
-      /^\/(?:\.git|\.github|\.pages|\.blender-venv|docs|tests|tools|node_modules)(?:\/|$)/,
-    ],
+    appBundleId: 'io.github.markjrogers92.callsheet',
+    icon: require('node:path').join(__dirname, 'desktop', 'call-sheet'),
+    // Only the finished game, its licensed assets and the native shell
+    // belong in the app. A local save, review note or source dump at the
+    // project root must never slip into a release via a blacklist.
+    ignore: require('./tools/verify-desktop-archive').desktopFilter(),
     // macOS will abort a modified Electron bundle whose inherited signature is
     // no longer valid. This local ad-hoc signature makes the Alpha launchable;
     // it is not an Apple Developer ID signature or notarization.

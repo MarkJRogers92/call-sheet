@@ -94,7 +94,7 @@ function renderRecords(){const u=selected(),final=universe.awards?.[universe.yea
 function renderHistory(){renderGameArchive();let items=[];for(const h of universe.history){if(h.type==='season'){let np=h.awards?.find(a=>a.name==='National Player of the Year');items.push(`<div class="card"><div class="historyrow champ"><span>${h.year} National Champion</span><strong>${h.champion}</strong></div>${np?`<div class="historyrow"><span>National Player of the Year</span><span>${np.playerName} · ${np.team}</span></div>`:''}${h.top10.slice(0,5).map((t,i)=>`<div class="historyrow"><span>#${i+1} ${t.name}</span><span>${t.record}</span></div>`).join('')}</div>`)}else items.push(`<div class="historyrow"><span>${h.year} ${h.event||''}</span><span>${h.detail||''}</span></div>`)}$('#historyLog').innerHTML=items.join('')||'<div class="card muted">No completed seasons yet.</div>'}
 function packPlayer(p){return {...p,stats:packStats(p.stats),career:packStats(p.career)}}
 function packUniverse(u,includeArchive=true){if(u===universe)syncGameplayRng(u);if(includeArchive&&u===universe&&archiveIsDeferred())throw new Error("Load archived careers before exporting.");const {playerArchive,...core}=u;const out={...core,confChamps:conferenceChampionIdsFor(u),playoffFieldIds:playoffFieldIdsFor(u),teams:u.teams.map(t=>({...t,roster:t.roster.map(packPlayer)}))};if(includeArchive)out.playerArchive=(playerArchive||[]).map(packPlayer);return out}
-function normalizeUniverse(){ensureGameplayRng();if(typeof normalizeCallSheet==='function')normalizeCallSheet(universe);for(const t of universe?.teams||[])assignTeamJerseys(t);universe.phase??='regular';universe.playLogs??={};universe.gameArchive??=[];universe.gameArchiveVersion??=1;universe.gameCounter=universe.gameArchive.reduce((n,g)=>Math.max(n,Number(g.id.split('_').pop())||0),universe.gameCounter||0);universe.version=APP_VERSION;IDX.teams=null;IDX.players=null;universe.movementLog??=[];universe.lastDetailedGame??=null;normalizePortalState();ensureScheduleRotation();migrateProtectedRivals();universe.playerArchive??=[];universe.recoveredWeek??=-1;universe.weeklyHub??=[];universe.highSchools??=generateHighSchools();universe.awards??={};universe.records??={nationalSeason:{},nationalCareer:{}};universe.records.nationalSeason??={};universe.records.nationalCareer??={};universe.draftHistory??={};for(const [y,list] of Object.entries(universe.draftHistory))if(Array.isArray(list)&&list.some(r=>r?.status==='College Career Complete'))universe.draftHistory[y]=list.filter(r=>r?.status!=='College Career Complete');universe.recruitClassCounts??={};universe.risingClass??=[];universe.campHistory??={};universe.developmentState??={year:universe.year,springRun:false,fallRun:false,springReport:[],fallReport:[],battles:[]};if(!Object.keys(universe.recruitClassCounts).length)for(const r of universe.recruits||[])if(r.committed)universe.recruitClassCounts[r.committed]=(universe.recruitClassCounts[r.committed]||0)+1;universe.teams.forEach(t=>{let base=schools.find(s=>s.name===t.name);if(base){t.city??=base.city;t.state??=base.state;t.lat??=base.lat;t.lon??=base.lon}t.staff??=generateStaff(t);for(const c of Object.values(t.staff)){c.contractYears??=gi(1,4);c.salary??=1.2}t.offScheme??=pick(Object.keys(OFF_SCHEMES));t.defScheme??=pick(Object.keys(DEF_SCHEMES));t.nickname??='';t.commits??=[];t.pipelines??=makePipelines(t);t.records??={};ensureSchoolColors(t);ensureTeamDevelopment(t);t.roster.forEach(p=>{p.speed??=clamp(p.trueNow+gi(-8,8),25,99);p.power??=clamp(p.trueNow+gi(-8,8),25,99);p.technique??=clamp(p.trueNow+gi(-8,8),25,99);p.iq??=clamp(p.trueNow+gi(-10,10),20,99);p.composure??=65;p.durability??=70;p.versatility??=60;p.health??=100;p.wear??=0;p.injury??=null;p.injuryWeeks??=0;p.injuryHistory??=[];p.seasonHistory??=[];p.awards??=[];p.draftResult??=null;p.promise??=null;p.promiseBaseline??=p.perceived;p.eligibilityUsed??=({FR:0,SO:1,JR:2,SR:3}[p.year]??0);p.redshirtUsed??=false;p.redshirtActive??=false;p.redshirtSeason??=null;p.stats={...newStats(),...(p.stats||{})};p.career={...newStats(),...(p.career||{})};p.year=CLASS_NAMES[Math.min(3,eligibilityBase(p))]||'SR';ensurePlayerDevelopment(p,t)});ensureDepth(t);ensureRoleDepth(t)});universe.playerArchive.forEach(p=>{p.awards??=[];p.seasonHistory??=[];p.coachRelationships??={};p.primaryRecruiterCoachId??=p.recruitingMemory?.primaryRecruiterCoachId||p.recruitingMemory?.recruiterCoachId||null;p.career={...newStats(),...(p.career||{})};p.stats={...newStats(),...(p.stats||{})};p.eligibilityUsed??=3;p.redshirtUsed??=false;p.redshirtActive=false});if(Array.isArray(universe.schedule)){universe.teams.forEach(t=>t.schedule=[]);universe.schedule.flat().forEach(g=>{T(g.home)?.schedule.push(g);T(g.away)?.schedule.push(g)})}
+function normalizeUniverse(){ensureGameplayRng();leagueEnsureState();normalizeCareerChallenge();if(typeof normalizeCallSheet==='function')normalizeCallSheet(universe);for(const t of universe?.teams||[])assignTeamJerseys(t);universe.phase??='regular';universe.playLogs??={};universe.gameArchive??=[];universe.gameArchiveVersion??=1;universe.gameCounter=universe.gameArchive.reduce((n,g)=>Math.max(n,Number(g.id.split('_').pop())||0),universe.gameCounter||0);universe.version=APP_VERSION;IDX.teams=null;IDX.players=null;universe.movementLog??=[];universe.lastDetailedGame??=null;normalizePortalState();ensureScheduleRotation();migrateProtectedRivals();universe.playerArchive??=[];universe.recoveredWeek??=-1;universe.weeklyHub??=[];universe.highSchools??=generateHighSchools();universe.awards??={};universe.records??={nationalSeason:{},nationalCareer:{}};universe.records.nationalSeason??={};universe.records.nationalCareer??={};universe.draftHistory??={};for(const [y,list] of Object.entries(universe.draftHistory))if(Array.isArray(list)&&list.some(r=>r?.status==='College Career Complete'))universe.draftHistory[y]=list.filter(r=>r?.status!=='College Career Complete');universe.recruitClassCounts??={};universe.risingClass??=[];universe.campHistory??={};universe.developmentState??={year:universe.year,springRun:false,fallRun:false,springReport:[],fallReport:[],battles:[]};if(!Object.keys(universe.recruitClassCounts).length)for(const r of universe.recruits||[])if(r.committed)universe.recruitClassCounts[r.committed]=(universe.recruitClassCounts[r.committed]||0)+1;universe.teams.forEach(t=>{let base=schools.find(s=>s.name===t.name);if(base){t.city??=base.city;t.state??=base.state;t.lat??=base.lat;t.lon??=base.lon}t.staff??=generateStaff(t);for(const c of Object.values(t.staff)){c.contractYears??=gi(1,4);c.salary??=1.2}t.offScheme??=pick(Object.keys(OFF_SCHEMES));t.defScheme??=pick(Object.keys(DEF_SCHEMES));t.nickname??='';t.commits??=[];t.pipelines??=makePipelines(t);t.records??={};ensureSchoolColors(t);ensureTeamDevelopment(t);t.roster.forEach(p=>{p.speed??=clamp(p.trueNow+gi(-8,8),25,99);p.power??=clamp(p.trueNow+gi(-8,8),25,99);p.technique??=clamp(p.trueNow+gi(-8,8),25,99);p.iq??=clamp(p.trueNow+gi(-10,10),20,99);p.composure??=65;p.durability??=70;p.versatility??=60;p.health??=100;p.wear??=0;p.injury??=null;p.injuryWeeks??=0;p.injuryHistory??=[];p.seasonHistory??=[];p.awards??=[];p.draftResult??=null;p.promise??=null;p.promiseBaseline??=p.perceived;p.eligibilityUsed??=({FR:0,SO:1,JR:2,SR:3}[p.year]??0);p.redshirtUsed??=false;p.redshirtActive??=false;p.redshirtSeason??=null;p.stats={...newStats(),...(p.stats||{})};p.career={...newStats(),...(p.career||{})};p.year=CLASS_NAMES[Math.min(3,eligibilityBase(p))]||'SR';ensurePlayerDevelopment(p,t)});ensureDepth(t);ensureRoleDepth(t)});universe.playerArchive.forEach(p=>{p.awards??=[];p.seasonHistory??=[];p.coachRelationships??={};p.primaryRecruiterCoachId??=p.recruitingMemory?.primaryRecruiterCoachId||p.recruitingMemory?.recruiterCoachId||null;p.career={...newStats(),...(p.career||{})};p.stats={...newStats(),...(p.stats||{})};p.eligibilityUsed??=3;p.redshirtUsed??=false;p.redshirtActive=false});if(Array.isArray(universe.schedule)){universe.teams.forEach(t=>t.schedule=[]);universe.schedule.flat().forEach(g=>{T(g.home)?.schedule.push(g);T(g.away)?.schedule.push(g)})}
  universe.weeklyDecisions??=[];if(!universe.teams.some(t=>t.rivalry))deriveRivalries();universe.careerHistory??=[];universe.jobOffers??=[];universe.bowls??=[];universe.signingDay??=null;normalizeConferenceChampions();normalizePlayoffField();if(!universe.academicProgression||universe.academicProgression.season!==universe.year||universe.academicProgression.week!==universe.week||!Array.isArray(universe.academicProgression.teamIds))universe.academicProgression={season:universe.year,week:universe.week,teamIds:[]};rebuildRecruitClassCounts();for(const t of universe.teams){t.fanBaseline??=t.fan_support??60;for(const p of t.roster)ensureAcademics(p,t)}for(const t of universe.teams){ensureAdminState(t);ensureNilState(t)}for(const d of universe.weeklyDecisions)d.source??='STAFF';normalizePromiseState();for(const r of universe.recruits||[])normalizeRecruitGeography(r,universe.highSchools);assignRecruitRanks(universe.recruits||[]);if(!universe.weeklyHub.length)buildPreseasonHub();rebuildIndexes()}
 function storageKind(){return DynastyStorage.kind==='desktop'?'desktop':'browser'}
 function storageLocation(){return storageKind()==='desktop'?'on this computer':'in this browser'}
@@ -102,7 +102,10 @@ function savedDynastyLabel(){return storageKind()==='desktop'?'desktop save':'br
 function setStatus(x){if($('#saveStatus'))$('#saveStatus').textContent=x}
 // Browser persistence state is deliberately outside the portable universe.
 const SAVE_SLOT_IDS=DynastyStorage.SLOT_IDS||['main','dynasty-2','dynasty-3'];
-let activeSaveSlot=SAVE_SLOT_IDS[0];
+const IRONMAN_SLOT=DynastyStorage.IRONMAN_SLOT||'ironman';
+let activeSaveSlot=SAVE_SLOT_IDS[0],lastOrdinarySlot=activeSaveSlot,ironmanMeta=null;
+function ironmanActive(){return !!universe?.ironman}
+function autosaveOn(){return autosaveEnabled||ironmanActive()}
 const browserArchives=new Map();
 let storageBusy = false;
 let titleBrowserSave = null;
@@ -111,7 +114,7 @@ let browserStore = DynastyStorage.create({slot:activeSaveSlot});
 // Session presentation observes real persistence. It never serializes a live game or
 // changes the portable save schema. Calendar and checkpoint versions guard late writes.
 let sessionSaveRecord=null,sessionCheckpointVersion=0;
-const SESSION_VIEW_KEY=(typeof DynastyStorage!=='undefined'&&DynastyStorage.storageScopeKey?.('dynastyLabSessionContextV1'))||'dynastyLabSessionContextV1';
+const SESSION_VIEW_KEY=(typeof DynastyStorage!=='undefined'&&DynastyStorage.storageScopeKey?.('callSheetSessionContextV1'))||'callSheetSessionContextV1';
 const SESSION_VIEW_SELECTS=['positionFilter','statsScope','newsScope','newsWeek','gameHistoryYear'];
 let sessionViewRestoredFor=null,sessionViewRestoring=false;
 function sessionSaveContext(target=universe,slot=activeSaveSlot){
@@ -125,11 +128,11 @@ function readSessionSaveStatus(){
   state=record.state;message=record.message;
   if(state==='saved'&&(record.stamp!==guidanceCalendarStamp()||record.version!==sessionCheckpointVersion)){state=autosaveKind?'pending':'unsaved';message=autosaveKind?'Checkpoint waiting to save…':'Changes since the last checkpoint. Use Save.'}
  }
- if(!autosaveEnabled&&!['saving','failed'].includes(state)){
+ if(!autosaveOn()&&!['saving','failed'].includes(state)){
   if(state==='saved')message='Saved manually. Autosave is off.';
   else{state='unsaved';message='Autosave is off. Use Save to preserve your progress.'}
  }
- return {...context,state,message,autosaveEnabled};
+ return {...context,state,message:ironmanActive()?`Ironman · ${message}`:message,autosaveEnabled:autosaveOn()};
 }
 function emitSessionSaveStatus(){
  const status=readSessionSaveStatus();
@@ -189,14 +192,24 @@ function restoreSessionViewContext(){
  }finally{sessionViewRestoring=false}
 }
 function currentArchiveState(){const state=browserArchives.get(activeSaveSlot);return state?.universe===universe?state:null}
-function activeSlotMeta(){return titleSaveSlots.find(s=>s.slot===activeSaveSlot)||null}
+function activeSlotMeta(){return activeSaveSlot===IRONMAN_SLOT?ironmanMeta:titleSaveSlots.find(s=>s.slot===activeSaveSlot)||null}
 function slotStorageError(meta=activeSlotMeta()){return meta?.storageError||meta?.migrationError||''}
 function loadableSlotMeta(){const meta=activeSlotMeta();return !meta?.empty&&!slotStorageError(meta)?meta:null}
 function setActiveSaveSlot(slot){
  if(!SAVE_SLOT_IDS.includes(slot))throw new Error('Unknown save slot.');
- cancelQueuedAutosave();activeSaveSlot=slot;browserStore=DynastyStorage.create({slot});sessionViewRestoredFor=null;emitSessionSaveStatus();
+ if(ironmanActive()||activeSaveSlot===IRONMAN_SLOT)throw new Error('Return to the title screen to leave Ironman.');
+ return activateSessionSlot(slot);
+}
+// The reserved slot can only be entered during setup or through Continue Ironman.
+function activateSessionSlot(slot){
+ const store=DynastyStorage.create({slot});
+ if(slot!==IRONMAN_SLOT)lastOrdinarySlot=slot;
+ cancelQueuedAutosave();activeSaveSlot=slot;browserStore=store;sessionViewRestoredFor=null;emitSessionSaveStatus();
  if($('#saveSlot'))$('#saveSlot').value=slot;if($('#titleSaveSlot'))$('#titleSaveSlot').value=slot;
  titleBrowserSave=loadableSlotMeta();
- renderTitleState();return slot;
+ // A slot change still has to read its metadata. Repainting here would
+ // re-enable Load while storageOperation is still rejecting new actions.
+ if(!storageBusy)renderTitleState();
+ return slot;
 }
 function archiveIsDeferred(){const s=currentArchiveState();return !!s&&!s.loaded}

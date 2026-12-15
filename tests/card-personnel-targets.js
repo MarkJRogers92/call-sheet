@@ -28,12 +28,18 @@ test('two ends, four wide and two backs put eleven different real players on the
 });
 
 test('a substituted player gets the snap, replay and fatigue credit across a save',()=>{
-  const b=opening();B.setGrouping(b,'home','12');
+  // Start at the first offensive play so an unrelated AI possession cannot
+  // move this credit check onto a penalty or a halftime recovery.
+  const b=B.create({home:Ro.preset('ground'),away:Ro.preset('tempo'),user:'home',mode:'snap',control:'both',seed:'inside-pressure'});
+  require('../game-engine-v2').startGame(b.game);
+  Object.assign(b.game,{possession:'home',down:1,distance:10,fieldPosition:25});
+  assert.equal(B.advance(b).role,'off');B.setGrouping(b,'home','12');
   const team=b.teams.home,benchId=team.packageStarters.SLOT.id,activeId=team.lineup.off.SLOT.id;
   const previous=b.log.length,benchWear=b.workload[benchId]||0,activeWear=b.workload[activeId]||0;
   const action={type:'call',play:'inside_zone',tactics:[]},resumed=B.load(B.save(b));
   B.submit(b,action);B.submit(resumed,action);
   const e=b.log[previous];
+  assert.ok(!e.penalty&&e.kind==='run');
   assert.equal(e.lineups.off.SLOT,activeId);
   assert.equal(B.snapLineup(resumed,resumed.log[previous],'off').SLOT.id,activeId);
   assert.equal(b.workload[activeId],activeWear+1);
@@ -323,14 +329,60 @@ test('Quick Calls never recommend holding a grouping that cannot be fielded',()=
   assert.equal(B.setupLook(b,side).elsewhere,null);
 });
 
+test('an Out-and-Up finishes in the card engine without assigning a double move to a missing player',()=>{
+  for(const role of ['BCB','X']){
+    const home=Ro.preset('aerial'),away=Ro.preset('tempo');
+    const line=role==='X'?home.lineup.off:away.lineup.def,missing=line[role];
+    delete line[role];
+    home.decks={...D.DEFAULT_DECKS,off:{base:['out_and_up'],wrinkles:[],tactics:[]}};
+    const config={home,away,user:'home',mode:'snap',control:'offense',seed:'personnel-final'};
+    const b=B.create(config);
+    const q=B.advance(b);
+    assert.equal(q.role,'off');
+    assert.equal(q.options.plays.find(p=>p.id==='out_and_up').blocked,null);
+    assert.match(B.sameLookPair(b,q,'out_and_up').setup,/both need to be on the field/);
+    const action={type:'call',play:'out_and_up',tactics:[],read:'primary'};
+    const resumed=B.load(B.save(b));
+    B.submit(b,action);
+    B.submit(resumed,action);
+    const snaps=b.log.filter(e=>e.userCalled&&e.play==='out_and_up');
+    assert.equal(snaps.length,1,role);
+    assert.equal(snaps[0].lineups[role==='X'?'off':'def'][role],undefined);
+    assert.equal(snaps[0].cornerStep,undefined);
+    assert.doesNotMatch(snaps[0].text,/undefined|drove on the out|stayed over the top/);
+    assert.equal(b.players[missing.id],undefined);
+    assert.deepEqual(resumed.log,b.log);
+    const game=B.simulate({home,away,seed:'depleted-out-and-up'});
+    assert.equal(game.game.status,'final');
+    assert.equal(game.final.engineError,undefined);
+    const routes=game.log.filter(e=>e.play==='out_and_up'&&!e.penalty&&e.offSide==='home');
+    assert.ok(routes.length);
+    const unit=role==='X'?'off':'def';
+    assert.ok(routes.some(e=>!e.lineups[unit][role]),'must exercise the short-handed lineup');
+    for(const route of routes){
+      const player=route.lineups[unit][role];
+      assert.notEqual(player,missing.id);
+      // Late-game substitutions can put a real backup into an empty spot.
+      if(!player)assert.equal(route.cornerStep,undefined,role);
+      else assert.ok(route.lineups.off.X&&route.lineups.def.BCB&&route.cornerStep,'both players take the rep');
+    }
+  }
+});
+
 test('card simulation keeps team passing and sack totals when no quarterback is available',()=>{
-  const home=Ro.preset('aerial'),away=Ro.preset('ground');
-  const unavailable=home.lineup.off.QB.id;
-  delete home.lineup.off.QB;
-  const b=B.simulate({home,away,seed:'missing-quarterback-playoff'});
-  assert.equal(b.game.status,'final');
-  assert.equal(b.final.engineError,undefined);
-  assert.ok(b.box.home.passAtt>0&&b.box.home.comp>0);
-  assert.ok(b.box.home.sacks>0);
-  assert.equal(b.players[unavailable],undefined);
+  let sacks=0;
+  for(const seed of ['missing-quarterback-playoff','missing-quarterback-pressure']){
+    const home=Ro.preset('aerial'),away=Ro.preset('ground');
+    const unavailable=home.lineup.off.QB.id;
+    delete home.lineup.off.QB;
+    const b=B.simulate({home,away,seed});
+    assert.equal(b.game.status,'final');
+    assert.equal(b.final.engineError,undefined);
+    assert.ok(b.box.home.passAtt>0&&b.box.home.comp>0);
+    const taken=b.log.filter(e=>e.offSide==='home'&&e.kind==='sack'&&!e.penalty?.accepted);
+    assert.equal(b.box.home.sacks,taken.length);
+    sacks+=taken.length;
+    assert.equal(b.players[unavailable],undefined);
+  }
+  assert.ok(sacks>0,'the pressure fixture must exercise sack accounting');
 });

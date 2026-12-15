@@ -178,9 +178,9 @@ test('thin-film Quick Calls rank roster-fit options and show the unselected fore
  assert.ok(boards.filter(ids=>ids.includes('quick_slant')).length<=5,'the first listed quick pass does not dominate');
 });
 
-function thirdDown(seed,distance=6,overrides={}){
+function thirdDown(seed,distance=6,overrides={},home='ground',away='aerial'){
  const E=require('../game-engine-v2');
- const b=B.create({seed:'two-down-'+seed,home:Ro.preset('ground'),away:Ro.preset('aerial'),mode:'snap',control:'both',user:'home'});
+ const b=B.create({seed:'two-down-'+seed,home:Ro.preset(home),away:Ro.preset(away),mode:'snap',control:'both',user:'home'});
  E.startGame(b.game);Object.assign(b.game,{possession:'home',fieldPosition:35,down:3,distance,...overrides});B.advance(b);
  return b;
 }
@@ -271,9 +271,28 @@ test('two-down intent changes legal quick calls, survives resume and clears on t
  assert.throws(()=>B.submit(defense,{type:'two_down',active:true}),/offensive/);
 });
 test('staff uses the two-down objective on third down and recommends going on a short fourth without committing',()=>{
- const b=thirdDown(0,8),regular=B.load(B.save(b));
- B.submit(b,{type:'two_down',active:true});B.submit(b,{type:'auto'});B.submit(regular,{type:'auto'});
- assert.equal(b.lastResult.play,'quick_slant');assert.equal(regular.lastResult.play,'vertical_shot');
+ // The staff samples legal calls. Compare matched hands and defenses, so a
+ // change in the value of one route cannot stand in for the whole objective.
+ for(const [home,away] of [['ground','aerial'],['aerial','ground'],['control','tempo']]){
+   let deepToQuick=0,quickToDeep=0,regularDeep=0,plannedDeep=0,shortFourths=0;
+   for(let seed=0;seed<64;seed++){
+     const b=thirdDown(seed,8,{},home,away),regular=B.load(B.save(b));
+     B.submit(b,{type:'two_down',active:true});
+     const next=B.submit(b,{type:'auto'});B.submit(regular,{type:'auto'});
+     assert.ok(b.lastResult.twoDown);assert.ok(!regular.lastResult.twoDown);
+     const plan=D.PLAYS[b.lastResult.play].family,base=D.PLAYS[regular.lastResult.play].family;
+     if(base==='deep')regularDeep++;
+     if(plan==='deep')plannedDeep++;
+     if(base==='deep'&&plan==='quick')deepToQuick++;
+     if(plan==='deep'&&base==='quick')quickToDeep++;
+     if(next.kind==='fourth'&&next.situation.distance<=2){
+       shortFourths++;assert.equal(next.recommended,'go');assert.ok(next.options.includes('punt'));
+     }
+   }
+   assert.ok(deepToQuick>quickToDeep&&deepToQuick>1,home+' trades deep shots for quick throws on multiple hands');
+   assert.ok(regularDeep>plannedDeep,home+' calls fewer deep shots with two-down intent');
+   assert.ok(shortFourths>0,home+' reaches a manageable fourth down');
+ }
  const short=thirdDown(8),defaultPlan=B.load(B.save(short));
  B.submit(short,{type:'two_down',active:true});
  const fourth=B.submit(short,{type:'auto'}),defaultFourth=B.submit(defaultPlan,{type:'auto'});
@@ -287,4 +306,35 @@ test('delegated fourth-down decisions also honor the coach’s two-down plan',()
  B.submit(b,{type:'two_down',active:true});B.submit(b,{type:'auto'});
  const fourth=b.log.find(e=>e.type==='snap'&&e.sit?.down===4);
  assert.ok(fourth);assert.equal(fourth.offSide,'home');assert.equal(fourth.sit.distance,2);
+});
+
+test('the confidence of a shell cannot change with the selected card or rounding',()=>{
+ const b=B.createChallenge('need_six'),req=clone(b.pending);
+ for(const confidence of [undefined,94]){
+   const full=clone(req);for(const key of ['pressure','coverage','shell'])full.look[key].confirmed=true;
+   full.look.coverage.value='zone';full.look.box.value='light';
+   full.look.pressure.value=false;full.look.shell.value=2;
+   const call={play:'power'};
+   assert.equal(B.quickForecast(b,full,call,confidence).confidence,confidence?'Full film':'Shown look');
+   const masked=clone(full);masked.look.shell.confirmed=false;
+   const estimate=B.quickForecast(b,masked,call,confidence);
+   assert.equal(estimate.confidence,'Unconfirmed look');
+   assert.equal(estimate.yards[0],estimate.yards[1],'a single estimate does not confirm a shell');
+   assert.equal(estimate.first[0],estimate.first[1]);
+   const choices=B.snapDecisions(b,masked,{},confidence).choices;
+   assert.equal(choices.length,3);
+   for(const choice of choices){
+     assert.equal(B.quickForecast(b,masked,{play:choice.id},confidence).confidence,'Unconfirmed look');
+   }
+ }
+});
+test('balanced coordinators mix calls and favor the actual play-action family after a run',()=>{
+ const {inside_zone:run,pa_boot:boot,quick_slant:slant,deep_cross:deep}=D.PLAYS;
+ assert.equal(B.coachIdentity(.5,boot,run),true);
+ assert.equal(B.coachIdentity(.5,slant,run),true);
+ assert.equal(B.coachIdentity(.5,run,slant),true);
+ assert.equal(B.coachIdentity(.5,run,run),false);
+ assert.equal(B.coachIdentity(.5,deep,slant),false);
+ assert.equal(B.coachIdentity(.56,deep,slant),true);
+ assert.equal(B.coachIdentity(.44,run,run),true);
 });

@@ -41,7 +41,7 @@ function attachRecruitSort(){
  });
 }
 function renderRecruitingBoard(){renderSigningDay();const u=selected(),rank=recruitingClassRank(u);const sch=scholarshipSummary(u),bestPipeline=Object.entries(u.pipelines||{}).sort((a,b)=>b[1]-a[1])[0]?.[0]||u.conference;
- $('#classSummary').innerHTML=`<strong>${rank?'#'+rank:'Unranked'} recruiting class</strong> · <strong class="${sch.over?'bad':sch.room?'':'warn'}">${sch.committed}/${sch.capacity} scholarships</strong> ${sch.over?`· <span class="bad">${sch.over} over the limit — offers will be pulled on signing day</span>`:`· ${sch.room} spot${sch.room===1?'':'s'} left`} · ${u.commits.length} commitments · ${universe.recruits.filter(r=>r.targeted&&!r.committed).length} active targets · ${universe.recruits.filter(r=>r.committed===u.name&&r.stars>=4).length} blue chips · Best pipeline: ${esc(bestPipeline)}`;$('#classSummary').innerHTML+='<div class="small muted">Promises are assessed when the player’s first offseason is finalized. Early Role: 8 appearances, adjusted for injury. Development Plan: Technique in both camps. NIL Priority is recorded only.</div>';renderRecruitBattles();$('#recruitBody').innerHTML=sortRecruits(universe.recruits).slice(0,220).map(r=>{let tr=r.trend||0,trend=tr>0?`<span class="trend-up">↑ ${tr}</span>`:tr<0?`<span class="trend-down">↓ ${Math.abs(tr)}</span>`:'<span class="trend-flat">—</span>';return `<tr class="${r.targeted?'target':''}"><td data-label="Player"><div class="player-cell">${portraitTag(r,64,'list','recruit')}<div class="player-cell-text"><button class="player-button" data-recruit="${r.id}">${r.name}</button><div class="small muted">${r.style}</div></div></div></td><td data-label="Pos">${r.pos}</td><td data-label="Rank">#${r.nationalRank}<div class="small muted">#${r.positionRank} ${r.pos}</div></td><td data-label="Stars"><span class="stars">${'★'.repeat(r.stars)}</span></td><td data-label="Hometown / HS">${r.homeCity}, ${r.homeState}<div class="small muted">${r.highSchool}</div></td><td data-label="Miles">${recruitDistance(u,r)}</td><td data-label="Priority">${r.priority}</td><td data-label="Scout">${grade(r.scout)} / ${grade(r.scoutUp)}</td><td data-label="Interest">${r.committed?(r.committed===u.name?(r.challenger?`<span class="pill pill--wavering">WAVERING</span>`:'<span class="pill pill--commit">COMMITTED</span>'):`<span class="muted">Committed</span><div class="small muted">${r.committed}</div>`):`<strong class="interest-val">${r.interest}%</strong>`}</td><td data-label="Trend">${trend}</td><td data-label="Leader">${r.leader||'—'}</td><td data-label="Visit">${r.committed===u.name?'—':`<button data-visit="${r.id}">${r.visitWeek?'Wk '+r.visitWeek:'Schedule'}</button>`}</td><td data-label="Promise">${r.committed?(r.committed===u.name?(r.signedPromise?promiseLabel(r.signedPromise.type):'None'):'—'):`<select data-promise="${r.id}">${PROMISES.map(x=>`<option ${x===(r.promiseOffer?.schoolId===u.id?r.promise:'None')?'selected':''}>${x}</option>`).join('')}</select>`}</td><td data-label="Target">${r.committed===u.name?`<button class="pull-offer" data-pull="${r.id}">Pull offer</button>`:`<button data-target="${r.id}">${r.targeted?'Remove':'Target'}</button>`}</td></tr>`}).join('');$$('[data-target]').forEach(b=>b.onclick=()=>{let r=universe.recruits.find(x=>x.id===b.dataset.target);r.targeted=!r.targeted;if(r.targeted)firstRecruitEvaluation(r,u);renderRecruiting()});$$('[data-visit]').forEach(b=>b.onclick=()=>{let r=universe.recruits.find(x=>x.id===b.dataset.visit);scheduleVisit(r);renderRecruiting()});
+ $('#classSummary').innerHTML=`${underdogSchool(u)?'<div class="small">Underdog · Only 1–3 star recruits are shown.</div>':''}<strong>${rank?'#'+rank:'Unranked'} recruiting class</strong> · <strong class="${sch.over?'bad':sch.room?'':'warn'}">${sch.committed}/${sch.capacity} scholarships</strong> ${sch.over?`· <span class="bad">${sch.over} over the limit — offers will be pulled on signing day</span>`:`· ${sch.room} spot${sch.room===1?'':'s'} left`} · ${u.commits.length} commitments · ${universe.recruits.filter(r=>r.targeted&&!r.committed).length} active targets · ${universe.recruits.filter(r=>r.committed===u.name&&r.stars>=4).length} blue chips · Best pipeline: ${esc(bestPipeline)}`;$('#classSummary').innerHTML+='<div class="small muted">Promises are assessed when the player’s first offseason is finalized. Early Role: 8 appearances, adjusted for injury. Development Plan: Technique in both camps. NIL Priority is recorded only.</div>';renderRecruitBattles();$('#recruitBody').innerHTML=sortRecruits(universe.recruits.filter(r=>dynastyRecruitAllowed(u,r))).slice(0,220).map(r=>{let tr=r.trend||0,trend=tr>0?`<span class="trend-up">↑ ${tr}</span>`:tr<0?`<span class="trend-down">↓ ${Math.abs(tr)}</span>`:'<span class="trend-flat">—</span>';return `<tr class="${r.targeted?'target':''}"><td data-label="Player"><div class="player-cell">${portraitTag(r,64,'list','recruit')}<div class="player-cell-text"><button class="player-button" data-recruit="${r.id}">${r.name}</button><div class="small muted">${r.style}</div></div></div></td><td data-label="Pos">${r.pos}</td><td data-label="Rank">#${r.nationalRank}<div class="small muted">#${r.positionRank} ${r.pos}</div></td><td data-label="Stars"><span class="stars">${'★'.repeat(r.stars)}</span></td><td data-label="Hometown / HS">${r.homeCity}, ${r.homeState}<div class="small muted">${r.highSchool}</div></td><td data-label="Miles">${recruitDistance(u,r)}</td><td data-label="Priority">${r.priority}</td><td data-label="Scout">${grade(r.scout)} / ${grade(r.scoutUp)}</td><td data-label="Interest">${r.committed?(r.committed===u.name?(r.challenger?`<span class="pill pill--wavering">WAVERING</span>`:'<span class="pill pill--commit">COMMITTED</span>'):`<span class="muted">Committed</span><div class="small muted">${r.committed}</div>`):`<strong class="interest-val">${r.interest}%</strong>`}</td><td data-label="Trend">${trend}</td><td data-label="Leader">${r.leader||'—'}</td><td data-label="Visit">${r.committed===u.name?'—':`<button data-visit="${r.id}">${r.visitWeek?'Wk '+r.visitWeek:'Schedule'}</button>`}</td><td data-label="Promise">${r.committed?(r.committed===u.name?(r.signedPromise?promiseLabel(r.signedPromise.type):'None'):'—'):`<select data-promise="${r.id}">${PROMISES.map(x=>`<option ${x===(r.promiseOffer?.schoolId===u.id?r.promise:'None')?'selected':''}>${x}</option>`).join('')}</select>`}</td><td data-label="Target">${r.committed===u.name?`<button class="pull-offer" data-pull="${r.id}">Pull offer</button>`:`<button data-target="${r.id}">${r.targeted?'Remove':'Target'}</button>`}</td></tr>`}).join('');$$('[data-target]').forEach(b=>b.onclick=()=>{let r=universe.recruits.find(x=>x.id===b.dataset.target);if(!dynastyRecruitAllowed(u,r))return;r.targeted=!r.targeted;if(r.targeted)firstRecruitEvaluation(r,u);renderRecruiting()});$$('[data-visit]').forEach(b=>b.onclick=()=>{let r=universe.recruits.find(x=>x.id===b.dataset.visit);scheduleVisit(r);renderRecruiting()});
  $$('[data-pull]').forEach(b=>b.onclick=()=>{const r=universe.recruits.find(x=>x.id===b.dataset.pull);if(!r)return;
   if(!confirm(`Pull the offer to ${r.name}?\n\nHe reopens his recruitment, will not consider ${u.name} again, and the ${r.homeRegion||'local'} pipeline takes a hit.`))return;
   if(pullOffer(r,u.name,'Pulled by the staff')){setStatus(`Offer pulled: ${r.name} is no longer committed.`);render()}});$$('[data-promise]').forEach(s=>s.onchange=()=>{let r=universe.recruits.find(x=>x.id===s.dataset.promise);setRecruitPromise(r,s.value,u)});attachRecruitLinks()}
@@ -69,7 +69,7 @@ function programTrendsHTML(){
  return `${head}<svg class="trend-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${summary}" preserveAspectRatio="xMinYMid meet">${bars}<path class="trend-line" d="${line}"/>${dots}</svg><div class="trend-key"><span><i class="k-bar"></i>Wins</span><span><i class="k-exp"></i>Expected</span><span><i class="k-line"></i>Administration confidence</span><span><i class="k-champ"></i>Conference or national title</span></div>`;
 }
 function renderProgram(){const u=selected();renderProgramAttributes(u);if($('#programTrends'))$('#programTrends').innerHTML=programTrendsHTML();ensureSeasonGoals(u);$('#programOverview')&&($('#programOverview').innerHTML=programOverviewHTML(u));$('#programGoals')&&($('#programGoals').innerHTML=seasonGoalsHTML(u));$('#editName').value=u.name;$('#editConference').value=u.conference;$('#editPrestige').value=u.prestige;$('#editResources').value=u.resources;$('#editNil').value=u.nil;$('#editDevelopment').value=u.development;$('#editFacilities').value=u.facilities;$('#editAcademics').value=u.academics;$('#careerHistory')&&($('#careerHistory').innerHTML=careerHistoryHTML());renderCareerPost();$('#programHistory')&&($('#programHistory').innerHTML=programHistoryHTML(selected()));$('#programDNA').innerHTML=[['Prestige',u.prestige],['Resources',u.resources],['NIL',u.nil],['Development',u.development],['Facilities',u.facilities],['Academics',u.academics],['Fan Support',u.fan_support],['Admin Patience',u.admin_patience],['Program Ceiling',u.program_ceiling],['Rivalry',u.rivalry?(rivalOf(u)?.name||'—'):'—'],['Trophy',u.rivalry?.trophy||'—'],['All-time series',rivalrySeriesText(u)||'—'],['Season expectation',seasonExpectation(u)+' wins'],['Admin confidence',(u.adminConfidence??'—')+' · '+adminConfidenceLabel(u.adminConfidence??50)],['Mandate',u.mandate?u.mandate.text:'None'],['NIL budget',nilSummaryText(u)],['Career',careerSummaryText()]].map(x=>`<div class="lineitem"><span>${x[0]}</span><strong>${x[1]}</strong></div>`).join('')}
-function applyProgramEdit(){const u=selected(),old=u.name,newName=$('#editName').value.trim()||old;if(/[<>"]/.test(newName)){alert('Program names cannot contain HTML markup or double quotes.');return}if(newName!==old&&T(newName)){alert('A program already uses that name.');return}if(newName!==old)globalThis.DynastyNfl?.rememberSchool(u,old);u.name=newName;for(const [id,key] of [['editPrestige','prestige'],['editResources','resources'],['editNil','nil'],['editDevelopment','development'],['editFacilities','facilities'],['editAcademics','academics']])u[key]=clamp(parseInt($('#'+id).value||u[key],10),1,100);if(newName!==old){universe.schedule.flat().forEach(g=>{if(g.home===old)g.home=newName;if(g.away===old)g.away=newName});universe.teams.forEach(t=>t.schedule.forEach(g=>{if(g.home===old)g.home=newName;if(g.away===old)g.away=newName}));universe.recruits.forEach(r=>{if(r.leader===old)r.leader=newName;if(r.committed===old)r.committed=newName});for(const row of universe.signingDay?.board||[]){if(row.from===old)row.from=newName;if(row.challenger===old)row.challenger=newName}if(universe.recruitCycle?.signeesByTeam?.[old]!==undefined){universe.recruitCycle.signeesByTeam[newName]=universe.recruitCycle.signeesByTeam[old];delete universe.recruitCycle.signeesByTeam[old]}rebuildRecruitClassCounts();let opt=[...$('#userTeam').options].find(o=>o.value===old);if(opt){opt.value=newName;opt.textContent=newName}$('#userTeam').value=newName;rebuildIndexes()}ranked();render();setStatus('Program changes applied. Conference schedule will fully rebalance next season.')}
+function applyProgramEdit(){const u=selected(),old=u.name,newName=$('#editName').value.trim()||old;if(/[<>"]/.test(newName)){alert('Program names cannot contain HTML markup or double quotes.');return}if(newName!==old&&T(newName)){alert('A program already uses that name.');return}if(newName!==old)globalThis.DynastyNfl?.rememberSchool(u,old);u.name=newName;for(const [id,key] of [['editPrestige','prestige'],['editResources','resources'],['editNil','nil'],['editDevelopment','development'],['editFacilities','facilities'],['editAcademics','academics']])u[key]=clamp(parseInt($('#'+id).value||u[key],10),1,100);if(newName!==old){if(universe.tenure?.school===old)universe.tenure.school=newName;if(universe.coachProfile?.programId===u.id)universe.coachProfile.programName=newName;if(universe.champion===old)universe.champion=newName;universe.schedule.flat().forEach(g=>{if(g.home===old)g.home=newName;if(g.away===old)g.away=newName});universe.teams.forEach(t=>t.schedule.forEach(g=>{if(g.home===old)g.home=newName;if(g.away===old)g.away=newName}));universe.recruits.forEach(r=>{if(r.leader===old)r.leader=newName;if(r.committed===old)r.committed=newName});for(const row of universe.signingDay?.board||[]){if(row.from===old)row.from=newName;if(row.challenger===old)row.challenger=newName}if(universe.recruitCycle?.signeesByTeam?.[old]!==undefined){universe.recruitCycle.signeesByTeam[newName]=universe.recruitCycle.signeesByTeam[old];delete universe.recruitCycle.signeesByTeam[old]}rebuildRecruitClassCounts();let opt=[...$('#userTeam').options].find(o=>o.value===old);if(opt){opt.value=newName;opt.textContent=newName}$('#userTeam').value=newName;rebuildIndexes()}ranked();render();setStatus('Program changes applied. Conference schedule will fully rebalance next season.')}
 function renderDevelopmentResults(u,ds){const available={SPRING:ds.springReport||[],FALL:ds.fallReport||[]};if(!available[developmentResultsPhase]?.length)developmentResultsPhase=available.FALL.length?'FALL':available.SPRING.length?'SPRING':'';const report=available[developmentResultsPhase]||[];$('#developmentResults').innerHTML=developmentResultsHTML(report,u,developmentResultsFilter,developmentResultsSort);$$('[data-development-phase]').forEach(b=>{b.disabled=!available[b.dataset.developmentPhase]?.length;b.classList.toggle('active',b.dataset.developmentPhase===developmentResultsPhase);b.onclick=()=>{developmentResultsPhase=b.dataset.developmentPhase;developmentResultsFilter='ALL';renderDevelopment()}});$$('[data-development-filter]').forEach(b=>b.onclick=()=>{developmentResultsFilter=b.dataset.developmentFilter;renderDevelopment()});const sort=$('#developmentResultsSort');if(sort)sort.onchange=()=>{developmentResultsSort=sort.value;renderDevelopment()};$$('[data-development-result]').forEach(b=>b.onclick=()=>{const x=report.find(x=>x.id===b.dataset.developmentResult),p=u.roster.find(p=>p.id===b.dataset.developmentResult);$('#developmentResultDetail').innerHTML=developmentResultDetailHTML(x,p)})}
 function renderDevelopmentBoard(){const u=selected(),ds=ensureDevelopmentState();ensureTeamDevelopment(u);for(const p of u.roster)ensurePlayerDevelopment(p,u);let focus=$('#teamTrainingFocus');if(focus){if(!focus.options.length)Object.keys(TEAM_TRAINING).forEach(x=>focus.add(new Option(x,x)));focus.value=u.trainingFocus;$('#trainingImpact').textContent=TEAM_TRAINING[u.trainingFocus]?.desc||''}let complete=universe.phase==='complete',os=normalizeOffseasonState();$('#runSpringCamp').disabled=!complete||os.phase!=='spring'||os.completed.includes('spring');$('#runFallCamp').disabled=!complete||os.phase!=='fall'||os.completed.includes('fall');$('#applyCampWinners').disabled=!ds.battles?.length;$('#campPhaseCard').innerHTML=complete?`<strong>${universe.year} offseason</strong><div class="compact muted">Spring development: ${ds.springRun?'complete':'not run'} · Fall camp: ${ds.fallRun?'complete':'not run'}</div>`:openingPreseason()?'<strong>Preseason setup</strong><div class="compact muted">Development priorities are editable now; camp actions unlock after the national championship.</div>':'<strong>In season</strong><div class="compact muted">Camps open after the season.</div>';let avgConf=Math.round(avg(u.roster.map(p=>{ensurePlayerDevelopment(p,u);return p.scoutConfidence}))),transition=u.roster.filter(p=>familiarity(p,p.pos)<80).length,young=u.roster.filter(p=>eligibilityBase(p)<=1).length;$('#developmentSummary').innerHTML=`<div class="lineitem"><span>Average scouting confidence</span><strong>${avgConf}%</strong></div><div class="lineitem"><span>Freshmen / sophomores</span><strong>${young}</strong></div><div class="lineitem"><span>Position-transition projects</span><strong>${transition}</strong></div><div class="lineitem"><span>Program development</span><strong>${grade(u.development)}</strong></div>`;renderDevelopmentResults(u,ds);
  let players=u.roster.slice().sort((a,b)=>eligibilityBase(a)-eligibilityBase(b)||b.perceivedUpside-a.perceivedUpside);$('#trainingBody').innerHTML=players.map(p=>`<tr><td data-label="Player"><button class="player-button" data-player="${p.id}">${p.name}</button><div class="small muted">${p.pos}${familiarity(p,p.pos)<80?` · <span class="transition-tag">${familiarity(p,p.pos)}% familiar</span>`:''}</div></td><td data-label="Elig">${eligibilityLabel(p)}</td><td data-label="Current Read">${scoutRangeText(p,u,false)}<div class="small muted">${confidenceText(p)}</div></td><td data-label="Potential Read">${scoutRangeText(p,u,true)}</td><td data-label="Body">${heightStr(p.height)} / ${p.weight}<div class="small muted">${p.lastPhysicalChange||'—'}</div></td><td data-label="Focus"><select class="training-focus" data-training="${p.id}" aria-label="Training focus for ${gameEscape(p.name)}">${INDIVIDUAL_TRAINING.map(x=>`<option ${x===p.trainingFocus?'selected':''}>${x}</option>`).join('')}</select></td><td class="staff-note" data-label="Staff Note">${devStaffNote(p,u)}</td></tr>`).join('');$$('[data-training]').forEach(s=>s.onchange=()=>{let p=u.roster.find(x=>x.id===s.dataset.training);if(p){p.trainingFocus=s.value;u.trainingFocusSeason=universe.year}});attachPlayerLinks();
@@ -94,7 +94,7 @@ function portalFilterValue(id,fallback='ALL'){return $(id)?.value||fallback}
 function portalVisibleCandidates(){
  const pos=portalFilterValue('#portalPos'),elig=portalFilterValue('#portalElig'),conf=portalFilterValue('#portalConf');
  const sort=portalFilterValue('#portalSort','interest'),onlyTargets=!!$('#portalTargetedOnly')?.checked,u=portalUserTeam();
- let rows=portalCandidates().filter(x=>!x.placed);
+ let rows=portalCandidates().filter(x=>!x.placed&&(x.fromSchoolId===u?.id||!challengePortalBlock(u,x.p)));
  if(pos!=='ALL')rows=rows.filter(x=>x.p.pos===pos);
  if(elig!=='ALL')rows=rows.filter(x=>x.p.year===elig);
  if(conf!=='ALL')rows=rows.filter(x=>(universe.teams.find(t=>t.id===x.fromSchoolId)?.conference||'')===conf);
@@ -126,6 +126,8 @@ function renderPortal(){
   ?`${entries.length} player${entries.length===1?'':'s'} in the portal. Open it to start recruiting them.`
   :c.status==='open'?`Round ${c.round} of ${PORTAL_ROUNDS} · ${entries.filter(x=>!x.decision).length} still deciding`
   :`Portal closed · ${entries.filter(x=>x.decision).length} decided, ${c.resolutions.length} recorded`;
+ if(challengeClassLimit(u)!=null)$('#portalStatus').textContent+=' · Sanctions bar incoming transfers until year 4.';
+ else if(underdogSchool(u))$('#portalStatus').textContent+=' · Incoming transfers must have signed as 1–3 star recruits. Ineligible players are hidden.';
  $('#portalOpen').disabled=c.status!=='idle'||!entries.length;
  $('#portalAdvance').disabled=!open;
  $('#portalFinalize').disabled=!entries.some(x=>x.decision);
@@ -189,7 +191,8 @@ function bindPortalControls(){
 function findPlayer(id){const pending=(universe.transferPortal||[]).find(x=>x.p.id===id);if(pending)return {p:pending.p,team:null,active:false,portal:true};if(!IDX.players)rebuildIndexes();let h=IDX.players.get(id);if(h&&universe.teams[h.i]===h.t&&h.t.roster.includes(h.p))return {p:h.p,team:h.t,active:true};if(IDX.pop!==rosterPopulation()||(h&&!IDX.archive.has(id))){rebuildIndexes();h=IDX.players.get(id);if(h)return {p:h.p,team:h.t,active:true}}indexArchive();let p=IDX.archive.get(id);if(p)return {p,team:p.lastTeam?{name:p.lastTeam}:null,active:false};if(IDX.miss!==id){IDX.miss=id;rebuildIndexes();h=IDX.players.get(id);if(h)return {p:h.p,team:h.t,active:true}}return null}
 function statLine(s){if(!s)return 'No recorded statistics.';let a=[];if(s.passAtt||s.passYds){let pct=s.passAtt?Math.round((s.passComp||0)/s.passAtt*1000)/10:0;a.push(`${s.passComp||0}/${s.passAtt||0} (${pct}%) · ${s.passYds||0} pass yds · ${s.passTD||0} TD · ${s.int||0} INT`)}if(s.rushAtt||s.rushYds)a.push(`${s.rushAtt||0} car · ${s.rushYds||0} rush yds · ${s.rushTD||0} TD`);if(s.targets||s.recYds)a.push(`${s.receptions||0}/${s.targets||0} rec · ${s.recYds||0} yds · ${s.recTD||0} TD`);if(s.tackles||s.sacks||s.intDef)a.push(`${s.tackles||0} tackle${s.tackles===1?'':'s'} · ${s.tfl||0} TFL · ${s.sacks||0} sacks · ${s.pressures||0} pressures · ${s.intDef||0} INT`);if(s.snaps&&!(s.passYds||s.rushYds||s.recYds||s.tackles))a.push(`${s.snaps} snaps · ${s.sacksAllowed||0} sacks allowed · ${s.pressuresAllowed||0} pressures allowed`);return a.join(' · ')||`${s.games||0} games`}
 function showPlayerProfile(id){let f=findPlayer(id);if(!f&&archiveIsDeferred()){const current=universe;return ensureArchiveLoaded().then(()=>{if(universe===current)showPlayerProfile(id)}).catch(e=>{if(universe===current)setStatus(e.message)})}if(!f)return;const p=f.p,t=f.team;{const ph=$('#playerDialogPortrait');if(ph){ph.innerHTML=portraitTag(p,192,'profile');}}
- $('#playerDialogName').textContent=p.name;$('#playerDialogMeta').textContent=`${p.pos} · ${eligibilityLabel(p)} · ${heightStr(p.height)} / ${p.weight} · ${p.style}${t?` · ${t.name}`:''}`;$('#playerDialogKicker').textContent=f.portal?'TRANSFER PORTAL':f.active?'ACTIVE PLAYER':'PLAYER ARCHIVE';if(f.active&&t)ensurePlayerDevelopment(p,t);let attrs=[['Current',f.active&&t?scoutRangeText(p,t,false):grade(p.perceived)],['Upside',f.active&&t?scoutRangeText(p,t,true):grade(p.perceivedUpside)],['Scout Confidence',f.active?`${Math.round(p.scoutConfidence||50)}%`:'Final'],['Health',p.health??100]];let injury=(p.injuryWeeks||0)>0?`<div class="injury-note"><strong>${p.injury}</strong> · expected ${p.injuryWeeks} more week${p.injuryWeeks===1?'':'s'}.</div>`:'';let hist=careerChronologyHTML(p),aw=(p.awards||[]).slice().reverse().map(a=>`<div class="lineitem"><span>${a.year}</span><strong>${a.name}</strong></div>`).join('')||'<div class="muted">No major awards.</div>',draft=p.draftResult?`<div class="lineitem"><span>${p.draftResult.year} Draft</span><strong>${p.draftResult.label}</strong></div>`:'';$('#playerDialogBody').innerHTML=`${injury}${f.active&&t?scoutingPanelHTML(p,t):''}<div class="profile-grid">${attrs.map(x=>`<div class="profile-stat"><div class="small muted">${x[0]}</div><div class="v">${x[1]}</div></div>`).join('')}</div><div class="profile-sections"><section class="profile-section"><h3>Season</h3><div class="profile-callout"><span class="eyebrow">Production</span><strong>${statLine(p.stats)}</strong></div><div class="lineitem"><span>Eligibility</span><strong>${eligibilityLabel(p)}</strong></div><div class="lineitem"><span>Redshirt</span><strong>${p.redshirtUsed?`Used${p.redshirtSeason?' in '+p.redshirtSeason:''}`:p.redshirtActive?'Protected this year':'Available'}</strong></div><div class="lineitem"><span>Origin</span><strong>${p.origin||'—'}</strong></div></section><section class="profile-section"><h3>Development</h3><div class="lineitem"><span>Training focus</span><strong>${p.trainingFocus||'Balanced'}</strong></div><div class="lineitem"><span>Position familiarity</span><strong>${familiarity(p,p.pos)}%</strong></div><div class="lineitem"><span>Wear</span><strong>${p.wear||0}/100</strong></div><div class="profile-note">${f.active&&t?devStaffNote(p,t):'Career complete'}</div></section><section class="profile-section"><h3>Health</h3><div class="lineitem"><span>Status</span><strong>${f.active?healthText(p):(f.portal?'Awaiting a destination':p.exitReason||'Career complete')}</strong></div><div class="lineitem"><span>Injuries recorded</span><strong>${p.injuryHistory?.length||0}</strong></div><div class="lineitem"><span>Promise</span><strong>${p.promise||'None'}</strong></div></section><section class="profile-section"><h3>Career</h3><div class="lineitem"><span>Career production</span><strong>${statLine(p.career)}</strong></div>${draft}<div class="profile-subhead">Honors</div>${aw}</section></div>${scoutingHistoryHTML(p)}${promiseHTML(p)}${transferHistoryHTML(p)}<section class="profile-section profile-section--wide"><h3>Career Chronology</h3><div class="timeline">${hist}</div></section>`;let d=$('#playerDialog');d.dataset.lwEntity=`player:${p.id}`;if(d.showModal)d.showModal();else d.setAttribute('open','');paintPortraits(d)}
+ if(typeof notebookProfile==='function')notebookProfile('player',p);
+ $('#playerDialogName').textContent=p.name;$('#playerDialogMeta').textContent=`${p.pos} · ${eligibilityLabel(p)} · ${heightStr(p.height)} / ${p.weight} · ${p.style}${t?` · ${t.name}`:''}`;$('#playerDialogKicker').textContent=f.portal?'TRANSFER PORTAL':f.active?'ACTIVE PLAYER':'PLAYER ARCHIVE';if(f.active&&t)ensurePlayerDevelopment(p,t);let attrs=[['Current',f.active&&t?scoutRangeText(p,t,false):grade(p.perceived)],['Upside',f.active&&t?scoutRangeText(p,t,true):grade(p.perceivedUpside)],['Scout Confidence',f.active?`${Math.round(p.scoutConfidence||50)}%`:'Final'],['Health',p.health??100]];let injury=(p.injuryWeeks||0)>0?`<div class="injury-note"><strong>${p.injury}</strong> · expected ${p.injuryWeeks} more week${p.injuryWeeks===1?'':'s'}.</div>`:'';let hist=careerChronologyHTML(p),aw=(p.awards||[]).slice().reverse().map(a=>`<div class="lineitem"><span>${a.year}</span><strong>${a.name}</strong></div>`).join('')||'<div class="muted">No major awards.</div>',draft=p.draftResult?`<div class="lineitem"><span>${p.draftResult.year} Draft</span><strong>${p.draftResult.label}</strong></div>`:'';$('#playerDialogBody').innerHTML=`${injury}${playerStoryHTML(p,t)}${f.active&&t?scoutingPanelHTML(p,t):''}<div class="profile-grid">${attrs.map(x=>`<div class="profile-stat"><div class="small muted">${x[0]}</div><div class="v">${x[1]}</div></div>`).join('')}</div><div class="profile-sections"><section class="profile-section"><h3>Season</h3><div class="profile-callout"><span class="eyebrow">Production</span><strong>${statLine(p.stats)}</strong></div><div class="lineitem"><span>Eligibility</span><strong>${eligibilityLabel(p)}</strong></div><div class="lineitem"><span>Redshirt</span><strong>${p.redshirtUsed?`Used${p.redshirtSeason?' in '+p.redshirtSeason:''}`:p.redshirtActive?'Protected this year':'Available'}</strong></div><div class="lineitem"><span>Origin</span><strong>${p.origin||'—'}</strong></div></section><section class="profile-section"><h3>Development</h3><div class="lineitem"><span>Training focus</span><strong>${p.trainingFocus||'Balanced'}</strong></div><div class="lineitem"><span>Position familiarity</span><strong>${familiarity(p,p.pos)}%</strong></div><div class="lineitem"><span>Wear</span><strong>${p.wear||0}/100</strong></div><div class="profile-note">${f.active&&t?devStaffNote(p,t):'Career complete'}</div></section><section class="profile-section"><h3>Health</h3><div class="lineitem"><span>Status</span><strong>${f.active?healthText(p):(f.portal?'Awaiting a destination':p.exitReason||'Career complete')}</strong></div><div class="lineitem"><span>Injuries recorded</span><strong>${p.injuryHistory?.length||0}</strong></div><div class="lineitem"><span>Promise</span><strong>${p.promise||'None'}</strong></div></section><section class="profile-section"><h3>Career</h3><div class="lineitem"><span>Career production</span><strong>${statLine(p.career)}</strong></div>${draft}<div class="profile-subhead">Honors</div>${aw}</section></div>${scoutingHistoryHTML(p)}${promiseHTML(p)}${transferHistoryHTML(p)}<section class="profile-section profile-section--wide"><h3>Career Chronology</h3><div class="timeline">${hist}</div></section>`;let d=$('#playerDialog');d.dataset.lwEntity=`player:${p.id}`;if(d.showModal)d.showModal();else d.setAttribute('open','');paintPortraits(d)}
 // v0.12.13 — history index models. Read-only over collections the dynasty already
 // holds: no save shape, no simulation, no gameplay RNG.
 function coachIndexRows({query='',limit=40}={}){
@@ -313,7 +316,7 @@ function updateSuccessionAudition(roleId,chosenId){
   report.selectedWeek=universe.week;
   setStatus(`${p.name} is listed first at ${role.label}.`);
  }else{
-  if(row.audition?.report)return false;
+  if(row.audition?.report||row.audition?.inProgress)return false;
   const reserve=t.roster.find(p=>p.id===row.understudy?.id),options=successionAuditionOptions(t,roleId,reserve,row.outgoing,stage);
   if(!options?.candidates)return false;
   const CS=globalThis.CallSheet,{candidates,roleKey}=options;
@@ -328,6 +331,127 @@ function updateSuccessionAudition(roleId,chosenId){
  }
  autosaveAfter('management');
  return true;
+}
+// Generated staff comparisons expire after a camp. Keep the coach's three-rep
+// report through opening day so an undecided starter can still be selected.
+function carrySpringAuditions(t){
+ if(!t)return;
+ delete t.springRoleDrafts;
+ if(!t.successionAuditions)return;
+ const keep=Array.isArray(t.successionAuditions)?t.successionAuditions.filter(r=>r?.mode==='spring'&&r.year===universe.year):[];
+ if(keep.length)t.successionAuditions=keep;else delete t.successionAuditions;
+}
+// Spring reps share the normal succession report and starter-selection guards.
+function springRoleContext(roleId,teamId){
+ const t=selected(),os=universe?.offseason;
+ if(!t||(teamId!=null&&t.id!==teamId)||universe.phase!=='complete'||os?.year!==universe.year||os.phase!=='spring'||successionAuditionLive())return null;
+ const done=os.completed||[],stage=successionAuditionStage(done);
+ if(stage!=='camp')return null;
+ const row=rosterSuccession(t,done).find(r=>r.roleId===roleId);
+ if(!row)return null;
+ if(row.audition?.report)return {t,row,report:row.audition.report};
+ let draft=(t.springRoleDrafts||[]).find(d=>d.year===universe.year&&d.roleId===roleId);
+ if(draft){
+  const role=ROLE_BY_ID[roleId],occupied=new Set(successionStarters(t).filter(r=>r.roleId!==roleId).map(r=>r.id));
+  const valid=draft.candidateIds.every(id=>{
+   const p=t.roster.find(x=>x.id===id);
+   return p&&role.eligible.includes(p.pos)&&successionAuditionReady(p)&&!occupied.has(id);
+  });
+  return valid?{t,row,draft}:null;
+ }
+ const reserve=t.roster.find(p=>p.id===row.understudy?.id);
+ const options=successionAuditionOptions(t,roleId,reserve,row.outgoing,stage);
+ if(!options?.candidates)return null;
+ const {candidates,roleKey}=options,CS=globalThis.CallSheet;
+ if(!CS.battle.practiceRoleChallenges||!CS.battle.practiceRoleSnap)return null;
+ {
+  const unavailableIds=t.roster.filter(p=>!successionAuditionReady(p)||candidates.includes(p)).map(p=>p.id);
+  const {lineup}=CS.adapter.lineupFromTeam(t,{unavailableIds});
+  const players=candidates.map(p=>CS.adapter.toBattlePlayer(p,roleKey));
+  if(!lineup.off.QB&&roleKey==='QB')lineup.off.QB=players[0];
+  if(![0,1,2].every(rep=>CS.battle.practiceRoleChallenges({lineup,role:roleKey,rep}).length))return null;
+  draft={year:universe.year,roleId,roleKey,candidateIds:candidates.map(p=>p.id),
+   names:candidates.map(p=>p.name),outgoing:row.outgoing,lineup,players,reps:[],
+   seed:'succession-practice:'+universe.year+':'+t.id+':'+roleId};
+ }
+ return {t,row,draft};
+}
+function springRoleStep(roleId,teamId,rep,challenge){
+ const ctx=springRoleContext(roleId,teamId);
+ if(!ctx?.draft||ctx.report||ctx.draft.reps.length!==rep||rep>=3)return false;
+ const {t,draft}=ctx,CS=globalThis.CallSheet;
+ const result=CS.battle.practiceRoleSnap({lineup:draft.lineup,role:draft.roleKey,players:draft.players,
+  seed:draft.seed,rep,challenge});
+ if(!result||result.results.some(r=>!r.assignments))return false;
+ draft.reps.push(result);
+ t.springRoleDrafts=[...(t.springRoleDrafts||[]).filter(d=>d.year===universe.year&&d.roleId!==roleId),draft];
+ if(draft.reps.length===3){
+  const players=draft.candidateIds.map((id,i)=>{
+   const samples=draft.reps.map(r=>r.results[i]);
+   return {id,name:draft.names[i],snaps:3,assignments:samples.reduce((n,r)=>n+r.assignments,0),
+    wins:samples.reduce((n,r)=>n+r.wins,0),conversions:samples.reduce((n,r)=>n+r.conversions,0)};
+  });
+  const report={year:universe.year,stage:'camp',mode:'spring',outgoing:draft.outgoing,players,
+   reps:draft.reps.map(r=>({choice:r.choice,results:r.results}))};
+  t.successionAuditions=[...(t.successionAuditions||[]).filter(r=>r?.year>=universe.year-1),report];
+  t.springRoleDrafts=t.springRoleDrafts.filter(d=>d!==draft&&d.year>=universe.year);
+  setStatus('Spring reps complete. Name a starter now or wait for opening week.');
+ }
+ autosaveAfter('management');
+ return true;
+}
+function openSpringReps(roleId,afterClose){
+ const ctx=springRoleContext(roleId);
+ if(!ctx||ctx.report&&ctx.report.mode!=='spring'||$('#springRepsDialog'))return false;
+ const teamId=ctx.t.id,dialog=document.createElement('dialog'),esc=gameEscape;
+ dialog.id='springRepsDialog';dialog.className='spring-reps-dialog';
+ dialog.setAttribute('aria-labelledby','springBattleTitle');
+ dialog.onclose=()=>{dialog.remove();afterClose?.()};
+ document.body.append(dialog);
+ const sitText=s=>s.down+' &amp; '+s.distance+' · '+(s.field<=50?'Own '+s.field:'Opp '+(100-s.field));
+ const grade=(sample)=>`<b class="spring-grade ${sample.wins?'won':'lost'}">${sample.wins}/${sample.assignments} won</b>`;
+ function draw(){
+  const current=springRoleContext(roleId,teamId);
+  if(!current){if(dialog.open)dialog.close();else dialog.remove();return}
+  const {draft,report,row}=current,reps=report?.reps||draft?.reps||[],rep=reps.length;
+  const names=report?.players.map(p=>p.name)||draft.names;
+  const choices=rep<3?globalThis.CallSheet.battle.practiceRoleChallenges({lineup:draft.lineup,role:draft.roleKey,rep}):[];
+  const latest=reps.at(-1);
+  const score=names.map((name,i)=>{
+   const data=reps.map(r=>r.results[i]),wins=data.reduce((n,r)=>n+r.wins,0),assignments=data.reduce((n,r)=>n+r.assignments,0);
+   const avg=assignments?Math.round(data.flatMap(r=>r.duels).reduce((n,d)=>n+d.chance,0)/assignments):0;
+   return `<div><strong>${esc(name)}</strong>${rep?grade({wins,assignments}):'<span>First team</span>'}
+    ${rep?`<small>Last rep · ${data.at(-1).wins}/${data.at(-1).assignments}</small><small>Avg. chance · ${avg}%</small>`:''}</div>`;
+  }).join('');
+  const detail=reps.map((r,i)=>`<li><strong>Rep ${i+1} · ${esc(r.choice.label)}</strong><span>vs ${esc(r.choice.opponent)}</span>
+    ${r.results.map((p,j)=>`<div class="spring-reps-result"><b>${esc(names[j])} · ${grade(p)}</b>
+      ${p.duels.map(d=>`<span>${esc(d.label)} vs ${esc(d.opponents.join(' & '))} · ${d.chance}% · ${d.won?'WIN':'LOSE'}</span>`).join('')}
+      <small>Offense · ${p.turnover?esc(p.turnover):esc(p.yards)+' yards'}</small></div>`).join('')}</li>`).join('');
+  const chosen=report?.players.find(p=>p.id===report.selectedId);
+  const decision=choices.length?`<section><h3 tabindex="-1">Rep ${rep+1} · ${sitText(choices[0].situation)}</h3>
+   <p>${rep?'Next up':'Choose their first test'} against <strong>${esc(choices[0].opponent)}</strong></p>
+   <div class="spring-reps-choices">${choices.map(c=>`<button type="button" data-spring-choice="${esc(c.id)}"><strong>${esc(c.label)}</strong><small>${esc(c.description)}</small></button>`).join('')}</div></section>`:
+   `<section><h3 tabindex="-1">${chosen?'Starter selected':'Three reps complete'}</h3>
+    ${chosen?`<p role="status"><strong>${esc(chosen.name)}</strong> is first on your depth chart.</p>`:
+    `<p>${esc(row.audition.next||'Name your starter or decide later in Recruiting → Roster Outlook.')}</p>
+    <div class="spring-reps-choices">${row.audition.choices.map(p=>`<button type="button" data-spring-starter="${esc(p.id)}">Start ${esc(p.name)}</button>`).join('')}</div>`}</section>`;
+  dialog.innerHTML=`<div class="spring-reps-head"><div><small>SPRING PRACTICE · ${esc(row.label)}</small><h2 id="springBattleTitle">Position battle</h2></div>
+   <button type="button" data-spring-close>${chosen?'Done':'Close'}</button></div>
+   <div class="spring-reps-progress" aria-label="Practice progress">${[0,1,2].map(i=>`<span class="${i<rep?'done':i===rep?'current':''}">${i<rep?'✓ ':''}Rep ${i+1}</span>`).join('')}</div>
+   <div class="spring-reps-totals" aria-live="polite">${score}</div>
+   <p class="spring-note">${latest?`Last call · ${esc(latest.choice.label)} vs ${esc(latest.choice.opponent)}`:'Same teammates, opponent and rolls. We grade their own assignments even if the play breaks down elsewhere.'}</p>
+   ${decision}
+   ${detail?`<details class="spring-film"><summary>Review the matchups (${rep})</summary><ol class="spring-reps-history">${detail}</ol></details>`:''}`;
+  dialog.querySelector('[data-spring-close]').onclick=()=>dialog.close();
+  const refresh=()=>{draw();dialog.scrollTop=0;dialog.querySelector('h3')?.focus({preventScroll:true})};
+  dialog.querySelectorAll('[data-spring-choice]').forEach(b=>b.onclick=()=>{
+   if(springRoleStep(roleId,teamId,rep,b.dataset.springChoice))refresh();
+  });
+  dialog.querySelectorAll('[data-spring-starter]').forEach(b=>b.onclick=()=>{
+   if(springRoleContext(roleId,teamId)?.report&&updateSuccessionAudition(roleId,b.dataset.springStarter))refresh();
+  });
+ }
+ draw();if(!dialog.isConnected)return false;dialog.showModal();return true;
 }
 function rosterSuccession(t,done){
  const projected=p=>eligibilityBase(p)>=3&&!(p.redshirtActive&&canRedshirt(p));
@@ -353,22 +477,28 @@ function rosterSuccession(t,done){
   const understudy=reserve?{id:reserve.id,name:reserve.name,year:eligibilityLabel(reserve),rating:Math.round(reserve.perceived||0),
    training:reserve.trainingFocus||'Balanced',springDelta:observations.get(reserve.id)??null}:null;
   const options=!report&&successionAuditionOptions(t,role.id,reserve,outgoing,stage);
-  const canChoose=report&&!report.selectedId&&report.players.every(p=>p.assignments>0)&&!successionAuditionLive()&&stage==='season';
+  const spring=stage==='camp'&&universe.offseason?.phase==='spring';
+  const canChoose=report&&!report.selectedId&&report.players.every(p=>p.assignments>0)&&!successionAuditionLive()&&(stage==='season'||(spring&&report.mode==='spring'));
   const choices=canChoose?report.players.filter(x=>{
    const p=roster.get(x.id);return successionAuditionReady(p)&&role.eligible.includes(p.pos)&&!occupied.has(p.id);
   }).map(({id,name})=>({id,name})):[];
   let next=null;
   if(report&&!report.selectedId&&!choices.length){
-   if(stage==='camp')next='Pick a starter when the next season opens.';
+   if(stage==='camp'&&(!spring||report.mode!=='spring'))next='Pick a starter when the next season opens.';
    else if(successionAuditionLive())next='Finish the live game before choosing.';
    else if(report.players.some(p=>!p.assignments))next='The staff needs contested duels from both players to compare them.';
    else next='A player must be available and eligible for this role to start.';
   }
   const audition=report?{report:{...report,outgoing:{...report.outgoing},players:report.players.map(p=>({...p}))},choices,next}
    :options?{ready:!!options.candidates,reason:options.reason}:null;
+  if(audition&&spring&&(audition.ready||report?.mode==='spring')){
+   audition.spring=true;
+   audition.inProgress=(t.springRoleDrafts||[]).find(d=>d.year===universe.year&&d.roleId===role.id)?.reps.length||0;
+  }
   return[{roleId:role.id,label:role.label,outgoing,understudy,audition}];
  });
- return rows.sort((a,b)=>Number(prior.has(b.roleId))-Number(prior.has(a.roleId))||Number(!b.understudy)-Number(!a.understudy)
+ const drafted=new Set((t.springRoleDrafts||[]).filter(d=>d.year===universe.year).map(d=>d.roleId));
+ return rows.sort((a,b)=>Number(prior.has(b.roleId)||drafted.has(b.roleId))-Number(prior.has(a.roleId)||drafted.has(a.roleId))||Number(!!b.audition?.spring)-Number(!!a.audition?.spring)||Number(!b.understudy)-Number(!a.understudy)
    || (b.outgoing.rating-(b.understudy?.rating||0))-(a.outgoing.rating-(a.understudy?.rating||0))
    || b.outgoing.rating-a.outgoing.rating).slice(0,3).map(row=>({...row,
     fallback:recruitingOpen?recruitmentFallback(t,row.outgoing.pos):null,recruitingOpen
@@ -376,7 +506,7 @@ function rosterSuccession(t,done){
 }
 // Staff-facing depth, known scouting reads and observed camp results only.
 if(typeof globalThis!=='undefined')globalThis.DynastyRecruitingNeeds=Object.freeze({posCounts:POS_COUNTS,
- openRecruit:id=>showRecruitProfile(id),openDevelopment:()=>goToTab('development'),audition:updateSuccessionAudition,snapshot:({includeSuccession=false}={})=>{
+ openRecruit:id=>showRecruitProfile(id),openDevelopment:()=>goToTab('development'),audition:updateSuccessionAudition,openSpringReps,snapshot:({includeSuccession=false}={})=>{
  if(!universe)return null;const t=selected();if(!t)return null;
  const committed={},targeted={},watched={};
  for(const r of universe.recruits||[]){if(r.committed===t.name)committed[r.pos]=(committed[r.pos]||0)+1;else if(r.targeted&&!r.committed)targeted[r.pos]=(targeted[r.pos]||0)+1}

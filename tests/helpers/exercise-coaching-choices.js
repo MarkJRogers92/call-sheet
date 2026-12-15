@@ -26,10 +26,10 @@ module.exports=async function exerciseCoachingChoices(){
   click('[data-cancel]');
 
   window.SliceFX.instant=true;
-  const start=(down,distance)=>{
+  const start=(down,distance,seed='v21:1')=>{
     const home=R.preset('ground');home.decks=P.decksOf(P.newPlaybook());
     home.decks.off.openingScript='out_and_up';home.decks.off.base[0]='read_option';
-    const b=B.create({home,away:R.preset('tempo'),user:'home',mode:'snap',control:'both',seed:'v21:1'});
+    const b=B.create({home,away:R.preset('tempo'),user:'home',mode:'snap',control:'both',seed});
     window.DynastyGameEngineV2.startGame(b.game);
     Object.assign(b.game,{down,distance,fieldPosition:25,possession:'home'});B.advance(b);
     slice.save().activeBattle={seed:b.seed,battle:B.save(b)};
@@ -48,6 +48,10 @@ module.exports=async function exerciseCoachingChoices(){
   ensure(slice.b.log.find(e=>e.play==='read_option')?.participants?.carrier==='RB','Give records the back as the carrier');
 
   start(1,10);
+  select('quick_out');await finishCall();select('quick_out');
+  ensure(slice.b.log.find(e=>e.play==='quick_out')?.kind==='inc'&&find('.same-look')?.textContent.includes('0/2'),'An incompletion does not count as a setup');
+  // Two completions short of the first down leave the double move in the hand.
+  start(1,10,'v21:9');
   for(let i=0;i<2;i++){
     select('quick_out');ensure(find('.same-look')?.textContent.includes(i+'/2'),'Count completed boundary routes');
     await finishCall();

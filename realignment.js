@@ -227,10 +227,11 @@ if(typeof module==='object'&&module.exports){
  const resetNilSeasonBeforeRealignment=resetNilSeason;
  resetNilSeason=function resetNilSeasonWithRealignment(){
   const out=resetNilSeasonBeforeRealignment.apply(this,arguments);
+  if(out?.duplicate)return out;
   const F=globalThis.DynastyFacilities;
   if(F)try{
    const paid=realign.payAll((t,n)=>{const p=F.state(t);const before=p.fund;p.fund=Math.min(F.FUND_CAP,p.fund+n);return p.fund>before});
-   const me=selected();if(me&&paid[me.id]){universe.realignment.lastPayout={year:universe.year,schoolId:me.id,units:paid[me.id],conference:me.conference}}
+   const me=selected();if(me&&paid[me.id]){realign.state().lastPayout={year:universe.year,schoolId:me.id,units:paid[me.id],conference:me.conference}}
   }catch(err){console.error(err)}
   return out;
  };

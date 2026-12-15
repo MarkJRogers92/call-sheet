@@ -48,7 +48,7 @@ const {startNewDynasty}=require('./helpers/start-new-dynasty');
    await page.getByRole('button',{name:'Copy details'}).click();
    await page.waitForFunction(()=>/copied|Select and copy/.test(document.querySelector('#crashGuard [role=status]').textContent));
    const report=await page.evaluate(()=>window.DynastyCrashGuard.report());
-   assert.match(report,/Dynasty Lab problem report/);assert.match(report,/crash guard test failure/);assert.match(report,/Version: v\d/);
+   assert.match(report,/Call Sheet problem report/);assert.match(report,/crash guard test failure/);assert.match(report,/Version: v\d/);
 
    await page.getByRole('button',{name:'Keep playing'}).click();
    assert.equal(await page.locator('#crashGuard').count(),0,'the player can dismiss it and carry on');

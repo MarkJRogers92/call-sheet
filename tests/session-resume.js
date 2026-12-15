@@ -27,7 +27,7 @@ async function fixture(seed=8310,{fullRuntime=false}={}){
   if(!String(file).endsWith('/app.js'))return source;
   const at=source.lastIndexOf('loadSchools().then(');
   return source.slice(0,at)+`globalThis.__SESSION_PRIVATE__={
-   selectSlot:setActiveSaveSlot,setAutosave(value){autosaveEnabled=value},autoTarget,renderDepth,
+   selectSlot:setActiveSaveSlot,chooseSaveSlot,setAutosave(value){autosaveEnabled=value},autoTarget,renderDepth,
    managementEvent:typeof sessionManagementEvent==='function'?sessionManagementEvent:null,
    dialogClosed:typeof resumeAutosaveAfterDialog==='function'?resumeAutosaveAfterDialog:null,
    capture:typeof rememberSessionViewContext==='function'?rememberSessionViewContext:null,
@@ -42,7 +42,7 @@ async function fixture(seed=8310,{fullRuntime=false}={}){
  global.CustomEvent=class{constructor(type,init){this.type=type;this.detail=init.detail}};
  global.dispatchEvent=event=>{events.push(event);return true};
  await e.loadSchools();e.setUserTeam('Chicago Metropolitan');e.initUniverse();
- for(const selector of ['#titleContinue','#titleNew'])document.querySelector(selector).classList.toggle=()=>{};
+ for(const selector of ['#titleContinue','#titleIronman','#titleNew'])document.querySelector(selector).classList.toggle=()=>{};
  const api=global.DynastySessionStatus,privateApi=global.__SESSION_PRIVATE__;
  return {e,indexedDB,store:create({indexedDB}),control,events,values,api,privateApi,
   hold(){let release;control.hold=new Promise(resolve=>{release=resolve});return()=>{control.hold=null;release()}}};
@@ -373,4 +373,38 @@ test('startup view capture before recruits render stays browseable and explicit 
  e.setUserTeam(e.universe.teams.find(team=>team.name!=='Chicago Metropolitan').name);global.renderGuidanceSystem();
  assert.equal(workspace.read().filter,'all','a program with no matching view starts with All Recruits');
  assert.equal(cards(),2);
+});
+
+test('a slot copy includes deferred alumni and box scores, even before anyone opens history',async()=>{
+ const {e,indexedDB,privateApi,api,store}=await fixture(8351);
+ e.simWeek();
+ e.universe.playerArchive=[structuredClone(e.T('Chicago Metropolitan').roster[0])];
+ const gameIds=e.universe.gameArchive.map(g=>g.id),alum=e.universe.playerArchive[0].id;
+ assert.ok(gameIds.length);
+ assert.equal(await e.saveBrowser(),true);
+ const revision=(await store.load()).revision;
+ assert.equal(await e.loadBrowser(),true);
+ assert.ok(e.archiveIsDeferred()&&e.gamesAreDeferred());
+ const switched=await privateApi.chooseSaveSlot('dynasty-2');
+ assert.equal(api.read().slot,'dynasty-2');
+ assert.equal(await e.saveBrowser(),true);
+ const copy=storage.create({indexedDB,slot:'dynasty-2'}),dest=await copy.load();
+ assert.deepEqual((await copy.readGames(dest.gameRef)).map(g=>g.id),gameIds);
+ assert.deepEqual((await copy.readArchive(dest.archiveRef)).map(p=>p.id),[alum]);
+ assert.equal((await store.load()).revision,revision);
+ assert.equal(await e.loadBrowser(),true);await e.ensureGamesLoaded();await e.ensureArchiveLoaded();
+ assert.deepEqual(e.universe.gameArchive.map(g=>g.id),gameIds);
+ assert.equal(e.universe.playerArchive[0].id,alum);assert.equal(switched,true);
+});
+
+test('an in-flight checkpoint never mixes two live calendar states',async()=>{
+ const f=await fixture(8352),{e,store,api}=f;
+ const coach=e.T('Chicago Metropolitan').staff.HC,original=coach.name;
+ const release=f.hold();e.autosaveAfter('management');const writing=e.runAutosave();
+ coach.name='Avery Quinn';e.universe.week++;e.autosaveAfter('week');release();
+ assert.equal(await writing,true);assert.equal(api.read().state,'pending');
+ const first=await store.load(),read=d=>d.universe.teams.find(t=>t.name==='Chicago Metropolitan').staff.HC.name;
+ assert.equal(first.universe.week,0);assert.equal(read(first),original);
+ assert.equal(await e.runAutosave(),true);
+ const next=await store.load();assert.equal(next.universe.week,1);assert.equal(read(next),'Avery Quinn');
 });

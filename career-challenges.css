@@ -1,0 +1,14 @@
+.career-challenge {
+  margin: .75rem 0;
+  padding: .8rem 1rem;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-inline-start: 4px solid #ca942a;
+  border-radius: .55rem;
+  background: color-mix(in srgb, #ca942a 8%, transparent);
+  overflow-wrap: anywhere;
+}
+.career-challenge > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem 1rem; }
+.career-challenge > div > span { font-size: .86rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.career-challenge > p { margin: .4rem 0 0; font-size: .9rem; line-height: 1.45; }
+.career-challenge[data-status="completed"] { border-inline-start-color: #319a68; }
+.career-challenge[data-status="failed"] { border-inline-start-color: #ce5a43; }

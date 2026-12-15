@@ -36,7 +36,7 @@ function makeSeasonCard(){
   if(c.moment){ctx.fillStyle=c.colors.secondary;ctx.fillText(fit(ctx,c.moment,1080,30,'700'),60,y);y+=48}
   ctx.fillStyle='rgba(255,255,255,.9)';
   for(const line of [...c.leaders,...c.awards].slice(0,4)){ctx.fillText(fit(ctx,line,1080,24,'500'),60,y);y+=36}
-  ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='600 20px Inter, Arial, sans-serif';const mark='DYNASTY LAB';ctx.fillText(mark,W-60-ctx.measureText(mark).width,H-46);
+  ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='600 20px Inter, Arial, sans-serif';const mark='CALL SHEET';ctx.fillText(mark,W-60-ctx.measureText(mark).width,H-46);
   return true;
  }
  return{W,H,lines,draw};

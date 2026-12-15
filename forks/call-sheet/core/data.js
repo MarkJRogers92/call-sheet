@@ -162,7 +162,7 @@ const PLAYS={
 // look: what the offense sees before the snap (pressureShown can be a bluff).
 const CALLS={
   two_high:{id:'two_high',side:'def',name:'Quarters',family:'zone',cost:0,base:true,box:'light',shell:2,coverage:'zone',pressure:0,counters:['deep'],look:{pressureShown:false},
-    text:'Two deep safeties. Takes away the shot; light box against the run.'},
+    text:'Two safeties protect the deep route. A light box gives the run more room.'},
   cover1:{id:'cover1',side:'def',name:'Cover 1 Man',family:'man',cost:0,base:true,box:'normal',shell:1,coverage:'man',pressure:0,counters:['quick'],look:{pressureShown:true},
     text:'Man across the board with a deep safety. Tight on short throws.'},
   cover3:{id:'cover3',side:'def',name:'Cover 3 Sky',family:'zone',cost:0,base:true,box:'normal',shell:1,coverage:'zone',pressure:0,counters:['run'],look:{pressureShown:false},
@@ -250,9 +250,9 @@ Object.assign(PLAYS,{
     results:{fail:[R(1,'run',[-1,1.5])],short:[R(1,'run',[2.5,1.2])],success:[R(1,'run',[7,2])],explosive:[R(1,'run',[15,6],{tail:.18})]}},
   four_verts:{id:'four_verts',side:'off',name:'Four Verts',family:'deep',cost:1,target:'SLOT',pass:true,protection:true,
     matchups:[{when:'shell1',duel:'K',v:1,src:'Four routes, one safety'}],
-    text:'Everybody goes. The slot splits the lone deep safety.',
+    text:'Four long routes need time. The slot can split a single deep safety.',
     duels:{
-      G:{label:'Protection',off:['LT','RT'],ot:['technique','power'],def:['RUSH','SET'],dt:['speed','technique'],bias:1,protect:true},
+      G:{label:'Protection',off:['LT','RT'],ot:['technique','power'],def:['RUSH','SET'],dt:['speed','technique'],bias:0,protect:true},
       K:{label:'Seam',off:['SLOT'],ot:['speed','technique'],def:['FS'],dt:['speed','iq'],bias:0,separation:true},
       F:{label:'Throw the seam',off:['QB'],ot:['iq','composure'],def:['NICKEL'],dt:['iq','technique'],bias:0,qbRead:true}},
     results:{fail:[R(.34,'sack',[-7,2]),R(.46,'inc',[0,0],{int:.06}),R(.2,'catch',[4,2])],short:[R(.6,'inc',[0,0],{int:.06}),R(.4,'catch',[8,3])],success:[R(.65,'catch',[18,4]),R(.35,'inc',[0,0],{int:.04})],explosive:[R(1,'catch',[30,10],{tail:.25})]}},
@@ -738,11 +738,20 @@ for(const [id,tracks] of Object.entries(DIAGRAMS.tracks)){
 // view, so defensive combos are negative) plus +1 Command to the side that earned it. Each team completes each combo at most once per half.
 const lastN=(a,n)=>a.length>=n?a.slice(-n):null;
 const INSIDE_RUNS=['inside_zone','power','draw','qb_draw','wishbone_dive','power_lead','guard_trap'];
+// Two runs in a row always sell the fake. Productive runs stay in the
+// linebackers' minds for five snaps, even with a pass in between. A run
+// about to fall out of that window cannot set up the *next* carry.
+function establishProgress({fams=[],results=[]}={}){
+  if(fams.at(-1)==='run'&&fams.at(-2)==='run')return 2;
+  const sold=r=>r?.family==='run'&&r.yards>=4;
+  if(results.slice(-5).filter(sold).length>=2)return 2;
+  return fams.at(-1)==='run'||results.slice(-4).some(sold)?1:0;
+}
 const COMBOS=[
   {id:'sell_the_sneak',name:'Sell the Sneak',side:'off',duel:'K',v:1,how:'QB Sneak, then TE Pop Pass on the same drive',reward:'Key +1 and +1 Command',
     test:c=>c.root==='te_pop_pass'&&c.plays.at(-1)==='qb_sneak'},
-  {id:'establish',name:'Establish the Run',side:'off',duel:'K',v:1,how:'Run, run, then play-action (PA Boot)',reward:'Key +1 and +1 Command',
-    test:c=>c.root==='pa_boot'&&!!lastN(c.fams,2)?.every(f=>f==='run')},
+  {id:'establish',name:'Establish the Run',side:'off',duel:'K',v:1,how:'Before PA Boot, run twice in a row or gain 4+ on two runs in the last five snaps',reward:'Key +1 and +1 Command',
+    test:c=>c.root==='pa_boot'&&establishProgress(c)===2},
   {id:'shot_after_run',name:'Shot After the Run',side:'off',duel:'F',v:1,how:'Run, run, then a deep pass',reward:'Finish +1 and +1 Command',
     test:c=>c.play.family==='deep'&&!c.play.trick&&!!lastN(c.fams,2)?.every(f=>f==='run')},
   {id:'sell_the_slant',name:'Sell the Slant',side:'off',duel:'K',v:1,how:'Two quick passes, then a deep pass',reward:'Key +1 and +1 Command',
@@ -813,5 +822,5 @@ function validComboPlan(deck,side,plan){
     comboPlanOptions(deck,side).some(o=>o.id===plan.id&&o.play===plan.play);
 }
 
-return{DIAGRAMS,FIELD_CALLS,INSIDE_RUNS,canScriptOpener,comboPlanOptions,validComboPlan,COMBOS,DRILL_CARDS,SCHEME_CARDS,PROGRAM_CARDS,STYLES,STYLE_TRAITS,TRAITS,OFF_ROLES,DEF_ROLES,WIN_CHANCE,chip,PLAYS,CALLS,TACTICS,SIGNATURES,DEFAULT_DECKS,RULES,RARITY,rarityOf};
+return{DIAGRAMS,FIELD_CALLS,INSIDE_RUNS,establishProgress,canScriptOpener,comboPlanOptions,validComboPlan,COMBOS,DRILL_CARDS,SCHEME_CARDS,PROGRAM_CARDS,STYLES,STYLE_TRAITS,TRAITS,OFF_ROLES,DEF_ROLES,WIN_CHANCE,chip,PLAYS,CALLS,TACTICS,SIGNATURES,DEFAULT_DECKS,RULES,RARITY,rarityOf};
 });

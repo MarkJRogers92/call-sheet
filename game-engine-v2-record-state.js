@@ -7,11 +7,12 @@ function v2RecordRestoreObject(target,snapshot){
 }
 function v2RecordSnapshotTeam(team){return{
   scalars:{w:team.w,l:team.l,cw:team.cw,cl:team.cl,pf:team.pf,pa:team.pa,sos:team.sos,rank:team.rank,fan_support:team.fan_support},
-  gameplan:v2RecordClone(team.gameplan),rivalry:v2RecordClone(team.rivalry),playbookLog:v2RecordClone(team.playbookLog),
+  roleDepth:v2RecordClone(team.roleDepth),gameplan:v2RecordClone(team.gameplan),rivalry:v2RecordClone(team.rivalry),playbookLog:v2RecordClone(team.playbookLog),
   players:(team.roster||[]).map(p=>({id:p.id,state:v2RecordClone(p)}))
 }}
 function v2RecordRestoreTeam(team,snapshot){
   Object.assign(team,snapshot.scalars);
+  if(snapshot.roleDepth==null)delete team.roleDepth;else team.roleDepth=v2RecordClone(snapshot.roleDepth);
   if(snapshot.gameplan==null)delete team.gameplan;else team.gameplan=v2RecordClone(snapshot.gameplan);
   if(snapshot.playbookLog==null)delete team.playbookLog;else team.playbookLog=v2RecordClone(snapshot.playbookLog);
   if(snapshot.rivalry==null)delete team.rivalry;else team.rivalry=v2RecordClone(snapshot.rivalry);

@@ -22,7 +22,7 @@ function makeTraditions(env){
  // Consecutive seasons, counting back from the latest archived one, that pass a test.
  function seasonsRun(t,test){
   const seasons=(universe().history||[]).filter(h=>h.type==='season').sort((a,b)=>b.year-a.year);let n=0,last=null;
-  for(const h of seasons){if(last!=null&&h.year!==last-1)break;const r=(h.records||[]).find(x=>String(x.schoolId)===String(t.id)||x.name===t.name);if(!r||!test(r,h))break;n++;last=h.year}
+  for(const h of seasons){if(last!=null&&h.year!==last-1)break;const r=(h.records||[]).find(x=>x.schoolId!=null?String(x.schoolId)===String(t.id):x.name===t.name);if(!r||!test(r,h))break;n++;last=h.year}
   return n;
  }
  function bowlYears(t){return new Set((universe().events||[]).filter(e=>e?.type==='BOWL_RESULT'&&(e.schoolIds||[]).some(id=>String(id)===String(t.id))).map(e=>e.season))}
@@ -36,7 +36,7 @@ function makeTraditions(env){
  function building(t){const r=runs(t);return Object.keys(DEFS).filter(k=>r[k]>0&&r[k]<NEED[k]).map(k=>({key:k,name:DEFS[k].name,run:r[k],need:NEED[k]}))}
  // Once a year: compare with last year's set. Returns the traditions gained and lost.
  function review(t){
-  const u=universe(),s=t.traditions??={active:[],since:{},year:null};if(s.year===u.year)return{gained:[],lost:[],active:active(t)};
+  const u=universe(),s=t.traditions??={active:[],since:{},year:null};if(s.year===u.year)return{gained:[],lost:[],active:active(t),duplicate:true};
   const now=active(t),keys=now.map(x=>x.key),gained=now.filter(x=>!s.active.includes(x.key)),lost=s.active.filter(k=>!keys.includes(k)).map(k=>({key:k,name:DEFS[k].name}));
   for(const g of gained)s.since[g.key]=u.year;for(const l of lost)delete s.since[l.key];
   s.active=keys;s.year=u.year;return{gained,lost,active:now};
@@ -56,7 +56,7 @@ if(typeof module==='object'&&module.exports){
   const out=fanBeforeTraditions.apply(this,arguments);
   try{
    if(t&&t===selected()){
-    const r=traditions.review(t),n=traditions.fans(t);
+    const r=traditions.review(t),n=r.duplicate?0:traditions.fans(t);
     if(n)t.fan_support=clamp(Math.round((t.fan_support??60)+n),5,100);
     const push=(kind,key,text,importance)=>{universe.events??=[];universe.events.push({id:`EVT_TRAD_${kind}_${key}_${universe.year}_${t.id}`,type:'TRADITION',season:universe.year,week:universe.week,schoolIds:[t.id],playerIds:[],coachIds:[],gameIds:[],importance,summary:text,metadata:{kind,key}})};
     for(const g of r.gained)push('gained',g.key,`A new tradition at ${t.name}: ${g.name} (${g.detail}).`,64);

@@ -1,8 +1,8 @@
 // v0.10.2 Slice 2 — selective starter-pressure / rotation decisions.
 function v0102PersonnelGroups(t){
   ensureDepth(t);const positions=['QB','RB','WR','TE','EDGE','DT','LB','CB','S'],rows=[];
-  for(const pos of positions){const ids=t.depthChart?.[pos]||[],starter=t.roster.find(p=>p.id===ids[0]),challenger=t.roster.find(p=>p.id===ids[1]);if(!starter||!challenger||starter.redshirtActive||challenger.redshirtActive||(starter.injuryWeeks||0)>0||(challenger.injuryWeeks||0)>0)continue;
-    rows.push({pos,starter:{id:starter.id,name:starter.name,pos:starter.pos,grade:starter.perceived??starter.trueNow??60,upside:starter.perceivedUpside??starter.upside??60,year:starter.year,stats:starter.stats||{}},challenger:{id:challenger.id,name:challenger.name,pos:challenger.pos,grade:challenger.perceived??challenger.trueNow??60,upside:challenger.perceivedUpside??challenger.upside??60,year:challenger.year,stats:challenger.stats||{}}})
+  for(const pos of positions){const ids=t.depthChart?.[pos]||[],starter=t.roster.find(p=>p.id===ids[0]),challenger=t.roster.find(p=>p.id===ids[1]);if(!starter||!challenger||!gameAvailable(starter)||!gameAvailable(challenger))continue;
+    rows.push({pos,starter:{id:starter.id,name:starter.name,pos:starter.pos,grade:practiceCase(starter),upside:starter.perceivedUpside??starter.upside??60,year:starter.year,stats:starter.stats||{}},challenger:{id:challenger.id,name:challenger.name,pos:challenger.pos,grade:practiceCase(challenger)+(challenger.competition?.season===universe.year&&challenger.competition.margin>0?1:0),upside:challenger.perceivedUpside??challenger.upside??60,year:challenger.year,stats:challenger.stats||{}}})
   }return rows
 }
 function v0102StarterChallenge(t){return globalThis.DynastyWeeklyCoaching?.selectStarterChallenge(v0102PersonnelGroups(t))||null}
@@ -11,7 +11,7 @@ function v0102BumpRolePackage(t,p){
 }
 function v0102StarterChallengeDecision(t,challenge){
   const rec=challenge.recommendation,key=`${challenge.starterId}_${challenge.challengerId}`;
-  return decisionRecord('STARTER_CHALLENGE',t,challenge.challengerId,`${challenge.pos} room — starter pressure`,`${challenge.reason} Staff recommends ${rec==='promote'?'a change at the top':rec==='split'?'a larger rotation':'holding the current order'}.`,[
+  return decisionRecord('STARTER_CHALLENGE',t,challenge.challengerId,`${challenge.pos} starter · ${challenge.starterName} or ${challenge.challengerName}?`,`Starter pressure · ${challenge.reason} Staff recommends ${rec==='promote'?'a change at the top':rec==='split'?'a larger rotation':'holding the current order'}.`,[
     decisionOption('stay',`Keep ${challenge.starterName} on top`,'Keep the current depth order and make the challenger earn another week.',rec==='stay'),
     decisionOption('split','Expand the rotation',`Give ${challenge.challengerName} a larger package without fully changing the starter.`,rec==='split'),
     decisionOption('promote',`Promote ${challenge.challengerName}`,`Move ${challenge.challengerName} ahead of ${challenge.starterName} in the current depth order.`,rec==='promote')],{playerId:challenge.challengerId,starterId:challenge.starterId,pos:challenge.pos,recommendedOption:rec,challengeKey:key},84)

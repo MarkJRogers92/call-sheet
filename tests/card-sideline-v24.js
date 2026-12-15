@@ -34,7 +34,7 @@ function sheet(role,tactics,command=5){
   b.hands.home.command=command;
   b.pending.options=(role==='off'?B.offOptions:B.defOptions)(b,'home');
   const el={classList:{add:noop,remove:noop}};
-  const ctx=vm.createContext({B,D,R,b,req:b.pending,sel:{play:null,tac:[]},busy:false,err:'',
+  const ctx=vm.createContext({B,D,R,b,req:b.pending,sel:{play:null,tac:[]},busy:false,err:'',staffFrom:b.log.length,
     readMode:'auto',S:{init:noop,chime:noop,tick:noop,cardSelect:noop,error:noop},FX:{shake:noop},
     document:{activeElement:null},$:()=>el,teamOf:side=>b.teams[side],refresh:noop,renderHand:noop,
     writeSave:noop,clearGlow:noop,wideCamera:noop,scoutLabels:{coverage:'coverage',pressure:'rush',shell:'safety shell',family:'play family',protection:'extra blockers'},present:async()=>{},decide:noop});
@@ -100,8 +100,11 @@ test('a Hard Count false start clears selections and assignments for the new sna
     const rng=RNG.create('dead-ball-'+i),snapshot=rng.snapshot();
     if(rng.next()<.15){ctx.b.rng=snapshot;break}
   }
+  const before=ctx.b.log.length;
   click(ctx,0);
   await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(ctx.busy,false,'the new snap is ready');
+  assert.equal(ctx.b._staffFrom,before,'include the penalty in the next replay window');
   assert.ok(ctx.b.log.some(entry=>entry.type==='penalty'&&/false start/i.test(entry.text)));
   assert.equal(ctx.sel.play,null);
   assert.equal(ctx.sel.target,undefined);

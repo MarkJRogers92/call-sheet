@@ -20,6 +20,14 @@
     about.querySelector('[data-about-save-heading]').textContent = 'Desktop saves + complete exports';
   }
 
+  const issueLink = about.querySelector('[data-about-report] a');
+  if (window.DynastyDesktopShell?.isDesktop && issueLink) {
+    issueLink.addEventListener('click', async event => {
+      event.preventDefault();
+      try { await window.DynastyDesktopShell.openExternal(issueLink.href); }
+      catch { reportStatus.textContent = 'Open this address in a browser to report a problem. ' + issueLink.href; }
+    });
+  }
   const reportButton = about.querySelector('[data-about-copy-report]');
   const reportStatus = about.querySelector('[data-about-report-status]');
   reportButton.addEventListener('click', async () => {

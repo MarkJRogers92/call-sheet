@@ -76,3 +76,50 @@ test('selected play advice never treats unconfirmed tells as facts',()=>{
     assert.match(O.hint(req,id),new RegExp(D.PLAYS[id].name));
   }
 });
+
+test('three distinct legal calls remain available even when the unit has only one family',()=>{
+  const D=require('../forks/call-sheet/core/data');
+  for(const [role,catalog] of [['def',D.CALLS],['off',D.PLAYS]]){
+    const choices=Object.values(catalog).filter(c=>role==='off'?c.family==='run':c.coverage==='zone').slice(0,4);
+    assert.equal(choices.length,4);
+    const plays=choices.map((card,i)=>({id:card.id,cost:0,card,blocked:i===3?'locked':null}));
+    const req={kind:'snap',role,side:'home',situation:{down:1,distance:10},options:{command:3,plays:[...plays,plays[0]]}};
+    const v=B.snapDecisions({log:[]},req);
+    assert.equal(v.choices.length,3);
+    assert.equal(new Set(v.choices.map(c=>c.id)).size,3);
+    assert(!v.choices.some(c=>c.id===choices[3].id));
+  }
+});
+test('a confirmed read changes the short reason and a hidden one cannot',()=>{
+  const card=require('../forks/call-sheet/core/data').PLAYS.inside_zone;
+  const choice={id:card.id,aim:'Dependable gain'},req={kind:'snap',role:'off',look:{box:{confirmed:false,value:'loaded'}},situation:{down:2,distance:5}};
+  const original=O.callNote(req,choice,card);
+  req.look.box.value='light';assert.equal(O.callNote(req,choice,card),original);
+  req.look.box.confirmed=true;assert.match(O.callNote(req,choice,card),/light|space/i);
+  req.look.box.value='loaded';assert.match(O.callNote(req,choice,card),/crowd|traffic|loaded/i);
+  assert.match(O.callNote(req,choice,card,{nextCall:{id:card.id},playName:'PA Boot',steps:2,step:1}),/PA Boot/);
+  assert.match(O.callNote({...req,role:'def'},{id:'two_high',badge:'COMBO IF THEY RUN'},{shell:2}),/if they run/i);
+});
+test('coaching pick uses public situational odds, discounts ties, never recommends a punt or an illegal call',()=>{
+  const req={kind:'snap',role:'off',situation:{down:1,distance:8},options:{command:2,plays:[]}};
+  const choices=['run','throw','kick','expensive','blocked'].map((id,i)=>{
+    req.options.plays.push({id,cost:[1,2,0,3,0][i],blocked:i===4,card:{quickKick:i===2}});
+    return{id,forecast:{goal:'first',yards:[[4,6],[4,6],[20,30],[9,10],[11,12]][i],first:i?[42,50]:[28,38]}};
+  });
+  const before=JSON.stringify(choices);
+  assert.equal(O.coachPick(req,choices).first.id,'run');
+  req.situation.down=3;assert.equal(O.coachPick(req,choices).first.id,'throw');
+  req.role='def';assert.equal(O.coachPick(req,choices).first.id,'run');
+  assert.equal(O.coachPick(req,choices.slice(2)),null);
+  assert.equal(JSON.stringify(choices),before);
+});
+test('in-drive coaching teaches the next action, then a real down or recorded setup without changing a game',()=>{
+  const b=battle();O.start(b);B.advance(b);O.update(b);
+  const state=B.save(b),req=b.pending,c=B.snapDecisions(b).choices[0];
+  assert.match(O.driveTip(b,req,null),/card|pick/i);
+  assert.match(O.driveTip(b,req,c.id),/snap/i);
+  assert.equal(B.save(b),state);
+  assert.match(O.driveTip(b,{...req,setupCue:{playName:'PA Boot',name:'Establish the Run'}},null),/PA Boot/);
+  assert.match(O.driveTip(b,{...req,situation:{down:3,distance:7}},null),/7 yards/);
+  O.skip(b);assert.equal(O.driveTip(b,req,null),'');
+});

@@ -138,7 +138,7 @@ function packStakes({rivalry=false,stage=null}={}){
   const post=STAGE_PACKS[stage]||null,legendary=post?Math.max(post.legendary,rivalry?.35:0):rivalry?.35:0;
   const win=post?{title:post.title,picks:5}:rivalry?{title:'Rivalry Pack',picks:5}:{title:'Victory Pack',picks:4};
   return{elevated:!!(post||rivalry),win,loss:{title:'Film Study Pack',picks:3},legendary,
-    text:`At stake: ${win.title} if you win (pick 1 of ${win.picks}${legendary?`, last slot ${Math.round(legendary*100)}% legendary`:''}) · Film Study Pack if not (pick 1 of 3, counters to what beat you).`};
+    text:`At stake: ${win.title} if you win (pick 1 of ${win.picks}${legendary?`, last slot ${Math.round(legendary*100)}% legendary`:''}) · Film Study Pack if not (pick 1 of 3, counters to what beat you). Finish two Game Card goals for one more choice.`};
 }
 // One sentence on who the opponent is: their offense's lean (the dynasty staff's pass estimate, labeled as one) and how
 // often their defensive call sheet brings pressure, plus one card in YOUR deck that answers it, if you own one.
@@ -269,6 +269,25 @@ function rewardDestination(pb,c,game,reserveLimit,want='auto'){
   if((want==='deck'||game&&want==='auto')&&pb[side][pile].length<pb.capacity[pile])return 'active';
   if(want==='deck')return 'full';
   return (pb.reserve?.[side]?.[pile]?.length||0)<reserveLimit?'stored':'full';
+}
+// A preview reads the same piles as applyPick, including copies left in
+// storage. Opening, previewing and skipping never grant or reroll a card.
+function rewardPreview(pb,c){
+  const def=cardDef(c?.id);
+  if(!def||!pb?.[def.side])return '';
+  const pile=D.TACTICS[c.id]?'tactics':'wrinkles',deck=pb[def.side];
+  const id=c.kind==='upgrade'?c.replaces:c.id;
+  const count=xs=>(xs||[]).filter(x=>x===id).length;
+  const active=count(deck[pile])+(pile==='wrinkles'?count(deck.base):0);
+  const stored=count(pb.reserve?.[def.side]?.[pile]);
+  if(c.kind==='upgrade'){
+    const old=cardDef(c.replaces);
+    if(!old||!active&&!stored)return 'Original card unavailable';
+    return `Replaces ${old.name} in your ${active?'deck':'collection'}. No extra slot needed.`;
+  }
+  const inventory=active||stored?`${active} in deck · ${stored} in collection`:'New to your collection';
+  const free=pb.capacity[pile]-deck[pile].length;
+  return inventory+' · '+(free>0?free+' open '+(free===1?'slot':'slots'):'Deck full');
 }
 // Read the actual offer after any exchanges. One optional suggestion, never a pick or a reroll.
 function packFit(pb,cards,{game=true,target=null,reserveLimit=Infinity}={}){
@@ -440,5 +459,5 @@ function freeBaseCall(id){
   return card?.cost===0&&!card.trick&&!card.signature&&!card.drill&&!card.needs&&!card.maxDistance&&!card.thirdOnly&&!card.fourthOnly;
 }
 
-return{updateStarterBook,opponentIdentity,packStakes,lossSwap,lastGameCard,reconcileAwards,awardedId,packFit,rewardDestination,freezeGamePack,cleanGamePack,gamePackChoices,claimGamePack,clearStaleOpener,setOpeningScript,setComboPlan,repairComboPlans,rollFinish,rewardPack,grantCard,categoryOf,STAGE_PACKS,ensureCollection,moveCard,setBase,ACHIEVEMENTS,awardAchievements,POOL,COUNTERS,CAPACITY,MIN_CAPACITY,newPlaybook,decksOf,openPack,applyPick,overCapacity,underMinimum,repairMinimum,cut,cardDef,freeBaseCall};
+return{updateStarterBook,opponentIdentity,packStakes,lossSwap,lastGameCard,reconcileAwards,awardedId,packFit,rewardPreview,rewardDestination,freezeGamePack,cleanGamePack,gamePackChoices,claimGamePack,clearStaleOpener,setOpeningScript,setComboPlan,repairComboPlans,rollFinish,rewardPack,grantCard,categoryOf,STAGE_PACKS,ensureCollection,moveCard,setBase,ACHIEVEMENTS,awardAchievements,POOL,COUNTERS,CAPACITY,MIN_CAPACITY,newPlaybook,decksOf,openPack,applyPick,overCapacity,underMinimum,repairMinimum,cut,cardDef,freeBaseCall};
 });

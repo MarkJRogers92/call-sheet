@@ -1,5 +1,5 @@
 
-name: Publish Dynasty Lab
+name: Publish Call Sheet
 
 on:
   workflow_dispatch:
@@ -31,8 +31,8 @@ concurrency:
 jobs:
   validate-and-publish:
     runs-on: ubuntu-latest
-    # Full validation runs every unit and browser suite in series; by v0.23.0 that takes 35 to 40 minutes.
-    timeout-minutes: 75
+    # Publication also runs every unit and browser suite in series, including the extended career journeys.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:

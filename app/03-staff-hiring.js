@@ -10,33 +10,52 @@ function freshCandidate(t,slot){const c=generateCoach(COACH_SLOT_ROLES[slot],t,g
 function internalCandidates(t,slot){if(slot!=='HC')return[];return ['OC','DC'].map(s=>t.staff[s]).filter(Boolean).map(c=>({candidateId:`CAND_${c.id}`,source:'internal',coachId:c.id,fromSlot:coachSlot(t,c),name:c.name,age:c.age,recruiting:c.recruiting,development:c.development,evaluation:c.evaluation,playCall:c.playCall,adaptability:c.adaptability,ambition:c.ambition,loyalty:c.loyalty,specialties:c.specialties||coachSpecialties(c),askSalary:Math.round(candidateAskSalary(c.salary,c.ambition)*1.15*10)/10,askYears:gi(3,5),wantsAuthority:'full',fitScore:candidateFitScore(t,'HC',c)+8}))}
 function externalCandidates(t,slot,n=2){const eligibleRoles=slot==='HC'?['HC','OC','DC']:[slot];let pool=[];for(const other of universe.teams){if(other.id===t.id)continue;for(const [oslot,c] of Object.entries(other.staff||{})){if(!eligibleRoles.includes(oslot)||c.interim||(c.ambition||0)<58)continue;pool.push({c,other,oslot})}}pool=pool.map(x=>({...x,score:candidateFitScore(t,slot,x.c)+((x.c.ambition||60)-60)*.3+gauss()*4})).sort((a,b)=>b.score-a.score).slice(0,Math.max(n*3,6));return sample(pool,n).map(x=>{const c=x.c;return {candidateId:`CAND_${c.id}`,source:'external',coachId:c.id,fromSlot:x.oslot,fromSchoolId:x.other.id,fromSchoolName:x.other.name,name:c.name,age:c.age,recruiting:c.recruiting,development:c.development,evaluation:c.evaluation,playCall:c.playCall,adaptability:c.adaptability,ambition:c.ambition,loyalty:c.loyalty,specialties:c.specialties||coachSpecialties(c),askSalary:candidateAskSalary(c.salary,c.ambition),askYears:gi(2,4),wantsAuthority:c.ambition>=70?'full':'shared',fitScore:candidateFitScore(t,slot,c)}})}
 function generateCandidatePool(t,slot){return [freshCandidate(t,slot),freshCandidate(t,slot),...internalCandidates(t,slot),...externalCandidates(t,slot,2)].map(c=>({...c,interviewed:false,status:'AVAILABLE'}))}
-function createOpening(t,slot,reason,status='DEPARTED'){
+function createOpening(t,slot,reason,status='DEPARTED',options={}){
  universe.openings??=[];universe.candidateMarket??={};
  const current=t.staff[slot],existing=universe.openings.find(o=>o.schoolId===t.id&&o.slot===slot&&o.status==='OPEN');
+ const promotedFrom=options.interimCoach?coachSlot(t,options.interimCoach):null,promoted=promotedFrom&&promotedFrom!==slot?options.interimCoach:null;
  if(current&&!current.interim){applyCoachRelationshipChange(current,t,null,reason);archiveCoach(current,t,reason,status,universe.year);addCoachEvent(status==='RETIRED'?'COACH_RETIRED':status==='FIRED'?'COACH_FIRED':'COACH_DEPARTED',current,t,null,{role:current.role,reason})}
- const interim=generateCoach(COACH_SLOT_ROLES[slot],t,0);interim.interim=true;
- for(const k of ['recruiting','development','evaluation','playCall','adaptability'])interim[k]=clamp(Math.round(interim[k]*.82),20,90);
- interim.salary=Math.round((interim.salary||1.2)*.5*10)/10;
- openCoachStint(interim,t,slot,universe.year,'Interim appointment');
+ let interim;
+ if(promoted){
+  t.staff[promotedFrom]=null;
+  closeCoachStint(promoted,t,universe.year,`Promoted from ${COACH_SLOT_ROLES[promotedFrom]} to interim ${COACH_SLOT_ROLES[slot]}`);
+  promoted.interim=true;promoted.contractYears=1;
+  openCoachStint(promoted,t,slot,universe.year,reason);
+  interim=promoted;
+ }else{
+  interim=generateCoach(COACH_SLOT_ROLES[slot],t,0);interim.interim=true;
+  for(const k of ['recruiting','development','evaluation','playCall','adaptability'])interim[k]=clamp(Math.round(interim[k]*.82),20,90);
+  interim.salary=Math.round((interim.salary||1.2)*.5*10)/10;
+  openCoachStint(interim,t,slot,universe.year,'Interim appointment');
+ }
  t.staff[slot]=interim;
  if(existing){existing.reason=reason;existing.seasonOpened=universe.year;existing.interimCoachId=interim.id;universe.candidateMarket[existing.id]=generateCandidatePool(t,slot);return existing}
- const id=`OPEN_${t.id}_${slot}_${universe.year}`,o={id,schoolId:t.id,schoolName:t.name,slot,role:COACH_SLOT_ROLES[slot],reason,seasonOpened:universe.year,status:'OPEN',interimCoachId:interim.id};
- universe.openings.push(o);universe.candidateMarket[id]=generateCandidatePool(t,slot);return o
+ const id=`OPEN_${t.id}_${slot}_${universe.year}`,o={id,schoolId:t.id,schoolName:t.name,slot,role:COACH_SLOT_ROLES[slot],reason,seasonOpened:universe.year,status:'OPEN',interimCoachId:interim.id,...(options.managedBy?{managedBy:options.managedBy}:{}),...(promoted?{promotedCoachId:promoted.id,promotedFromSlot:promotedFrom}:{})};
+ universe.openings.push(o);universe.candidateMarket[id]=generateCandidatePool(t,slot);
+ if(promoted&&promotedFrom){
+  const deputy=createOpening(t,promotedFrom,`Vacancy after ${promoted.name} became interim ${COACH_SLOT_ROLES[slot]}`,status,{managedBy:options.managedBy});
+  o.deputyOpeningId=deputy.id;deputy.parentOpeningId=o.id;deputy.managedBy=options.managedBy||deputy.managedBy;
+ }
+ return o
 }
-function interviewCandidate(openingId,candidateId){const cand=(universe.candidateMarket?.[openingId]||[]).find(c=>c.candidateId===candidateId);if(!cand||cand.status!=='AVAILABLE')return null;cand.interviewed=true;return cand}
+function interviewCandidate(openingId,candidateId){if(leagueSearchPaused(leagueOpeningById(openingId)))return null;const cand=(universe.candidateMarket?.[openingId]||[]).find(c=>c.candidateId===candidateId);if(!cand||cand.status!=='AVAILABLE')return null;cand.interviewed=true;return cand}
 function candidateAcceptChance(cand,offer){let chance=.35+((cand.fitScore||60)-55)/140;chance+=cand.interviewed?.12:0;const salaryRatio=offer.salary/(cand.askSalary||1);chance+=clamp((salaryRatio-1)*.6,-.35,.35);if(offer.years<Math.min(2,cand.askYears||2))chance-=.15;if(offer.authority==='full'&&cand.wantsAuthority==='full')chance+=.08;if(offer.authority==='shared'&&cand.wantsAuthority==='full')chance-=.12;if(cand.source==='internal')chance+=.20;if(cand.source==='external')chance-=((cand.loyalty||60)-50)/300;return clamp(chance,.05,.95)}
 function materializeCandidateCoach(t,slot,cand){const c=generateCoach(COACH_SLOT_ROLES[slot],t,gi(0,4));c.name=cand.name;c.age=cand.age;c.recruiting=cand.recruiting;c.development=cand.development;c.evaluation=cand.evaluation;c.playCall=cand.playCall;c.adaptability=cand.adaptability;c.loyalty=cand.loyalty;c.ambition=cand.ambition;c.specialties=cand.specialties;return c}
 function hireCandidate(o,cand,offer){
  const t=T(o.schoolName),slot=o.slot,year=universe.year,next=year+1,interim=t.staff[slot];
- let coach=null,originTeam=null,originSlot=null;
+ let coach=null,originTeam=null,originSlot=null,originScheme=null;
  if(cand.source!=='fresh'){const found=coachById(cand.coachId);if(found?.active){coach=found.coach;originTeam=found.team;originSlot=found.slot}}
  if(!coach)coach=materializeCandidateCoach(t,slot,cand);
+ if(originTeam&&['OC','DC'].includes(originSlot)){
+  originScheme=originTeam[originSlot==='OC'?'offScheme':'defScheme'];
+  leagueSnapshotCoordinator(coach,originTeam,originSlot);
+ }
  if(interim){archiveCoach(interim,t,'Interim tenure ended','DEPARTED',year);addCoachEvent('COACH_DEPARTED',interim,t,null,{role:interim.role,reason:'Interim tenure ended'})}
  if(originTeam&&originTeam!==t){applyCoachRelationshipChange(coach,originTeam,t,'Accepted a new job');closeCoachStint(coach,originTeam,year,'Accepted a new job');originTeam.staff[originSlot]=startGeneratedCoach(originTeam,originSlot,next,'Vacancy after coach departure');addCoachEvent('COACH_DEPARTED',coach,originTeam,t,{role:COACH_SLOT_ROLES[originSlot],reason:'Hired away'},`${coach.name} leaves ${originTeam.name} to join ${t.name}.`)}else if(originTeam){closeCoachStint(coach,t,year,'Promoted internally');t.staff[originSlot]=null}
  coach.salary=offer.salary;coach.contractYears=offer.years;coach.playCallAuthority=offer.authority;
  t.staff[slot]=coach;
  openCoachStint(coach,t,slot,next,cand.source==='internal'?'Promoted internally':'Hired');
- addCoachEvent(cand.source==='internal'?'COACH_PROMOTED':'COACH_HIRED',coach,originTeam,t,{role:slot,source:cand.source,salary:offer.salary,years:offer.years,authority:offer.authority},`${t.name} hires ${coach.name} as ${COACH_SLOT_ROLES[slot]}${cand.source==='internal'?' (internal promotion)':''}.`);
+ addCoachEvent(cand.source==='internal'?'COACH_PROMOTED':'COACH_HIRED',coach,originTeam,t,{role:slot,source:cand.source,salary:offer.salary,years:offer.years,authority:offer.authority,...(originScheme?{fromSlot:originSlot,fromScheme:originScheme}:{})},`${t.name} hires ${coach.name} as ${COACH_SLOT_ROLES[slot]}${cand.source==='internal'?' (internal promotion)':''}.`);
  o.status='FILLED';o.filledSeason=year;o.filledCandidateId=cand.candidateId;o.hiredCoachId=coach.id;cand.status='HIRED';
  for(const other of universe.candidateMarket[o.id]||[])if(other!==cand&&other.status==='AVAILABLE')other.status='WITHDRAWN';
  applyCoachScheme(coach,slot,t,`${coach.name} hired`);
@@ -52,7 +71,8 @@ function applyCoachScheme(coach,slot,t,reason){
 }
 function extendOffer(openingId,candidateId,offer){
  const o=(universe.openings||[]).find(x=>x.id===openingId);if(!o||o.status!=='OPEN')return{ok:false,accepted:false,reason:'Opening is no longer available.'};
- const t=T(o.schoolName);if(!t)return{ok:false,accepted:false,reason:'Team not found.'};
+ if(leagueSearchPaused(o))return{ok:false,accepted:false,reason:'The interim staff will finish the season. Search opens after season review.'};
+ const t=teamById(o.schoolId)||T(o.schoolName);if(!t)return{ok:false,accepted:false,reason:'Team not found.'};
  const cand=(universe.candidateMarket?.[openingId]||[]).find(c=>c.candidateId===candidateId);
  if(!cand||cand.status!=='AVAILABLE')return{ok:false,accepted:false,reason:'Candidate is no longer available.'};
  if(!cand.interviewed)return{ok:false,accepted:false,reason:'Interview the candidate before extending an offer.'};
@@ -101,6 +121,12 @@ function openCoordinatorRetention(t,slot,destination){
  offers.push(offer);
  return offer;
 }
+// School-funded continuity helps a counter without changing an outside offer,
+ // the current salary floor, the staff cap, the term or play-calling authority.
+function coordinatorStayPrice(t,o,c){
+ const continuity=globalThis.DynastyFacilities?.operation(t)?.id==='retention'?.3:0;
+ return Math.max(c.salary??1.2,Math.round((o.askSalary-continuity)*10)/10);
+}
 function settleCoordinatorRetention(o,counter=null){
  const t=teamById(o.fromId),to=teamById(o.toId),c=t?.staff[o.slot];
  if(o.status!=='pending')return{ok:false,reason:'This offer has already been resolved.'};
@@ -115,7 +141,7 @@ function settleCoordinatorRetention(o,counter=null){
   if(salary>staffSalaryRoom(t,o.slot))return{ok:false,reason:'That salary exceeds the athletic department budget.'};
   const termSavings=Math.max(0,years-o.outside.years)*.1;
   const authoritySavings=o.slot!=='RC'&&authority==='full'&&o.outside.authority==='shared'?.2:0;
-  const requiredSalary=Math.max(currentSalary,Math.round((o.askSalary-termSavings-authoritySavings)*10)/10);
+  const requiredSalary=Math.max(currentSalary,Math.round((coordinatorStayPrice(t,o,c)-termSavings-authoritySavings)*10)/10);
   if(salary>=requiredSalary&&years>=o.outside.years&&(o.outside.authority!=='full'||authority==='full')){
    Object.assign(c,{salary,contractYears:years});
    if(o.slot!=='RC')c.playCallAuthority=authority;
@@ -130,6 +156,7 @@ function settleCoordinatorRetention(o,counter=null){
  o.status=counter?'declined':'departed';
  Object.assign(c,{salary:o.outside.salary,contractYears:o.outside.years});
  if(o.slot!=='RC')c.playCallAuthority=o.outside.authority;
+ leagueSnapshotCoordinator(c,t,o.slot);
  moveCoach(c,t,to,o.slot,'Accepted an outside offer',{sourceOpening:t.id===selected()?.id});
  universe.offseason.reports.review?.carouselLog?.push(`${t.name}: ${reason}`);
  clearUnitCache();
@@ -147,13 +174,14 @@ function coordinatorRetentionHTML(t){
   const c=t.staff[o.slot],to=teamById(o.toId),terms=o.outside;
   if(c?.id!==o.coachId||!to)return'';
   const currentSalary=c.salary??1.2,room=Math.min(9.9,staffSalaryRoom(t,o.slot)),hasAuthority=o.slot!=='RC',full=terms.authority==='full';
+  const price=coordinatorStayPrice(t,o,c);
   const authority=hasAuthority?` · ${full?'Full play-calling':'Shared authority'}`:'';
   return `<article class="coach-card"><h4>${coachEscape(c.name)} · ${coachEscape(c.role)}</h4>
    <p>${coachEscape(to.name)} offered $${terms.salary.toFixed(1)}M per year · ${terms.years} years${authority}.</p>
    <p class="small muted">Current salary $${currentSalary.toFixed(1)}M · Maximum affordable $${room.toFixed(1)}M per year.</p>
-   <p class="small">${coachEscape(c.name)} will stay for $${o.askSalary.toFixed(1)}M per year and at least ${terms.years} years${full?' with full play-calling':''}. Each extra year offsets $0.1M per year${hasAuthority&&!full?'. Full play-calling offsets another $0.2M per year':''}. One counter allowed.</p>
+   <p class="small">${coachEscape(c.name)} will stay for $${price.toFixed(1)}M per year and at least ${terms.years} years${full?' with full play-calling':''}. ${price<o.askSalary?`Coordinator continuity saves $${(o.askSalary-price).toFixed(1)}M per year. `:''}Each extra year offsets $0.1M per year${hasAuthority&&!full?'. Full play-calling offsets another $0.2M per year':''}. One counter allowed.</p>
    <form class="offer-form" data-coordinator-counter="${coachEscape(o.id)}" aria-label="Counter for ${coachEscape(c.name)}">
-    <label>Salary ($M per year)<input name="salary" type="number" step="0.1" min="${currentSalary}" max="${room}" value="${o.askSalary}" required></label>
+    <label>Salary ($M per year)<input name="salary" type="number" step="0.1" min="${currentSalary}" max="${room}" value="${price}" required></label>
     <label>Years<input name="years" type="number" step="1" min="1" max="6" value="${terms.years}" required></label>
     ${hasAuthority?`<label>Authority<select name="authority"><option value="shared">Shared</option><option value="full"${full?' selected':''}>Full play-calling</option></select></label>`:''}
     <div class="offer-actions"><button type="submit" ${room<currentSalary?'disabled':''}>Send Counter</button> <button type="button" data-coordinator-release="${coachEscape(o.id)}">Let Coach Leave</button></div>
@@ -283,13 +311,13 @@ function paintPortraits(scope){
 }
 globalThis.DynastyLabPortraits={paint:paintPortraits};
 function ensurePortrait(p){if(!p)return p;p.portraitSeed??=portraitSeedFor();p.portraitVersion??=PORTRAIT_VERSION;p.jerseyNumber??=jerseyFor(p.pos,p.portraitSeed);return p}
-const ARCHIVE_FIELDS=['id','name','pos','style','portraitSeed','portraitVersion','jerseyNumber','height','weight','year','eligibilityUsed','redshirtUsed','redshirtSeason','perceived','perceivedUpside','speed','power','technique','iq','health','wear','origin','recruitingMemory','primaryRecruiterCoachId','coachRelationships','transferHistory','promise','promises','staffTrust','currentSchoolId','trainingFocus','scoutConfidence','scoutingDomains','scoutingHistory','positionFamiliarity','requestedPositionChange','seasonHistory','campHistory','injuryHistory','awards'];
+const ARCHIVE_FIELDS=['moments','lastTrial','id','name','pos','style','portraitSeed','portraitVersion','jerseyNumber','height','weight','year','eligibilityUsed','redshirtUsed','redshirtSeason','perceived','perceivedUpside','speed','power','technique','iq','health','wear','origin','recruitingMemory','primaryRecruiterCoachId','coachRelationships','transferHistory','promise','promises','staffTrust','currentSchoolId','trainingFocus','scoutConfidence','scoutingDomains','scoutingHistory','positionFamiliarity','requestedPositionChange','seasonHistory','campHistory','injuryHistory','awards'];
 // v0.12.16 — measured: players who never took a snap are 30.5% of the archive and
 // 27.9% of its bytes (10.6 MB at season ten). Their scouting trails, relationships
 // are compacted for careers with no games. Recorded off-field events still count
 // as history: keep recruitment, seasons, camps, transfers, injuries and evaluations.
 // Played careers are archived exactly as before.
-const ARCHIVE_SUMMARY_FIELDS=['id','name','pos','style','portraitSeed','portraitVersion','jerseyNumber','height','weight','year','eligibilityUsed','redshirtUsed','redshirtSeason','perceived','perceivedUpside','origin','promise','promises','staffTrust'];
+const ARCHIVE_SUMMARY_FIELDS=['moments','lastTrial','id','name','pos','style','portraitSeed','portraitVersion','jerseyNumber','height','weight','year','eligibilityUsed','redshirtUsed','redshirtSeason','perceived','perceivedUpside','origin','promise','promises','staffTrust'];
 // v0.30: two lossless trims for newly archived players. coachDeparturePressure only feeds an active player's transfer
 // risk and portal choice, and nothing ever reads an archived record back into play, so it is not copied (above). The
 // recruit's home coordinates are kept to four decimals (about 11 m), which every map and distance reads the same.
@@ -331,7 +359,7 @@ function recoverWeek(){if(universe.recoveredWeek===universe.week)return;for(cons
 const STATE_TALENT={TX:1.55,FL:1.50,GA:1.38,CA:1.35,OH:1.22,PA:1.17,NC:1.20,LA:1.24,AL:1.20,TN:1.14,MI:1.10,IL:1.12,NJ:1.08,VA:1.12,MD:1.10,SC:1.12,MS:1.13,AZ:1.05,MO:1.03,WA:1.03,IN:1.02,WI:1.00,NY:1.00};
 const HS_WORDS=['Central','North','South','West','East','Memorial','Union','Catholic','Academy','Tech','Prep','Roosevelt','Lincoln','Jefferson','Washington'];
 function haversineMiles(aLat,aLon,bLat,bLon){const R=3958.8,dLat=(bLat-aLat)*Math.PI/180,dLon=(bLon-aLon)*Math.PI/180,x=Math.sin(dLat/2)**2+Math.cos(aLat*Math.PI/180)*Math.cos(bLat*Math.PI/180)*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
-function generateHighSchools(){let seen=new Map(),out=[],id=1;for(const s of schools){let k=`${s.city}|${s.state}`;if(!seen.has(k))seen.set(k,{city:s.city,state:s.state,lat:s.lat,lon:s.lon,region:s.conference})}for(const m of seen.values()){let n=(STATE_TALENT[m.state]||.90)>=1.2?5:3;for(let i=0;i<n;i++){let word=HS_WORDS[(i+Math.abs(Math.round(m.lat*10)))%HS_WORDS.length],name=i===0?`${m.city} Central High`:`${m.city} ${word} ${i%3===0?'Prep':'High'}`;out.push({id:`HS${id++}`,name,city:m.city,state:m.state,lat:m.lat+gauss()*.045,lon:m.lon+gauss()*.055,region:m.region,talent:(STATE_TALENT[m.state]||.90)*rng(.82,1.18),d1Signees:0})}}return out}
+function generateHighSchools(catalog=schools){let seen=new Map(),out=[],id=1;for(const s of catalog){let k=`${s.city}|${s.state}`;if(!seen.has(k))seen.set(k,{city:s.city,state:s.state,lat:s.lat,lon:s.lon,region:s.conference})}for(const m of seen.values()){let n=(STATE_TALENT[m.state]||.90)>=1.2?5:3;for(let i=0;i<n;i++){let word=HS_WORDS[(i+Math.abs(Math.round(m.lat*10)))%HS_WORDS.length],name=i===0?`${m.city} Central High`:`${m.city} ${word} ${i%3===0?'Prep':'High'}`;out.push({id:`HS${id++}`,name,city:m.city,state:m.state,lat:m.lat+gauss()*.045,lon:m.lon+gauss()*.055,region:m.region,talent:(STATE_TALENT[m.state]||.90)*rng(.82,1.18),d1Signees:0})}}return out}
 function weightedHighSchool(pool){let total=pool.reduce((a,h)=>a+h.talent,0),r=gameplayRandom()*total;for(const h of pool){r-=h.talent;if(r<=0)return h}return pool.at(-1)}
 function assignRecruitRanks(pool){pool.sort((a,b)=>(b.scoutUp+b.scout*.55+b.trueNow*.25)-(a.scoutUp+a.scout*.55+a.trueNow*.25));let pos={},state={};pool.forEach((r,i)=>{r.nationalRank=i+1;pos[r.pos]=(pos[r.pos]||0)+1;r.positionRank=pos[r.pos];state[r.homeState]=(state[r.homeState]||0)+1;r.stateRank=state[r.homeState]});return pool}
 // Per-recruit distance cache: a whole pool (2,800 recruits x 120 schools) fits, and it is
@@ -344,7 +372,11 @@ function recruitSchemePriority(t,r){return clamp((recruitSchemeFit(t,r)-60)*.3,-
 // The simulation and profile use the same ordered contributions. Keep this order stable:
 // changing floating-point addition order can change seeded recruiting outcomes.
 function recruitPitchBreakdown(t,r){
- const items=[['Program prestige',t.prestige*.42],['NIL resources',t.nil*.16],['Development',t.development*.15],['Academics',t.academics*.06],['Facilities',t.facilities*.07],['Recruiting staff',t.staff.RC.recruiting*.10],['Head coach',t.staff.HC.recruiting*.05],['Season record',(t.w-t.l)*.7],['Pipeline',pipelineStrength(t,r.homeRegion)*.10],['Distance',distancePitch(t,r)],['Coach relationship',recruitCoachRelationshipBoost(t,r)],['NIL deal',nilDealActive(r,t)?nilDealActive(r,t).amount*3:0]];
+ const items=[['Program prestige',t.prestige*.42],['NIL resources',t.nil*.16],['Development',t.development*.15],['Academics',t.academics*.06],['Facilities',t.facilities*.07],['Recruiting staff',t.staff.RC.recruiting*.10],['Head coach',t.staff.HC.recruiting*.05],['Season record',(t.w-t.l)*.7],['Pipeline',pipelineStrength(t,r.homeRegion)*.10],['Distance',distancePitch(t,r)],['Coach relationship',recruitCoachRelationshipBoost(t,r)],['NIL deal',(nilDealActive(r,t)?.amount||currentBid(r,t)?.amount||0)*3]];
+ if(t.programMomentum&&t.programPowerYear===universe.year-1)items.push(['Program trajectory',clamp(t.programMomentum,-1,1)]);
+ const move=recruitDeparture(r,t.id);
+ if(move?.season===universe.year&&move.fromSchoolId===t.id)
+  items.push(['Recruiter departure',-clamp(Math.round(move.strength/12),1,5)]);
  let priority=0;
  switch(r.priority){
   case'Prestige':priority=t.prestige*.22;break;

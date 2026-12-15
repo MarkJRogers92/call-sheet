@@ -22,12 +22,13 @@ function toBattlePlayer(p,role){
   const strong=D.STYLE_TRAITS[p.style]||[];
   const ovr=Math.round(strong.reduce((a,t)=>a+traits[t],0)/Math.max(1,strong.length)*.6+Object.values(traits).reduce((a,v)=>a+v,0)/7*.4);
   return{id:String(p.id),dlId:p.id,name:p.name,role,pos:p.pos,archetype:p.style,traits,ovr,number:p.jerseyNumber??0,
-    portraitSeed:p.portraitSeed,year:YEAR_NUM[p.year]||1,height:p.height,weight:p.weight,cond:conditionsOf(p,role,traits)};
+    timingWith:Array.isArray(p.timing)?p.timing.filter(x=>x.value===3).map(x=>String(x.qbId)):[],portraitSeed:p.portraitSeed,year:YEAR_NUM[p.year]||1,height:p.height,weight:p.weight,cond:conditionsOf(p,role,traits)};
 }
 // Player conditions from Dynasty Lab: each is a labeled ±1 on that player's duels in one situation.
 //   when: 'late' (4th quarter and overtime), 'money' (3rd and 4th down), 'any'.
 function conditionsOf(p,role,traits){
   const out=[],health=Number(p.health??100),wear=Number(p.wear??0),morale=Number(p.morale??70),comp=traits.composure;
+  if(Math.abs(p.storyForm?.edge)===1)out.push({v:p.storyForm.edge,when:'money',src:p.storyForm.edge>0?'Breakout form':'Working through a slump'});
   if(health<80||wear>=60)out.push({v:-1,when:'late',src:health<80?`Worn down (health ${Math.round(health)})`:'Worn down (heavy load)'});
   if(comp>=85)out.push({v:1,when:'money',src:'Ice in his veins'});
   else if(comp<=50)out.push({v:-1,when:'money',src:'Tight on the money downs'});
@@ -94,6 +95,7 @@ function programEdges(team,info={}){
   for(const f of info.prep||[]){const p=PREP[f];if(!p)continue;const {side,...e}=p;(side==='off'?off:def).push({...e,v:1,src:`Weekly prep: ${PREP_LABEL[f]}`})}
   if(info.home&&Number(team.fan_support)>=75)def.push({thirdDown:true,flag:'qbRead',v:1,src:'Crowd noise'});
   // The season's era (same for everyone) and dynasty storylines such as opponents' film on overused plays.
+  for(const e of info.coaching?.off||[])off.push({...e});for(const e of info.coaching?.def||[])def.push({...e});
   for(const e of info.era?.off||[])off.push({...e});for(const e of info.era?.def||[])def.push({...e});
   for(const e of info.extra?.off||[])off.push({...e});for(const e of info.extra?.def||[])def.push({...e});
   return{off,def};
@@ -129,8 +131,13 @@ function battleTeam(team,decks,info){
   const specialists={K:specialist('K'),P:specialist('P')};
   const programOn=info?.enabled!==false;
   coach.commandBonus=programOn?staffCommand(team):{off:0,def:0};
-  return{id:team.id,name:team.name,short:String(team.name).slice(0,3).toUpperCase(),colors:[team.primary||'#2a3550',team.secondary||'#e8e2d0'],
-    ...(info?.rivalryBracketId?{rivalryBracketId:String(info.rivalryBracketId)}:{}),lineup,bench,backfield,packageDepth,coach,specialists,decks:decks||undefined,missing,edges:programOn?programEdges(team,info||{}):{off:[],def:[]}};
+  const staff=Object.fromEntries(['HC','OC','DC'].filter(role=>team.staff?.[role]?.id!=null)
+    .map(role=>[role,{id:team.staff[role].id,name:team.staff[role].name}]));
+  const kit=team.identity,short=/^[A-Z0-9]{2,4}$/.test(kit?.code||'')?kit.code:String(team.name).slice(0,3).toUpperCase();
+  const ink=(v,fallback)=>/^#[a-f\d]{6}$/i.test(v)?v:fallback;
+  return{id:team.id,name:team.name,short,colors:[ink(team.primary,'#2a3550'),ink(team.secondary,'#e8e2d0')],
+    ...(kit?{uniform:{helmet:['white','trim'].includes(kit.helmet)?kit.helmet:'school',stripe:['double','clean'].includes(kit.stripe)?kit.stripe:'classic'}}:{}),
+    ...(info?.rivalryBracketId?{rivalryBracketId:String(info.rivalryBracketId)}:{}),lineup,bench,backfield,packageDepth,coach,staff,specialists,decks:decks||undefined,missing,edges:programOn?programEdges(team,info||{}):{off:[],def:[]}};
 }
 return{ROLE_MAP,POS_FALLBACK,toBattlePlayer,conditionsOf,lineupFromTeam,coachFromTeam,programEdges,staffCommand,battleTeam};
 });

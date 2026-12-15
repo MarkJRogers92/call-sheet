@@ -1,18 +1,45 @@
-# Dynasty Lab
+# Call Sheet
 
-A fictional college-football dynasty simulator: 120 D-I programs, hidden player
-ability, role-based depth charts, recruiting with real geography, scouting and
-development, coaching careers, weekly game-day play and permanent program
-history. It ships as a standalone web build and as an Electron desktop alpha.
+Call plays with a deck of cards or coach one of 120 fictional college football
+programs. Recruit players, develop a roster and follow your coaching rivals
+across seasons. The web game also runs offline after installation. The
+optional Electron desktop builds are alphas.
 
-Current version: **0.45.0** (see `VERSION.txt`). `CHANGELOG.md` has the
+Current version: **1.3.1** (see `VERSION.txt`). `CHANGELOG.md` has the
 version-by-version record.
 
-**Start here.** Open Practice Field for a single snap with feedback. Quick Battle runs an eight-team league. New Dynasty gives you a coaching job and a full recruiting class. In Dynasty, Help or the ? key opens advice for the current screen. Recruiting → Needs & races shows where your next class is thin. Deck Room → Practice lets you work toward one new play over two weekly advances.
+[Play Call Sheet](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) · [One drive](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/battle/?mode=drive) · [Dynasty on GitHub Pages](https://markjrogers92.github.io/call-sheet/) · [Quick Battle on GitHub Pages](https://markjrogers92.github.io/call-sheet/battle/) · [Release results](docs/roadmap/RELEASE-EVIDENCE.md)
 
-The game includes the **One More Saturday** experience pass: a compact weekly desk, factual postgame stopping points, quieter football presentation, personal history, and safe saved-state/re-entry feedback. See `agent_docs/ONE_MORE_SATURDAY_PLAN.md` for scope and `agent_docs/latest_session_work.md` for verified delivery status.
+For offline play, open Dynasty or either GitHub Pages link while connected and let the first download finish. Keep using the same site, browser and profile for a career. Each site has separate storage. If you have an earlier version open, close every Call Sheet tab and reopen the game to activate the update.
 
-v0.17.0 makes coached and simulated games play the same way, keeps elite programs elite through recruiting, names players in the play-by-play, gives rosters realistic names, numbers and class years, and makes recruiting effort matter. v0.16.0 added permanent homegrown first-start entries in player profiles and school history, a three-stop first-Saturday introduction (with the full desk tour still available), a saved instruction for delegated medical decisions, and optional **Coach big moments** navigation. Preparation choices expose their selected state and point budget to assistive technology; the yearbook keeps keyboard focus inside and returns it when closed. See `docs/DYNASTY_ENGAGEMENT_2026-11-08.md` for scope and validation limits.
+## What to try
+
+- On a coached snap, follow both card totals through Gate, Key and Finish. Use Match Hub → Film Room to try another call without replaying the real game.
+- Play the [Saturday Gauntlet](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/battle/?mode=gauntlet). Copy the code beside your playbook. A friend can paste it under Join a shared challenge to play the same five situations.
+- In Dynasty, look for visitors, playing time promises and halftime adjustments. Before departures, choose an NIL deal or promise four games. In spring, coach a position battle and name a starter or leave the decision for opening week.
+
+## Play locally
+
+Open [index.html](index.html) with its adjacent assets folder. To try both
+web routes and offline installation, run `npm run play` with Node 24. Open
+[Call Sheet](http://127.0.0.1:4610/) or [Quick Battle](http://127.0.0.1:4610/battle/).
+Press Ctrl+C to stop the preview. Use the same address and browser profile
+each time to continue a career.
+
+## Your first Saturday
+
+- **Play one drive** starts with 72 seconds to go. You’re down four at the other team’s 38. Pick a play and tap Snap. A touchdown earns a helmet sticker.
+- **Quick Battle** puts you in an eight-team league. Kick off immediately or scout your opponent. In Key Moments, the staff handles routine plays. You can switch to Every Snap on your turn.
+- **New Dynasty** puts you in charge of a college program. On This Week, choose Play Caller to hand off weekly work or Total Control to handle it yourself. Head Coach splits the duties. Change any duty whenever you like.
+- **Practice Field** gives you a single snap with feedback. Watch who wins protection, whether the route opens and how the play finishes.
+
+If you’re unsure what to call, tap Hint to preview the coach’s pick. You can change your mind until you snap. For formations, audibles and tactics, open Full Call Sheet.
+
+Try an underused receiver in a new role, then check his actual snaps in the notebook. In Recruiting, open Needs & races to see which prospects are slipping away. In Deck Room, pick a formation, practice a play or build an upgrade. Open Program to manage campus construction, negotiate a contract or revisit your trophies.
+
+For a different start, choose a challenge or customize the league in New Dynasty. Ironman is optional. It follows a single local timeline and requires confirmation before replacement. Standard careers keep their own slots. The desktop and browser versions use separate storage.
+
+See the [1.1 tracker](docs/roadmap/CALL-SHEET-1.1.md) for this release and the [1.0 tracker](docs/roadmap/CODEX-PROGRESS.md) for the original roadmap.
 
 ## Source layout
 
@@ -40,7 +67,7 @@ version bump or a change under `assets/`.
 
 ```bash
 npm ci
-npm run build                 # generate index.html
+npm run build                 # generate index.html and sw.js
 npm test                      # version check, smoke, and Node unit suites
 npm run test:one-more-saturday # payoff, personal history and real persistence regressions
 npm run test:one-more-saturday-browser # real weekly loop and cold re-entry at desktop/phone widths
@@ -51,13 +78,17 @@ npm run longrun               # multi-season (12) stability run
 npm run test:accessibility    # axe-core on every screen, plus the phone touch and text floors
 npm run measure:long-save     # 30 seasons: plain and compressed backup size and write time
 npm run verify:release        # release-source and build-currentness checks
-npm run validate:full         # build + verify + all of the above
+node tools/verify-pages.js    # compare the public game with a staged copy
+npm run validate:full         # build, verify, unit and browser suites, storage and audit
+npm run stage:web -- ../call-sheet-web  # new directory only, no upload
 ```
 
-Browser tests locate Chromium through `tests/helpers/chromium-path.js`; set
-`CHROMIUM_PATH` to point at a specific binary.
+Browser tests locate Chromium through `tests/helpers/chromium-path.js`. Set
+`CHROMIUM_PATH` to choose a specific binary. On a busy machine, use
+`TEST_CONCURRENCY=3 npm run validate:full` to limit parallel Node tests.
+This still runs every file.
 
-Desktop alpha:
+### Desktop alpha
 
 ```bash
 npm run desktop:dev           # build and launch in Electron
@@ -85,7 +116,7 @@ change, a commit contains `[release-ci]` or `[desktop-ci]`, or on manual dispatc
 
 ## Publishing
 
-The manual **Publish Dynasty Lab** workflow (`.github/workflows/publish.yml`)
+The manual **Publish Call Sheet** workflow (`.github/workflows/publish.yml`)
 validates and then publishes the build to the `gh-pages` branch: choose `preview`
 plus a name, or `production` and confirm with `PUBLISH`. Local equivalents:
 
@@ -96,10 +127,10 @@ node tools/publish.js --list        # what is published
 node tools/publish.js --remove <name>
 ```
 
-This README does not state which version is currently live; check the publish
-workflow runs and git history. The source branch is canonical; `gh-pages` is
-deployment output only. Previews and production share one origin and therefore
-share browser save storage -- export a JSON backup before switching builds.
+The [Pages guide](docs/roadmap/PUBLISHING.md) explains how to check the
+deployment after publication. Keep source changes on a normal branch. The
+`gh-pages` branch holds deployment output. Previews and production share
+browser storage, so use a separate browser profile for testing previews.
 
 ## Docs
 

@@ -19,10 +19,13 @@ const SLOT_DIRS = Object.freeze({
   'dynasty-3': 'Dynasty 3',
 });
 const SLOT_IDS = Object.freeze(Object.keys(SLOT_DIRS));
+const {IRONMAN_SLOT, checkStamp, checkTimelineWrite} = require('../storage.js');
+const IRONMAN_DIR = 'Ironman';
+const IRONMAN_LABEL = 'Ironman';
 
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isPlainObject = value => isObject(value) && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
-const defaultLabel = slot => `Dynasty ${SLOT_IDS.indexOf(slot) + 1}`;
+const defaultLabel = slot => slot === IRONMAN_SLOT ? IRONMAN_LABEL : `Dynasty ${SLOT_IDS.indexOf(slot) + 1}`;
 const token = () => crypto.randomUUID().replace(/-/g, '');
 const revisionOf = value => value ? (value.revision || `legacy:${value.savedAt || ''}`) : null;
 const byteSize = value => Buffer.byteLength(JSON.stringify(value));
@@ -32,7 +35,7 @@ function invalid(message) {
 }
 
 function validateSlot(slot) {
-  if (typeof slot !== 'string' || !Object.prototype.hasOwnProperty.call(SLOT_DIRS, slot))
+  if (typeof slot !== 'string' || (slot !== IRONMAN_SLOT && !Object.prototype.hasOwnProperty.call(SLOT_DIRS, slot)))
     invalid(`Invalid save slot "${slot}".`);
   return slot;
 }
@@ -95,11 +98,13 @@ function validateSnapshot(snapshot) {
   catch (error) { invalid(`Saved dynasty data is not valid JSON: ${error.message}`); }
   // Reported on its own: the save is valid, it has simply outgrown the desktop limit (soak D3).
   if (bytes > MAX_JSON_BYTES) invalid(TOO_LARGE_ERROR);
-  return snapshot;
+  return bytes;
 }
 
 function validateOptions(options = {}) {
   if (!isPlainObject(options)) invalid('Invalid desktop save options.');
+  if (options.replaceIronman !== undefined && typeof options.replaceIronman !== 'boolean')
+    invalid('Invalid Ironman replacement flag.');
   if (options.expectedRevision !== null && options.expectedRevision !== undefined
     && typeof options.expectedRevision !== 'string') invalid('Invalid save revision.');
   if (options.archiveRef !== null && options.archiveRef !== undefined)
@@ -140,7 +145,7 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
 
   function slotInfo(slot) {
     validateSlot(slot);
-    const dir = path.join(root, SLOT_DIRS[slot]);
+    const dir = path.join(root, SLOT_DIRS[slot] || IRONMAN_DIR);
     return {
       slot,
       dir,
@@ -242,6 +247,9 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
 
   async function readCommitted(info) {
     const current = await readJson(info.dynasty);
+    // The atomic rename is the only Ironman checkpoint. A failed write leaves
+    // the last commit in place. An older run must never become a fallback.
+    if (info.slot === IRONMAN_SLOT) return current === undefined ? undefined : validateWrapper(current, info.slot);
     if (current !== undefined) {
       try { return validateWrapper(current, info.slot); }
       catch { return recoverCommitted(info, current); }
@@ -261,7 +269,7 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
     const program = snapshot.userTeam || 'Unknown program';
     const team = Array.isArray(u.teams) ? u.teams.find(t => t && t.name === program) : null;
     const {playerArchive, gameArchive, ...coreUniverse} = u;
-    const coreBytes = byteSize({...snapshot, universe: coreUniverse});
+    const coreBytes = details.coreBytes ?? byteSize({...snapshot, universe: coreUniverse});
     const archiveBytes = details.archiveBytes ?? prior?.archiveBytes ?? 0;
     const gameBytes = details.gameBytes ?? prior?.gameBytes ?? 0;
     return {
@@ -272,6 +280,8 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
       checkpointType: details.checkpointType || 'manual',
       approximateBytes: coreBytes + archiveBytes + gameBytes,
       coreBytes, archiveBytes, gameBytes,
+      ...(slot === IRONMAN_SLOT && details.stamp
+        ? {revision: details.revision, ironmanId: details.stamp.id, ironmanStep: details.stamp.step} : {}),
     };
   }
 
@@ -289,18 +299,27 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
   }
 
   async function writeChunks(info, kind, id, start, additions) {
-    if (!additions.length) return;
+    // Measure the same JSON array size used in the slot summary while writing
+    // its chunks. Joining N nonempty arrays removes N-1 pairs of brackets
+    // and adds N-1 commas, a net reduction of N-1 bytes.
+    if (!additions.length) return 2;
     const base = path.join(kind === 'archive' ? info.history : info.games, id);
     await ensureDir(base);
+    let bytes = 0, chunks = 0;
     for (let offset = 0; offset < additions.length; offset += CHUNK_SIZE) {
       const index = start + Math.floor(offset / CHUNK_SIZE);
       const file = path.join(base, `${String(index).padStart(8, '0')}.json`);
-      validateChunkRows(additions.slice(offset, offset + CHUNK_SIZE), kind === 'archive' ? 'Archived careers' : 'Archived games');
+      const rows = additions.slice(offset, offset + CHUNK_SIZE);
+      validateChunkRows(rows, kind === 'archive' ? 'Archived careers' : 'Archived games');
+      const text = jsonText(rows);
+      bytes += Buffer.byteLength(text);
+      chunks++;
       // The committed reference never reaches this index until dynasty.json is
       // replaced below. Replacing an orphan left by an interrupted prior attempt
       // is therefore safe and lets the player retry without manual cleanup.
-      await atomicWrite(file, additions.slice(offset, offset + CHUNK_SIZE));
+      await atomicWrite(file, text);
     }
+    return bytes - (chunks - 1);
   }
 
   // Backup names carry the chunk generations they reference, so pruning can tell which archive
@@ -371,6 +390,7 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
     validateSlot(slot);
     return enqueue(slot, async () => {
       const wrapper = await readCommitted(slotInfo(slot));
+      if (wrapper) checkStamp(slot, wrapper.core);
       return wrapper?.core;
     });
   }
@@ -400,7 +420,7 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
 
   async function save({slot, snapshot, options = {}}) {
     validateSlot(slot);
-    validateSnapshot(snapshot);
+    const snapshotBytes = validateSnapshot(snapshot);
     validateOptions(options);
     const additions = options.additions || [];
     const gameAdditions = options.gameAdditions || [];
@@ -409,6 +429,7 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
       const priorWrapper = await readCommitted(info);
       const prior = priorWrapper?.core;
       const expected = options.expectedRevision ?? null;
+      const stamp = checkTimelineWrite(slot, snapshot, prior, options);
       if (expected !== null && revisionOf(prior) !== expected)
         invalid('Another desktop save changed this dynasty. Export this dynasty or reload before saving.');
       const archiveRef = options.archiveRef ?? null;
@@ -428,8 +449,8 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
         chunks: gameStart + Math.ceil(gameAdditions.length / CHUNK_SIZE)};
       validateRef(nextArchiveRef, 'archive');
       validateRef(nextGameRef, 'game archive');
-      await writeChunks(info, 'archive', archiveId, archiveStart, additions);
-      await writeChunks(info, 'game', gameId, gameStart, gameAdditions);
+      const addedArchiveBytes = await writeChunks(info, 'archive', archiveId, archiveStart, additions);
+      const addedGameBytes = await writeChunks(info, 'game', gameId, gameStart, gameAdditions);
 
       const {playerArchive, gameArchive, ...coreUniverse} = snapshot.universe;
       const revision = makeToken();
@@ -440,24 +461,37 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
       const slotMeta = await readSlotMeta(info);
       const meta = summaryFromSnapshot(slot, snapshot, priorMeta, {
         label: slotMeta?.label || priorMeta?.label || defaultLabel(slot),
-        archiveBytes: archiveRef ? (priorMeta?.archiveBytes || 0) + byteSize(additions) : byteSize(additions),
-        gameBytes: gameRef ? (priorMeta?.gameBytes || 0) + byteSize(gameAdditions) : byteSize(gameAdditions),
+        // Normal desktop snapshots already omit the two lazy archives, so
+        // their validated size is also the core size. Imports may include them.
+        coreBytes: !Object.hasOwn(snapshot.universe, 'playerArchive') && !Object.hasOwn(snapshot.universe, 'gameArchive')
+          ? snapshotBytes : undefined,
+        archiveBytes: archiveRef ? (priorMeta?.archiveBytes || 0) + addedArchiveBytes : addedArchiveBytes,
+        gameBytes: gameRef ? (priorMeta?.gameBytes || 0) + addedGameBytes : addedGameBytes,
         checkpointType: options.checkpointType || 'manual',
+        stamp, revision,
       });
       const wrapper = {formatVersion: FORMAT_VERSION, slot, core, meta};
       await ensureDir(info.dir);
-      await ensureDir(info.backups);
-      await backUp(info, priorWrapper);
+      if (!stamp) {
+        await ensureDir(info.backups);
+        await backUp(info, priorWrapper);
+      }
       await atomicWrite(info.dynasty, wrapper);
-      await atomicWrite(info.slotMeta, {formatVersion: FORMAT_VERSION, slot,
-        label: meta.label, empty: false});
+      // The wrapper already contains the complete authoritative summary.
+      // Ironman cannot be renamed, so it needs no extra slot file.
+      if (!stamp) {
+        try { await atomicWrite(info.slotMeta, {formatVersion: FORMAT_VERSION, slot, label: meta.label, empty: false}); }
+        catch { /* The committed wrapper remains readable if the label cache is unavailable. */ }
+      }
       await pruneGenerations(info, core);
       return {revision, archiveRef: nextArchiveRef, gameRef: nextGameRef, meta};
     });
   }
 
-  async function listSlots() {
-    return Promise.all(SLOT_IDS.map(slot => enqueue(slot, async () => {
+  async function listSlots(options) {
+    const includeIronman = isObject(options) && options.includeIronman === true;
+    const slots = includeIronman ? [...SLOT_IDS, IRONMAN_SLOT] : SLOT_IDS;
+    return Promise.all(slots.map(slot => enqueue(slot, async () => {
       const info = slotInfo(slot);
       let wrapper;
       try { wrapper = await readCommitted(info); }
@@ -472,12 +506,23 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
         }
         return {slot, label: slotMeta?.label || defaultLabel(slot), empty: true};
       }
-      return {...wrapper.meta, slot, label: slotMeta?.label || wrapper.meta.label || defaultLabel(slot), empty: false};
+      const row = {...wrapper.meta, slot, label: slotMeta?.label || wrapper.meta.label || defaultLabel(slot), empty: false};
+      if (slot === IRONMAN_SLOT) {
+        row.label = IRONMAN_LABEL;
+        row.revision = wrapper.core.revision;
+        try {
+          const found = checkStamp(slot, wrapper.core);
+          row.ironmanId = found.id;
+          row.ironmanStep = found.step;
+        } catch { return {slot, label: IRONMAN_LABEL, empty: false, storageError: 'Invalid Ironman checkpoint.'}; }
+      }
+      return row;
     })));
   }
 
   async function rename({slot, label}) {
     validateSlot(slot);
+    if (slot === IRONMAN_SLOT) invalid('The Ironman slot cannot be renamed.');
     const clean = validateLabel(label);
     return enqueue(slot, async () => {
       const info = slotInfo(slot);
@@ -499,4 +544,4 @@ function createDesktopStorage({rootDir, fsModule = fs, cryptoModule = crypto, no
   };
 }
 
-module.exports = {createDesktopStorage, CHUNK_SIZE, SLOT_IDS, SLOT_DIRS, FORMAT_VERSION, STORAGE_VERSION};
+module.exports = {createDesktopStorage, CHUNK_SIZE, IRONMAN_SLOT, SLOT_IDS, SLOT_DIRS, FORMAT_VERSION, STORAGE_VERSION};

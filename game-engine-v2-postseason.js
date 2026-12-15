@@ -43,7 +43,7 @@ function v2PostseasonRecordMatch(home,away,options={}){
     if(options.testFault==='afterStats')throw new Error('Injected postseason v2 rollback fault after live stat application.');
     postGameCondition(home);postGameCondition(away);
     const drives=v2RecordDriveArchive(preview),log=(preview.state.events||[]).slice(-160).map(e=>api.eventText(e,preview.names));
-    const result=finishGame(before,home,away,{home:home.name,away:away.name,hp:candidate.hp,ap:candidate.ap,winner:win.name,box:candidate.box,detailed:true,drives,log,engine:'v2',transactionVersion:tx.VERSION});
+    const result=finishGame(before,home,away,{home:home.name,away:away.name,hp:candidate.hp,ap:candidate.ap,winner:win.name,box:candidate.box,detailed:true,drives,log,engine:'v2',transactionVersion:tx.VERSION},attribution.participation);
     const record=(universe.gameArchive||[]).find(x=>x.id===result.gameId);if(!record)throw new Error('Postseason v2 game was not found in the permanent archive.');
     record.engine='v2';record.transactionVersion=tx.VERSION;record.eventCount=candidate.eventCount;record.seed=candidate.seed;record.conditions=preview.state.rules?.conditions||null;
     for(const side of ['home','away']){const drivePoints=drives.filter(d=>d.side===side).reduce((n,d)=>n+(Number(d.points)||0),0);record.scoreAdjustment[side]=record.score[side]-drivePoints}
@@ -57,6 +57,9 @@ function v2PostseasonRecordMatch(home,away,options={}){
 }
 function v2PostseasonSim(a,b,options){
   if(!v2PostseasonUserMatch(a,b))return gameSim(a,b,options?.neutral!==false,options?.conference??false,{week:options?.week,label:options?.label});
+  // Each playoff round has a different opponent even when the whole stage
+  // simulates together. Coached games have already prepared before kickoff.
+  if(typeof preparePostseasonOpponent==='function')preparePostseasonOpponent(a,b,options);
   const fault=v2PostseasonInjectedFault,ext=v2PostseasonExternal(a,b,options);v2PostseasonInjectedFault=null;
   const out=v2PostseasonRecordMatch(a,b,{...options,testFault:fault,...(ext?.state?{externalState:ext.state}:{})});
   if(ext?.state&&typeof ext.onRecorded==='function')ext.onRecorded(out);

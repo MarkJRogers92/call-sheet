@@ -60,6 +60,34 @@ test('a recruit deal only helps the school that paid for it',async()=>{
  assert.equal(e.recruitPitch(me,r)-mineBefore,res.cost*3);
 });
 
+test('recruit NIL offers reserve shared funds, settle once on commitment, and release on a rival win',async()=>{
+ const e=await setup(2306),u=e.universe,me=e.T('Chicago Metropolitan'),r=u.recruits.find(x=>!x.committed),rival=u.teams.find(t=>t!==me);
+ const amount=2,budget=e.nilBudgetFor(me),spent=me.nilSpent||0;
+ const rivalBudget=e.nilBudgetFor(rival),rivalSpent=rival.nilSpent||0;
+ const rivalPitch=e.recruitPitch(rival,r),minePitch=e.recruitPitch(me,r);
+ assert.ok(e.reserveRecruitNil(me,r,amount).ok);
+ assert.equal(e.recruitPitch(me,r)-minePitch,amount*3,'the negotiated amount changes only this school’s race');
+ assert.equal(e.recruitPitch(rival,r),rivalPitch);
+ assert.ok(e.reserveRecruitNil(rival,r,amount).ok,'rivals reserve from their own pool');
+ assert.equal(me.nilReserved,amount);
+ assert.equal(e.nilRemaining(me),budget-spent-amount);
+ delete me.nilReserved;e.ensureNilState(me);
+ assert.equal(me.nilReserved,amount,'loading a saved offer repairs its missing aggregate reserve');
+ assert.equal(e.reserveRecruitNil(me,r,1).ok,false,'the same school cannot double reserve');
+ assert.ok(e.commitRecruit(r,rival.name),'rival signing resolves through the normal commitment boundary');
+ assert.equal(me.nilReserved,0,'losing the recruit releases the reserve');
+ assert.equal(rival.nilReserved,0,'the winning reservation settles');
+ assert.equal(rival.nilSpent,rivalSpent+amount);
+ assert.ok(e.nilRemaining(rival)<=rivalBudget-rivalSpent-amount);
+ const winner=u.recruits.find(x=>!x.committed&&x.id!==r.id);
+ assert.ok(e.reserveRecruitNil(me,winner,amount).ok);
+ assert.ok(e.commitRecruit(winner,me.name),'controlled signing resolves through the normal commitment boundary');
+ assert.equal(me.nilReserved,0);
+ assert.equal(me.nilSpent,spent+amount);
+ assert.equal(e.nilDealActive(winner,me).amount,amount);
+ assert.equal(e.settleRecruitNil(winner,me).ok,false,'settlement is idempotent');
+});
+
 test('a new season restores the budget and clears last year deals',async()=>{
  const e=await setup(2305),u=e.universe,me=e.T('Chicago Metropolitan');
  const p=me.roster[0];

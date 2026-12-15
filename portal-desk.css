@@ -65,3 +65,11 @@
  .pd-pick-notes{grid-column:1/-1;grid-row:3}
  .pd-prospect button[data-pd-pursue]{grid-column:2;grid-row:2;margin:0}
 }
+
+/* Retention decisions stay readable on a phone and keep all five candidates accessible. */
+.retention-desk .retention-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.retention-desk .stop-rows li{flex-wrap:wrap}
+.retention-desk .stop-who{flex:1 1 170px}
+.retention-desk .retention-more{margin-top:8px}
+.retention-desk .retention-more summary{cursor:pointer;color:#f3cb85;font-weight:700;padding:8px 0}
+.retention-desk button:focus-visible,.retention-desk summary:focus-visible{outline:2px solid #ffd38c;outline-offset:2px}

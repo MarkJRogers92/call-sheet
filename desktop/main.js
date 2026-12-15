@@ -6,7 +6,7 @@ const {fileURLToPath, pathToFileURL} = require('url');
 const { app, BrowserWindow, ipcMain, session, shell } = require('electron');
 const { createDesktopStorage } = require('./storage.js');
 const { createStagingArea, routeSave } = require('./staging.js');
-const { newestRelease } = require('./releases.js');
+const { newestRelease, RELEASES_PATH, isProjectLink } = require('./releases.js');
 
 const GAME_ENTRY = path.join(__dirname, '..', 'index.html');
 const GAME_URL = pathToFileURL(GAME_ENTRY).href;
@@ -17,7 +17,7 @@ let mainWindow = null;
 // console error is otherwise invisible. Keep a bounded local log the player can
 // attach to a bug report; never write it into the save directory.
 const ERROR_LOG_MAX = 256 * 1024;
-const errorLogFile = () => path.join(app.getPath('userData'), 'dynasty-lab-errors.log');
+const errorLogFile = () => path.join(app.getPath('userData'), 'call-sheet-errors.log');
 function recordError(kind, detail) {
   try {
     const file = errorLogFile();
@@ -25,8 +25,6 @@ function recordError(kind, detail) {
     fs.appendFileSync(file, `${new Date().toISOString()} ${kind} ${String(detail || '').slice(0, 2000)}\n`);
   } catch {}
 }
-const ALLOWED_EXTERNAL = /^https:\/\/(github\.com\/MarkJRogers92\/Football(?:\/|$)|markjrogers92\.github\.io\/Football(?:\/|$))/i;
-
 // The update check runs in the main process, not the renderer: a blocked request
 // must stay silent, and a renderer fetch would raise a console error the smoke
 // test (correctly) treats as a regression.
@@ -55,8 +53,8 @@ function latestRelease() {
     const request = https.get({
       host: 'api.github.com',
       // The list, not /releases/latest: that endpoint skips prereleases, and every desktop build is one.
-      path: '/repos/MarkJRogers92/Football/releases?per_page=15',
-      headers: { 'User-Agent': 'Dynasty-Lab', Accept: 'application/vnd.github+json' },
+      path: RELEASES_PATH,
+      headers: { 'User-Agent': 'Call-Sheet', Accept: 'application/vnd.github+json' },
       timeout: 4000,
     }, response => {
       if (response.statusCode !== 200) { response.resume(); return done(null); }
@@ -120,7 +118,7 @@ function createMainWindow() {
     minWidth: 960,
     minHeight: 640,
     resizable: true,
-    title: 'Dynasty Lab',
+    title: 'Call Sheet',
     backgroundColor: '#090d12',
     webPreferences: {
       contextIsolation: true,
@@ -175,7 +173,7 @@ if (!ownsInstance) {
     ipcMain.handle('dynasty-shell:open-external', (event, payload) => {
       validateIpcSender(event);
       const url = String(payload?.url || '');
-      if (!ALLOWED_EXTERNAL.test(url)) throw new Error('External link rejected.');
+      if (!isProjectLink(url)) throw new Error('External link rejected.');
       return shell.openExternal(url);
     });
     session.defaultSession.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));

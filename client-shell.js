@@ -1,11 +1,10 @@
 (function(){
   'use strict';
 
-  const TAB_GROUP={dashboard:'home',newsletter:'home',deckroom:'cards',collection:'cards',program:'program',roster:'program',depth:'program',development:'program',staff:'program',offseason:'program',recruiting:'recruiting',gamelab:'season',season:'season',stats:'season',history:'world',records:'world',legacy:'world'};
   const NAV=[
     {label:'Game week',items:[['dashboard','This Week'],['gamelab','Game Day'],['deckroom','Deck Room'],['recruiting','Recruiting Board']]},
-    {label:'My team',items:[['roster','Roster'],['depth','Roles & Depth'],['development','Development'],['staff','Staff'],['collection','Collection']]},
-    {label:'Season & news',fold:true,items:[['season','Schedule'],['stats','Stats'],['newsletter','News'],['program','Overview'],['offseason','Offseason']]},
+    {label:'My team',items:[['program','Program'],['roster','Roster'],['depth','Roles & Depth'],['development','Development'],['staff','Staff'],['collection','Collection']]},
+    {label:'Season & news',fold:true,items:[['season','Schedule'],['stats','Stats'],['newsletter','News'],['offseason','Offseason']]},
     {label:'History & awards',fold:true,items:[['history','History'],['records','Awards & Records'],['legacy','Legacy']]}
   ];
   function navGroup(group){
@@ -52,7 +51,7 @@
   rail.className='client-rail';
   rail.setAttribute('aria-label','Call Sheet · Front Office navigation');
   rail.innerHTML=`
-    <div class="client-rail-brand"><img class="dynasty-logo dynasty-logo-wide client-rail-logo" src="assets/brand/dynasty-lab-primary-v1.png" alt="Dynasty Lab" width="1774" height="887"><span class="rail-sub-brand">Call Sheet</span></div>
+    <div class="client-rail-brand"><img class="dynasty-logo client-rail-logo" src="assets/call-sheet-icon-192.png" alt="Call Sheet" width="192" height="192"><span class="rail-sub-brand" aria-hidden="true">Call Sheet</span></div>
     <nav class="client-rail-nav">${NAV.map(navGroup).join('')}</nav>
     <div class="client-rail-footer">
       <details class="client-utilities">
@@ -70,6 +69,12 @@
   navToggle.setAttribute('aria-expanded','false');
   navToggle.innerHTML='<span aria-hidden="true">☰</span><span>Menu</span>';
   topbar.insertAdjacentElement('afterbegin',navToggle);
+
+  const book=document.createElement('button');
+  book.type='button';book.className='client-nav-item nb-link';book.setAttribute('aria-haspopup','dialog');
+  book.innerHTML='<svg class="client-nav-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="1.5" width="10.5" height="13" rx="1.5"/><path d="M1.5 5H5M1.5 8H5M1.5 11H5M7 5h4M7 8h2.5"/></svg><span>Coach’s Notebook</span>';
+  rail.querySelector('.client-nav-group')?.appendChild(book);
+  book.onclick=()=>{closeRail();window.DynastyNotebook?.open()};
 
   const actions=topbar.querySelector('.header-actions');
   if(actions){
@@ -93,9 +98,8 @@
 
   function go(tab){
     const changed=currentTab()!==tab;
-    const groupId=TAB_GROUP[tab];
-    const group=groupId&&app.querySelector(`.tab-groups button[data-group="${groupId}"]`);
-    if(group&&!group.classList.contains('active'))group.click();
+    // The tab handler syncs its own group. Clicking the group first would also
+    // activate its default page, launching Game Day on the way to Stats or Schedule.
     const target=app.querySelector(`.tabs button[data-tab="${tab}"]`);
     if(target)target.click();
     if(tab==='dashboard')window.DynastyDashboardViews?.show('week');

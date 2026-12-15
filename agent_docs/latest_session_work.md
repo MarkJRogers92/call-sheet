@@ -1,5 +1,71 @@
 # Latest session work
 
+## v1.3.1 · Fourth down with a purpose
+
+Released December 15, 2026 from [e453a46](https://github.com/MarkJRogers92/call-sheet/tree/e453a46a405ed2a2bbf82041b061ef8b78e85951) on `work/call-sheet-1.3`. The game code is identical to `4385d94`. The staff now accounts for touchdown-only and clock-protection goals on fourth down.
+
+[Play on the original Site](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) · [GitHub Pages](https://markjrogers92.github.io/call-sheet/) · [Shared roadmap](../docs/roadmap/CALL-SHEET-1.3.md) · [Release report](../docs/roadmap/RELEASE-EVIDENCE.md)
+
+ChatGPT Site version 40 and Pages revision `473b66e` passed live file checks. Both sites restored careers after an offline restart and produced the same 24 snaps on `CS1-FOLD21-4`. The universal Mac app passed replacement, restart and restore checks. This desktop alpha is locally signed and has no Apple notarization.
+
+## v1.3.0 · Build a Dynasty
+
+See the [shared roadmap](../docs/roadmap/CALL-SHEET-1.3.md) for milestones, checks and publication status.
+
+## v1.2.0 · Win the Matchup
+
+See the [shared roadmap](../docs/roadmap/CALL-SHEET-1.3.md) for milestones, checks and publication status.
+
+## v1.1.1 · Trust and polish
+
+See the [shared roadmap](../docs/roadmap/CALL-SHEET-1.3.md) for milestones, checks and publication status.
+
+## v1.1.0 · One More Game
+
+Published [Call Sheet 1.1](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) and [the GitHub Pages version](https://markjrogers92.github.io/call-sheet/) from [9bc3d7c](https://github.com/MarkJRogers92/call-sheet/tree/9bc3d7c1ace4bce508a38e45d5798c092145736e). ChatGPT Site version 38 and Pages e51279e serve build `a7cd48130059`. See [the tracker](../docs/roadmap/CALL-SHEET-1.1.md) and [release evidence](../docs/roadmap/RELEASE-EVIDENCE.md).
+
+Start with [one drive](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/battle/?mode=drive). The weekly desk can hand off decisions while preserving an existing prep choice. Key Moments averaged 33.3 offensive calls per game in 56 matched comparisons, down from 76.2 for Every Snap. All 56 controlled play-by-play logs matched. The release also covers player stories, school records and immediate pack opening.
+
+## v1.0.0 · Call Sheet
+
+Published [Call Sheet 1.0](https://markjrogers92.github.io/call-sheet/) from [source 666811f](https://github.com/MarkJRogers92/call-sheet/tree/666811f75214509e57481d2f519a628ef330bf64) to [Pages f29cf95](https://github.com/MarkJRogers92/call-sheet/commit/f29cf9583af5fa96e9dbaddaa2650878168eca7b). The integrated source branch is `work/dynasty-v1`. [Tooling 04c50b8](https://github.com/MarkJRogers92/call-sheet/tree/04c50b8389cf833f571377155c1ce9443692bd72) reproduces the same web files and includes `node tools/verify-pages.js`. The web checks cover fresh installations and a returning browser. Desktop packages remain unsigned alphas.
+
+See [the tracker](../docs/roadmap/CODEX-PROGRESS.md), [release evidence](../docs/roadmap/RELEASE-EVIDENCE.md) and [Pages instructions](../docs/roadmap/PUBLISHING.md). An early simulated career stopped in 2059. Subsequent long runs passed that point. Use only generated careers for any further investigation.
+
+## v0.53.0 · Career challenges and League Workshop
+
+Integrated four careers, 120-school custom leagues, and a reserved Ironman timeline on browser and desktop. The storage adapters share revision and step checks. Career and league fixtures, browser journeys, card interruption, desktop restart, and a six-season challenge soak passed. Next measure balance and prepare the release. See [the progress tracker](../docs/roadmap/CODEX-PROGRESS.md) for validation and remaining work.
+
+## v0.52.0 · Build the program
+
+Tested three viewport sizes, a dated championship after a rename and reload, project funding, a voluntary move and a negotiated contract. Annual renewals leave expiring coaches free to change jobs. Contract offers and board forecasts share the same calculation. The next milestone covers new careers and leagues. See [the progress tracker](../docs/roadmap/CODEX-PROGRESS.md) for validation and remaining work.
+
+## v0.51.0 · Saturday in the stands
+
+The home stadium, local portrait renderer, card materials, animated stage and optional celebration queue share the existing game state. The ceremony queue uses heading labels, returns focus and waits for other modal dialogs. Existing identities and gameplay RNG stay unchanged. See [the progress tracker](../docs/roadmap/CODEX-PROGRESS.md) for validation and remaining work.
+
+## v0.50.0 · Call it at the line
+
+The playbook can now carry optional formation choices. Coaching specialties and an in-progress audible follow the saved career and battle respectively. The move to a different call reuses the original defense. Review covered the reserve exchange, old battles, the optional read, distinct coaching branches and offseason retraining. See [the progress tracker](../docs/roadmap/CODEX-PROGRESS.md) for validation and remaining work.
+
+## v0.49.0 · Saturday Desk and familiar rivals
+
+Open Saturday Desk from This Week or News. Predictions are dated before play. Program changes carry an explanation and a one-year recruiting effect. Opponent film is drawn from completed meetings and decays with time and roster turnover. New fields are optional for older saves. See [the progress tracker](../docs/roadmap/CODEX-PROGRESS.md) for validation and remaining work.
+
+## v0.48.0 · Signing Day
+
+Open Recruiting, pick a player and select NIL terms. Staff can focus on national stars, upside, regional ties or a portal rebuild. Delegation keeps a reserve for player support. Junior film and the signing-day class recap use public projections. Compatible saves start with no offers and coach-only spending. See [the progress tracker](../docs/roadmap/CODEX-PROGRESS.md) for validation and remaining work.
+
+## v0.47.0 · An opening in the slot
+
+A one-week slot change restores the previous order unless the coach edited it. Pair timing follows stable player IDs. Upgrade fields are optional. The card recorder reads dressed personnel and rolls back the trial with the game. See [the progress tracker](../docs/roadmap/CODEX-PROGRESS.md) for validation and remaining work.
+
+## v0.46.0
+
+Built from the public v0.45.0 game day release at 06913be. Coach’s Notebook uses optional team-local pins with a visible baseline. Device-only news follows remain independent. The enrollment bridge converts the pin before the new player enters the roster. Training changes pass through the existing development controls. The replay reuses live play motion on its own SVG field.
+
+Rebuild with `npm run build`. Check a pre-upgrade save, a new dynasty, player and prospect pins, class needs, training focus, and Quick Battle replay. The model and playback regression tests are in `tests/ui-upgrades.js` and `tests/card-polish-ui.js`.
+
 ## v0.44.0
 
 Local upgrade based on 3520e89. Rebuild with `npm run build`. Run `npm run test:saturday-browser` to exercise the new paths. Quick Battle and the embedded game share the same play definitions and Practice Field. The specialty practice plan uses the existing install slot, with partial progress stored in `callSheet.fieldStudy`.

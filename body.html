@@ -15,6 +15,9 @@
           <button id="titleContinue" class="title-action" type="button" disabled hidden>
             <span><strong>Continue Dynasty</strong><small id="titleContinueMeta"></small></span><i class="title-arrow" aria-hidden="true"></i>
           </button>
+          <button id="titleIronman" class="title-action" type="button" disabled hidden>
+            <span><strong>Continue Ironman</strong><small id="titleIronmanMeta"></small></span><i class="title-arrow" aria-hidden="true"></i>
+          </button>
           <button id="titleNew" class="title-action title-action--primary" type="button">
             <span><strong>New Dynasty</strong><small>Pick a school, recruit players and coach each season.</small></span><i class="title-arrow" aria-hidden="true"></i>
           </button>
@@ -125,7 +128,7 @@
   <header class="topbar">
     <div>
       <div class="eyebrow">COLLEGE FOOTBALL UNIVERSE</div>
-      <h1>Dynasty Lab <span data-app-version>v—</span></h1>
+      <h1>Call Sheet <span data-app-version>v—</span></h1>
     </div>
     <div class="header-actions">
       <select id="userTeam" aria-label="Controlled program"></select>
@@ -216,8 +219,10 @@
           <p class="small muted">Staff handles routine decisions in the weeks you skip.</p>
         </details>
         <div id="seasonAdvanceReceipt" class="season-advance-receipt" role="status" tabindex="-1" hidden></div>
+        <div id="careerChallenge"></div>
         <div id="weeklyDecisions"></div>
         <section id="weeklyWorldBriefing" class="lw-world" aria-label="Around your program"></section>
+        <div id="saturdayDeskLink" class="air-preview"></div>
         <details id="weeklyDeskDetails" class="desk-details weekly-desk-details">
           <summary>Scouting, staff advice &amp; league news</summary>
           <div class="command-grid">
@@ -246,7 +251,7 @@
 
     <section id="roster" class="panel tab stacked-table">
       <div class="section-head has-art"><img class="dl-art dl-art-head" src="assets/awards/roster-jersey.webp" alt="" aria-hidden="true" width="256" height="256">
-        <div><h2>Roster</h2><div class="muted"><span class="roster-classic-note">Grades are your staff&#39;s estimates. The bar shows how sure they are.</span><span class="roster-cards-note">Starters show their game day role. Select a player to see ratings and development.</span></div></div>
+        <div><h2>Roster</h2><div class="muted"><span class="roster-classic-note">Grades are your staff&#39;s estimates. The bar shows how sure they are.</span><span class="roster-cards-note">Open a player to review their ratings or pin them to your notebook.</span></div></div>
         <select id="positionFilter" aria-label="Filter roster by position"><option value="ALL">All positions</option></select>
       </div>
       <div class="table-wrap"><table><thead><tr>
@@ -291,6 +296,7 @@
           </select></label>
         </div>
       </div>
+      <div id="newsDeskLink" class="air-preview"></div>
       <div id="newsletterBody"></div>
     </section>
 
@@ -353,6 +359,9 @@
 
     <section id="program" class="panel tab">
       <div class="section-head has-art"><img class="dl-art dl-art-head" src="assets/awards/campus-gate.webp" alt="" aria-hidden="true" width="256" height="256"><div><h2>Your Program</h2><div class="muted">Your job security, season goals and program profile.</div></div></div><div class="card"><div class="eyebrow">PROGRAM OVERVIEW</div><div id="programOverview"></div></div>
+      <section class="card" id="programHeritage" aria-label="Home field and uniforms"></section>
+      <div id="careerPost"></div>
+      <div class="card" id="careerContract" hidden></div>
       <div class="card" id="programAttributes"></div>
       <div class="card facilities-boosters" id="facilitiesBoosters"></div>
       <div class="card" id="programTrends"></div>
@@ -370,7 +379,6 @@
       </div>
       <div class="card" id="careerMilestones"></div>
       <div class="card" id="gameSettings"></div>
-      <div id="careerPost"></div>
       <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/program-key.webp" alt="" aria-hidden="true" width="256" height="256">Season Goals</h3><div class="muted" style="margin-bottom:8px">What your administration expects this season.</div><div id="programGoals"></div></div>
       <div class="two-col"><div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/plaque.webp" alt="" aria-hidden="true" width="256" height="256">Coaching Career</h3><div id="careerHistory"></div></div><div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/ribbon-rosette.webp" alt="" aria-hidden="true" width="256" height="256">Program History</h3><div id="programHistory"></div></div></div>
       <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/pennant.webp" alt="" aria-hidden="true" width="256" height="256">Program Identity</h3><div id="programDNA"></div></div>
@@ -378,7 +386,7 @@
 
     <section id="development" class="panel tab stacked-table">
       <div class="section-head has-art"><img class="dl-art dl-art-head" src="assets/awards/training-cones.webp" alt="" aria-hidden="true" width="256" height="256">
-        <div><h2>Player Development</h2><div class="muted">Training improves the odds, not the outcome.</div></div>
+        <div><h2>Player Development</h2><div class="muted">Choose individual training now. Compare gains after camp.</div></div>
         <div class="button-row"><button id="runSpringCamp">Run Spring Development</button><button id="runFallCamp">Run Fall Camp</button><button id="applyCampWinners">Use Staff Recommendations</button></div>
       </div>
       <div class="two-col">
@@ -485,6 +493,11 @@
   </main>
 </div>
 
+<dialog id="coachNotebook" aria-labelledby="nbTitle">
+  <div class="nb-top"><div><small id="nbContext"></small><h2 id="nbTitle">Coach’s Notebook</h2></div><form method="dialog"><button aria-label="Close notebook">Close</button></form></div>
+  <div class="nb-nav" role="group" aria-label="Notebook pages"></div>
+  <div class="nb-body"></div>
+</dialog>
 <dialog id="playerDialog" class="player-dialog">
   <form method="dialog" class="dialog-shell">
     <div class="dialog-head">
@@ -518,6 +531,12 @@
   </form>
 </dialog>
 
+<dialog id="saturdayDesk" class="air" aria-labelledby="airName">
+  <header><div><small>Call Sheet · Network</small><h2 id="airName">Saturday Desk</h2></div>
+    <button type="button" data-air-skip autofocus>Skip ×</button></header>
+  <nav aria-label="Saturday Desk"><button type="button" data-air-tab="recap">Finals</button><button type="button" data-air-tab="picks">Picks</button><button type="button" data-air-tab="programs">Programs</button></nav>
+  <div class="air-body"></div>
+</dialog>
 <dialog id="gameDialog" class="player-dialog game-dialog" aria-labelledby="gameDialogName">
  <form method="dialog" class="dialog-shell">
   <div class="dialog-head"><div><div class="eyebrow">GAME CENTER</div><h2 id="gameDialogName"></h2></div><button class="dialog-close" aria-label="Close Game Center">Close</button></div>

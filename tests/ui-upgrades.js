@@ -52,3 +52,42 @@ test('postseason win totals retain their proportions above twelve wins',async()=
  assert.ok(Math.abs(heights[0]/heights[2]-12/17)<.002,'bar heights remain proportional to the win totals');
  assert.ok(heights.every(h=>h>=0&&h<=92),'all bars fit the chart');
 });
+
+test('pinned recruits roll into a staff-visible player baseline without changing other teams',()=>{
+ const src=require('node:fs').readFileSync(require.resolve('../notebook.js'),'utf8');
+ const context={};
+ require('node:vm').runInNewContext(src.slice(0,src.indexOf('function notebookToggle(')),context);
+ const r={id:'r2',name:'A Rookie',pos:'QB',interest:47.5,trueNow:95,upside:99};
+ const p={id:'p3',name:r.name,pos:'QB',perceived:70.2,trueNow:95};
+ const t={notebook:[context.notebookEntry('recruit',r,2027,1)]},other={};
+ assert.equal(context.notebookChange(t.notebook[0],{...r,interest:52}).delta,4);
+ assert.equal(context.notebookChange(t.notebook[0],null),null);
+ assert.equal(context.notebookFollowing(t,'recruit',{...r,name:'A different recruit'}),false);
+ context.notebookEnrollment(other,r,p,2027,14);
+ assert.deepEqual(other,{});
+ context.notebookEnrollment(t,r,p,2027,14);
+ const saved=JSON.parse(JSON.stringify(t));
+ assert.ok(context.notebookFollowing(saved,'player',p));
+ assert.equal(context.notebookFollowing(saved,'recruit',r),false);
+ assert.equal(saved.notebook[0].baseline,70);
+ assert.equal(context.notebookChange(saved.notebook[0],{...p,perceived:68}).delta,-2);
+ assert.doesNotMatch(JSON.stringify(saved),/trueNow|upside|95|99/);
+ assert.equal(context.notebookHighlight([{pin:saved.notebook[0],p}]),'');
+ assert.equal(context.notebookHighlight([{pin:saved.notebook[0],p:{...p,perceived:72}}]),'A Rookie · staff grade +2 since pinning');
+});
+
+test('signing day links a pinned prospect to the enrolled roster ID exactly once',async()=>{
+ const e=loadEngine({seed:20046,fullRuntime:true});
+ e.setUserTeam('Chicago Metropolitan');await e.loadSchools();e.initUniverse();
+ const u=e.universe,t=u.teams.find(team=>team.name==='Chicago Metropolitan'),r=u.recruits[0];
+ t.notebook=[{kind:'recruit',id:r.id,name:r.name,pos:r.pos,year:u.year,week:1,baseline:r.interest}];
+ r.committed=t.name;u.phase='complete';
+ e.offseasonEnrollment();
+ const pin=t.notebook[0],p=t.roster.find(player=>player.id===pin.id);
+ assert.ok(p);
+ assert.equal(pin.kind,'player');
+ assert.equal(p.name,r.name);
+ assert.equal(pin.baseline,Math.round(p.perceived));
+ e.offseasonEnrollment();
+ assert.deepEqual(t.notebook,[pin]);
+});

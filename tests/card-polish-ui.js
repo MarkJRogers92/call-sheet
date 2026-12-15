@@ -26,7 +26,7 @@ test('postgame takeaway is optional, escapes evidence and never silently edits t
  assert.equal(run('takeawayHTML',{B:{postgameTakeaway:()=>null},b:{},esc}), '');
 });
 test('adaptation panel makes clues readable without declaring a guaranteed counter',()=>{
- const html=run('adaptationHTML',{B:{adaptationRead:()=>({summary:'They show <pressure>',detail:'A screen may punish it.',counterPlay:'screen'})},D:{PLAYS:{screen:{name:'HB Screen'}}},b:{},req:{},esc});
+ const html=run('adaptationHTML',{B:{filmStudyRead:()=>null,adaptationRead:()=>({summary:'They show <pressure>',detail:'A screen may punish it.',counterPlay:'screen'})},D:{PLAYS:{screen:{name:'HB Screen'}}},b:{},req:{},esc},[],['opponentFilmHTML']);
  assert.match(html,/Opponent adjustment/);assert.match(html,/&lt;pressure&gt;/);assert.match(html,/may/);assert.match(html,/Try HB Screen/);
 });
 test('field story leads with the recorded play outcome and keeps the duel secondary and fog-safe',()=>{
@@ -97,7 +97,7 @@ test('the last coaching review compares the shown estimate, result and matchup o
   assert.deepEqual(B.practiceCoachedSnap(B.load(saved),otherTactic),practice);
   assert.equal(B.practiceCoachedSnap(b,'unknown'),null);
   assert.equal(B.save(b),saved,'practice leaves the entire battle intact, including its score and RNG');
-  const html=run('coachedSnapReviewHTML',{B,b,esc});
+  const html=run('coachedSnapReviewHTML',{B,b,esc,D:require('../forks/call-sheet/core/data')},[],['setupReceipt','swingReviewHTML']);
   assert.ok(html.includes(estimate));
   assert.ok(html.includes(esc(review.actual))&&html.includes(esc(review.detail)));
   assert.match(html,/Practice the same look/);
@@ -107,7 +107,7 @@ test('a flag review shows the game’s enforcement and offers no alternate tacti
  const B=require('../forks/call-sheet/core/battle');
  const b={user:'home',coachedSnap:{index:0,role:'off',estimate:'<3 yd gain'},
   log:[{userCalled:true,play:'deep_cross',penalty:{label:'Holding'},text:'Flag: Holding on Home, 10 yards.'}]};
- const html=run('coachedSnapReviewHTML',{B,b,esc});
+ const html=run('coachedSnapReviewHTML',{B,b,esc,D:require('../forks/call-sheet/core/data')},[],['setupReceipt','swingReviewHTML']);
  assert.match(html,/&lt;3 yd gain.*Flag: Holding/s);
  assert.doesNotMatch(html,/Practice the same look/);
  assert.equal(B.practiceCoachedSnap(b,'max_protect'),null);
@@ -135,9 +135,9 @@ test('quick sheet compares offered calls and keeps the selected call, estimate a
  const req={role:'off',situation:{down:1},options:{command:2,plays:[{id:'screen',cost:1,card:{name:'Screen'}},{id:'draw',cost:0,card:{name:'Draw'}}]}};
  const forecast={yards:[1.5,5.2],first:[12,24],goal:'first',confidence:'Limited film'};
  const view={clue:'<Light box>',choices:[{id:'screen',label:'Screen',detail:'Look for Alex <West>.',aim:'Dependable gain',forecast}]};
- const html=run('quickSheetHTML',{req,b:{},B:{comboRead:()=>null,sidelineOptions:()=>null},callForecastHTML:(compact,estimate)=>{
+ const html=run('quickSheetHTML',{req,b:{},B:{comboRead:()=>null,sidelineOptions:()=>null,filmStudyRead:()=>null,audibleOptions:()=>[]},snapChoice:()=>({play:'screen'}),callForecastHTML:(compact,estimate)=>{
    assert.equal(compact,true);assert.equal(estimate,forecast);return '<div id="callForecast">Forecast</div>';
- },sel:{play:'screen',tac:[]},selCost:()=>1,selectedTactics:()=>[],blockedSelection:()=>null,assignmentHTML:()=>'',pinnedCallHTML:()=>'<p>Your last call</p>',matchupHTML:()=>'<b>Featured duel</b>',guidedDriveHTML:()=>'<button>Finish guided drive</button>',quickTacticsHTML:()=>'<p>Pair with a tactic</p>',forecastReadHTML:()=>'',redrawButton:()=>'',redrawText:()=>'',esc,err:''},[view],['rangeText','forecastNumbers','forecastObjective','quickEstimateHTML','comboReceiptHTML','equippedComboHTML','quickFeatureHTML','groupChoices']);
+ },sel:{play:'screen',tac:[]},selCost:()=>1,selectedTactics:()=>[],blockedSelection:()=>null,assignmentHTML:()=>'',pinnedCallHTML:()=>'<p>Your last call</p>',matchupHTML:()=>'<b>Featured duel</b>',guidedDriveHTML:()=>'<button>Finish guided drive</button>',quickTacticsHTML:()=>'<p>Pair with a tactic</p>',forecastReadHTML:()=>'',redrawButton:()=>'',redrawText:()=>'',esc,err:''},[view],['rangeText','forecastNumbers','forecastObjective','quickEstimateHTML','comboReceiptHTML','equippedComboHTML','quickFeatureHTML','groupChoices','opponentFilmHTML','audibleButton']);
  assert.match(html,/&lt;Light box&gt;/);assert.match(html,/Alex &lt;West&gt;/);assert.match(html,/aria-pressed="true"/);
  assert.match(html,/Dependable gain.*<b>1–6 yd<\/b>.*<b>10–25%<\/b>.*Limited film/);
  assert.match(html,/class="quick-footer">\s*<div class="quick-receipt"><strong>Screen<\/strong>[\s\S]*id="callForecast"[\s\S]*Snap · 1 CMD/);
@@ -302,4 +302,92 @@ test('player print moves to the open side near either goal and stays off narrow 
  assert.equal(side(125,90),null);
  assert.equal(side(200,200,'home',390,220),null);
  assert.equal(side(300,300,'home',1024,130),null);
+});
+
+test('replay uses the logged lineup and field and leaves the live simulation untouched',()=>{
+ const B=require('../forks/call-sheet/core/battle'),D=require('../forks/call-sheet/core/data');
+ const window={CallSheet:{data:D}};
+ vm.runInNewContext(fs.readFileSync(require.resolve('../forks/call-sheet/slice/cards.js'),'utf8'),{window,D});
+ for(const [challenge,play] of [['need_six','vertical_shot'],['goal_line_stand','two_high']]){
+  const b=B.createChallenge(challenge);
+  B.submit(b,{type:'call',play,tactics:[],coachingReview:{estimate:'Shown look'}});
+  const e=b.log[b.coachedSnap.index],saved=B.save(b);
+  const constants=source.slice(source.indexOf('const OFF_SPOTS='),source.indexOf('function formation(st,'));
+  const ctx={b,B,D,esc,window,YD:10,MIDY:266,FIELD_W:1200,FIELD_H:533,
+    teamOf:s=>b.teams[s],X:x=>(10+x)*10,absOf:(x,side)=>side==='home'?x:100-x};
+  const lib=constants+['formation','conceptTracks','routePosition','playMotion','replayDiagram'].map(handlerSource).join('\n');
+  const diagram=vm.runInNewContext(lib+'\nreplayDiagram(e)',{...ctx,e});
+  assert.equal(diagram.keys.length,22);
+  assert.equal((diagram.svg.match(/class="film-man"/g)||[]).length,22);
+  assert.doesNotMatch(diagram.svg,/NaN|undefined/);
+  for(const t of [0,.8,.2,1]){
+   const {positions,ball}=diagram.frame(t);
+   for(const p of [...Object.values(positions),ball])assert.ok(Number.isFinite(p.x)&&Number.isFinite(p.y));
+  }
+  assert.match(run('coachedSnapReviewHTML',{B,b,esc,D:require('../forks/call-sheet/core/data')},[],['setupReceipt','swingReviewHTML']),/Watch replay/);
+  assert.equal(B.save(b),saved);
+ }
+});
+
+test('Gauntlet recap uses one stage number and counts snaps and combos',()=>{
+ const B=require('../forks/call-sheet/core/battle');
+ const g=B.SATURDAY_GAUNTLET;
+ for(const combos of [0,1,2]){
+  const share={dataset:{gShare:'CS1-FOLD21-1'}};
+  const modal={classList:{add(){}},querySelector:sel=>sel==='h1'?{focus(){}}:null,
+   querySelectorAll:sel=>sel==='[data-g-share]'?[share]:[]};
+  const results=g.stages.slice(0,-1).map(stage=>({name:stage.name,won:true,snaps:2,combos:0}));
+  const gauntletRun={stage:results.length,results,playbook:g.playbooks[0],seed:'FOLD21'};
+  run('finishGauntletDrive',{B,esc,gauntletRun,b:{log:[{type:'snap'}],combosHit:Array(combos).fill('combo')},
+   $:()=>modal,window:{ChallengeAwards:{earn:()=>false}},S:{fanfare(){}}},[{won:true}],['challengeSnapCount','wireGauntletSharing','gauntletShareTools']);
+  assert.match(modal.innerHTML,/data-g-share="CS1-FOLD21-1"/);
+  assert.equal(typeof share.onclick,'function');
+  assert.match(modal.innerHTML,/<li><strong>Opening Script<\/strong> · Cleared · 2 snaps/);
+  assert.match(modal.innerHTML,/<li><strong>Championship Stop<\/strong> · Cleared · 1 snap(?: ·|<\/li>)/);
+  assert.match(modal.innerHTML,new RegExp(combos+(combos===1?' combo fired':' combos fired')));
+  if(combos)assert.ok(modal.innerHTML.includes('1 snap · '+combos+(combos===1?' combo':' combos')+'</li>'));
+ }
+});
+
+test('Quarters defends four zones, with extra trails only for match coverage',()=>{
+ const data=require('../forks/call-sheet/core/data'),ctx={CallSheet:{data}};
+ vm.runInNewContext(fs.readFileSync(require.resolve('../forks/call-sheet/core/playbook-ui.js'),'utf8'),ctx);
+ const draw=id=>ctx.CallSheet.playbookUI.diagramSVG(id,data.CALLS[id]);
+ const zones=draw('two_high'),match=draw('cover4_match');
+ for(const svg of [zones,match]){
+   assert.equal((svg.match(/<circle [^>]*r="5\.5"/g)||[]).length,4,'four zone defenders');
+   assert.equal((svg.match(/<circle [^>]*r="2"/g)||[]).length,5,'five offensive linemen');
+ }
+ assert.equal((match.match(/class="cs-route"/g)||[]).length,4);
+ assert.equal((zones.match(/class="cs-route"/g)||[]).length,0);
+});
+
+test('running totals credit the right card, preserve scouting ranges and explain both sides of an upset',()=>{
+ const B=require('../forks/call-sheet/core/battle');
+ const d={offGrade:6.1,defGrade:7.1,offNames:['A'],defNames:['B'],mods:[{src:'Scheme',v:.7},{src:'Blitz',v:-1},{src:'Quick',v:.6}],p:.38,raw:-.7};
+ const ctx={B,esc,fogSpread:()=>0,fogRange:()=>null};
+ const html=run('duelSumHTML',ctx,[d,{offSide:'home',defSide:'away'},true,true]);
+ assert.deepEqual([...html.matchAll(/data-subtotal="([^"]+)"/g)].map(m=>m[1]),['6.1','6.8','7.4','7.1','8.1']);
+ assert(!html.includes('38%'));assert.equal((html.match(/<b>–<\/b>/g)||[]).length,2);
+ const fog=run('duelSumHTML',{...ctx,fogSpread:()=>2,fogRange:(g,p,s)=>s==='home'?null:{lo:6,hi:9}},[d,{offSide:'home',defSide:'away'},true,true]);
+ assert(fog.includes('data-subtotal="7–10"'));assert(!fog.includes('7.1'));assert(!fog.includes('8.1'));
+ const result=(off,won,hidden=false)=>run('matchupResult',{},[d,off,won,hidden]);
+ assert.match(result(true,true),/Upset.+You won with 38%/);
+ assert.match(result(false,false),/Upset.+They won with 38%/);
+ assert.match(result(false,true),/62%/);
+ d.p=.2;
+ assert.match(result(true,false),/20% chance · They were favored/);
+ assert.match(result(false,true),/80% chance · You were favored/);
+ assert(!/\d|Upset/.test(result(false,false,true)));
+ const track=run('duelTrackHTML',{},[[{won:false},{won:true},{won:true}],false,1]);
+ assert.match(track,/won">Gate ✓/);assert(!track.includes('Key ×'));assert(!track.includes('Finish ×'));
+});
+test('early role watch counts distinct players in real lineup events without mutating the saved year',()=>{
+ const user={lineup:{off:{QB:{id:'1'}},def:{MIKE:{id:'2'}}}};
+ const play={type:'scrimmage',team:'home',card:{lineups:{off:{QB:'1',duplicate:'1'},def:{FS:'4'}}}};
+ const b={user:'home',teams:{home:user},game:{events:[play,{...play,type:'penalty'},{...play,type:'interception',team:'away',card:{lineups:{def:{MIKE:'2'}}}}]}};
+ const roles=['1','2','3'].map(id=>({id,played:2,expected:4})),before=JSON.stringify([b,roles]);
+ const watch=run('roleWatch',{},[b,roles]);
+ assert.deepEqual(Array.from(watch,r=>[r.snaps,r.inLineup,r.played]),[[1,true,2],[1,true,2],[0,false,2]]);
+ assert.equal(JSON.stringify([b,roles]),before);
 });

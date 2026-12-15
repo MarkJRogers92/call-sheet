@@ -36,11 +36,15 @@ const startNewDynasty=page=>sharedStartNewDynasty(page);
   if(label==='iphone'){const gameLabOverflow=await page.$eval('#nextGameCard',el=>el.scrollWidth-el.clientWidth);check(`[${label}] game-day card has no horizontal overflow`,gameLabOverflow<=1,`${gameLabOverflow}px`)}
   await goTab(page, 'season');await page.waitForSelector('#season .conference-banner');
   check(`[${label}] Season standings have the selected conference identity`,await page.locator('#season .conference-banner[data-conference-brand="Great Lakes"] .conference-crest').count()===1);
-  await goTab(page, 'roster');if(await page.locator('#roster .table-wrap.rd-table-collapsed').count())await page.click('[data-rd-table-toggle]');await page.click('#rosterBody .player-button');await page.waitForSelector('#playerDialog[open] .player-hero-rail');
-  check(`[${label}] player profile becomes hero card`,await page.locator('#playerDialog .player-hero-rating').count()===3);
-  check(`[${label}] player hero keeps portrait`,await page.locator('#playerDialogPortrait canvas').count()===1);
+  await goTab(page, 'roster');if(await page.locator('#roster .table-wrap.rd-table-collapsed').count())await page.click('[data-rd-table-toggle]');await page.click('#rosterBody .player-button');await page.waitForSelector('#playerDialog[open] #playerIdentityHero .pi-evaluation');
+  const ratings=page.locator('#playerDialog #playerIdentityHero .pi-evaluation .pi-stat:visible');
+  check(`[${label}] player card shows current, upside and confidence`,
+   (await ratings.locator('span').allTextContents()).join('|').toLowerCase()==='current|upside|confidence'&&
+   (await ratings.locator('strong:visible').allTextContents()).filter(v=>/\d/.test(v)).length===3);
+  check(`[${label}] player card names the player and program`,!!(await page.locator('#playerDialogName:visible').innerText()).trim()&&/Chicago Metropolitan/.test(await page.locator('#playerDialogMeta:visible').innerText()));
+  check(`[${label}] player hero keeps portrait`,await page.locator('#playerDialogPortrait canvas:visible').count()===1);
   await page.waitForFunction(()=>document.querySelectorAll('#playerDialog .player-hero-team-mark .coverage-real-logo').length===1);
-  check(`[${label}] player hero uses the real school logo`,await page.locator('#playerDialog .player-hero-team-mark .coverage-real-logo').count()===1);
+  check(`[${label}] player hero uses the real school logo`,await page.locator('#playerDialog .player-hero-team-mark .coverage-real-logo:visible').count()===1);
   if(label==='iphone'){const overflow=await page.$eval('#playerDialog',el=>el.scrollWidth-el.clientWidth);check(`[${label}] scouting profile has no horizontal overflow`,overflow<=1,`${overflow}px`)}
   await page.evaluate(()=>document.querySelector('#playerDialog').close());
   await goTab(page, 'dashboard');

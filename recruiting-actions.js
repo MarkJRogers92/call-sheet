@@ -362,6 +362,7 @@ function makeRecruitingActionSystem(env){
   }else if(r.committed)return{ok:false,reason:`${r.name} has already committed${r.committed===t.name?' to you':' elsewhere'}.`};
   const f=funnelState(r);
   if(kind!=='keep'&&f&&f.cut)return{ok:false,reason:`${r.name} cut ${t.name} from his Top ${f.cut.at==='top5'?TOP_WIDE:TOP_NARROW} in week ${f.cut.week}.`};
+  const block=env.challengeBlock?.(t,r);if(block)return{ok:false,reason:block};
   if(env.recruitBlocked&&env.recruitBlocked(t,r))return{ok:false,reason:`${r.name} will not consider ${t.name} again.`};
   const rec=record(r,t,false),left=hoursLeft(t);
   let cost=COSTS[kind],visitDate=null;
@@ -457,7 +458,7 @@ function makeRecruitingActionSystem(env){
   if(!r||!t)return{ok:false,reason:'No recruit selected.'};
   if(r.committed)return{ok:false,reason:`${r.name} has already committed.`};
   const rec=record(r,t,false);if(!rec.offered)return{ok:false,reason:'There is no offer to withdraw.'};
-  rec.offered=false;rec.offerWeek=null;rec.withdrawn=true;
+  rec.offered=false;rec.offerWeek=null;rec.withdrawn=true;env.releaseBid?.(r,t);
   r.interest=clamp(Math.round((r.interest||0)+WITHDRAW.interest),1,100);r.relationship=clamp((r.relationship||0)+WITHDRAW.relationship,0,100);
   pushHistory(rec,{week:universe().week,kind:'withdraw',cost:0,topic:null,dI:WITHDRAW.interest,dR:WITHDRAW.relationship});
   return{ok:true,dI:WITHDRAW.interest,dR:WITHDRAW.relationship};
@@ -484,7 +485,7 @@ function makeRecruitingActionSystem(env){
  // The same question asked now: what happens to him if the week were played as it stands?
  function previewEffort(r,t){return effortFromSince(weeksSinceWorked(r,t,universe().week))}
  // An offer is necessary, and so is clearing his dealbreaker if he has one, told or not.
- function mayCommit(r,t){return!!t&&hasOffer(r,t)&&!dealbreakerUnmet(r,t)&&!funnelState(r)?.cut}
+ function mayCommit(r,t){return!!t&&!env.challengeBlock?.(t,r)&&hasOffer(r,t)&&!dealbreakerUnmet(r,t)&&!funnelState(r)?.cut}
  // How hard a recent check-in holds a commitment against a flip: full the weeks right after, half after that.
  function keepBoost(r,t){
   const k=record(r,t,false).keptWeek;if(k==null)return 0;
@@ -821,7 +822,9 @@ function makeRecruitingActionSystem(env){
  // then spend what is left on the best-fitting pitches. It never books visits or in-homes; those are
  // yours to call. Fully deterministic, so it consumes no gameplay randomness.
  function staffPlan(recruits,t,{maxOffers=4,maxPitches=3}={}){
-  const targets=(recruits||[]).filter(r=>r?.targeted&&!r.committed&&!funnelState(r)?.cut).sort((a,b)=>(a.nationalRank||1e9)-(b.nationalRank||1e9));
+  const policy=['balanced','stars','upside','regional'].includes(t?.recruitingPolicy)?t.recruitingPolicy:'balanced';
+  const score=r=>policy==='stars'?(r.stars||0)*100-(r.nationalRank||1e9)*.01:policy==='upside'?(r.scoutUp||r.scout||0)-(r.stars||0)*5:policy==='regional'?((t.pipelines?.[r.homeRegion]||0)*.15+(env.territoryBonus?.(r,t)||0)*5)-(r.nationalRank||1e9)*.01:-(r.nationalRank||1e9);
+  const targets=(recruits||[]).filter(r=>r?.targeted&&!r.committed&&!funnelState(r)?.cut).sort((a,b)=>score(b)-score(a));
   const done={calls:0,pitches:0,offers:0,keeps:0,hours:0};
   const run=(r,kind,opts)=>{const out=perform(r,t,kind,opts);if(out.ok){done.hours+=out.cost;if(kind==='call')done.calls++;else if(kind==='keep')done.keeps++;else if(kind==='pitch')done.pitches++;else if(kind==='offer')done.offers++}return out.ok};
   // A commitment with a rival circling is the first thing worth two hours.
@@ -847,6 +850,7 @@ function makeRecruitingActionSystem(env){
  // "Staff handle recruiting": every week, before it plays, the staff spend whatever hours the coach
  // left unspent using the staff plan. The coach can still act first and the staff fill in around it.
  function isAuto(u){return!!u?.recruitingActions?.auto}
+ function setPolicy(t,policy){if(!t||!['balanced','stars','upside','regional','portal'].includes(policy))return false;t.recruitingPolicy=policy;return policy}
  function setAuto(u,on){
   if(!u)return false;
   u.recruitingActions??={version:1,year:u.year,week:u.week};
@@ -870,7 +874,7 @@ function makeRecruitingActionSystem(env){
  return{COSTS,LABELS,INHOME,OFFER,WEEKEND_CAP,VISIT_FOCUSES,visitFocusFit,syncScheduledVisit,visitWeekend,visitWeekendOwner:weekendOwner,visitDates,prepareWeekend,weekendPitch,finishWeekend,cancelWeekend,
   hoursBudgetFor,weekInfo,ensureWeek,hoursLeft,isActive,record,weekState,workedThisWeek,followUp,
   offerLimit,offersOut,hasOffer,topicStrength,motivesFor,dealbreakerUnmet,intel,knownBlock,pitchProjection,pitchOptions,narrowingAdvice,availability,perform,withdrawOffer,
-  effort,previewEffort,effortFromSince,weeksSinceWorked,mayCommit,pitchBoost,status,workload,staffPlan,isAuto,setAuto,funnelOn,funnelState,funnelStatus,narrowingWithoutYou,runFunnel,holds,decisionsDue,keepBoost,noteWeek,newsItems,deskSummary,rivalHeat,rivalPressure,addRivalEvent,generateRivals,answerRivals,rivalMoves,liveMoves,unansweredMoves,grandfather};
+  effort,previewEffort,effortFromSince,weeksSinceWorked,mayCommit,pitchBoost,status,workload,staffPlan,isAuto,setAuto,setPolicy,funnelOn,funnelState,funnelStatus,narrowingWithoutYou,runFunnel,holds,decisionsDue,keepBoost,noteWeek,newsItems,deskSummary,rivalHeat,rivalPressure,addRivalEvent,generateRivals,answerRivals,rivalMoves,liveMoves,unansweredMoves,grandfather};
 }
 
 if(typeof module==='object'&&module.exports){
@@ -880,9 +884,11 @@ if(typeof module==='object'&&module.exports){
   getUniverse:()=>universe,clamp,priorities:PRIORITIES,
   hoursBonus:t=>globalThis.DynastyFacilities&&t&&t.name===$('#userTeam')?.value?globalThis.DynastyFacilities.hoursBonus(t):0,
   scholarshipCapacity:t=>scholarshipCapacity(t),
+  releaseBid:(r,t)=>releaseRecruitNil(r,t),
   unitStrength:(t,pos)=>unitCached(t,pos),
   schemeFit:(t,r)=>recruitSchemeFit(t,r),
   distance:(t,r)=>recruitDistance(t,r),
+  challengeBlock:(t,r)=>dynastyRecruitAllowed(t,r)?null:UNDERDOG_RULE,
   recruitBlocked:(t,r)=>recruitBlocked(t,r),
   growRecruiterRelationship:(r,t,gain)=>growRecruiterRelationship(r,t,gain),
   ensureTargeted:(r,t)=>{if(!r.targeted)r.targeted=true;firstRecruitEvaluation(r,t)},
@@ -983,6 +989,7 @@ if(typeof module==='object'&&module.exports){
   let funnel,rivalMoves=0;passCapacity=new Map();
   try{funnel=recruitingActions.runFunnel(universe.recruits,t);if(t)rivalMoves=recruitingActions.generateRivals(universe.recruits,t).length}finally{passCapacity=null}
   if(t){
+   for(const r of funnel.cut)releaseRecruitNil(r,t);
    // The hours ledger still describes the week just played, because the counter has already moved on.
    const w=t.recruitingWeek&&t.recruitingWeek.year===universe.year&&t.recruitingWeek.week===playedWeek?t.recruitingWeek:null;
    const visits=recruitingActions.finishWeekend(weekend);
@@ -1181,7 +1188,7 @@ if(typeof module==='object'&&module.exports){
   const rec=recruitingActions.record(r,t,false);
   const withdraw=rec.offered&&!r.committed?`<button type="button" class="ra-quiet" data-ra-action="withdraw" data-ra-recruit="${raEsc(r.id)}" title="Takes the offer back. He cools toward you.">Withdraw offer</button>`:'';
   const hist=recruitingActions.status(r,t).history.map(h=>`<span>W${h.week}: ${raEsc(h.kind==='withdraw'?'Offer withdrawn':recruitingActions.LABELS[h.kind]+(h.topic?' · '+h.topic:''))}${h.dI?` · ${h.dI>0?'+':''}${h.dI} interest`:''}</span>`).join('');
-  return`<section class="recruiting-desk" data-recruiting-desk="${raEsc(r.id)}"><div class="ra-head"><div><span class="eyebrow">RECRUITING DESK</span><strong>${left} / ${w.budget} hours left this week</strong></div><div class="ra-chips">${chipsHTML(r,t)}</div></div>${motivesHTML(r,t)}${funnelHTML(r,t)}${rivalHTML(r)}<div class="ra-actions">${btn('call','Call')}<span class="ra-pitch">${select}${btn('pitch','Pitch')}</span>${btn('offer','Offer')}${btn('visit','Visit')}${btn('inhome','In-Home')}${withdraw}</div>
+  return`<section class="recruiting-desk" data-recruiting-desk="${raEsc(r.id)}"><div class="ra-head"><div><span class="eyebrow">RECRUITING DESK</span><strong>${left} / ${w.budget} hours left this week</strong></div><div class="ra-chips">${chipsHTML(r,t)}</div></div>${motivesHTML(r,t)}${funnelHTML(r,t)}${rivalHTML(r)}<div class="ra-actions">${btn('call','Call')}<span class="ra-pitch">${select}${btn('pitch','Pitch')}</span>${btn('offer','Offer')}${btn('visit','Visit')}${btn('inhome','In-Home')}${withdraw}<button type="button" data-ra-terms="${raEsc(r.id)}">NIL terms · ${currentBid(r,t)?currentBid(r,t).amount+' held':nilRemaining(t)+' left'}</button></div>
    ${followUpHTML(r,t,rec)}${weekendPlannerHTML(r,t)}${hist?`<div class="ra-history">${hist}</div>`:''}<small class="muted">A weak pitch can cost interest. He needs a scholarship offer to commit.</small><div class="ra-desk-staff">${staffControlsHTML(recruitingActions.workload(universe.recruits,t))}</div></section>`;
  }
  function announce(res,r){
@@ -1193,6 +1200,11 @@ if(typeof module==='object'&&module.exports){
   setStatus(`${res.label||'Offer withdrawn'}: ${r.name}.${d?` ${d}.`:''} ${res.note||''} ${hoursText(recruitingActions.hoursLeft(t))} left this week.`.replace(/\s+/g,' ').trim());
  }
  function bindDesk(root=document){
+  root.querySelectorAll?.('[data-ra-terms]').forEach(b=>b.onclick=()=>{
+   if(!b.closest('#recruitDialog'))showRecruitProfile(b.dataset.raTerms);
+   const panel=document.querySelector('#recruitDialog .recruit-nil-offer');
+   if(panel){panel.tabIndex=-1;panel.focus({preventScroll:true});panel.scrollIntoView({block:'center'})}
+  });
   root.querySelectorAll?.('[data-ra-action]').forEach(b=>{
    if(b.dataset.raBound)return;b.dataset.raBound='1';
    b.onclick=e=>{
@@ -1238,7 +1250,8 @@ if(typeof module==='object'&&module.exports){
  // Staff controls: a one-off "work the board now" and the standing hand-over.
  function staffControlsHTML(work){
   const auto=recruitingActions.isAuto(universe);
-  return`<div class="ra-staff"><label class="ra-auto" title="Each week, before it plays, the staff spend any recruiting hours you left unused."><input type="checkbox" data-ra-auto ${auto?'checked':''}><span>Staff handle recruiting</span></label><button type="button" data-ra-staff ${work.left&&work.targets?'':'disabled'}>Work the board now</button></div>`;
+  const policy=selected()?.recruitingPolicy||'balanced';
+  return`<div class="ra-staff"><label class="ra-auto" title="Each week, before it plays, the staff spend any recruiting hours you left unused."><input type="checkbox" data-ra-auto ${auto?'checked':''}><span>Staff handle recruiting</span></label><label class="ra-policy">Staff focus <select data-ra-policy aria-label="Staff recruiting focus"><option value="balanced" ${policy==='balanced'?'selected':''}>Balanced board</option><option value="stars" ${policy==='stars'?'selected':''}>National stars</option><option value="upside" ${policy==='upside'?'selected':''}>Development upside</option><option value="regional" ${policy==='regional'?'selected':''}>Regional pipeline</option><option value="portal" ${policy==='portal'?'selected':''}>Portal rebuild</option></select></label><label class="ra-policy">NIL authority <select data-ra-nil aria-label="Staff NIL authority"><option value="coach">Coach only</option><option value="recruits" ${selected()?.nilAllocation==='recruits'?'selected':''}>Staff may offer</option></select></label><button type="button" data-ra-staff ${work.left&&work.targets?'':'disabled'}>Work the board now</button></div>`;
  }
  // Up to four recruits with a live rival move, each one a button that opens his card.
  function rivalListHTML(){
@@ -1255,7 +1268,7 @@ if(typeof module==='object'&&module.exports){
   if(!universe?.teams)return'';
   const t=selected();if(!t||!recruitingActions.isActive())return'';
   const work=recruitingActions.workload(universe.recruits,t),auto=recruitingActions.isAuto(universe);
-  return`<div class="ra-nav"><span class="eyebrow">RECRUITING HOURS</span><strong>${work.left} / ${work.budget} left</strong><small>${work.targets} on the board · ${work.worked} worked · ${auto?'staff cover the rest':`${work.cooling} cooling`} · ${work.ready} ready for an offer · ${work.offersOut}/${work.offerLimit} offers out</small>${weekendRecapHTML(t)}${decisionListHTML()}${rivalListHTML()}${staffControlsHTML(work)}${auto?'<small>Each week the staff spend what you leave: calls for everyone, ripe offers, a few pitches. They never book visits or in-homes.</small>':''}</div>`;
+  return`<div class="ra-nav"><span class="eyebrow">RECRUITING HOURS</span><strong>${work.left} / ${work.budget} left</strong><small>${work.targets} on the board · ${work.worked} worked · ${auto?'staff cover the rest':`${work.cooling} cooling`} · ${work.ready} ready for an offer · ${work.offersOut}/${work.offerLimit} offers out</small>${weekendRecapHTML(t)}${decisionListHTML()}${rivalListHTML()}${staffControlsHTML(work)}${auto?'<small>Staff use your remaining hours but never book visits.'+(selected()?.nilAllocation==='recruits'?' They can offer NIL and hold back '+(selected().recruitingPolicy==='portal'?'half the pool for transfers.':'two units for retention.'):'')+'</small>':''}</div>`;
  }
  // A short line for a prospect card when a rival has made a move he has not been answered on.
  function badgeHTML(id){
@@ -1299,6 +1312,12 @@ if(typeof module==='object'&&module.exports){
  function bindStaff(root){
   root.querySelectorAll?.('[data-ra-staff]').forEach(b=>{if(b.dataset.raBound)return;b.dataset.raBound='1';b.onclick=e=>{e.preventDefault();staffWorkBoard()}});
   root.querySelectorAll?.('[data-ra-auto]').forEach(b=>{if(b.dataset.raBound)return;b.dataset.raBound='1';b.onchange=()=>toggleAuto(b.checked)});
+  root.querySelectorAll?.('[data-ra-nil]').forEach(b=>{if(b.dataset.raBound)return;b.dataset.raBound='1';b.onchange=()=>{
+   selected().nilAllocation=b.value==='recruits'?'recruits':'coach';
+   document.querySelectorAll('[data-ra-nil]').forEach(other=>other.value=b.value);
+   autosaveAfter('management');setStatus(b.value==='recruits'?'Delegated staff can reserve NIL and keep room for retention.':'Only you can reserve new NIL offers.');
+  }});
+  root.querySelectorAll?.('[data-ra-policy]').forEach(b=>{if(b.dataset.raBound)return;b.dataset.raBound='1';b.onchange=()=>{recruitingActions.setPolicy(selected(),b.value);document.querySelectorAll('[data-ra-policy]').forEach(other=>other.value=b.value);autosaveAfter('management');setStatus(`Staff focus set to ${b.options[b.selectedIndex]?.text||'Balanced board'}.`)}});
  }
  // The summary card is hidden, so the strip gets its own host under the mode switch. Workspace mode
  // shows the same numbers in its sidebar, so the strip only appears in Table mode.

@@ -128,6 +128,7 @@ function generateRisingClass(hsPool=universe?.highSchools){return generateRecrui
 function toggleRisingWatch(id){
  const r=(universe.risingClass||[]).find(x=>x.id===id);if(!r)return{ok:false,reason:'not-found'};
  if(r.watch){r.watch=false;return{ok:true,watching:false}}
+ if(!dynastyRecruitAllowed(selected(),r))return{ok:false,reason:'underdog'};
  if(universe.risingClass.filter(x=>x.watch).length>=WATCHLIST_LIMIT)return{ok:false,reason:'limit'};
  r.watch=true;return{ok:true,watching:true};
 }
@@ -137,7 +138,7 @@ function rollRecruitClass(){
  universe.recruits=rising.length?assignRecruitRanks(uniquePeopleNames([...rising,...fresh.slice(rising.length)],new Set(universe.teams.flatMap(t=>t.roster.map(p=>p.name))))):fresh;
  let carried=0;const user=selected();
  if(user)for(const r of universe.recruits){
-  if(!r.watch)continue;
+  if(!r.watch||!dynastyRecruitAllowed(user,r))continue;
   r.watch=false;r.watchedHeadStart=true;r.targeted=true;
   // "Film reviewed" / "Full evaluation" are season-scoped; the intel itself carries, so carry the flags too.
   const scouted=r.manualScouting?.[String(user.id)];if(scouted)scouted.season=universe.year;
@@ -177,8 +178,22 @@ function applyEarlyCommitments(){
  universe.earlyCommitLog=log;
  return log;
 }
-function initUniverse(mode='dynasty',{startingPhase='regular',seed=null}={}){const phase=startingPhase==='preseason'?'preseason':'regular';IDX.teams=null;IDX.players=null;activateGameplayRng(seed??undefined);const os=Object.keys(OFF_SCHEMES),ds=Object.keys(DEF_SCHEMES),highSchools=generateHighSchools();const teams=schools.map(s=>({...s,nickname:'',staff:generateStaff(s),offScheme:pick(os),defScheme:pick(ds),roster:generateRoster(s),...schoolColors(s),w:0,l:0,cw:0,cl:0,pf:0,pa:0,sos:0,rank:null,champ:false,schedule:[],history:[],commits:[],records:{}}));for(const t of teams){t.schemeTransition={off:null,def:null};t.staff.OC.preferredScheme=t.offScheme;t.staff.DC.preferredScheme=t.defScheme;t.pipelines=makePipelines(t);autoRedshirts(t);autoDepthTeam(t,false);autoRoleDepth(t,false)}universe={version:APP_VERSION,mode:mode==='commissioner'?'commissioner':'dynasty',year:2027,week:0,recoveredWeek:-1,phase,teams,highSchools,recruits:generateRecruitPool(RECRUIT_POOL_SIZE,highSchools),risingClass:generateRisingClass(highSchools),history:[],playerArchive:[],awards:{},records:{nationalSeason:{},nationalCareer:{}},draftHistory:{},latest:[],weeklyHub:[],weeklyDecisions:[],bowls:[],confChamps:[],playoffFieldIds:[],playoffFieldUnavailable:false,academicProgression:{season:2027,week:0,teamIds:[]},champion:null,lastDetailedGame:null,movementLog:[],recruitClassCounts:{},campHistory:{},developmentState:{year:2027,springRun:false,fallRun:false,springReport:[],fallReport:[],battles:[]},offseasonDone:false,openings:[],candidateMarket:{},guidanceState:{version:1,teams:{}}};{const rosterNames=new Set(teams.flatMap(t=>t.roster.map(p=>p.name)));uniquePeopleNames([...universe.recruits,...universe.risingClass],rosterNames)}guidanceReturnState=null;normalizeGuidanceState();gameplayRngUniverse=universe;for(const t of teams){ensureTeamDevelopment(t);for(const p of t.roster){ensurePlayerDevelopment(p,t);ensureAcademics(p,t)}}normalizePromiseState();buildSchedule();deriveRivalries();universe.teams.forEach(t=>{ensureAdminState(t);ensureNilState(t)});ranked();buildPreseasonHub();syncGameplayRng()}
-function createNewDynasty(mode='dynasty',options={}){return initUniverse(mode,{startingPhase:'preseason',seed:options.seed??null})}
+function initUniverse(mode='dynasty',options={}){
+ const league=options.league;
+ if(!league)return generateUniverse(mode,options);
+ // Initial IDs affect scouting. A separate stream also gives each shared world
+ // the same portraits without spending a gameplay draw or touching other saves.
+ const savedUid=uid,savedPortrait=portraitSeedFor;
+ const seed=league.seed,look=DynastyRng.create(seed).substream('world-portraits'),prefix=DynastyRng.hashSeed(seed).toString(36);
+ let person=0,portrait=0;
+ try{
+  uid=()=>`world-${prefix}-${++person}`;
+  portraitSeedFor=()=>`p${(++portrait).toString(36)}-${look.int(0,999999999).toString(36)}`;
+  return generateUniverse(mode,{...options,seed,schools:league.schools});
+ }finally{uid=savedUid;portraitSeedFor=savedPortrait}
+}
+function generateUniverse(mode,{startingPhase='regular',seed=null,schools:sourceSchools=schools,league=null}={}){const phase=startingPhase==='preseason'?'preseason':'regular';IDX.teams=null;IDX.players=null;activateGameplayRng(seed??undefined);const os=Object.keys(OFF_SCHEMES),ds=Object.keys(DEF_SCHEMES),highSchools=generateHighSchools(sourceSchools);const teams=sourceSchools.map(s=>({...s,nickname:'',staff:generateStaff(s),offScheme:pick(os),defScheme:pick(ds),roster:generateRoster(s),...(league?{primary:s.primary,secondary:s.secondary,protectedRivalIds:[s.rivalId]}:schoolColors(s)),w:0,l:0,cw:0,cl:0,pf:0,pa:0,sos:0,rank:null,champ:false,schedule:[],history:[],commits:[],records:{}}));for(const t of teams){t.schemeTransition={off:null,def:null};t.staff.OC.preferredScheme=t.offScheme;t.staff.DC.preferredScheme=t.defScheme;t.pipelines=makePipelines(t);autoRedshirts(t);autoDepthTeam(t,false);autoRoleDepth(t,false)}universe={version:APP_VERSION,mode:mode==='commissioner'?'commissioner':'dynasty',year:2027,week:0,recoveredWeek:-1,phase,teams,highSchools,...(league?{leagueTemplate:{format:league.format,version:league.version,seed:league.seed,name:league.name,settings:{...league.settings}}}:{}),recruits:generateRecruitPool(RECRUIT_POOL_SIZE,highSchools),risingClass:generateRisingClass(highSchools),history:[],playerArchive:[],awards:{},records:{nationalSeason:{},nationalCareer:{}},draftHistory:{},latest:[],weeklyHub:[],weeklyDecisions:[],bowls:[],confChamps:[],playoffFieldIds:[],playoffFieldUnavailable:false,academicProgression:{season:2027,week:0,teamIds:[]},champion:null,lastDetailedGame:null,movementLog:[],recruitClassCounts:{},campHistory:{},developmentState:{year:2027,springRun:false,fallRun:false,springReport:[],fallReport:[],battles:[]},offseasonDone:false,openings:[],candidateMarket:{},guidanceState:{version:1,teams:{}}};{const rosterNames=new Set(teams.flatMap(t=>t.roster.map(p=>p.name)));uniquePeopleNames([...universe.recruits,...universe.risingClass],rosterNames)}guidanceReturnState=null;normalizeGuidanceState();gameplayRngUniverse=universe;for(const t of teams){ensureTeamDevelopment(t);for(const p of t.roster){ensurePlayerDevelopment(p,t);ensureAcademics(p,t)}}normalizePromiseState();buildSchedule();deriveRivalries();universe.teams.forEach(t=>{ensureAdminState(t);ensureNilState(t)});ranked();leagueEnsureState();deskForecast();buildPreseasonHub();syncGameplayRng()}
+function createNewDynasty(mode='dynasty',options={}){return initUniverse(mode,{startingPhase:'preseason',seed:options.seed??null,league:options.league??null})}
 const IDX={teams:null,players:null,archive:null,archived:0,pop:-1,miss:null};
 function rosterPopulation(){let n=0;for(const t of universe.teams)n+=t.roster.length;return n}
 function rebuildIndexes(){IDX.teams=new Map();IDX.players=new Map();universe.teams.forEach((t,i)=>{IDX.teams.set(t.name,{t,i});for(const p of t.roster)IDX.players.set(p.id,{p,t,i})});IDX.pop=rosterPopulation();IDX.archive=new Map();IDX.archived=0;IDX.miss=null;indexArchive()}
@@ -203,7 +218,7 @@ function playoffFieldIdsFor(u=universe){
  return ids;
 }
 function playoffFieldFromIds(){return playoffFieldIdsFor(universe).map(id=>teamById(id)).filter(Boolean)}
-function selectPlayoffField(){let r=ranked(),champs=conferenceChampionTeams(),set=new Set(champs.map(t=>t.id)),ats=r.filter(t=>!set.has(t.id)).slice(0,6);return [...champs,...ats].map(t=>({t,s:rankingScore(t)})).sort((a,b)=>b.s-a.s).map(x=>x.t).slice(0,16)}
+function selectPlayoffField(){let r=ranked(),champs=conferenceChampionTeams(),set=new Set(champs.map(t=>t.id)),ats=r.filter(t=>!set.has(t.id)).slice(0,Math.max(0,16-champs.length));return [...champs,...ats].map(t=>({t,s:rankingScore(t)})).sort((a,b)=>b.s-a.s).map(x=>x.t).slice(0,16)}
 function freezePlayoffField(){const frozen=playoffFieldFromIds();if(frozen.length===16)return frozen;const field=selectPlayoffField();universe.playoffFieldIds=field.map(t=>t.id);universe.playoffFieldUnavailable=false;return field}
 function normalizePlayoffField(){
  const ids=playoffFieldIdsFor(universe);

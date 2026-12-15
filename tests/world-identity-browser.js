@@ -38,8 +38,8 @@ const {startNewDynasty}=require('./helpers/start-new-dynasty');
   for(let guard=0;guard<40;guard++){
    const label=await page.locator('#hubAdvance').innerText();
    if(await page.evaluate(()=>window.__DL_TEST__.preseasonDebug().phase)==='regular')break;
-   const stage=(label.match(/Departures|Signing|Portal/)||[])[0];
-   const expected=stage?await page.evaluate(p=>!!window.__DL_TEST__.offseasonStopFacts(p).facts,{Departures:'departures',Signing:'signing',Portal:'portal'}[stage]):false;
+   const stage=(label.match(/Departures|Signing|Portal|Spring/)||[])[0];
+   const expected=stage?await page.evaluate(p=>window.__DL_TEST__.offseasonStopFacts(p).facts,{Departures:'departures',Signing:'signing',Portal:'portal',Spring:'spring'}[stage]):null;
    await page.click('#hubAdvance');pressed++;
    if(expected){
     await page.locator('#offseasonStop').waitFor({state:'visible'});
@@ -51,8 +51,27 @@ const {startNewDynasty}=require('./helpers/start-new-dynasty');
     if(stage==='Signing'&&/SIGNING DAY/.test(text)){
      if(await page.locator('[data-offseason-sign="all"]').count())await page.click('[data-offseason-sign="all"]');
      assert.equal(await page.locator('[data-offseason-sign]').count(),0,'every name is announced');
-    }else assert.match(text,/BEFORE YOU MOVE ON/);// v0.28: decision rows (NIL, release, pursue) sit on the card; outside them there is one way to the full screen and one way to move on.
-    assert.equal(await page.locator('#offseasonStop > .button-row button').count(),2,'one way to the full screen and one way to move on');
+    }else assert.match(text,/BEFORE YOU MOVE ON/);
+    if(stage==='Spring'){
+     assert.equal(expected.go,'Start spring practice');
+     assert.ok(await page.locator('#offseasonStop [data-stop-spring]').count()>0,'a spring stop without transfer announcements offers a position battle');
+    }
+    // Every stop has exactly one detail route and one advance. An outside offer
+    // alongside player retention adds its own Staff shortcut, never another advance.
+    const nav=page.locator('#offseasonStop > .button-row');
+    const staffLink=stage==='Departures'&&expected.coordinatorOffers>0;
+    assert.equal(await nav.locator('button:not([data-stop-coordinator])').count(),2,'one detail route and one advance');
+    assert.equal(await nav.locator('button[data-offseason-stop-act]').count(),1);
+    assert.equal(await nav.locator('button[data-offseason-stop-go]').count(),1);
+    assert.equal(await nav.locator('button[data-stop-coordinator]').count(),staffLink?1:0);
+    assert.equal(await nav.locator('button').count(),staffLink?3:2,'no duplicate or unrelated actions');
+    if(staffLink){
+     await nav.locator('[data-stop-coordinator]').click();
+     await page.locator('#staff.active #coordinatorRetention').waitFor({state:'visible'});
+     assert.equal(await page.locator('#coordinatorRetention [data-coordinator-release]').count(),expected.coordinatorOffers);
+     await page.evaluate(()=>window.__DL_TEST__.goToTab('dashboard'));
+     assert.equal(await page.locator('#hubAdvance').innerText(),label,'reviewing an offer cannot process departures');
+    }
     if(stage==='Portal'){
      await page.locator('#offseasonStop [data-offseason-stop-act]').click();
      assert.ok(await page.locator('#offseason').evaluate(node=>node.classList.contains('active')),'"Work the portal" opens the Offseason screen');
