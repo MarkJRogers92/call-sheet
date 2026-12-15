@@ -675,7 +675,13 @@ function chartDefenseCounter(b,result,play,call){
     plan.id==='two_high'&&play.family==='run'&&call.shell===2;
   if(counter)plan.counters++;
 }
-function utility(ev,sit){
+function utility(ev,sit,twoDown=false){
+  // With another down to work with, prioritize a short fourth over extra
+  // yards beyond the sticks. A sack can also put that second chance out of reach.
+  if(twoDown){
+    const shortFourth=ev.targetOdds?Math.max(0,ev.targetOdds[0]-ev.first):0;
+    return 22*ev.first+14*shortFourth+.125*ev.yards-30*ev.turnover-6*ev.sack;
+  }
   if(sit.down>=3)return 22*ev.first+.25*ev.yards-30*ev.turnover;
   return ev.yards+5*ev.first-30*ev.turnover;
 }
@@ -771,16 +777,15 @@ function aiOffense(b,side,look,opts={}){
       const cost=p.cost+ts.reduce((s,t)=>s+t.cost,0);if(cost>cap)continue;
       if(ts.some(t=>R.tacticBlocked(t.card,p.card,team.lineup.off)))continue;
       const snap=R.buildSnap({weather:b.weather,...edgesFor(b,side),off:team.lineup.off,def,play:p.card,...knownEffects(b,p.card,call),call,offTactics:activeTactics(b,'off',ts.map(t=>t.id)),read:autoRead(sit,b.snap?.twoDown),situation:sit,lean:look.lean.confirmed?look.lean.value:null,heat:look.heat,motionConfirmed:!!b.snap?.motionConfirmed});
-      const ev=R.evaluate(snap,sit);
+      const twoDown=!!b.snap?.twoDown;
+      const ev=twoDown&&sit.distance>2?R.evaluate(snap,sit,[sit.distance-2]):R.evaluate(snap,sit);
       const isRun=!p.card.pass;
       // A safe carry is worth clock as well as yards. Don't trade a realistic conversion for a long-yardage handoff.
       const clockValue=closing?((p.card.family==='run'&&(sit.down<3||sit.distance<=3)?4:0)-(p.card.clockStop?4:0)-20*ev.turnover):0;
-      // A gain leaving fourth-and-one or two retains value when the coach intends to go.
-      const shortFourth=b.snap?.twoDown&&sit.distance>2?R.evaluate(snap,{...sit,distance:sit.distance-2}).first-ev.first:0;
       const repeats=recentCalls.get(p.id)||0;
       const identityMatch=coachIdentity(team.coach?.passRate??.5,p.card,lastPlay);
       const identityBonus=identityMatch?.55:0;
-      lines.push({play:p.id,tactics:ts.map(t=>t.id),u:utility(ev,sit)+14*shortFourth+clockValue-cost*(sit.down>=3?.2:.55)-(p.base?0:.15)-.85*repeats+identityBonus+(isRun?balance:-balance)});
+      lines.push({play:p.id,tactics:ts.map(t=>t.id),u:utility(ev,sit,twoDown)+clockValue-cost*(sit.down>=3?.2:.55)-(p.base?0:.15)-.85*repeats+identityBonus+(isRun?balance:-balance)});
     }
   }
   if(!lines.length)return{play:b.decks[side].off.base[0],tactics:[]};
@@ -1985,6 +1990,9 @@ function resolveSnap(b){
     const sameSeries=g.status==='live'&&g.possession===off&&!out.turnover&&seriesKeyOf(g)===b.seriesKey
       &&halfOf(g)===halfOf(sit)&&g.score[off]===before.score[off]&&g.score[def]===before.score[def];
     for(const combo of combos){
+      // A lost Gate ends the play. The resolver still draws all three rolls
+      // for deterministic replays, but a later duel cannot earn a combo.
+      if(combo.duel!=='G'&&!out.duels[0].won)continue;
       b.drive.combos.push(combo.id);
       const earner=combo.side==='def'?def:off,half=halfOf(sit),hand=b.hands[earner];
       const used=((b.comboLog??={})[earner]??={});

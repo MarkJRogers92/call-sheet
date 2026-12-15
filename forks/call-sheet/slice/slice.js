@@ -1964,7 +1964,7 @@ function renderHand(){
   const combo=play&&B.comboRead(b,req,play.card);
   const comboRebate=combo&&!combo.condition&&o.command-cost<D.RULES.seriesCommand;
   let coins='';for(let i=0;i<total;i++){const gone=i>=o.command,spend=!gone&&i>=o.command-cost;coins+=`<span class="coin ${gone?'gone':''} ${spend?'spend':''}"></span>`}
-  if(comboRebate)coins+=`<span class="coin rebate" title="+1 Command back from combo"></span>`;
+  if(comboRebate)coins+=`<span class="coin rebate" title="Earn 1 Command if the combo duel is reached and the series continues"></span>`;
   const over=cost>o.command,why=play&&(play.blocked||blockedSelection(play));
   const comboReceipt=comboReceiptHTML(combo,o.command,cost);
   cmd.innerHTML=`${play?`<strong class="call-receipt">${esc(play.card.name)}${sel.tac.length?' + '+sel.tac.map(slot=>esc(o.tactics.find(t=>t.slot===slot)?.card.name)).join(', '):''}${comboReceipt}</strong>`:''}${personnelSelect('data-cmd-personnel')}${assignmentHTML()}${role==='off'&&req.situation?.down===3&&req.situation.period<=4?twoDownButton():''}<div class="coins" aria-label="${o.command} Command left">${coins}</div><div class="cmdl">${o.command} COMMAND · THIS SERIES</div>
@@ -2134,7 +2134,7 @@ function openMatchHub(initialTab='combos'){
       ${showStakes?`<button type="button" class="hub-tab" role="tab" data-hub-tab="visitors" aria-selected="${tab==='visitors'}">${roles.length?'Stakes':'Visitors ('+imp+'/'+vis.length+')'}</button>`:''}
     </div>
     <div class="hub-pane" data-hub-pane="combos" ${tab==='combos'?'':'hidden'}>
-      <p class="mini">Chain plays on the same drive to trigger +1 duel bonuses and +1 Command rebates.</p>
+      <p class="mini">Chain plays on one drive. Reach the named matchup to earn its bonus. If the Gate stops you, Key and Finish combos stay available.</p>
       ${armed?`<h3>Armed Right Now</h3><div class="cs-hud-list">${armed}</div>`:''}
       ${oneAway?`<h3>1 Step Away</h3><div class="cs-hud-list">${oneAway}</div>`:''}
       <h3>Discovered &amp; Catalog</h3><div class="cs-hud-list">${known}${unknown}</div>

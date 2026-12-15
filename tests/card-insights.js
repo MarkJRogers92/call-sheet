@@ -109,7 +109,8 @@ test('the pressure coordinator adjusts after two completed screen counters and r
  assert.equal(noRush.opponentDefense.counters,0,'a screen against coverage does not count as a pressure counter');
 });
 test('the two-high coordinator treats only productive runs as reasons to adjust',()=>{
- const b=coordinatorGame('two-high-counter-1','two_high');
+ // Two consecutive gains (12, then 4) put the threshold under test.
+ const b=coordinatorGame('two-high-counter-16','two_high');
  b.aiBias={away:{shell:2}};
  const action={type:'call',play:'inside_zone',tactics:[]};
  B.advance(b);
@@ -117,7 +118,20 @@ test('the two-high coordinator treats only productive runs as reasons to adjust'
  assert.equal(b.opponentDefense.counters,1);
  assert.equal(B.submit(b,action).defensePlan.adjusted,false);
  assert.equal(b.opponentDefense.counters,1);
+ const short=b.log.filter(e=>e.type==='snap'&&e.userCalled).at(-1);
+ assert.equal(short.yards,4);assert.ok(short.yards<short.sit.distance);
  assert.match(B.submit(b,action).defensePlan.text,/Two runs.*closer to the line/);
+ assert.equal(b.opponentDefense.counters,2);
+});
+test('a five-yard second run is enough to trigger the two-high adjustment',()=>{
+ const b=coordinatorGame('two-high-counter-1','two_high');
+ b.aiBias={away:{shell:2}};B.advance(b);
+ const run=()=>B.submit(b,{type:'call',play:'inside_zone',tactics:[]});
+ assert.equal(run().defensePlan.adjusted,false);
+ assert.equal(b.opponentDefense.counters,1);
+ assert.equal(run().defensePlan.adjusted,true);
+ const gain=b.log.filter(e=>e.type==='snap'&&e.userCalled).at(-1);
+ assert.equal(gain.yards,5);assert.ok(gain.yards<gain.sit.distance);
  assert.equal(b.opponentDefense.counters,2);
 });
 test('rivalry film charts a productive payoff only from the winning side of a finished meeting',()=>{

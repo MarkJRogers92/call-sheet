@@ -45,7 +45,8 @@ test('a sneak favors one yard over two, and a loaded front can stonewall it',()=
 
 test('the sneak opens one pop pass decision, including after moving the chains or resuming an older save',()=>{
   const E=require('../game-engine-v2');
-  const b=B.create({seed:'pop-2',home:Ro.preset('ground'),away:Ro.preset('aerial'),mode:'snap',control:'offense',user:'home'});
+  // The initial sneak moves the chains and the next snap reaches the Key.
+  const b=B.create({seed:'pop-23',home:Ro.preset('ground'),away:Ro.preset('aerial'),mode:'snap',control:'offense',user:'home'});
   E.startGame(b.game);Object.assign(b.game,{possession:'home',fieldPosition:48,down:2,distance:1});
   const start=B.advance(b);
   assert.ok(!start.options.plays.some(o=>o.id==='te_pop_pass'));
@@ -71,12 +72,28 @@ test('the sneak opens one pop pass decision, including after moving the chains o
   B.submit(r,{type:'call',play:'te_pop_pass',tactics:[],read:'primary'});
   const e=r.log.find(e=>e.play==='te_pop_pass');
   assert.equal(e.primaryTarget,'TE');
+  assert.ok(e.duelResults[0].won,'the pop pass reaches the matchup that earns the bonus');
   assert.ok(e.duels[1].mods.some(m=>m.src==='COMBO: Sell the Sneak'&&m.v===1));
   assert.ok(e.events.some(x=>x.id==='sell_the_sneak'));
   assert.equal(r.hands.home.command,command-1,'costs two and earns one for the first combination');
   assert.ok(!r.pending.options.plays.some(o=>o.id==='te_pop_pass'));
   r.drive.plays.push('qb_sneak');
   assert.equal(B.comboFor(r,D.PLAYS.te_pop_pass),null,'a new sneak can reopen the call but cannot farm Command');
+});
+
+test('a pop pass sack never refunds Command for a Key duel that did not happen',()=>{
+  const E=require('../game-engine-v2');
+  const b=B.create({seed:'pop-2',home:Ro.preset('ground'),away:Ro.preset('aerial'),mode:'snap',control:'offense',user:'home'});
+  E.startGame(b.game);Object.assign(b.game,{possession:'home',fieldPosition:48,down:2,distance:1});
+  B.advance(b);B.submit(b,{type:'call',play:'qb_sneak',tactics:[]});
+  const hand=b.hands.home,command=hand.command,cost=b.pending.options.plays.find(o=>o.id==='te_pop_pass').cost;
+  assert.equal(B.comboFor(b,D.PLAYS.te_pop_pass).id,'sell_the_sneak');
+  B.submit(b,{type:'call',play:'te_pop_pass',tactics:[],read:'primary'});
+  const e=b.log.find(e=>e.play==='te_pop_pass');
+  assert.equal(e.kind,'sack');assert.equal(e.duelResults[0].won,false);
+  assert.equal(b.hands.home,hand,'the same series continues');
+  assert.equal(hand.command,command-cost);
+  assert.ok(!e.events.some(x=>x.type==='combo'&&x.id==='sell_the_sneak'));
 });
 
 test('the pop pass needs an actual tight end and has a different answer to the front than the sneak',()=>{

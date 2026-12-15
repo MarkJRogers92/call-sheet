@@ -122,12 +122,14 @@ test('old pressure on film never overrules a hard count confirming no current ru
 });
 test('a selected tactic can be removed after switching to an incompatible play without submitting a snap',()=>{
  const src=require('node:fs').readFileSync(require.resolve('../forks/call-sheet/slice/slice.js'),'utf8');
- const fn=src.slice(src.indexOf('function tacticClick('),src.indexOf('function wirePlayCard('));
- const sel={play:'inside_zone',tac:[2]},t={id:'max_protect',slot:2,card:D.TACTICS.max_protect};
+ const fn=src.slice(src.indexOf('function selectedTactics('),src.indexOf('function choosePlay('))+
+   src.slice(src.indexOf('function tacticClick('),src.indexOf('function wirePlayCard('));
+ const sel={play:'inside_zone',tac:[2],bracketRole:'WR1'},t={id:'max_protect',slot:2,card:D.TACTICS.max_protect};
  require('node:vm').runInNewContext(fn+";tacticClick(t,'Only on plays with a protection duel')",{
-  busy:false,sel,t,document:{activeElement:null},err:'',S:{init(){},error(){},cardSelect(){}},renderHand(){},refresh(){}
+  busy:false,sel,t,req:{options:{tactics:[t]}},document:{activeElement:null},err:'',S:{init(){},error(){},cardSelect(){}},renderHand(){},refresh(){}
  });
  assert.deepEqual(sel.tac,[]);
+ assert.equal('bracketRole' in sel,false,'a stale receiver target is cleared with the last tactic');
 });
 test('quick Heat still helps a screen’s Key after a hard count, but does not imply the current rush is unknown',()=>{
  const req=request(['screen']);req.look.heat=true;req.look.pressure={confirmed:true,value:false};

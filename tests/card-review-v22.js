@@ -6,9 +6,9 @@ const path=require('node:path');
 const core=f=>require(path.join(__dirname,'../forks/call-sheet/core',f));
 const B=core('battle.js'),D=core('data.js'),Ro=core('roster.js'),P=core('packs.js'),E=require('../game-engine-v2');
 const play=(b,id,tactics=[])=>{const start=b.log.length;B.submit(b,{type:'call',play:id,read:'primary',tactics});return b.log.slice(start).find(e=>e.type==='snap'&&e.play===id)};
-function routeGame({backedUp=true}={}){
+function routeGame({backedUp=true,seed='route-57'}={}){
   const book=P.newPlaybook();P.setOpeningScript(book,'out_and_up');
-  const b=B.create({home:{...Ro.preset('aerial'),decks:P.decksOf(book)},away:Ro.preset('tempo'),user:'home',control:'both',mode:'snap',seed:'route-57'});
+  const b=B.create({home:{...Ro.preset('aerial'),decks:P.decksOf(book)},away:Ro.preset('tempo'),user:'home',control:'both',mode:'snap',seed});
   // First and fifteen allows two short completions without redealing
   // the hand. The corner's memory crosses first downs, the hand does not.
   if(backedUp){
@@ -20,11 +20,17 @@ function routeGame({backedUp=true}={}){
 }
 
 test('a free Quick Out can be pressed and adjusting the release can earn a fresh hand',()=>{
-  const b=routeGame({backedUp:false});
+  // A seven-yard out leaves the corner pressing on second and three.
+  // Keep the exact same coverage and roll for the two releases.
+  const b=routeGame({backedUp:false,seed:'route-154'});
   assert.ok(play(b,'quick_out').completed);
   const straight=B.load(B.save(b));
-  assert.equal(play(straight,'quick_out').completed,false);
+  const unadjusted=play(straight,'quick_out');
+  assert.equal(unadjusted.completed,false);
+  assert.ok(unadjusted.duels[0].mods.some(m=>m.src==='Press'));
   const second=play(b,'quick_out',['route_adjust']);
+  assert.equal(second.call,unadjusted.call);
+  assert.ok(second.duels[0].mods.some(m=>m.src==='Press'));
   assert.ok(second.completed);
   assert.ok(second.duels.some(duel=>duel.mods.some(mod=>mod.src==='Route adjustment')));
   assert.equal(b.game.down,1);

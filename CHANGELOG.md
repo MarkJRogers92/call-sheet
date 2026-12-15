@@ -8,6 +8,7 @@
 - Open Film Room from the last call or Match Hub. Watch a play, review both card totals and try another legal call. Practice leaves the score, rewards and next draw intact.
 - Share a Saturday Gauntlet code. Your friend starts with the same playbook and five opening situations, then makes their own calls and drafts.
 - Dynasty reuses installed artwork. Browsers compress large, compatible history chunks and the Mac app avoids measuring the same archive twice.
+- A combo now pays out when the play reaches the matchup it affects. A sack before the Key leaves a Key bonus available for another attempt. On a two-down plan, the staff puts more weight on avoiding a sack and setting up a short fourth.
 
 ## v1.2.0 — Win the Matchup
 

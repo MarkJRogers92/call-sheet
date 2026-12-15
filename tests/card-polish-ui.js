@@ -333,11 +333,15 @@ test('Gauntlet recap uses one stage number and counts snaps and combos',()=>{
  const B=require('../forks/call-sheet/core/battle');
  const g=B.SATURDAY_GAUNTLET;
  for(const combos of [0,1,2]){
-  const modal={classList:{add(){}},querySelector:()=>({focus(){}})};
+  const share={dataset:{gShare:'CS1-FOLD21-1'}};
+  const modal={classList:{add(){}},querySelector:sel=>sel==='h1'?{focus(){}}:null,
+   querySelectorAll:sel=>sel==='[data-g-share]'?[share]:[]};
   const results=g.stages.slice(0,-1).map(stage=>({name:stage.name,won:true,snaps:2,combos:0}));
-  const gauntletRun={stage:results.length,results,playbook:g.playbooks[0],seed:'recap'};
+  const gauntletRun={stage:results.length,results,playbook:g.playbooks[0],seed:'FOLD21'};
   run('finishGauntletDrive',{B,esc,gauntletRun,b:{log:[{type:'snap'}],combosHit:Array(combos).fill('combo')},
-   $:()=>modal,window:{ChallengeAwards:{earn:()=>false}},S:{fanfare(){}}},[{won:true}],['challengeSnapCount']);
+   $:()=>modal,window:{ChallengeAwards:{earn:()=>false}},S:{fanfare(){}}},[{won:true}],['challengeSnapCount','wireGauntletSharing','gauntletShareTools']);
+  assert.match(modal.innerHTML,/data-g-share="CS1-FOLD21-1"/);
+  assert.equal(typeof share.onclick,'function');
   assert.match(modal.innerHTML,/<li><strong>Opening Script<\/strong> · Cleared · 2 snaps/);
   assert.match(modal.innerHTML,/<li><strong>Championship Stop<\/strong> · Cleared · 1 snap(?: ·|<\/li>)/);
   assert.match(modal.innerHTML,new RegExp(combos+(combos===1?' combo fired':' combos fired')));
