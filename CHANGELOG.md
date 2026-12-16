@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.3.2 — Safer updates and smaller saves
+
+- Take an update from the main menu when your dynasty is saved, or choose Later. An update in another tab leaves your game open.
+- A slow connection falls back to the offline game after three seconds when a cached copy is available. Android installs use the Call Sheet arrow.
+- The browser can request persistent storage after a successful save. Check Options to see if your browser granted it.
+- The desktop app compresses large player and game histories and keeps existing careers readable. It protects against interrupted writes and tells you when a save needs a newer version.
+- RPO Bubble gains a point on the perimeter block against zone coverage. A successful bubble and a QB Draw can pick up a little more yardage.
+
 ## v1.3.1 — Fourth down with a purpose
 
 - In touchdown challenges the staff recommends going for it on fourth down and explains why. You can still choose to kick.

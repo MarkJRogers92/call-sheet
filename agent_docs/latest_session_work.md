@@ -1,5 +1,9 @@
 # Latest session work
 
+## v1.3.2 · Safer updates and smaller saves
+
+Release branch `work/call-sheet-1.4-upgrades` carries the desktop history and offline update fixes. See [release status](../docs/roadmap/STATUS.md) for verification and deployment. Use a distinct version for every published build so the offline cache stays separate.
+
 ## v1.3.1 · Fourth down with a purpose
 
 Released December 15, 2026 from [e453a46](https://github.com/MarkJRogers92/call-sheet/tree/e453a46a405ed2a2bbf82041b061ef8b78e85951) on `work/call-sheet-1.3`. The game code is identical to `4385d94`. The staff now accounts for touchdown-only and clock-protection goals on fourth down.

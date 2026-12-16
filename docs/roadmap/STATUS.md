@@ -1,10 +1,14 @@
-# Call Sheet 1.3.1 · Build a Dynasty
+# Call Sheet 1.3.2 · Safer updates and smaller saves
 
-Last reconciled: 2026-12-15, source `e453a46` (`v1.3.1`).
+Last reconciled: 2026-12-15, source `7683524` (`v1.3.2`).
+
+**In validation.** The release keeps the existing public addresses and the current save slots. It adds a main-menu update prompt and protects desktop archive retries. [Storage notes](../../STORAGE.md) cover older desktop builds and browser permission behavior.
+
+## Previous release · 1.3.1
 
 [Play Call Sheet](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) · [One drive](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/battle/?mode=drive) · [Saturday Gauntlet](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/battle/?mode=gauntlet) · [Dynasty](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/dynasty/) · [GitHub Pages](https://markjrogers92.github.io/call-sheet/)
 
-**1.3.1 is live.** The original ChatGPT Site is on version 40. [Pages 473b66e](https://github.com/MarkJRogers92/call-sheet/commit/473b66e024a7c3f284f16875a7a9b0feed0c7c6c) was published from [source e453a46](https://github.com/MarkJRogers92/call-sheet/tree/e453a46a405ed2a2bbf82041b061ef8b78e85951) on `work/call-sheet-1.3`. Both public games, the offline update and the installed universal Mac app use build `895b437131b8`. Each site and the Mac app keep separate saves.
+**1.3.1** shipped as ChatGPT Site version 40. [Pages 473b66e](https://github.com/MarkJRogers92/call-sheet/commit/473b66e024a7c3f284f16875a7a9b0feed0c7c6c) was published from [source e453a46](https://github.com/MarkJRogers92/call-sheet/tree/e453a46a405ed2a2bbf82041b061ef8b78e85951) on `work/call-sheet-1.3`. At release, the two sites and the installed universal Mac app used build `895b437131b8`. Each site and the Mac app keep separate saves.
 
 - [Roadmap](CALL-SHEET-1.3.md) covers 1.1.1 through 1.3.1.
 - [Release report](RELEASE-EVIDENCE.md) covers live play, a five-drive comparison, 1,080 matched games per release, the calibration and the offline checks.

@@ -400,7 +400,7 @@ A season-qualified migration marker spreads midseason transitions over the next
 few advances and cannot delay future classes. Reopened recruitment gets a week
 to hear from schools; signing-day and flip rules still resolve independently.
 
-## Browser protection and desktop history compression (unreleased)
+## Browser protection and desktop history compression (v1.3.2)
 
 After the first successful save in a web session, Call Sheet asks the browser
 to keep the site's data if the browser supports that request. Opening a saved

@@ -5,12 +5,12 @@ programs. Recruit players, develop a roster and follow your coaching rivals
 across seasons. The web game also runs offline after installation. The
 optional Electron desktop builds are alphas.
 
-Current version: **1.3.1** (see `VERSION.txt`). `CHANGELOG.md` has the
+Current version: **1.3.2** (see `VERSION.txt`). `CHANGELOG.md` has the
 version-by-version record.
 
 [Play Call Sheet](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) · [One drive](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/battle/?mode=drive) · [Dynasty on GitHub Pages](https://markjrogers92.github.io/call-sheet/) · [Quick Battle on GitHub Pages](https://markjrogers92.github.io/call-sheet/battle/) · [Release results](docs/roadmap/RELEASE-EVIDENCE.md)
 
-For offline play, open Dynasty or either GitHub Pages link while connected and let the first download finish. Keep using the same site, browser and profile for a career. Each site has separate storage. If you have an earlier version open, close every Call Sheet tab and reopen the game to activate the update.
+For offline play, open Dynasty or either GitHub Pages link while connected and let the first download finish. Keep using the same site, browser and profile for a career. Each site has separate storage. Choose **Reload to update** on the main menu when offered. If your version lacks the prompt, save your progress, close all Call Sheet tabs and reopen the game.
 
 ## What to try
 
