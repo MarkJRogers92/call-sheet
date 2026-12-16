@@ -43,3 +43,17 @@ test('an unmatched schedule, missing value, fallback or duplicate disqualifies a
     assert.throws(()=>compare(a,b));
   }
 });
+
+test('parity uses paired team yards and actual win rates, including zero rushing yards',()=>{
+  const a=fixture(),b=fixture(),games=b.battle_balance.fixtures[0].games;
+  for(const g of games)for(const side of ['home','away'])g[side].metrics.rushing_yards=0;
+  games[1].away.metrics.passing_yards+=40;
+  games[1].score.away=games[1].away.metrics.score=28;
+  games[1].winner='away';
+  const s=compare(a,b);
+  assert.equal(s.baseline.parity.passToRushRatio,185/90);
+  assert.equal(s.baseline.parity.deckWinRateSpread,0);
+  assert.equal(s.candidate.parity.passToRushRatio,null);
+  assert.equal(s.candidate.parity.deckWinRateSpread,1);
+  assert.deepEqual(s.change,{points:3.5,passingYards:10,rushingYards:-90,deckWinRateSpread:1});
+});

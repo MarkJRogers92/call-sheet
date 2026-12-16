@@ -157,8 +157,8 @@ function validateStrategies() {
   return checks;
 }
 
-function teamFor(strategy) {
-  const preset = SAME_ROSTER ? 'control' : strategy.roster_preset;
+function teamFor(strategy, sameRoster = SAME_ROSTER) {
+  const preset = sameRoster ? 'control' : strategy.roster_preset;
   const team = Ro.preset(preset);
   team.decks = P.decksOf(makePlaybook(strategy));
   return team;
@@ -798,7 +798,7 @@ async function main() {
   process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
 }
 
-module.exports = { runBattleBalance, battleMetrics };
+module.exports = { runBattleBalance, battleMetrics, STRATEGIES, teamFor };
 if (require.main === module) main().catch(error => {
   console.error(error?.stack || error);
   process.exitCode = 1;

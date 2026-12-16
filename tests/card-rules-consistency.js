@@ -104,3 +104,22 @@ test('automated Film Tell waits for a committed offense and can guide its pendin
   assert.equal(D.PLAYS[last.log[i].play].family,planned);
   assert.deepEqual(last.log[i].defInfo,['film_tell']);
 });
+
+test('RPO Bubble shows its zone bonus on the perimeter block and rolls that same chance',()=>{
+  const lineup=Ro.preset('control').lineup;
+  const snap=call=>R.buildSnap({...lineup,play:D.PLAYS.rpo_bubble,call:D.CALLS[call],offTactics:[],defTactics:[]});
+  const man=snap('cover1'),zone=snap('cover3');
+  const bonuses=s=>s.duels.flatMap(d=>d.mods.filter(m=>/zone/i.test(m.src)).map(m=>[d.key,m.v]));
+  assert.deepEqual(bonuses(man),[]);
+  assert.deepEqual(bonuses(zone),[['K',1]]);
+  const block=s=>s.duels.find(d=>d.key==='K');
+  assert.equal(block(zone).raw-block(man).raw,1);
+  const threshold=(block(zone).p+block(man).p)/2;
+  function winsBlock(s){
+    let i=0;
+    const rng={next:()=>i++===1?threshold:.01,gauss:()=>0};
+    return R.resolve(s,rng,{down:1,distance:10}).wins[1];
+  }
+  assert.equal(winsBlock(man),false);
+  assert.equal(winsBlock(zone),true);
+});

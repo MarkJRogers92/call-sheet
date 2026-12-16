@@ -64,12 +64,7 @@ function describe(report,{games,decks}) {
   const deckRates=Object.values(byDeck).map(d=>d.games?d.wins/d.games:0);
   const parity={
     passToRushRatio:metrics.rushing_yards.mean?metrics.passing_yards.mean/metrics.rushing_yards.mean:null,
-    deckWinRateSpread:deckRates.length?Math.max(...deckRates)-Math.min(...deckRates):0,
-    vsLeagueV2Baseline:{
-      pointsDelta:metrics.score.mean-21.54,
-      passingYardsDelta:metrics.passing_yards.mean-183.9,
-      rushingYardsDelta:metrics.rushing_yards.mean-111.3
-    }
+    deckWinRateSpread:deckRates.length?Math.max(...deckRates)-Math.min(...deckRates):0
   };
   return {version:report.versions.app,delegated:report.delegated_balance.totals,byDeck,
     games:games.length,teamGames:sides.length,overtime:games.filter(g=>g.overtime).length,
@@ -82,7 +77,14 @@ function compare(baseline,candidate) {
   assert.deepEqual(a.decks,b.decks,'strategy pools differ');
   assert.deepEqual(a.keys,b.keys,'seeds or orientations differ');
   for (const k of ['seed','weeks','user_team','games_per_strategy_fixture'])assert.equal(baseline.config[k],candidate.config[k],k);
-  return {config:candidate.config,baseline:describe(baseline,a),candidate:describe(candidate,b)};
+  // Compare the same kinds of yards on the paired schedule. Historical
+  // position-group totals (QB passing, QB + RB rushing) are not team totals.
+  const before=describe(baseline,a),after=describe(candidate,b);
+  const delta=key=>after.metrics[key].mean-before.metrics[key].mean;
+  return {config:candidate.config,baseline:before,candidate:after,change:{
+    points:delta('score'),passingYards:delta('passing_yards'),rushingYards:delta('rushing_yards'),
+    deckWinRateSpread:after.parity.deckWinRateSpread-before.parity.deckWinRateSpread
+  }};
 }
 module.exports={compare};
 if (require.main===module) {
