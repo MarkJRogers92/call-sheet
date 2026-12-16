@@ -1,10 +1,17 @@
 # Call Sheet 1.3.2 · Safer updates and smaller saves
 
-Last reconciled: 2026-12-15, source `6fb8700` (`v1.3.2`).
+Last reconciled: 2026-12-15, source `ef8c9cd` (`v1.3.2`).
 
-Release branch `work/call-sheet-1.4-upgrades`.
+**1.3.2 is live.** [Play Call Sheet](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) · [Open Dynasty](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/dynasty/) · [GitHub Pages](https://markjrogers92.github.io/call-sheet/)
 
-**In validation.** The release keeps the existing public addresses and the current save slots. It adds a main-menu update prompt and protects desktop archive retries. [Storage notes](../../STORAGE.md) cover older desktop builds and browser permission behavior.
+ChatGPT Site version 41 and [Pages 63a7637](https://github.com/MarkJRogers92/call-sheet/commit/63a7637169de82e8c919fbf6eef3668638b7065d) serve the same game. The [release source](https://github.com/MarkJRogers92/call-sheet/tree/ef8c9cd4a1c77cc78028b752662a8b6ded771fb0) is on `work/call-sheet-1.4-upgrades`. The Site was packaged from `6fb8700`. Only this tracker changed in `ef8c9cd`. The battle build stays at `895b437131b8` because the card rules and odds are unchanged. Each website keeps its own saves.
+
+- [Validation](https://github.com/MarkJRogers92/call-sheet/actions/runs/49697458269), [publication](https://github.com/MarkJRogers92/call-sheet/actions/runs/49697457221) and [Pages deployment](https://github.com/MarkJRogers92/call-sheet/actions/runs/49704389383) passed. The release passed 1,764 automated tests, six browser save scenarios and the extended browser checks.
+- The two Pages routes and all 140 files matched the release. On the Site, all 138 assets matched byte for byte. All four HTML pages retained the original game content with one script added by the hosting provider.
+- On each public host, a 1.3.1 career reopened offline after accepting the main-menu update to 1.3.2. On the Site, a restart before the download finished reopened 1.3.1 offline. The completed update cached 106 entries on each host.
+- Saturday Gauntlet code `CS1-FOLD21-4` produced identical five-drive summaries on both hosts. Automatic calls, recommended fourth downs and the first draft option produced 30 snaps and three clears.
+- In Play one drive at 320, 390 and 1,280 pixels, the opening matchup reached 8.3 against 8.2 before WIN appeared. Film Room practice left the checkpoint unchanged. These checks used Chromium at simulated screen widths.
+- The [storage notes](../../STORAGE.md) explain browser storage protection and compressed desktop histories. The desktop package checks passed on the same game code. This web release left the installed Mac app at 1.3.1.
 
 ## 1.3.2 balance review
 

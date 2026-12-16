@@ -2,7 +2,7 @@
 
 ## v1.3.2 · Safer updates and smaller saves
 
-Release branch `work/call-sheet-1.4-upgrades` carries the desktop history and offline update fixes. See [release status](../docs/roadmap/STATUS.md) for verification and deployment. Use a distinct version for every published build so the offline cache stays separate.
+Released December 15, 2026 on [ChatGPT Site version 41](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) and [GitHub Pages](https://markjrogers92.github.io/call-sheet/). The [release tracker](../docs/roadmap/STATUS.md) links the validation runs and records the balance decision. Both hosts restored their previous test careers offline and returned identical five-drive summaries. The web release left the installed Mac app at 1.3.1.
 
 ## v1.3.1 · Fourth down with a purpose
 
