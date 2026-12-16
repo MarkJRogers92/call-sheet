@@ -1,6 +1,8 @@
 # Call Sheet 1.3.2 · Safer updates and smaller saves
 
-Release branch `work/call-sheet-1.4-upgrades` · December 15, 2026.
+Last reconciled: 2026-12-15, source `6fb8700` (`v1.3.2`).
+
+Release branch `work/call-sheet-1.4-upgrades`.
 
 **In validation.** The release keeps the existing public addresses and the current save slots. It adds a main-menu update prompt and protects desktop archive retries. [Storage notes](../../STORAGE.md) cover older desktop builds and browser permission behavior.
 
