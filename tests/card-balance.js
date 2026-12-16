@@ -91,9 +91,12 @@ test('equal-roster strategy decks stay competitive and keep pass/rush output bal
   assert.equal(ids.length,4);
   const makeTeam=id=>teamFor(STRATEGIES.find(s=>s.id===id),true);
   const wins=Object.fromEntries(ids.map(id=>[id,0])),games=Object.fromEntries(ids.map(id=>[id,0]));
+  // Twenty paired seeds give each deck 120 games. With four seeds, the
+  // difference between 14 and 15 wins alone can trip the 62% ceiling.
+  const seedsPerPair=20;
   let passYds=0,rushYds=0,sides=0;
   for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
-    for(let s=0;s<4;s++){
+    for(let s=0;s<seedsPerPair;s++){
       for(const flip of [false,true]){
         const hId=flip?ids[j]:ids[i],aId=flip?ids[i]:ids[j];
         const b=B.simulate({home:makeTeam(hId),away:makeTeam(aId),seed:`bal-arch-${i}-${j}-${s}`});
@@ -106,6 +109,7 @@ test('equal-roster strategy decks stay competitive and keep pass/rush output bal
     }
   }
   for(const id of ids){
+    assert.equal(games[id],120);
     const rate=wins[id]/games[id];
     assert.ok(rate>=.38&&rate<=.62,`${id} win rate ${(rate*100).toFixed(1)}% outside 38%-62%`);
   }

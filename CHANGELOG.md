@@ -6,7 +6,7 @@
 - A slow connection falls back to the offline game after three seconds when a cached copy is available. Android installs use the Call Sheet arrow.
 - The browser can request persistent storage after a successful save. Check Options to see if your browser granted it.
 - The desktop app compresses large player and game histories and keeps existing careers readable. It protects against interrupted writes and tells you when a save needs a newer version.
-- RPO Bubble gains a point on the perimeter block against zone coverage. A successful bubble and a QB Draw can pick up a little more yardage.
+- Card values and matchup odds stay at 1.3.1. The balance report now compares team yardage and deck win rates over the same schedule.
 
 ## v1.3.1 — Fourth down with a purpose
 

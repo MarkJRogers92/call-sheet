@@ -331,13 +331,13 @@ Object.assign(SIGNATURES,{
 // --- Pack cards (rules v0.5) ---------------------------------------------------------------------------
 Object.assign(PLAYS,{
   rpo_bubble:{id:'rpo_bubble',side:'off',name:'RPO Bubble',family:'constraint',punishes:'run',cost:0,target:'SLOT',pass:true,
-    matchups:[{when:'loaded',duel:'G',v:2,src:'Box overloaded, bubble wide open'},{when:'zone',duel:'K',v:1,src:'Zone corners off the bubble'}],
+    matchups:[{when:'loaded',duel:'G',v:2,src:'Box overloaded, bubble wide open'}],
     text:'Read the overhang: hand it off or flip it to the slot on the bubble.',
     duels:{
       G:{label:'Read the overhang',off:['QB'],ot:['iq','composure'],def:['NICKEL'],dt:['iq','speed'],bias:1,qbRead:true},
       K:{label:'Perimeter block',off:['X'],ot:['power','technique'],def:['FCB'],dt:['power','technique'],bias:0},
       F:{label:'Make him miss',off:['SLOT'],ot:['speed','versatility'],def:['FS'],dt:['speed','technique'],bias:0}},
-    results:{fail:[R(.6,'catch',[-1,1.5]),R(.4,'inc',[0,0],{int:.02})],short:[R(1,'catch',[3,1.5])],success:[R(1,'catch',[7.5,2])],explosive:[R(1,'catch',[16,6],{tail:.15})]}},
+    results:{fail:[R(.6,'catch',[-1,1.5]),R(.4,'inc',[0,0],{int:.02})],short:[R(1,'catch',[3,1.5])],success:[R(1,'catch',[7,2])],explosive:[R(1,'catch',[16,6],{tail:.15})]}},
   hb_wheel:{id:'hb_wheel',side:'off',name:'HB Wheel',family:'deep',cost:1,target:'RB',pass:true,protection:true,
     matchups:[{when:'man',duel:'K',v:2,src:'Linebacker trailing the wheel'}],
     text:'The back runs the wheel up the sideline. Linebackers in man can\'t keep up.',
@@ -353,7 +353,7 @@ Object.assign(PLAYS,{
       G:{label:'Sell the drop',off:['QB'],ot:['composure','iq'],def:['MIKE'],dt:['iq','composure'],bias:1,qbRead:true},
       K:{label:'Find the hole',off:['QB'],ot:['speed','iq'],def:['NT','DT3'],dt:['speed','technique'],bias:0,qbRun:true},
       F:{label:'Slide or score',off:['QB'],ot:['speed','power'],def:['BOXS'],dt:['speed','power'],bias:0,qbRun:true}},
-    results:{fail:[R(1,'run',[-1,1.5])],short:[R(1,'run',[3.5,1.5])],success:[R(1,'run',[9,2])],explosive:[R(1,'run',[16,6],{tail:.2})]}},
+    results:{fail:[R(1,'run',[-1,1.5])],short:[R(1,'run',[3,1.5])],success:[R(1,'run',[8,2])],explosive:[R(1,'run',[16,6],{tail:.2})]}},
   hook_ladder:{id:'hook_ladder',side:'off',name:'Hook & Ladder',family:'constraint',punishes:'quick',cost:2,target:'Z',pass:true,trick:true,
     matchups:[{when:'zone',duel:'F',v:2,src:'Zone defenders converged on the hook'}],
     text:'TRICK · Hook route, then a pitch to the trailer at full speed. Once per game.',

@@ -105,21 +105,19 @@ test('automated Film Tell waits for a committed offense and can guide its pendin
   assert.deepEqual(last.log[i].defInfo,['film_tell']);
 });
 
-test('RPO Bubble shows its zone bonus on the perimeter block and rolls that same chance',()=>{
+test('RPO Bubble rewards a loaded box and the roll uses the exact edge shown on the cards',()=>{
   const lineup=Ro.preset('control').lineup;
   const snap=call=>R.buildSnap({...lineup,play:D.PLAYS.rpo_bubble,call:D.CALLS[call],offTactics:[],defTactics:[]});
-  const man=snap('cover1'),zone=snap('cover3');
-  const bonuses=s=>s.duels.flatMap(d=>d.mods.filter(m=>/zone/i.test(m.src)).map(m=>[d.key,m.v]));
-  assert.deepEqual(bonuses(man),[]);
-  assert.deepEqual(bonuses(zone),[['K',1]]);
-  const block=s=>s.duels.find(d=>d.key==='K');
-  assert.equal(block(zone).raw-block(man).raw,1);
-  const threshold=(block(zone).p+block(man).p)/2;
-  function winsBlock(s){
+  const normal=snap('cover1'),zone=snap('cover3'),loaded=snap('run_fit');
+  assert.deepEqual(zone.duels.map(d=>d.raw),normal.duels.map(d=>d.raw),'zone alone gives no extra point');
+  assert.deepEqual(loaded.duels.flatMap(d=>d.mods.filter(m=>/box overloaded/i.test(m.src)).map(m=>[d.key,m.v])),[['G',2]]);
+  assert.equal(loaded.duels[0].raw-normal.duels[0].raw,2);
+  const threshold=(loaded.duels[0].p+normal.duels[0].p)/2;
+  function winsRead(s){
     let i=0;
-    const rng={next:()=>i++===1?threshold:.01,gauss:()=>0};
-    return R.resolve(s,rng,{down:1,distance:10}).wins[1];
+    const rng={next:()=>i++===0?threshold:.01,gauss:()=>0};
+    return R.resolve(s,rng,{down:1,distance:10}).wins[0];
   }
-  assert.equal(winsBlock(man),false);
-  assert.equal(winsBlock(zone),true);
+  assert.equal(winsRead(normal),false);
+  assert.equal(winsRead(loaded),true);
 });

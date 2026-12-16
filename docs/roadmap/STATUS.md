@@ -1,8 +1,22 @@
 # Call Sheet 1.3.2 · Safer updates and smaller saves
 
-Last reconciled: 2026-12-15, source `7683524` (`v1.3.2`).
+Release branch `work/call-sheet-1.4-upgrades` · December 15, 2026.
 
 **In validation.** The release keeps the existing public addresses and the current save slots. It adds a main-menu update prompt and protects desktop archive retries. [Storage notes](../../STORAGE.md) cover older desktop builds and browser permission behavior.
+
+## 1.3.2 balance review
+
+The RPO Bubble and QB Draw changes helped Tempo in the original 240 games. A second schedule of 960 games showed a cost to Control. Air Raid also uses RPO Bubble. The release keeps the 1.3.1 card values and the on-screen odds.
+
+| Card values | Power | Tempo | Air Raid | Control | Highest minus lowest |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1.3.1 | 51.9% | 46.9% | 53.5% | 47.7% | 6.7 points |
+| Both changes | 49.2% | 50.6% | 56.9% | 43.3% | 13.5 points |
+| QB Draw only | 49.2% | 52.3% | 54.4% | 44.2% | 10.2 points |
+
+Each deck played 480 times with equal rosters. Each matchup used the same seeds with home and away reversed. The QB Draw comparison reused the 480 games between decks without that card. Spreads use unrounded wins. These simulations measure the automatic coach on this schedule, so they cannot predict every player's results.
+
+To reproduce the release sample, run `SAME_ROSTER=1 SEED=874109 WEEKS=1 GAMES=80 node tools/card-sample.js`. The faster regression test uses 120 games per deck. Both checks compare team passing and rushing totals.
 
 ## Previous release · 1.3.1
 
