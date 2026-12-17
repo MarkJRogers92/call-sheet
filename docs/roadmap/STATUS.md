@@ -1,6 +1,6 @@
 # Call Sheet 1.4.0 · Matchup stakes and connected dynasty
 
-Last reconciled: 2026-12-16, source `e511fac` (`v1.4.0`).
+Last reconciled: 2026-12-16, source `cf6e058` (`v1.4.0`).
 
 **1.4.0** on `work/call-sheet-1.4-upgrades` · [Play Call Sheet](https://markjrogers92.github.io/call-sheet/) · [Quick Battle](https://markjrogers92.github.io/call-sheet/battle/)
 
