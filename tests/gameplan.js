@@ -119,3 +119,32 @@ test('the edge actually reaches gameSim, through gameProfiles',async()=>{
  a.gameplan=null;
  assert.deepEqual(e.gameProfiles(a,b.name),plain,'and nothing lingers once the gameplan is cleared');
 });
+
+test('harsh wind or heavy rain steers staff prep to stop_run without touching gameplay RNG',async()=>{
+ const e=await setup(3108),u=e.universe,me=e.T('Chicago Metropolitan');
+ const g=u.schedule[u.week].find(x=>x.home===me.name||x.away===me.name);
+ const opp=e.T(g.home===me.name?g.away:g.home);
+ opp.offScheme='Multiple'; // 0.50 pass rate -> < 0.62
+ const m=e.gameMatchup(me,opp);
+ const calm=e.gameplanRecommendation(me,opp,m,{roof:'open',wind:5,precip:0,temp:68,sky:'clear'});
+ const dome=e.gameplanRecommendation(me,opp,m,{roof:'dome',wind:30,precip:3,temp:72,sky:'dome'});
+ assert.equal(calm.weatherNote,undefined);
+ assert.deepEqual(dome,calm,'dome removes weather from staff recommendation');
+ const windy=e.gameplanRecommendation(me,opp,m,{roof:'open',wind:22,precip:0,temp:52,sky:'cloudy'});
+ assert.equal(windy.id,'stop_run');
+ assert.match(windy.reason,/Wind 22 mph/i);
+ const snowy=e.gameplanRecommendation(me,opp,m,{roof:'open',wind:10,precip:2,temp:28,sky:'snow'});
+ assert.equal(snowy.id,'stop_run');
+ assert.match(snowy.reason,/Heavy snow/i);
+ const highPassScheme=Object.entries(e.OFF_SCHEMES).find(([,v])=>v.pass>=.62)?.[0];
+ assert.ok(highPassScheme);
+ opp.offScheme=highPassScheme; // extreme pass >= 0.62 retains pass defense while noting weather
+ const airRec=e.gameplanRecommendation(me,opp,e.gameMatchup(me,opp),{roof:'open',wind:22,precip:0,temp:52,sky:'cloudy'});
+ assert.ok(['protect_pass','pressure'].includes(airRec.id));
+ assert.match(airRec.reason,/Wind 22 mph/i);
+ const dec=e.weeklyGameplanDecision(me);
+ assert.ok(dec);
+ const rngAfter=e.gameplayRandom();
+ const e2=await setup(3108);
+ assert.equal(rngAfter,e2.gameplayRandom(),'matchupConditions and weeklyGameplanDecision consume zero gameplay RNG');
+});

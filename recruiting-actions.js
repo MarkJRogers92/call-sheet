@@ -158,6 +158,24 @@ function makeRecruitingActionSystem(env){
   if((a==='RB'&&line(b))||(b==='RB'&&line(a)))return 'OL/RB pairing';
   return null;
  }
+ const CAPTAIN_HOST_PITCH=0.8,PRO_BOWL_ALUM_PITCH=1.2,ACTIVE_PRO_ALUM_PITCH=0.6;
+ const VISIT_OFF_POS=new Set(['QB','RB','WR','TE','OT','OG','C']);
+ function visitHostsFor(t,r){
+  if(!t||!r)return{captain:null,proAlum:null,captainBonus:0,proAlumBonus:0};
+  const lr=globalThis.DynastyLockerRoom;
+  const caps=env.getCaptains?env.getCaptains(t):(lr?.captains?.(t)||[]);
+  const pers=env.getPersonality||lr?.personality;
+  const leaders=(caps||[]).filter(p=>p&&(!pers||pers(p)==='Leader'));
+  const wantOff=VISIT_OFF_POS.has(r.pos);
+  const cap=leaders.find(p=>VISIT_OFF_POS.has(p.pos)===wantOff)||leaders[0]||null;
+  const captain=cap?{id:cap.id,name:cap.name,pos:cap.pos}:null;
+  const schoolInfo=env.getProSchool?env.getProSchool(t):globalThis.DynastyNfl?.school?.(t.name);
+  const pros=(schoolInfo?.top||[]).map(x=>x?.c||x).filter(c=>c&&c.active&&c.pos===r.pos)
+   .sort((a,b)=>(b.proBowls||0)-(a.proBowls||0)||(b.legacy||0)-(a.legacy||0));
+  const topPro=pros[0]||null;
+  const proAlum=topPro?{id:topPro.id,name:topPro.name,pos:topPro.pos,proBowls:topPro.proBowls||0,proBowl:(topPro.proBowls||0)>0,bonus:(topPro.proBowls||0)>0?PRO_BOWL_ALUM_PITCH:ACTIVE_PRO_ALUM_PITCH}:null;
+  return{captain,proAlum,captainBonus:captain?CAPTAIN_HOST_PITCH:0,proAlumBonus:proAlum?proAlum.bonus:0};
+ }
  function prepareWeekend(t){
   if(!t)return new Map();
   const u=universe(),game=(t.schedule||[]).find(g=>g.home===t.name&&g.week===u.week&&g.played);
@@ -167,7 +185,7 @@ function makeRecruitingActionSystem(env){
    const reason=r.committed?`Committed to ${r.committed} before the visit`:funnelState(r)?.cut?
     'Cut your program before the visit':!game?'The home game was unavailable':null;
    const plan=visitWeekend(r,t);
-   rows.set(r.id,{r,plan,reason,opponent:game?.away??null,rival:!!game&&!!env.isRivalry?.(t,game),pair:null,pitch:null,before:r.interest});
+   rows.set(r.id,{r,plan,reason,opponent:game?.away??null,rival:!!game&&!!env.isRivalry?.(t,game),pair:null,hosts:reason?null:visitHostsFor(t,r),pitch:null,before:r.interest});
   }
   const attendees=[...rows.values()].filter(row=>!row.reason);
   for(const row of attendees){
@@ -183,16 +201,20 @@ function makeRecruitingActionSystem(env){
   if(owner!==String(t.id)||!row||row.reason)return 0;
   const focus=visitFocusFit(t,r,row.plan?.focus);
   row.focus=focus;
-  row.pitch=Math.max(1,Math.round((base+(row.pair?PAIR_PITCH:0)+(row.rival?RIVALRY_PITCH:0)+focus.bonus)*10)/10);
+  const hostBonus=(row.hosts?.captainBonus||0)+(row.hosts?.proAlumBonus||0);
+  row.pitch=Math.max(1,Math.round((base+(row.pair?PAIR_PITCH:0)+(row.rival?RIVALRY_PITCH:0)+focus.bonus+hostBonus)*10)/10);
   return row.pitch;
  }
  function finishWeekend(rows){
   const results=[];
   for(const row of rows.values()){
-   const {r,plan,reason,opponent,rival,pair,pitch,before,focus}=row;
+   const {r,plan,reason,opponent,rival,pair,hosts,pitch,before,focus}=row;
    const attended=pitch!==null;
    const result={id:r.id,name:r.name,week:plan.week,opponent,attended,reason:reason??(attended?null:'The visit never ran'),
     pitch:pitch??0,rivalBonus:attended&&rival?RIVALRY_PITCH:0,pair:attended?pair:null,pairBonus:attended&&pair?PAIR_PITCH:0,
+    captainHost:attended&&hosts?.captain?hosts.captain:null,captainBonus:attended?(hosts?.captainBonus||0):0,
+    proAlumHost:attended&&hosts?.proAlum?{id:hosts.proAlum.id,name:hosts.proAlum.name,pos:hosts.proAlum.pos,proBowls:hosts.proAlum.proBowls,proBowl:hosts.proAlum.proBowl}:null,
+    proAlumBonus:attended?(hosts?.proAlumBonus||0):0,
     focusId:attended&&focus?focus.id:plan.focus||'balanced',focusLabel:attended&&focus?focus.label:visitFocusInfo(plan.focus).label,focusBonus:attended&&focus?focus.bonus:0,
     interest:attended?r.interest:null,interestDelta:attended?r.interest-before:null};
    plan.receipt=result;results.push(result);
@@ -871,7 +893,7 @@ function makeRecruitingActionSystem(env){
   return true;
  }
 
- return{COSTS,LABELS,INHOME,OFFER,WEEKEND_CAP,VISIT_FOCUSES,visitFocusFit,syncScheduledVisit,visitWeekend,visitWeekendOwner:weekendOwner,visitDates,prepareWeekend,weekendPitch,finishWeekend,cancelWeekend,
+ return{COSTS,LABELS,INHOME,OFFER,WEEKEND_CAP,VISIT_FOCUSES,visitFocusFit,visitHostsFor,syncScheduledVisit,visitWeekend,visitWeekendOwner:weekendOwner,visitDates,prepareWeekend,weekendPitch,finishWeekend,cancelWeekend,
   hoursBudgetFor,weekInfo,ensureWeek,hoursLeft,isActive,record,weekState,workedThisWeek,followUp,
   offerLimit,offersOut,hasOffer,topicStrength,motivesFor,dealbreakerUnmet,intel,knownBlock,pitchProjection,pitchOptions,narrowingAdvice,availability,perform,withdrawOffer,
   effort,previewEffort,effortFromSince,weeksSinceWorked,mayCommit,pitchBoost,status,workload,staffPlan,isAuto,setAuto,setPolicy,funnelOn,funnelState,funnelStatus,narrowingWithoutYou,runFunnel,holds,decisionsDue,keepBoost,noteWeek,newsItems,deskSummary,rivalHeat,rivalPressure,addRivalEvent,generateRivals,answerRivals,rivalMoves,liveMoves,unansweredMoves,grandfather};
@@ -1048,7 +1070,9 @@ if(typeof module==='object'&&module.exports){
  function visitReceiptText(r){
   if(!r.attended)return `${r.reason}.`;
   const focusBit=r.focusBonus?`${r.focusBonus>0?'+':''}${r.focusBonus} ${r.focusLabel||'visit focus'}`:null;
-  const extras=[r.rivalBonus?`+${r.rivalBonus} rivalry`:null,r.pairBonus?`+${r.pairBonus} ${r.pair}`:null,focusBit].filter(Boolean);
+  const capBit=r.captainHost&&r.captainBonus?`Hosted by Leader captain ${r.captainHost.pos} ${r.captainHost.name} (+${r.captainBonus})`:null;
+  const proBit=r.proAlumHost&&r.proAlumBonus?`Met ${r.proAlumHost.proBowl?`active Pro Bowl ${r.proAlumHost.pos} alum`:`active pro ${r.proAlumHost.pos} alum`} ${r.proAlumHost.name} (+${r.proAlumBonus})`:null;
+  const extras=[r.rivalBonus?`+${r.rivalBonus} rivalry`:null,r.pairBonus?`+${r.pairBonus} ${r.pair}`:null,capBit,proBit,focusBit].filter(Boolean);
   const change=`${r.interestDelta>0?'+':''}${r.interestDelta}`;
   return `+${r.pitch} visit pitch${extras.length?' ('+extras.join(', ')+')':''}. Interest ${r.interest}% (${change} points over the week).`;
  }
@@ -1078,8 +1102,11 @@ if(typeof module==='object'&&module.exports){
    return `<option value="${f.id}" ${f.id===focusId?'selected':''}>${raEsc(f.label)} (${raEsc(fit.tag)}${delta})</option>`;
   }).join('');
   const label=r.visitWeek?'Update priority visit':`Book priority visit · ${recruitingActions.COSTS.visit}h`;
+  const hosts=recruitingActions.visitHostsFor(t,r);
+  const hostNote=[hosts.captain?`Leader captain ${hosts.captain.pos} ${hosts.captain.name} (+${hosts.captainBonus})`:null,hosts.proAlum?`${hosts.proAlum.proBowl?'Pro Bowl':'Active pro'} ${hosts.proAlum.pos} alum ${hosts.proAlum.name} (+${hosts.proAlumBonus})`:null].filter(Boolean).join(' · ');
   return `<details class="ra-weekend" ${plan&&!receipt?'open':''}><summary>Plan a recruiting weekend${hint}</summary>
    <p>Host up to ${cap} per home game. A QB/WR or OL/RB pair gets +2 pitch each. Rivalries add +2. Focus estimates use current team strengths and known priorities.</p>
+   ${hostNote?`<p class="small">Available hosts: ${raEsc(hostNote)}</p>`:''}
    <div class="ra-weekend-controls"><label>Home date
     <select data-ra-visit-date>${dates.map(d=>`<option value="${d.week}" ${d===initial?'selected':''} ${d.guests.length>=cap?'disabled':''}>Week ${d.week} vs ${raEsc(d.opponent)}${d.rival?' · rivalry':''} · ${d.guests.length}/${cap} other guests</option>`).join('')}</select></label>
     <label>Visit pitch focus

@@ -63,6 +63,13 @@ async function run(browser){
   }
   assert.equal(await p.getAttribute('#modal.on [data-g-share]','data-g-share'),'CS1-FOLD21-4');
   await p.click('#modal.on [data-g-share]');assert.equal(await p.evaluate(()=>window.copiedCode),'CS1-FOLD21-4');
+  const resultAttr=await p.getAttribute('#modal.on [data-g-share-result]','data-g-share-result');
+  assert.match(resultAttr,/^Call Sheet · Saturday Gauntlet · CS1-FOLD21-4\n/);
+  assert.match(resultAttr,/[🏈✖️]{5}/);
+  await p.click('#modal.on [data-g-share-result]');
+  assert.equal(await p.evaluate(()=>window.copiedCode),resultAttr);
+  assert.match(await p.locator('#modal.on [data-g-share-status]').innerText(),/Result summary copied/);
+  assert.deepEqual(await widths(),[]);
   await shot('finish');await p.click('#gReplay');
   assert.equal(await opening(),before,'replay resets the drive, draft, matchups and draw order');
   assert.deepEqual(errors,[]);console.log('Gauntlet code validation, copy and fallback, all five stages and fresh replay passed at 320px.');

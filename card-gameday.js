@@ -338,7 +338,7 @@ function normalizeCallSheet(u){
         const scheme=String(team.offScheme||'');
         const cpu=attack?['off',/pass|air|spread/i.test(scheme)?'boot':'zone','money']:['def',/press|man/i.test(team.defScheme||'')?'break':'gaps','stop'];
         const path=team===ctx.me?current:cpu.slice(0,current.length);
-        return{familiarity:{off:fam('off'),def:fam('def')},prep,home,coaching:coachPathEffects(path)};
+        return{familiarity:{off:fam('off'),def:fam('def')},prep,home,capacity:globalThis.DynastyFacilities?.stadiumCapacity?.(team)||team.stadiumCapacity||null,rivalry:!!ctx.cfg.rivalry,coaching:coachPathEffects(path)};
       };
       ctx.cfg.program={home:info(ctx.home,ctx.away,!ctx.cfg.neutral),away:info(ctx.away,ctx.home,false)};
     }}});

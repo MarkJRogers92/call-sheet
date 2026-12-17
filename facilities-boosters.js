@@ -25,7 +25,7 @@ function makeFacilitySystem(env){
  const universe=()=>env.getUniverse(),clamp=env.clamp;
  const TRACKS={
   stadium:{label:'Stadium & Game Day',short:'Stadium',blurb:'Seats, sightlines and a louder crowd.',perLevel:'+2 fan support (a bigger home-field edge), gifts grow'},
-  training:{label:'Training & Performance Center',short:'Training',blurb:'Weight room, recovery and sports science.',perLevel:'+1 development at levels 2 and 4'},
+  training:{label:'Training & Performance Center',short:'Training',blurb:'Weight room, recovery and sports science.',perLevel:'+1 development at levels 2 & 4, faster injury recovery & play mastery'},
   football_ops:{label:'Football Operations Building',short:'Football Ops',blurb:'Film rooms, a recruiting lounge and staff space.',perLevel:'+2 recruiting hours a week'}
  };
  const TRACK_IDS=Object.keys(TRACKS);
@@ -97,6 +97,7 @@ function makeFacilitySystem(env){
   p.receipts=p.receipts&&typeof p.receipts==='object'?p.receipts:{};
   p.completed=Array.isArray(p.completed)?p.completed.filter(x=>x&&TRACKS[x.track]).slice(-24):[];
   p.completedIds=p.completedIds&&typeof p.completedIds==='object'?p.completedIds:{};
+  p.payoffs=Array.isArray(p.payoffs)?p.payoffs.slice(-10):[];
   p.lastAdvanceYear=p.lastAdvanceYear!=null&&Number.isFinite(Number(p.lastAdvanceYear))?int(p.lastAdvanceYear):null;
   p.lastReview=p.lastReview&&typeof p.lastReview==='object'?p.lastReview:null;
   normalized.add(p);
@@ -506,11 +507,44 @@ function makeFacilitySystem(env){
  }
 
  // Effects the rest of the game reads.
+const RECOVERY_CHANCE=[0,18,28,38,48,58];
+function recoveryChance(t){return RECOVERY_CHANCE[level(t,'training')]||0}
+function applyWeeklyRecovery(t){
+ if(!t||level(t,'training')<1)return[];
+ const pState=state(t),u=universe(),stamp=`${u.year}:${u.week}`,chance=recoveryChance(t),helped=[];
+ if(pState.receipts.lastRecovery===stamp)return helped;
+ pState.receipts.lastRecovery=stamp;
+ for(const pl of t.roster||[]){
+  if((pl.injuryWeeks||0)<1)continue;
+  const roll=hash('recovery',t.id,pl.id,u.year,u.week)%100;
+  if(roll<chance){
+   pl.injuryWeeks=Math.max(0,pl.injuryWeeks-1);
+   if(pl.injuryWeeks===0){pl.injury=null;pl.health=clamp((pl.health??75)+4,40,100)}
+   const item={year:u.year,week:u.week,kind:'recovery',playerId:pl.id,playerName:pl.name,pos:pl.pos,text:`Training Center shaved 1 week off ${pl.pos} ${pl.name}'s recovery${pl.injuryWeeks===0?' — cleared to play':''}.`};
+   pState.payoffs.push(item);if(pState.payoffs.length>10)pState.payoffs.splice(0,pState.payoffs.length-10);
+   helped.push(item);
+  }
+ }
+ return helped;
+}
+function recordCampPayoff(t,phase,report){
+ if(!t||level(t,'training')<1||!Array.isArray(report)||!report.length)return null;
+ const pState=state(t),u=universe(),key=`camp:${u.year}:${phase}`;
+ if(pState.receipts[key])return null;
+ const top=report.slice().sort((a,b)=>(b.overallDelta??b.delta??0)-(a.overallDelta??a.delta??0))[0];
+ const delta=top?(top.overallDelta??top.delta??0):0;
+ if(!top||delta<=0)return null;
+ pState.receipts[key]=true;
+ const playerId=top.id||top.playerId||null,playerName=top.name||top.playerName||'A starter',pos=top.pos||'';
+ const item={year:u.year,week:u.week,kind:'development',playerId,playerName,pos,delta,text:`Training Center helped ${pos?pos+' ':''}${playerName} gain +${delta} in ${phase} camp.`};
+ pState.payoffs.push(item);if(pState.payoffs.length>10)pState.payoffs.splice(0,pState.payoffs.length-10);
+ return item;
+}
 function hoursBonus(t){return level(t,'football_ops')*OPS_HOURS+operationEffect(t,'recruiting')}
  function effectsText(t){
   const s=level(t,'stadium'),tr=level(t,'training'),o=level(t,'football_ops'),out=[];
   if(s)out.push(`Stadium level ${s}: +${s*STADIUM_FAN} fan support, ${stadiumCapacity(t).toLocaleString()} seats`);
-  if(tr)out.push(`Training level ${tr}: +${TRAINING_DEV_LEVELS.filter(x=>x<=tr).length} development`);
+  if(tr)out.push(`Training level ${tr}: +${TRAINING_DEV_LEVELS.filter(x=>x<=tr).length} development, ${recoveryChance(t)}% faster injury recovery, +${Math.min(10,tr*2)}% play mastery`);
   if(o)out.push(`Football Ops level ${o}: +${o*OPS_HOURS} recruiting hours a week`);
   const op=operation(t);if(op)out.push(`${OPERATING_PLANS[op.id].label}: ${OPERATING_PLANS[op.id].effect}`);
   return out;
@@ -547,6 +581,10 @@ function projectTimeline(project){
   for(const c of (p.completed||[]).filter(x=>x.year===u.year)){
    out.push({type:'good-news',tab:'program',kicker:'FACILITIES',importance:58,main:`${TRACKS[c.track].label} level ${c.level} is open`,sub:effectsText(t)[0]||'Boosters are pleased.'});
   }
+  for(const x of (p.payoffs||[]).filter(x=>x.year===u.year&&x.week===u.week)){
+   if(x.kind==='recovery')out.push({type:'good-news',tab:'roster',player:x.playerId,kicker:'MEDICAL',importance:54,main:`${x.pos} ${x.playerName} ahead of schedule`,sub:x.text});
+   else if(x.kind==='development')out.push({type:'good-news',tab:'development',player:x.playerId,kicker:'FACILITIES',importance:50,main:`Training Center payoff: ${x.playerName}`,sub:x.text});
+  }
   const cheapest=TRACK_IDS.map(id=>projectFor(t,id)?null:nextCost(t,id)).filter(x=>x!=null).sort((a,b)=>a-b)[0];
   if((u.phase==='preseason'||u.phase==='complete')&&cheapest!=null&&p.fund>=cheapest&&p.projects.length<MAX_PROJECTS&&!(p.noticedYear===u.year)){
    p.noticedYear=u.year;
@@ -567,7 +605,7 @@ function projectTimeline(project){
  return{TRACKS,TRACK_IDS,CAMPAIGNS,DESTINATIONS,BOOSTER_GROUPS,BOOSTER_IDS,OPERATING_PLANS,OPERATING_IDS,OPERATIONS_MODE_STAFF,OPERATIONS_MODE_COACH,MAX_LEVEL,LEVEL_COST,BUILD_SEASONS,FACILITY_POINTS,FUND_CAP,MAX_PROJECTS,CAMPAIGNS_PER_SEASON,
   state,level,fundOf,goodwillOf,askChance,goodwillLabel,totalLevels,annualIncome,upkeep,netIncome,facilityGain,UPKEEP_PER_LEVEL,nextCost,activeProjects,projectFor,status,opensIn,startProject,fundProject,cancelProject,
   boosterConfidence,factionMood,factionMoodLabel,stadiumCapacity,stadiumGrowth,promiseReview,pledgeOffers,acceptPledge,recommendedOperatingPlan,operation,operationsMode,setOperationsMode,operationEffect,chooseOperatingPlan,acceptRecommendedOperation,
-  aiSeason,campaign,campaignsLeft,campaignsUsed,nilBonus,divertNil,newSeason,goodwillShift,hoursBonus,effectsText,projectTimeline,trackRows,summary,newsItems};
+  aiSeason,campaign,campaignsLeft,campaignsUsed,nilBonus,divertNil,newSeason,goodwillShift,hoursBonus,recoveryChance,applyWeeklyRecovery,recordCampPayoff,effectsText,projectTimeline,trackRows,summary,newsItems};
 }
 
 if(typeof module==='object'&&module.exports){
@@ -668,6 +706,8 @@ if(typeof module==='object'&&module.exports){
   const effects=facilities.effectsText(t);
   const odds=facilities.askChance(t),risky=odds<40;
   const camp=(kind,dest)=>CTL(`${facilities.CAMPAIGNS[kind].label} → ${dest==='nil'?'NIL':'Facilities'}${kind==='ask'?` · ${odds}%`:''}`,`data-fb-campaign="${kind}" data-fb-dest="${dest}"`,{disabled:left<=0,cls:kind==='ask'&&risky?'fb-risky':'',title:kind==='ask'?`${odds}% chance. ${risky?'A refusal costs 4 goodwill, and goodwill is low. Winning brings it back.':'A refusal costs 4 goodwill.'}`:facilities.CAMPAIGNS[kind].blurb});
+  const payoffs=(facilities.state(t,false)?.payoffs||[]).slice(-3).reverse();
+  const payoffHTML=payoffs.length?`<div class="fb-payoffs"><strong>Recent roster payoffs</strong><ul class="stop-rows">${payoffs.map(x=>`<li><span class="muted">${fbEsc(x.year)} Wk ${fbEsc(x.week)}</span> ${fbEsc(x.text)}</li>`).join('')}</ul></div>`:'';
   const log=s.log.length?`<details class="fb-log"><summary>Recent activity</summary><ul>${s.log.slice().reverse().map(x=>`<li><span class="muted">${fbEsc(x.year)}</span> ${fbEsc(x.text)}</li>`).join('')}</ul></details>`:'';
   return`<div class="section-head has-art">${globalThis.DynastyArt?.img('money-bag','dl-art dl-art-head')||''}<div><div class="eyebrow">CAMPUS PROJECTS &amp; BOOSTERS</div><h3>Build the program</h3><div class="muted">Plan multi-season projects, manage the donor coalition and spend one NIL pool on this season’s priority.</div></div></div>
   <div class="fb-summary"><div><span class="small muted">Facilities rating</span><strong>${s.facilities??'—'}</strong></div><div><span class="small muted">Booster fund</span><strong>${s.fund}<small> units</small></strong></div><div><span class="small muted">Goodwill</span><strong>${s.goodwill}<small> ${fbEsc(s.goodwillLabel)}</small></strong></div><div><span class="small muted">Gifts next offseason</span><strong>+${s.income}<small>${s.upkeep?` (${s.gross} − ${Math.min(s.gross,s.upkeep)} upkeep)`:''}</small></strong></div><div><span class="small muted">Campus upkeep</span><strong>${s.upkeep}<small> units / year</small></strong></div><div><span class="small muted">Stadium</span><strong>${s.stadium.capacity.toLocaleString()}<small> seats</small></strong></div><div><span class="small muted">NIL this season</span><strong>${nilLeft}<small> of ${nilTotal}</small></strong></div></div>
@@ -677,7 +717,7 @@ if(typeof module==='object'&&module.exports){
   <div class="fb-section-label"><strong>Campus project timeline</strong><span class="small muted">Projects stay with the school through a coaching change.</span></div>
   <div class="fb-tracks">${rows.map(r=>trackHTML(t,r)).join('')}</div>
   <div class="fb-money"><div><strong>Raise money</strong><div class="small muted">${left} of ${facilities.CAMPAIGNS_PER_SEASON} campaigns left in ${universe.year}. Choose where the gift goes before you ask.${risky?' Boosters are not in a giving mood, so a major ask is a long shot.':''}</div></div><div class="fb-actions">${camp('dinner','facilities')}${camp('dinner','nil')}${camp('ask','facilities')}${camp('ask','nil')}</div></div>
-  <div class="fb-money"><div><strong>Redirect NIL</strong><div class="small muted">Move unspent NIL into the fund. It cannot be moved back this season.</div></div><div class="fb-actions">${CTL('Move 1 NIL to facilities','data-fb-divert="1"',{disabled:nilLeft<1})}${CTL('Move 2','data-fb-divert="2"',{disabled:nilLeft<2})}${CTL('Move 3','data-fb-divert="3"',{disabled:nilLeft<3})}</div></div>${log}`;
+  <div class="fb-money"><div><strong>Redirect NIL</strong><div class="small muted">Move unspent NIL into the fund. It cannot be moved back this season.</div></div><div class="fb-actions">${CTL('Move 1 NIL to facilities','data-fb-divert="1"',{disabled:nilLeft<1})}${CTL('Move 2','data-fb-divert="2"',{disabled:nilLeft<2})}${CTL('Move 3','data-fb-divert="3"',{disabled:nilLeft<3})}</div></div>${payoffHTML}${log}`;
  }
  function bind(root,t){
   const done=(r,msg)=>{setStatus(r.ok?msg(r):r.reason);if(r.ok)autosaveAfter('management');render()};
@@ -699,5 +739,30 @@ if(typeof module==='object'&&module.exports){
  }
  const renderProgramBeforeFacilities=TAB_RENDERERS.program;
  TAB_RENDERERS.program=()=>{renderProgramBeforeFacilities();renderFacilities()};
+ const recoverWeekBeforeFacilities=typeof recoverWeek==='function'?recoverWeek:null;
+ if(recoverWeekBeforeFacilities){
+  recoverWeek=function recoverWeekWithFacilities(){
+   recoverWeekBeforeFacilities.apply(this,arguments);
+   for(const team of universe.teams||[])facilities.applyWeeklyRecovery(team);
+  };
+ }
+ const runSpringCampBeforeFacilities=typeof runSpringCamp==='function'?runSpringCamp:null;
+ if(runSpringCampBeforeFacilities){
+  runSpringCamp=function runSpringCampWithFacilities(){
+   const out=runSpringCampBeforeFacilities.apply(this,arguments);
+   const u=selected(),ds=universe.developmentState;
+   if(u&&ds?.springRun&&ds.springReport)facilities.recordCampPayoff(u,'spring',ds.springReport);
+   return out;
+  };
+ }
+ const runFallCampBeforeFacilities=typeof runFallCamp==='function'?runFallCamp:null;
+ if(runFallCampBeforeFacilities){
+  runFallCamp=function runFallCampWithFacilities(){
+   const out=runFallCampBeforeFacilities.apply(this,arguments);
+   const u=selected(),ds=universe.developmentState;
+   if(u&&ds?.fallRun&&ds.fallReport)facilities.recordCampPayoff(u,'fall',ds.fallReport);
+   return out;
+  };
+ }
  globalThis.DynastyFacilityNews=t=>t&&isMine(t)?facilities.newsItems(t):[];
 }

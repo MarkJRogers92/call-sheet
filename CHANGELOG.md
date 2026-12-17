@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.4.0 — Matchup stakes and connected dynasty
+
+- Copy a Wordle-style Saturday Gauntlet result summary (`Copy result`) beside your challenge code at the end of a run, with a selectable fallback when clipboard access is unavailable.
+- See second-half weather shifts directly in the Halftime Adjustment dialog (with heavy-personnel suggestions when rain or snow moves in) and feel loud or hostile road crowds on third downs in large stadiums and rivalry games.
+- Staff gameplan recommendations now account for Saturday's weather forecast when harsh wind or heavy rain/snow limits the deep passing game.
+- Leader captains and active pro or Pro Bowl positional alumni now host visiting recruits, adding a labeled pitch boost and naming the host on the visit receipt and booking preview.
+- Training & Performance Center upgrades accelerate multi-week injury recovery, log named recovery and camp development payoffs in The Wire and Program view, and boost Card Game Day play mastery.
+- Rivalry wins add a bounded recruiting pitch edge when both rivals contend for a prospect, and head-to-head signings track Recruiting H2H in the rivalry series and Rival Watch.
+- Retained the established 1.3.1/1.3.2 card odds after a 960-game equal-roster comparison showed an experimental deck-balance rule widened the spread from 6.7 to 11.25 points.
+
 ## v1.3.2 — Safer updates and smaller saves
 
 - Take an update from the main menu when your dynasty is saved, or choose Later. An update in another tab leaves your game open.

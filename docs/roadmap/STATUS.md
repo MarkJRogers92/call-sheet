@@ -1,4 +1,14 @@
-# Call Sheet 1.3.2 · Safer updates and smaller saves
+# Call Sheet 1.4.0 · Matchup stakes and connected dynasty
+
+Last reconciled: 2026-12-16, source `e511fac` (`v1.4.0`).
+
+**1.4.0** on `work/call-sheet-1.4-upgrades` · [Play Call Sheet](https://markjrogers92.github.io/call-sheet/) · [Quick Battle](https://markjrogers92.github.io/call-sheet/battle/)
+
+- **Card Game Day:** Added one-tap Saturday Gauntlet result sharing (`Copy result` + clipboard fallback), halftime weather-shift callouts with heavy-personnel suggestions, and stadium-capacity / rivalry road crowd noise cues on third down.
+- **Connected Dynasty:** Connected Saturday weather forecasts to staff gameplan advice, Leader captains and active pro alumni to campus visit hosting, Training & Performance Center levels to deterministic injury recovery, named camp payoffs, and Card Game Day mastery, and rivalry series to recruiting H2H tracking and pitch nudges.
+- **Balance review:** Retained established 1.3.1/1.3.2 card odds after a 960-game `card-sample.js` comparison (`SAME_ROSTER=1 SEED=874109 WEEKS=1 GAMES=80`) showed an experimental deck-balance rule (`Balanced call sheet` + `quick_out`) lifted `ground-pressure` to 56.04% and widened the deck spread from 6.7 to 11.25 points.
+
+## Previous release · 1.3.2 · Safer updates and smaller saves
 
 Last reconciled: 2026-12-15, source `ef8c9cd` (`v1.3.2`).
 
