@@ -415,7 +415,7 @@ function renderGameLab(){
 function renderMatchupStrategy(){
  const u=selected(),g=findUserGame();if(!g)return;
  const opp=T(g.home===u.name?g.away:g.home),m=gameMatchup(u,opp),P=m.teamProfile,O=m.opponentProfile,e=m.teamEdges,oe=m.opponentEdges,
-  plan=teamGameplanFor(u,opp.name),tier=GAMEPLAN_TIERS[plan?.prep]||GAMEPLAN_TIERS.standard,rec=gameplanRecommendation(u,opp,m),
+  plan=teamGameplanFor(u,opp.name),tier=GAMEPLAN_TIERS[plan?.prep]||GAMEPLAN_TIERS.standard,rec=gameplanRecommendation(u,opp,m,matchupConditions(u,opp,g)),
   isHome=g.home===u.name,homeTeam=isHome?u:opp,home=isHome?`Home field: about +${homeFieldFor(u).toFixed(1)} points`:'Road game: opponent receives its home-field edge',
   outU=u.roster.filter(p=>!gameAvailable(p)).length,outO=opp.roster.filter(p=>!gameAvailable(p)).length,
   rival=rivalOf(u),isRival=rival?.name===opp.name,sameConference=u.conference===opp.conference,

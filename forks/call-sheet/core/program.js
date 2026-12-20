@@ -70,6 +70,7 @@ function prospectJobs(pb,pos,estimate,spot){
   return second?[first,second]:[first];
 }
 function trainingRates(team,pb,support={}){
+  const trLvl=Number(team?.facilityPlan?.levels?.training)||0,facBonus=Math.min(.10,trLvl*.02);
   const out={};for(const side of ['off','def']){
     const coach=team.staff?.[side==='off'?'OC':'DC'],status=String(coach?.status||'ACTIVE').toUpperCase();
     const active=coach&&!['RETIRED','DEPARTED','INACTIVE'].includes(status)&&coach.leftSeason==null&&(coach.schoolId==null||coach.schoolId===team.id);
@@ -78,7 +79,7 @@ function trainingRates(team,pb,support={}){
       const card=(side==='off'?D.PLAYS:D.CALLS)[id];if(!card)continue;
       const roles=side==='off'?[...new Set(Object.values(card.duels).flatMap(d=>d.off))]:Object.keys(D.DEF_ROLES);
       const context=roles.map(r=>support[r]||0),relationship=context.length?context.reduce((a,b)=>a+b,0)/context.length:0;
-      out[rootOf(card)]=Math.round(clamp((teaching-60)/200+relationship*.12,0,.3)*1000)/1000;
+      out[rootOf(card)]=Math.round(clamp((teaching-60)/200+relationship*.12+facBonus,0,.3)*1000)/1000;
     }
   }
   return out;

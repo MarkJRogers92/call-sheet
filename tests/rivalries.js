@@ -61,3 +61,26 @@ test('the wire flags rivalry week and then the result',async()=>{
  assert.equal(post[0].kicker,'RIVALRY');
  assert.ok(post[0].importance>=70);
 });
+
+test('rivalry recruiting nudge and head-to-head signing series work without recursion',async()=>{
+ const e=loadEngine({seed:2104,fullRuntime:true});e.setUserTeam('Chicago Metropolitan');await e.loadSchools();e.initUniverse();
+ const u=e.universe,me=e.T('Chicago Metropolitan'),rival=e.rivalOf(me);
+ me.rivalry.series={w:1,l:0,streak:1,lastYear:u.year-1,lastResult:'W'};
+ rival.rivalry.series={w:0,l:1,streak:-1,lastYear:u.year-1,lastResult:'L'};
+ const r=u.recruits.find(x=>!x.committed);
+ r.targeted=true;r.funnel={top5:[me.name,rival.name],top3:[me.name,rival.name]};
+ const rows=e.recruitPitchBreakdown(me,r);
+ assert.equal(rows.find(x=>x[0]===`Rivalry win over ${rival.name}`)?.[1],1.2);
+ me.rivalry.series.streak=2;
+ assert.equal(e.recruitPitchBreakdown(me,r).find(x=>x[0]===`Rivalry win over ${rival.name}`)?.[1],1.5);
+ // No boost when rival is not contending.
+ r.funnel={top5:[me.name]};r.leader=me.name;r.challenger=null;
+ assert.equal(e.recruitPitchBreakdown(me,r).some(x=>String(x[0]).startsWith('Rivalry win over')),false);
+ // Head-to-head signing updates recruitWins/recruitLosses and emits event.
+ r.funnel={top5:[me.name,rival.name]};
+ assert.equal(e.commitRecruit(r,me.name),true);
+ assert.equal(me.rivalry.series.recruitWins,1);
+ assert.equal(rival.rivalry.series.recruitLosses,1);
+ assert.equal(me.rivalry.series.lastRecruitWin.name,r.name);
+ assert.ok(u.events.some(ev=>ev.type==='RIVAL_RECRUIT_WIN'&&ev.recruitId===r.id));
+});

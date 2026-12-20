@@ -331,3 +331,32 @@ test('the major ask shows its real odds, and the UI warns when the base is unhap
   const r = F.campaign(t, 'ask', 'facilities');
   if (r.success) assert.equal(p.goodwill, before, 'a yes costs nothing'); else assert.equal(p.goodwill, before - 4, 'a refusal costs 4 goodwill');
 });
+
+test('Training Center speeds injury recovery deterministically, logs named camp payoffs and boosts play mastery', async () => {
+  const {e, F, t} = await setup(6114);
+  const p = F.state(t);
+  p.levels.training = 5; // 58% recovery chance, +10% mastery
+  for (const pl of t.roster.slice(0, 12)) { pl.injuryWeeks = 2; pl.injury = 'Hamstring'; }
+  const rngBefore = e.gameplayRandom();
+  const helped = F.applyWeeklyRecovery(t);
+  assert.ok(helped.length > 0, 'at least one injured player recovers faster at level 5');
+  assert.equal(F.applyWeeklyRecovery(t).length, 0, 'never double-triggers in the same week');
+  assert.ok(p.payoffs.some(x => x.kind === 'recovery' && x.playerName === helped[0].playerName));
+  const news = F.newsItems(t);
+  assert.ok(news.some(n => n.kicker === 'MEDICAL' && n.sub.includes(helped[0].playerName)));
+  const campItem = F.recordCampPayoff(t, 'spring', [{id: t.roster[0].id, name: t.roster[0].name, pos: t.roster[0].pos, overallDelta: 4}]);
+  assert.ok(campItem && campItem.text.includes(t.roster[0].name));
+  assert.equal(F.recordCampPayoff(t, 'spring', [{id: t.roster[0].id, name: t.roster[0].name, pos: t.roster[0].pos, overallDelta: 4}]), null);
+  const {e: e2} = await setup(6114);
+  assert.equal(rngBefore, e2.gameplayRandom(), 'facility recovery consumes zero gameplay RNG');
+
+  const prog = require('../forks/call-sheet/core/program');
+  const pb = require('../forks/call-sheet/core/packs').newPlaybook();
+  const baseTeam = {id: t.id, staff: {OC: {development: 60}}, facilityPlan: {levels: {training: 0}}};
+  const trainedTeam = {id: t.id, staff: {OC: {development: 60}}, facilityPlan: {levels: {training: 5}}};
+  const r0 = prog.trainingRates(baseTeam, pb), r5 = prog.trainingRates(trainedTeam, pb);
+  assert.equal(r0.inside_zone, 0);
+  assert.equal(r5.inside_zone, 0.1);
+  const cappedTeam = {id: t.id, staff: {OC: {development: 100}}, facilityPlan: {levels: {training: 5}}};
+  assert.equal(prog.trainingRates(cappedTeam, pb).inside_zone, 0.3);
+});

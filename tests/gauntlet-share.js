@@ -86,3 +86,31 @@ test('single-drive advice respects both the scoring objective and the clock',()=
     assert.equal(B.challengeResult(b).won,true);
   }
 });
+
+test('gauntletResultSummary formats Wordle-style result grids, stars and pluralization',()=>{
+  const summary=B.gauntletResultSummary({
+    seed:'FOLD21',
+    playbook:'lockdown_blitz',
+    results:[
+      {won:true,snaps:6,combos:1},
+      {won:false,snaps:4,combos:0},
+      {won:true,snaps:7,combos:0},
+      {won:true,snaps:5,combos:0},
+      {won:true,snaps:6,combos:0}
+    ]
+  });
+  assert.equal(summary,[
+    'Call Sheet · Saturday Gauntlet · CS1-FOLD21-4',
+    'Lockdown & Blitz · 4/5 drives · ★★☆ · 🏈✖️🏈🏈🏈',
+    '28 snaps · 1 combo'
+  ].join('\n'));
+  const perfect=B.gauntletResultSummary({
+    seed:'2026-12-15',
+    playbook:{id:'air_raid',name:'Air Raid'},
+    results:[{won:true,snaps:1,combos:0},{won:true,snaps:0,combos:2},{won:true,snaps:0,combos:0},{won:true,snaps:0,combos:0},{won:true,snaps:0,combos:0}]
+  });
+  assert.match(perfect,/CS1-20261215-2/);
+  assert.match(perfect,/★★★ · 🏈🏈🏈🏈🏈/);
+  assert.match(perfect,/1 snap · 2 combos/);
+  assert.equal(B.gauntletResultSummary({seed:'FOLD21',playbook:'air_raid',results:[]}),null);
+});

@@ -1,5 +1,13 @@
 # Latest session work
 
+## v1.4.0 · Matchup stakes and connected dynasty
+
+Prepared December 16, 2026 on `work/call-sheet-1.4-upgrades` for [GitHub Pages](https://markjrogers92.github.io/call-sheet/). Adds Saturday Gauntlet Wordle-style result sharing, halftime weather shift surfacing and hostile road crowd cues, weather-aware staff gameplan advice, Leader captain and active pro alumni visit hosts, Training Center injury recovery/camp payoffs/mastery, and rivalry recruiting H2H stakes. Retains the established 1.3.1/1.3.2 card odds after a 960-game equal-roster comparison.
+
+## v1.3.2 · Safer updates and smaller saves
+
+Released December 15, 2026 on [ChatGPT Site version 41](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) and [GitHub Pages](https://markjrogers92.github.io/call-sheet/). The [release tracker](../docs/roadmap/STATUS.md) links the validation runs and records the balance decision. Both hosts restored their previous test careers offline and returned identical five-drive summaries. The web release left the installed Mac app at 1.3.1.
+
 ## v1.3.1 · Fourth down with a purpose
 
 Released December 15, 2026 from [e453a46](https://github.com/MarkJRogers92/call-sheet/tree/e453a46a405ed2a2bbf82041b061ef8b78e85951) on `work/call-sheet-1.3`. The game code is identical to `4385d94`. The staff now accounts for touchdown-only and clock-protection goals on fourth down.

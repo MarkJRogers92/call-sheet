@@ -1,10 +1,47 @@
-# Call Sheet 1.3.1 · Build a Dynasty
+# Call Sheet 1.4.0 · Matchup stakes and connected dynasty
 
-Last reconciled: 2026-12-15, source `e453a46` (`v1.3.1`).
+Last reconciled: 2026-12-16, source `cf6e058` (`v1.4.0`).
+
+**1.4.0** on `work/call-sheet-1.4-upgrades` · [Play Call Sheet](https://markjrogers92.github.io/call-sheet/) · [Quick Battle](https://markjrogers92.github.io/call-sheet/battle/)
+
+- **Card Game Day:** Added one-tap Saturday Gauntlet result sharing (`Copy result` + clipboard fallback), halftime weather-shift callouts with heavy-personnel suggestions, and stadium-capacity / rivalry road crowd noise cues on third down.
+- **Connected Dynasty:** Connected Saturday weather forecasts to staff gameplan advice, Leader captains and active pro alumni to campus visit hosting, Training & Performance Center levels to deterministic injury recovery, named camp payoffs, and Card Game Day mastery, and rivalry series to recruiting H2H tracking and pitch nudges.
+- **Balance review:** Retained established 1.3.1/1.3.2 card odds after a 960-game `card-sample.js` comparison (`SAME_ROSTER=1 SEED=874109 WEEKS=1 GAMES=80`) showed an experimental deck-balance rule (`Balanced call sheet` + `quick_out`) lifted `ground-pressure` to 56.04% and widened the deck spread from 6.7 to 11.25 points.
+
+## Previous release · 1.3.2 · Safer updates and smaller saves
+
+Last reconciled: 2026-12-15, source `ef8c9cd` (`v1.3.2`).
+
+**1.3.2 is live.** [Play Call Sheet](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) · [Open Dynasty](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/dynasty/) · [GitHub Pages](https://markjrogers92.github.io/call-sheet/)
+
+ChatGPT Site version 41 and [Pages 63a7637](https://github.com/MarkJRogers92/call-sheet/commit/63a7637169de82e8c919fbf6eef3668638b7065d) serve the same game. The [release source](https://github.com/MarkJRogers92/call-sheet/tree/ef8c9cd4a1c77cc78028b752662a8b6ded771fb0) is on `work/call-sheet-1.4-upgrades`. The Site was packaged from `6fb8700`. Only this tracker changed in `ef8c9cd`. The battle build stays at `895b437131b8` because the card rules and odds are unchanged. Each website keeps its own saves.
+
+- [Validation](https://github.com/MarkJRogers92/call-sheet/actions/runs/49697458269), [publication](https://github.com/MarkJRogers92/call-sheet/actions/runs/49697457221) and [Pages deployment](https://github.com/MarkJRogers92/call-sheet/actions/runs/49704389383) passed. The release passed 1,764 automated tests, six browser save scenarios and the extended browser checks.
+- The two Pages routes and all 140 files matched the release. On the Site, all 138 assets matched byte for byte. All four HTML pages retained the original game content with one script added by the hosting provider.
+- On each public host, a 1.3.1 career reopened offline after accepting the main-menu update to 1.3.2. On the Site, a restart before the download finished reopened 1.3.1 offline. The completed update cached 106 entries on each host.
+- Saturday Gauntlet code `CS1-FOLD21-4` produced identical five-drive summaries on both hosts. Automatic calls, recommended fourth downs and the first draft option produced 30 snaps and three clears.
+- In Play one drive at 320, 390 and 1,280 pixels, the opening matchup reached 8.3 against 8.2 before WIN appeared. Film Room practice left the checkpoint unchanged. These checks used Chromium at simulated screen widths.
+- The [storage notes](../../STORAGE.md) explain browser storage protection and compressed desktop histories. The desktop package checks passed on the same game code. This web release left the installed Mac app at 1.3.1.
+
+## 1.3.2 balance review
+
+The RPO Bubble and QB Draw changes helped Tempo in the original 240 games. A second schedule of 960 games showed a cost to Control. Air Raid also uses RPO Bubble. The release keeps the 1.3.1 card values and the on-screen odds.
+
+| Card values | Power | Tempo | Air Raid | Control | Highest minus lowest |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1.3.1 | 51.9% | 46.9% | 53.5% | 47.7% | 6.7 points |
+| Both changes | 49.2% | 50.6% | 56.9% | 43.3% | 13.5 points |
+| QB Draw only | 49.2% | 52.3% | 54.4% | 44.2% | 10.2 points |
+
+Each deck played 480 times with equal rosters. Each matchup used the same seeds with home and away reversed. The QB Draw comparison reused the 480 games between decks without that card. Spreads use unrounded wins. These simulations measure the automatic coach on this schedule, so they cannot predict every player's results.
+
+To reproduce the release sample, run `SAME_ROSTER=1 SEED=874109 WEEKS=1 GAMES=80 node tools/card-sample.js`. The faster regression test uses 120 games per deck. Both checks compare team passing and rushing totals.
+
+## Previous release · 1.3.1
 
 [Play Call Sheet](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) · [One drive](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/battle/?mode=drive) · [Saturday Gauntlet](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/battle/?mode=gauntlet) · [Dynasty](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/dynasty/) · [GitHub Pages](https://markjrogers92.github.io/call-sheet/)
 
-**1.3.1 is live.** The original ChatGPT Site is on version 40. [Pages 473b66e](https://github.com/MarkJRogers92/call-sheet/commit/473b66e024a7c3f284f16875a7a9b0feed0c7c6c) was published from [source e453a46](https://github.com/MarkJRogers92/call-sheet/tree/e453a46a405ed2a2bbf82041b061ef8b78e85951) on `work/call-sheet-1.3`. Both public games, the offline update and the installed universal Mac app use build `895b437131b8`. Each site and the Mac app keep separate saves.
+**1.3.1** shipped as ChatGPT Site version 40. [Pages 473b66e](https://github.com/MarkJRogers92/call-sheet/commit/473b66e024a7c3f284f16875a7a9b0feed0c7c6c) was published from [source e453a46](https://github.com/MarkJRogers92/call-sheet/tree/e453a46a405ed2a2bbf82041b061ef8b78e85951) on `work/call-sheet-1.3`. At release, the two sites and the installed universal Mac app used build `895b437131b8`. Each site and the Mac app keep separate saves.
 
 - [Roadmap](CALL-SHEET-1.3.md) covers 1.1.1 through 1.3.1.
 - [Release report](RELEASE-EVIDENCE.md) covers live play, a five-drive comparison, 1,080 matched games per release, the calibration and the offline checks.

@@ -93,7 +93,8 @@ function programEdges(team,info={}){
   const df=defFit(String(team.defScheme||''));
   if(df&&famD>=60)def.push({...df,v:1,src:`Scheme fit: ${team.defScheme}`});
   for(const f of info.prep||[]){const p=PREP[f];if(!p)continue;const {side,...e}=p;(side==='off'?off:def).push({...e,v:1,src:`Weekly prep: ${PREP_LABEL[f]}`})}
-  if(info.home&&Number(team.fan_support)>=75)def.push({thirdDown:true,flag:'qbRead',v:1,src:'Crowd noise'});
+  if(info.home&&(Number(team.fan_support)>=75||Number(info.capacity)>=80000))def.push({thirdDown:true,flag:'qbRead',v:1,src:'Crowd noise'});
+  if(info.home&&((Number(team.fan_support)>=85&&Number(info.capacity)>=85000)||(info.rivalry&&Number(team.fan_support)>=78)))def.push({thirdDown:true,flag:'protect',v:0.5,src:'Hostile crowd'});
   // The season's era (same for everyone) and dynasty storylines such as opponents' film on overused plays.
   for(const e of info.coaching?.off||[])off.push({...e});for(const e of info.coaching?.def||[])def.push({...e});
   for(const e of info.era?.off||[])off.push({...e});for(const e of info.era?.def||[])def.push({...e});

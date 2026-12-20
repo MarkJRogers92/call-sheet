@@ -71,3 +71,25 @@ test('backs facing two high safeties have extra room and a man-covered checkdown
  const outlet=match('deep_cross','cover1').checkdown;
  assert(outlet);assert.equal(outlet.p,D.WIN_CHANCE[String(outlet.margin)]*.3*.64);
 });
+test('halftime weather shift surfaces on halftimeRequest and crowdCue fires on 3rd-down road snaps',()=>{
+ // Find a seed whose seeded weather2 roll triggers a clear->rain shift under wind>=12.
+ let seed='';
+ for(let i=0;i<40;i++){const s=`wx-${i}`;if(require('../rng').create(`${s}:weather2`).next()<.2){seed=s;break}}
+ assert.ok(seed);
+ const b=B.create({home:Ro.preset('ground'),away:Ro.preset('aerial'),seed,user:'home',control:'both',mode:'snap',coachingWindows:true,weather:'clear',conditions:{roof:'open',temp:55,wind:14,precip:0}});
+ E.startGame(b.game);
+ Object.assign(b.game,{period:3,clock:900,possession:'home',down:1,distance:10,fieldPosition:25});
+ b.period=2;
+ const req=B.advance(b);
+ assert.equal(req.kind,'halftime');
+ assert.equal(req.weatherShift?.to,'rain');
+ assert.equal(B.load(B.save(b)).pending.weatherShift.to,'rain');
+ const off=B.create({home:Ro.preset('ground'),away:Ro.preset('aerial'),seed:'crowd-cue',user:'away',control:'both',mode:'snap'});
+ off.teams.home.edges={off:[],def:[{thirdDown:true,flag:'protect',v:0.5,src:'Hostile crowd'}]};
+ E.startGame(off.game);Object.assign(off.game,{possession:'away',down:3,distance:7,fieldPosition:35});
+ const r3=B.advance(off);
+ assert.equal(B.crowdCue(off,r3)?.hostile,true);
+ off.game.down=1;off.snap=null;off.pending=null;off.seriesKey=null;
+ const r1=B.advance(off);
+ assert.equal(B.crowdCue(off,r1),null);
+});

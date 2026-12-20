@@ -51,14 +51,14 @@ const assertApi=f=>{assert.equal(typeof f.api?.read,'function','read-only save s
 
 test('save status stays pending or saving until a real write completes, then emits context',async()=>{
  const f=await fixture(),{e,store}=f,api=assertApi(f);
- assert.equal(api.read().state,'unsaved');
- e.autosaveAfter('week');assert.equal(api.read().state,'pending');
+ assert.equal(api.read().state,'unsaved');assert.equal(api.canReload(),false);
+ e.autosaveAfter('week');assert.equal(api.read().state,'pending');assert.equal(api.canReload(),false);
  assert.equal(await store.load(),undefined,'a queued debounce is not a saved dynasty');
  const release=f.hold(),saving=e.runAutosave();
- assert.equal(api.read().state,'saving');assert.equal(await store.load(),undefined);
+ assert.equal(api.read().state,'saving');assert.equal(api.canReload(),false);assert.equal(await store.load(),undefined);
  release();assert.equal(await saving,true);
  const status=api.read(),saved=await store.load();
- assert.equal(status.state,'saved');assert.equal(status.year,saved.universe.year);assert.equal(status.week,saved.universe.week);
+ assert.equal(status.state,'saved');assert.equal(api.canReload(),true);assert.equal(status.year,saved.universe.year);assert.equal(status.week,saved.universe.week);
  assert.equal(status.slot,'main');assert.equal(status.programId,e.T('Chicago Metropolitan').id);
  assert.equal(status.world,String(e.universe.rng.seed));
  assert.ok(f.events.some(event=>event.type==='dynasty:save-status'&&event.detail.state==='saved'));
@@ -71,7 +71,7 @@ test('failed writes remain failed, preserve the news channel, and a real retry r
  await e.saveBrowser();const revision=(await store.load()).revision;
  e.$el('#saveStatus').textContent='A recruiting headline';
  control.error='Disk full';e.autosaveAfter('week');assert.equal(await e.runAutosave(),false);
- assert.equal(api.read().state,'failed');assert.match(api.read().message,/Disk full|Save|retry/i);
+ assert.equal(api.read().state,'failed');assert.equal(api.canReload(),false);assert.match(api.read().message,/Disk full|Save|retry/i);
  assert.equal(e.$el('#saveStatus').textContent,'A recruiting headline','quiet checkpoint reporting has its own channel');
  assert.equal((await store.load()).revision,revision);
  control.error=null;await e.saveBrowser();assert.equal(api.read().state,'saved');

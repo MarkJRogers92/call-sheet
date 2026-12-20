@@ -1,5 +1,5 @@
 // v0.12.10 — environment honesty for the shell: what the saves actually cost on
-// this device, and whether a newer desktop release exists. Read-only: it never
+// this device, and whether a newer desktop release exists. It never
 // touches save state, gameplay RNG or the archive.
 (function(){
   'use strict';
@@ -43,13 +43,26 @@
       return;
     }
     try{
-      const est=await navigator.storage?.estimate?.();
-      if(!est||!Number.isFinite(est.usage)){line.textContent='Save storage estimate is not available in this build.';return}
+      let est;
+      try{est=await navigator.storage?.estimate?.()}catch{}
+      const persisted=typeof navigator.storage?.persisted==='function'
+        ?await navigator.storage.persisted().catch(()=>persistGranted)
+        :persistGranted;
+      const persistNote=persisted===true
+        ?' Persistent browser storage is active.'
+        :persisted===false
+          ?' Browser storage is best-effort and can be cleared if disk space runs low.'
+          :'';
+      if(!Number.isFinite(est?.usage)){
+        line.textContent='Save storage estimate is not available in this build.'+persistNote;
+        return;
+      }
       const quota=est.quota?` of about ${fmt(est.quota)} available`:'';
       const pct=est.quota?Math.round(est.usage/est.quota*100):0;
       line.dataset.level=pct>=70?'warn':'ok';
       line.textContent=`This site uses ${fmt(est.usage)}${quota} in browser storage, including saves and offline files.`
-        + (pct>=70?' This site is close to its storage limit. Export a backup now.':' Export a JSON backup before switching builds.');
+        + (pct>=70?' This site is close to its storage limit. Export a backup now.':' Export a JSON backup before switching builds.')
+        + persistNote;
     }catch{line.textContent='Save storage estimate is not available in this build.'}
   }
   document.addEventListener('click',event=>{
@@ -58,6 +71,22 @@
   document.addEventListener('toggle',event=>{
     if(event.target?.matches?.('.client-utilities')&&event.target.open)paintSaveMenu();
   },true);
+  // Request persistent browser storage after the first completed save so long careers are not silently evicted.
+  let persistAttempted=false,persistGranted=null;
+  async function requestPersistentStorage(){
+    if(shell?.isDesktop||persistAttempted||typeof navigator==='undefined')return;
+    persistAttempted=true;
+    try{
+      if(typeof navigator.storage?.persisted==='function'){
+        const already=await navigator.storage.persisted();
+        if(already){persistGranted=true;return true}
+      }
+      if(typeof navigator.storage?.persist==='function'){
+        persistGranted=!!(await navigator.storage.persist());
+      }
+    }catch{}
+    return persistGranted;
+  }
   // Warn once per session, while there is still room to export, rather than after a save has failed.
   let warned=false;
   async function warnIfNearlyFull(){
@@ -70,7 +99,16 @@
       if(status)status.textContent=`Browser storage for this site is nearly full (${fmt(est.usage)} of ${fmt(est.quota)}). Export a backup from Dynasty & Saves now.`;
     }catch{}
   }
-  window.addEventListener('dynasty:save-status',event=>{if(event.detail?.state==='saved')setTimeout(warnIfNearlyFull,400)});
+  // Loading a checkpoint also reports "saved". Only ask for permission after a write.
+  let writing=false;
+  window.addEventListener('dynasty:save-status',event=>{
+    const state=event.detail?.state;
+    if(state==='saved'){
+      if(writing)requestPersistentStorage();
+      setTimeout(warnIfNearlyFull,400);
+    }
+    writing=state==='saving';
+  });
 
   // ---- Desktop update notice (Electron shell only) ----
   if(!shell?.isDesktop)return;

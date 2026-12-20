@@ -1701,11 +1701,13 @@ function quickSheetHTML(view,detailsOpen){
     }
   }
   const leanTxt=typeof leanMeterText==='function'?leanMeterText(req):'';
+  const crowd=typeof B.crowdCue==='function'?B.crowdCue(b,req):null;
   const pinnedHTML=pinnedCallHTML(),comboSetupHTML=equippedComboHTML(view.comboSetup);
-  const notes=[view.staffRecap||'',pinnedHTML,view.setupCue||'',leanTxt?`<small class="mini">${esc(leanTxt)}</small>`:'',view.defensePlan?`<p id="quickDefensePlan"><strong>${view.defensePlan.adjusted?'Defense adjusted':'Opponent game plan'}</strong> · ${esc(view.defensePlan.text)}</p>`:'',comboSetupHTML].filter(Boolean);
-  const noteTags=[view.staffRecap?'Staff recap':'',pinnedHTML?'Last call':'',view.setupCue?'Setup ready':'',view.defensePlan?(view.defensePlan.adjusted?'Defense adjusted':'Game plan'):'',view.comboSetup&&!view.comboSetup.ready?view.comboSetup.name:''].filter(Boolean);
+  const notes=[view.staffRecap||'',pinnedHTML,view.setupCue||'',crowd?`<p class="quick-crowd-cue"><strong>${crowd.hostile?'Hostile road crowd':'Road crowd'}</strong> · ${esc(crowd.text)}</p>`:'',leanTxt?`<small class="mini">${esc(leanTxt)}</small>`:'',view.defensePlan?`<p id="quickDefensePlan"><strong>${view.defensePlan.adjusted?'Defense adjusted':'Opponent game plan'}</strong> · ${esc(view.defensePlan.text)}</p>`:'',comboSetupHTML].filter(Boolean);
+  const noteTags=[view.staffRecap?'Staff recap':'',pinnedHTML?'Last call':'',view.setupCue?'Setup ready':'',crowd?(crowd.hostile?'Hostile crowd':'Crowd noise'):'',view.defensePlan?(view.defensePlan.adjusted?'Defense adjusted':'Game plan'):'',view.comboSetup&&!view.comboSetup.ready?view.comboSetup.name:''].filter(Boolean);
   const notesFold=notes.length?`<details class="quick-brief-fold"><summary>Coach's notes${noteTags.length?` ${noteTags.map(t=>`<span class="quick-brief-tag">${esc(t)}</span>`).join('')}`:''}</summary><div class="quick-brief-body">${notes.join('')}</div></details>`:'';
-  const chipsHTML=view.chipsHTML?`<div class="quick-read-chips">${view.chipsHTML}</div>`:'';
+  const crowdChip=crowd?`<span class="chip">${crowd.hostile?'Hostile crowd':'Crowd noise'}</span>`:'';
+  const chipsHTML=(view.chipsHTML||crowdChip)?`<div class="quick-read-chips">${view.chipsHTML||''}${crowdChip}</div>`:'';
   const details=selected?`<details class="quick-details" data-play="${esc(sel.play)}" ${detailsOpen?'open':''}><summary>Matchup, assignments &amp; tactics</summary>${selectedView?.tradeoff?`<p class="trade"><b>Tradeoff:</b> ${esc(selectedView.tradeoff)}</p>`:''}${selectedView?.forecast?`<p class="trade">${esc(selectedView.detail)}</p>`:''}${forecastReadHTML()}${assignmentHTML()}${matchup}${quickTacticsHTML()}</details>`:'';
   return `<div class="quick-scroll"><div class="quick-board">
     <div class="quick-heading"><span class="eyebrow">${b?.guidedDrive?.active?'Guided drive · ':view.ownDrive?'Your drive · ':''}${req.role==='off'?'Offense':'Defense'} · ${opt.command} command left</span>${sharedRead?'<small class="shared-read">Unconfirmed look</small>':''}${opener?`<small>Scripted: ${esc(opener.card.name)}</small>`:''}</div>
@@ -2614,7 +2616,7 @@ function meshDialog(){
   dialog.oncancel=e=>{e.preventDefault();finish('auto')};
 }
 function halftimeDialog(){
-  renderBug();setFormation(sitNow());refresh();
+  renderBug();setWeather(b.weather);setFormation(sitNow());refresh();
   const r=req,reads=r.reads||[],picks=[];
   if(r.lostProtection&&r.options.some(o=>o.id==='max_protect')){
     picks.push({id:'max_protect',name:'Max Protect',evidence:`Protection beaten ${r.lostProtection} time${r.lostProtection===1?'':'s'}`});
@@ -2622,9 +2624,15 @@ function halftimeDialog(){
   if(r.bracketTarget&&r.options.some(o=>o.id==='bracket')){
     picks.push({id:'bracket',name:`Double ${r.bracketTarget.name}`,evidence:`${r.allowedPasses} completions of 10+ yards allowed`});
   }
+  if(r.weatherShift&&(r.weatherShift.to==='rain'||r.weatherShift.to==='snow')){
+    const heavy=(r.packages||[]).find(p=>p.id==='12'||p.id==='21');
+    if(heavy)picks.push({id:'package:'+heavy.id,name:`${heavy.name} personnel`,evidence:'2nd-half weather'});
+  }
   picks.push(...reads);
+  const weatherBanner=r.weatherShift?`<p class="half-weather-shift"><strong>Weather shift:</strong> ${esc(r.weatherShift.text)} ${esc(r.weatherShift.to==='clear'?'Dry turf opens the passing game back up.':'Slick conditions tighten passing — heavy personnel or run control helps.')}</p>`:'';
   const dialog=coachingDialog('Halftime adjustment',`
     <p>Choose one change or keep the plan. ${picks.length?'These calls come from the first half.':''}</p>
+    ${weatherBanner}
     ${picks.length?`<div class="half-board">${picks.map(o=>`<button type="button" data-half-pick="${esc(o.id)}" aria-pressed="false"><small>${esc(o.evidence)}</small><strong>${esc(o.name)}</strong></button>`).join('')}</div>`:''}
     <label>All adjustments <select id="halfTactic"><option value="">Keep the game plan</option>${reads.map(o=>`<option value="${esc(o.id)}">${esc(o.name)} · first defensive drive</option>`).join('')}${(r.packages||[]).map(o=>`<option value="package:${esc(o.id)}">${esc(o.name)} personnel</option>`).join('')}${r.options.map(({id,role})=>`<option value="${esc(id)}">${esc(D.TACTICS[id].name)} · ${role==='off'?'offense':'defense'}</option>`).join('')}</select></label>
     <p id="halfDetail" aria-live="polite"></p>
@@ -3342,23 +3350,42 @@ let gauntletRun=null;
 function dailyGauntletSeed(){return new Date().toISOString().slice(0,10)}
 function randomGauntletSeed(){return Math.floor(Math.random()*36**6).toString(36).toUpperCase().padStart(6,'0')}
 function wireGauntletSharing(m){
-  const fallback=m.querySelector('[data-g-copy-fallback]'),input=fallback?.querySelector('input'),status=m.querySelector('[data-g-share-status]');
+  const fallback=m.querySelector('[data-g-copy-fallback]'),input=fallback?.querySelector('input'),
+    resultFallback=m.querySelector('[data-g-result-fallback]'),textarea=resultFallback?.querySelector('textarea'),
+    status=m.querySelector('[data-g-share-status]');
   for(const button of m.querySelectorAll('[data-g-share]'))button.onclick=async()=>{
     const code=button.dataset.gShare;
     try{
       if(!navigator.clipboard?.writeText)throw new Error('Clipboard unavailable');
       await navigator.clipboard.writeText(code);
       if(fallback)fallback.hidden=true;
+      if(resultFallback)resultFallback.hidden=true;
       for(const b of m.querySelectorAll('[data-g-share]'))b.textContent='Copy challenge code';
       button.textContent='Copied · '+code;
       if(status)status.textContent='Challenge code copied.';
     }catch(_){
+      if(resultFallback)resultFallback.hidden=true;
       if(fallback&&input){fallback.hidden=false;input.value=code;input.focus();input.select()}
       if(status)status.textContent='Copy the selected code to share it.';
     }
   };
+  for(const button of m.querySelectorAll('[data-g-share-result]'))button.onclick=async()=>{
+    const summary=button.dataset.gShareResult;
+    try{
+      if(!navigator.clipboard?.writeText)throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(summary);
+      if(fallback)fallback.hidden=true;
+      if(resultFallback)resultFallback.hidden=true;
+      button.textContent='Result copied';
+      if(status)status.textContent='Result summary copied.';
+    }catch(_){
+      if(fallback)fallback.hidden=true;
+      if(resultFallback&&textarea){resultFallback.hidden=false;textarea.value=summary;textarea.focus();textarea.select()}
+      if(status)status.textContent='Copy the selected result to share it.';
+    }
+  };
 }
-function gauntletShareTools(){return `<div class="gauntlet-share-tools"><label data-g-copy-fallback hidden>Challenge code <input type="text" readonly aria-label="Challenge code to copy"></label><p data-g-share-status role="status" aria-live="polite"></p></div>`}
+function gauntletShareTools(){return `<div class="gauntlet-share-tools"><label data-g-copy-fallback hidden>Challenge code <input type="text" readonly aria-label="Challenge code to copy"></label><label data-g-result-fallback hidden>Result summary <textarea readonly rows="3" aria-label="Result summary to copy"></textarea></label><p data-g-share-status role="status" aria-live="polite"></p></div>`}
 function startGauntletRun(playbook=null,seed=dailyGauntletSeed(),sharedBook=null){
   const g=B.SATURDAY_GAUNTLET;
   if(playbook){
@@ -3434,13 +3461,14 @@ function finishGauntletDrive(result){
   if(stars>=2)S.fanfare();
   const starStr='★'.repeat(stars)+'☆'.repeat(3-stars);
   const shareCode=B.gauntletShareCode(state.seed,state.playbook.id);
+  const resultSummary=B.gauntletResultSummary({seed:state.seed,playbook:state.playbook,results:state.results,shareCode});
   m.innerHTML=`<section class="challenge-result"><p class="statline">${esc(g.name)} · ${esc(state.playbook.name)} · Seed ${esc(state.seed)}</p>
     <h1 tabindex="-1">${clears===5?'Gauntlet Champion!':clears>=3?'Gauntlet Cleared':'Gauntlet Complete'}</h1>
     <p class="gauntlet-stars" aria-label="${stars} of 3 Mastery Stars">${starStr}</p>
     <p><strong>${clears} of 5 drives cleared</strong> · ${comboCount(state.results.reduce((a,r)=>a+r.combos,0))} fired</p>
     ${earned?`<p>Helmet sticker earned · ${challengeSticker(awards.get('saturday_gauntlet'))}</p>`:''}
     <ol class="challenge-calls">${recap}</ol>
-    ${shareCode?`<div class="gauntlet-shared"><p>Challenge code · <strong>${esc(shareCode)}</strong></p><button type="button" class="tbtn" data-g-share="${esc(shareCode)}">Copy challenge code</button>${gauntletShareTools()}</div>`:''}
+    ${shareCode||resultSummary?`<div class="gauntlet-shared">${shareCode?`<p>Challenge code · <strong>${esc(shareCode)}</strong></p><button type="button" class="tbtn" data-g-share="${esc(shareCode)}">Copy challenge code</button>`:''}${resultSummary?` <button type="button" class="tbtn" data-g-share-result="${esc(resultSummary)}">Copy result</button>`:''}${gauntletShareTools()}</div>`:''}
     <button type="button" class="btn go" id="gReplay">Replay Seed</button>
     <button type="button" class="btn" id="gNewSeed">New Gauntlet</button>
     <button type="button" class="btn" id="challengeMenu">All challenges</button></section>`;

@@ -123,3 +123,13 @@ test('prospect camp plans follow equipped calls and public scouting without prom
   assert.equal(plan(wr),undefined,'no deep receiver plan without a deep target in the deck');
   assert.equal(plan(edge),undefined,'no pressure recommendation without an equipped pressure call');
 });
+test('home crowd noise triggers on high fan support or large stadium capacity and adds hostile pressure in rivalries',async()=>{
+  const {CS,me}=await setup(838);
+  const quiet=CS.adapter.programEdges({...me,fan_support:60},{home:true,capacity:40000});
+  assert.equal(quiet.def.some(e=>e.src==='Crowd noise'||e.src==='Hostile crowd'),false);
+  const bigCap=CS.adapter.programEdges({...me,fan_support:65},{home:true,capacity:82000});
+  assert.ok(bigCap.def.some(e=>e.src==='Crowd noise'&&e.thirdDown&&e.flag==='qbRead'&&e.v===1));
+  assert.equal(bigCap.def.some(e=>e.src==='Hostile crowd'),false);
+  const hostileRival=CS.adapter.programEdges({...me,fan_support:80},{home:true,capacity:60000,rivalry:true});
+  assert.ok(hostileRival.def.some(e=>e.src==='Hostile crowd'&&e.thirdDown&&e.flag==='protect'&&e.v===0.5));
+});

@@ -60,9 +60,15 @@ function describe(report,{games,decks}) {
   const largest = fn=>describeGame(games.reduce((a,b)=>fn(a)>=fn(b)?a:b));
   const margin = g=>Math.abs(g.score.home-g.score.away);
   const attempts=sum(sides.map(s=>s.fourth_down_attempts)),converted=sum(sides.map(s=>s.fourth_down_conversions));
+  const metrics=Object.fromEntries(fields.map(k=>[k,stats(sides.map(s=>s[k]))]));
+  const deckRates=Object.values(byDeck).map(d=>d.games?d.wins/d.games:0);
+  const parity={
+    passToRushRatio:metrics.rushing_yards.mean?metrics.passing_yards.mean/metrics.rushing_yards.mean:null,
+    deckWinRateSpread:deckRates.length?Math.max(...deckRates)-Math.min(...deckRates):0
+  };
   return {version:report.versions.app,delegated:report.delegated_balance.totals,byDeck,
     games:games.length,teamGames:sides.length,overtime:games.filter(g=>g.overtime).length,
-    metrics:Object.fromEntries(fields.map(k=>[k,stats(sides.map(s=>s[k]))])),
+    metrics,parity,
     margin:stats(games.map(margin)),largestMargin:largest(margin),highestTeamScore:largest(g=>Math.max(g.score.home,g.score.away)),
     teamScoresOver99:sides.filter(s=>s.score>=100).length,fourthDowns:{attempts,converted,rate:attempts?converted/attempts:null}};
 }
@@ -71,7 +77,14 @@ function compare(baseline,candidate) {
   assert.deepEqual(a.decks,b.decks,'strategy pools differ');
   assert.deepEqual(a.keys,b.keys,'seeds or orientations differ');
   for (const k of ['seed','weeks','user_team','games_per_strategy_fixture'])assert.equal(baseline.config[k],candidate.config[k],k);
-  return {config:candidate.config,baseline:describe(baseline,a),candidate:describe(candidate,b)};
+  // Compare the same kinds of yards on the paired schedule. Historical
+  // position-group totals (QB passing, QB + RB rushing) are not team totals.
+  const before=describe(baseline,a),after=describe(candidate,b);
+  const delta=key=>after.metrics[key].mean-before.metrics[key].mean;
+  return {config:candidate.config,baseline:before,candidate:after,change:{
+    points:delta('score'),passingYards:delta('passing_yards'),rushingYards:delta('rushing_yards'),
+    deckWinRateSpread:after.parity.deckWinRateSpread-before.parity.deckWinRateSpread
+  }};
 }
 module.exports={compare};
 if (require.main===module) {

@@ -399,3 +399,30 @@ Legacy lists, cuts, offers and commitments remain intact. Synthetic
 A season-qualified migration marker spreads midseason transitions over the next
 few advances and cannot delay future classes. Reopened recruitment gets a week
 to hear from schools; signing-day and flip rules still resolve independently.
+
+## Browser protection and desktop history compression (v1.3.2)
+
+After the first successful save in a web session, Call Sheet asks the browser
+to keep the site's data if the browser supports that request. Opening a saved
+career alone does not request permission. Options and the save menu report the
+browser's decision when it is available. Denial leaves saving enabled. Clearing
+site data can still remove the career, so export a complete backup before
+changing devices or browsers.
+
+A downloaded update appears on the main menu. Return to the dynasty and save
+any outstanding changes before choosing **Reload to update**. **Later** hides
+the prompt for this page. Taking an update in one tab leaves the other tabs
+running.
+
+The desktop app writes archived players and games in groups of up to 128 rows.
+It tries gzip for groups from 16 KiB through 8 MiB and keeps it when the result
+saves at least 15% after a small allowance. A slot with compressed chunks uses
+storage version 4. Existing version 2 and 3 histories remain readable. Plain
+and compressed groups can coexist in one career. Only a completed checkpoint
+makes new groups visible. If a file is damaged or an update requires a newer
+reader, keep the original slot and use a compatible build or a complete export.
+
+Before switching back to an older desktop build, export a complete backup.
+Older builds may fall back to an earlier checkpoint when they encounter a
+newer storage format. The portable export includes the full history and needs
+no separate archive files.

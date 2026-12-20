@@ -14,7 +14,7 @@ const scope = '/call-sheet/';
 const oldVersion = '0.45.0', nextVersion = '1.0.0';
 
 (async () => {
-  let version = oldVersion, unavailable = false;
+  let version = oldVersion, unavailable = false, slowDelayMs = 0;
   const server = createServer((req, res) => {
     const url = new URL(req.url, 'http://local');
     const path = url.pathname;
@@ -26,8 +26,15 @@ const oldVersion = '0.45.0', nextVersion = '1.0.0';
       return;
     }
     if (unavailable && path.endsWith('/battle/')) { res.writeHead(503); res.end(); return; }
-    res.writeHead(200, {'Content-Type':'text/plain', 'Cache-Control':'public, max-age=3600, immutable'});
-    res.end(path + version);
+    const send = () => {
+      res.writeHead(200, {'Content-Type':'text/plain', 'Cache-Control':'public, max-age=3600, immutable'});
+      res.end(url.searchParams.has('stalled') ? 'late network response' : path + version);
+    };
+    if (slowDelayMs > 0 && path.startsWith(scope) && !path.endsWith('.txt')) {
+      setTimeout(() => { if (!res.writableEnded) send(); }, slowDelayMs);
+      return;
+    }
+    send();
   });
   server.listen(0,'127.0.0.1');
   await once(server,'listening');
@@ -110,7 +117,32 @@ const oldVersion = '0.45.0', nextVersion = '1.0.0';
       await offline.goto(base+path+'index.html?launch=2');
       assert.equal(await offline.locator('body').innerText(), path+nextVersion);
     }
-    console.log('PWA upgrade passed: incomplete download, waiting session, fresh install, stable and sibling preview isolation, offline relaunch.');
+    await offline.close();
+
+    // Navigation timeout falls back to the cached offline copy on a stalled network.
+    await context.setOffline(false);
+    slowDelayMs = 4200;
+    const stalled = await context.newPage();
+    for (const route of [scope, scope+'battle/']) {
+      await stalled.goto(base + route + '?stalled=1', {timeout: 15000});
+      assert.equal(await stalled.locator('body').innerText(), route + nextVersion, 'the cached page beats a late network response');
+    }
+    await control.evaluate(async({current,scope})=>{await (await caches.open(current)).delete(scope)},{current,scope});
+    await stalled.goto(base+scope+'?stalled=evicted',{timeout:15000});
+    assert.equal(await stalled.locator('body').innerText(),'late network response','without a cached page a slow network still works');
+    slowDelayMs = 0;
+
+    // Explicit SKIP_WAITING activates a waiting worker without closing the open tab.
+    version = '1.0.1';
+    assert.equal(await install('optin'), 'installed');
+    await control.evaluate(async target => {
+      const reg = await navigator.serviceWorker.getRegistration(target);
+      reg.waiting.postMessage({type: 'SKIP_WAITING'});
+    }, scope);
+    await activated('optin');
+    assert.ok((await keys()).includes('call-sheet-1.0.1'));
+    await stalled.close();
+    console.log('PWA upgrade passed: incomplete download, waiting session, fresh install, stable and sibling preview isolation, offline relaunch, nav timeout fallback, and SKIP_WAITING.');
   } finally {
     await browser?.close();
     server.close();

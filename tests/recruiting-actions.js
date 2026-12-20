@@ -1060,3 +1060,46 @@ test('narrowing advice admits when hours, a cut or a disclosed dealbreaker preve
  api.record(r,weak).known.dealbreaker=true;
  const a=api.narrowingAdvice(r,weak);assert.equal(a.kind,null);assert.match(a.text,/disclosed/);assert.ok(a.text.includes(api.motivesFor(r).dealbreaker));
  });
+
+test('campus visits credit Leader captains and active pro alumni at the prospect position on the receipt',()=>{
+ const universe={year:2027,week:2,phase:'regular',recruits:[]};
+ const t=team({schedule:[{week:4,home:'Chicago Metropolitan',away:'Northern State'}]});
+ const wr=recruit('host-wr',{pos:'WR'});
+ const qb=recruit('host-qb',{pos:'QB'});
+ universe.recruits=[wr,qb];
+ const caps=[{id:'c1',name:'Sam Leader',pos:'WR',pers:'Leader'},{id:'c2',name:'Bob Quiet',pos:'QB',pers:'Quiet'}];
+ const pros=[
+  {c:{id:'p1',name:'Pro Bowl WR',pos:'WR',active:true,proBowls:2,legacy:50}},
+  {c:{id:'p2',name:'Active QB',pos:'QB',active:true,proBowls:0,legacy:10}},
+  {c:{id:'p3',name:'Retired QB',pos:'QB',active:false,proBowls:4,legacy:90}}
+ ];
+ const api=makeRecruitingActionSystem({
+  getUniverse:()=>universe,clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),priorities:PRIORITIES,
+  scholarshipCapacity:()=>16,unitStrength:()=>70,schemeFit:()=>70,distance:()=>300,
+  recruitBlocked:()=>false,growRecruiterRelationship:()=>{},ensureTargeted:r=>{r.targeted=true},
+  scheduleVisit:(r,w)=>{r.visitWeek=w??universe.week+1;r.visit=true},isRivalry:()=>false,
+  topRivals:()=>[],rankTeams:()=>[],canTake:()=>true,commit:()=>true,
+  getCaptains:()=>caps,getPersonality:p=>p.pers,getProSchool:()=>({top:pros})
+ });
+ assert.ok(api.perform(wr,t,'visit',{visitWeek:4}).ok);
+ assert.ok(api.perform(qb,t,'visit',{visitWeek:4}).ok);
+ universe.week=4;t.schedule[0].played=true;
+ const rows=api.prepareWeekend(t);
+ // wr: base 13 + QB/WR pairing 2 + Leader captain 0.8 + Pro Bowl WR alum 1.2 = 17
+ assert.equal(api.weekendPitch(rows,wr,t,13),17);
+ // qb: base 13 + QB/WR pairing 2 + Leader captain 0.8 + active non-Pro-Bowl QB alum 0.6 = 16.4 (retired QB ignored)
+ assert.equal(api.weekendPitch(rows,qb,t,13),16.4);
+ const [rWr,rQb]=api.finishWeekend(rows);
+ assert.equal(rWr.captainHost.name,'Sam Leader');
+ assert.equal(rWr.captainBonus,0.8);
+ assert.equal(rWr.proAlumHost.name,'Pro Bowl WR');
+ assert.equal(rWr.proAlumHost.proBowl,true);
+ assert.equal(rWr.proAlumBonus,1.2);
+ assert.equal(rQb.proAlumHost.name,'Active QB');
+ assert.equal(rQb.proAlumHost.proBowl,false);
+ assert.equal(rQb.proAlumBonus,0.6);
+ // Confirm save/reload preserves receipt host metadata.
+ const reloaded=JSON.parse(JSON.stringify(api.visitWeekend(wr,t).receipt));
+ assert.equal(reloaded.captainHost.name,'Sam Leader');
+ assert.equal(reloaded.proAlumHost.name,'Pro Bowl WR');
+});

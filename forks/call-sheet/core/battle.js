@@ -331,7 +331,7 @@ function halftimeRequest(b){
     bracketTarget&&options.some(o=>o.id==='bracket')?'bracket':reads[0]?.id||null;
   const packages=b.control==='defense'?[]:groupingOptions(b,side).filter(o=>o.available&&o.id!==b.grouping?.[side]);
   const threat=threatId&&threatCount>=2?{id:threatId,name:b.personnel?.[threatId]?.name||null,count:threatCount}:null;
-  return {kind:'halftime',side,situation:situation(b),options,packages,reads,suggestion,lostProtection,allowedPasses,...(bracketTarget?{bracketTarget}:{}),...(threat?{threat}:{})};
+  return {kind:'halftime',side,situation:situation(b),options,packages,reads,suggestion,lostProtection,allowedPasses,...(bracketTarget?{bracketTarget}:{}),...(threat?{threat}:{}),...(b.halftimeWeatherShift?{weatherShift:{...b.halftimeWeatherShift}}:{})};
 }
 function applyHalftimeChoice(b,req,id){
   if(typeof id==='string'&&id.startsWith('read:')){
@@ -356,6 +356,7 @@ function applyHalftimeChoice(b,req,id){
 }
 function halftime(b){
   delete b.clockIntent;
+  delete b.halftimeWeatherShift;
   for(const id of Object.keys(b.workload||{}))b.workload[id]=Math.max(0,b.workload[id]-10);
   for(const side of ['home','away']){
     const t=b.tend[side];for(const k of Object.keys(t))t[k]=Math.floor(t[k]/2);
@@ -368,7 +369,12 @@ function halftime(b){
   // Weather can turn at halftime (outdoors only, from its own seeded stream): clouds bring rain or snow, light rain can clear.
   if(b.conditions?.roof!=='dome'){const r=DynastyRng.create(`${b.seed}:weather2`).next(),cold=Number(b.conditions?.temp??60)<=33;
     const next=b.weather==='clear'&&Number(b.conditions?.wind??0)>=12&&r<.2?(cold?'snow':'rain'):b.weather==='rain'&&Number(b.conditions?.precip??1)<=1&&r<.25?'clear':null;
-    if(next){b.log.push({type:'weather',from:b.weather,to:next,text:next==='clear'?'The rain clears for the second half.':`${next==='snow'?'Snow':'Rain'} moves in for the second half.`});b.weather=next}}
+    if(next){
+      const text=next==='clear'?'The rain clears for the second half.':`${next==='snow'?'Snow':'Rain'} moves in for the second half.`;
+      b.halftimeWeatherShift={from:b.weather,to:next,text};
+      b.log.push({type:'weather',from:b.weather,to:next,text});
+      b.weather=next;
+    }}
 }
 
 // ---------------------------------------------------------------- the Look
@@ -3633,6 +3639,23 @@ function gauntletDriveResult(b){
   return null;
 }
 function gauntletStars(clears){return clears>=5?3:clears===4?2:clears>=3?1:0}
+function gauntletResultSummary({seed,playbook,results,shareCode}={}){
+  if(!Array.isArray(results)||!results.length)return null;
+  const pb=typeof playbook==='string'?SATURDAY_GAUNTLET.playbooks.find(p=>p.id===playbook)||SATURDAY_GAUNTLET.playbooks[0]:playbook;
+  if(!pb?.id)return null;
+  const code=shareCode||gauntletShareCode(seed,pb.id)||String(seed||'');
+  const clears=results.filter(r=>r?.won).length;
+  const stars=gauntletStars(clears);
+  const starStr='★'.repeat(stars)+'☆'.repeat(3-stars);
+  const grid=results.map(r=>r?.won?'🏈':'✖️').join('');
+  const snaps=results.reduce((a,r)=>a+(Number(r?.snaps)||0),0);
+  const combos=results.reduce((a,r)=>a+(Number(r?.combos)||0),0);
+  return[
+    `Call Sheet · Saturday Gauntlet · ${code}`,
+    `${pb.name} · ${clears}/${results.length} drives · ${starStr} · ${grid}`,
+    `${snaps} ${snaps===1?'snap':'snaps'} · ${combos} ${combos===1?'combo':'combos'}`
+  ].join('\n');
+}
 
 // Visiting recruits showcase: zero-RNG, public-data-only feedback when you execute plays they came to see.
 function visitorMatchesCard(b,cardId){
@@ -3704,5 +3727,13 @@ function momentumShare(b){
   return Math.max(8,Math.min(92,Math.round(share)));
 }
 
-return{gauntletShareCode,parseGauntletShareCode,practiceRoleChallenges,practiceRoleSnap,filmClips,tryFilmCall,coachIdentity,canChangePace,setPaceMode,keyMomentReason,snapResultLabel,swingReview,formationPlans,audibleOptions,driveSummary,delegatedRecap,driveLog,tendencyCounts,covTendFor,setupProgress,canRedraw,redrawCost,setupCue,equippedComboSetup,lookUncertain,lookCertainty,snapVerdict,coachedSnapReview,practiceCoachedSnap,practiceRoleReps,turningPointSnaps,DRIVE_CHALLENGES,THREE_DRIVE_CHALLENGE,SATURDAY_GAUNTLET,createGauntlet,gauntletDriveResult,gauntletStars,visitorMatchesCard,cardProgramEdges,momentumShare,createChallenge,challengeResult,setupLook,dressPackage,packageLineup,archivedDrive,replayDrive,tryRewardCard,sameLookPair,seasonRecap,callFilm,duelSum,filmFog,scoutedForecast,quickForecast,quickTactics,lastCallRecap,lastUserCall,VERSION,HEADSET_RULES,headsetSettings,sidelineOptions,setSideline,revealedThreat,GROUPINGS,setGrouping,groupingFor,groupingOptions,bracketOptions:R.bracketOptions,kickerEdge,punterEdge,decidingMoments,comboFor,comboRead,comboRadar,buildGameObjectives,evaluateGameObjectives,create,advance,submit,preview,save,load,simulate,offOptions,defOptions,leanFor,presumedCall,lookFor,duelTally,BACKFIELD_MODES,setBackfield,snapLineup,leanRead,counterBadge,callReason,tacticRead,coachingRead,explainSnap,matchupStory,postgameTakeaway,adaptationRead,filmStudyRead,snapDecisions};
+function crowdCue(b,req){
+  if(!b||!req||req.role!=='off'||!(req.situation?.down>=3))return null;
+  const defEdges=b.teams?.[other(req.side)]?.edges?.def||[];
+  const hasHostile=defEdges.some(e=>e.src==='Hostile crowd');
+  const hasCrowd=hasHostile||defEdges.some(e=>e.src==='Crowd noise');
+  if(!hasCrowd)return null;
+  return{hostile:hasHostile,level:hasHostile?'hostile':'loud',text:hasHostile?'Hostile road crowd · 3rd/4th-down read and protection under pressure.':'Loud road crowd · 3rd-down QB read under pressure.'};
+}
+return{gauntletShareCode,parseGauntletShareCode,gauntletResultSummary,crowdCue,practiceRoleChallenges,practiceRoleSnap,filmClips,tryFilmCall,coachIdentity,canChangePace,setPaceMode,keyMomentReason,snapResultLabel,swingReview,formationPlans,audibleOptions,driveSummary,delegatedRecap,driveLog,tendencyCounts,covTendFor,setupProgress,canRedraw,redrawCost,setupCue,equippedComboSetup,lookUncertain,lookCertainty,snapVerdict,coachedSnapReview,practiceCoachedSnap,practiceRoleReps,turningPointSnaps,DRIVE_CHALLENGES,THREE_DRIVE_CHALLENGE,SATURDAY_GAUNTLET,createGauntlet,gauntletDriveResult,gauntletStars,visitorMatchesCard,cardProgramEdges,momentumShare,createChallenge,challengeResult,setupLook,dressPackage,packageLineup,archivedDrive,replayDrive,tryRewardCard,sameLookPair,seasonRecap,callFilm,duelSum,filmFog,scoutedForecast,quickForecast,quickTactics,lastCallRecap,lastUserCall,VERSION,HEADSET_RULES,headsetSettings,sidelineOptions,setSideline,revealedThreat,GROUPINGS,setGrouping,groupingFor,groupingOptions,bracketOptions:R.bracketOptions,kickerEdge,punterEdge,decidingMoments,comboFor,comboRead,comboRadar,buildGameObjectives,evaluateGameObjectives,create,advance,submit,preview,save,load,simulate,offOptions,defOptions,leanFor,presumedCall,lookFor,duelTally,BACKFIELD_MODES,setBackfield,snapLineup,leanRead,counterBadge,callReason,tacticRead,coachingRead,explainSnap,matchupStory,postgameTakeaway,adaptationRead,filmStudyRead,snapDecisions};
 });

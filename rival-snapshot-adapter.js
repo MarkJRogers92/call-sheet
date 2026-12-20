@@ -22,7 +22,7 @@ globalThis.DynastyRivalSnapshot=Object.freeze({
     year:universe.year,week:universe.week,phase:universe.phase,
     user:rivalSnapshotTeam(u),
     rival:rival?{team:rivalSnapshotTeam(rival),coach:rivalSnapshotCoach(rival),trophy:u.rivalry?.trophy||null,
-     series:s?{w:s.w||0,l:s.l||0,streak:s.streak||0}:null,
+     series:s?{w:s.w||0,l:s.l||0,streak:s.streak||0,recruitWins:s.recruitWins||0,recruitLosses:s.recruitLosses||0,lastRecruitWin:s.lastRecruitWin?{...s.lastRecruitWin}:null}:null,
      meeting:meeting?{week:Number(meeting.week)||null,home:meeting.home===u.name,played:!!meeting.played}:null,lastMeeting,
      racesLed:races.filter(x=>x.leader===rival.name).slice(0,3)}:null,
     recruiters

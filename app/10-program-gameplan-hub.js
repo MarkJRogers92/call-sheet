@@ -50,7 +50,25 @@ function matchupEdges(off,def,O,D){const defScheme=DEF_SCHEMES[def.defScheme];re
  passProtection:Math.round(O.ol-(D.front*.80+defScheme.pressure*.20+(D.prepPressure||0)*100))
 }}
 function gameMatchup(team,opponent){const teamProfile=gameProfiles(team,opponent.name),opponentProfile=gameProfiles(opponent,team.name);return {team,opponent,teamProfile,opponentProfile,teamEdges:matchupEdges(team,opponent,teamProfile,opponentProfile),opponentEdges:matchupEdges(opponent,team,opponentProfile,teamProfile)}}
-function gameplanRecommendation(team,opponent,matchup=gameMatchup(team,opponent)){const pass=OFF_SCHEMES[opponent.offScheme].pass,e=matchup.opponentEdges;if(pass>=.54){if(e.passProtection<=-4)return{id:'pressure',reason:`Their pass protection grades ${e.passProtection}; attack it before routes develop.`};return{id:'protect_pass',reason:`Their ${Math.round(pass*100)}% pass tendency makes coverage the larger threat.`}}if(pass<=.46)return{id:'stop_run',reason:`Their ${Math.round((1-pass)*100)}% run tendency puts the front at the center of the matchup.`};if(e.runGame>e.passGame+3)return{id:'stop_run',reason:`Their run-game edge (${e.runGame}) is stronger than their pass-game edge (${e.passGame}).`};if(e.passGame>e.runGame+3)return{id:'protect_pass',reason:`Their pass-game edge (${e.passGame}) is stronger than their run-game edge (${e.runGame}).`};return{id:'balance',reason:'Neither offensive matchup has a decisive edge.'}}
+function matchupConditions(team,opponent,game=null){
+ const g=game||universe.schedule?.[universe.week]?.find(x=>!x.played&&((x.home===team.name&&x.away===opponent.name)||(x.away===team.name&&x.home===opponent.name)));
+ if(!g||!globalThis.DynastyGameConditions?.forGame)return null;
+ return globalThis.DynastyGameConditions.forGame({home:T(g.home)||team,year:universe.year,week:g.week??universe.week+1,neutral:!!g.neutral,gameId:g.id});
+}
+function gameplanRecommendation(team,opponent,matchup=gameMatchup(team,opponent),conditions=null){
+ const pass=OFF_SCHEMES[opponent.offScheme].pass,e=matchup.opponentEdges;
+ const wx=conditions?(globalThis.DynastyGameConditions?.effects?.(conditions)||{dome:conditions.roof==='dome',wind:Number(conditions.wind)||0,precip:Number(conditions.precip)||0}):null;
+ const harshWind=!!(wx&&!wx.dome&&wx.wind>=18),heavyWet=!!(wx&&!wx.dome&&wx.precip>=2);
+ const weatherNote=harshWind&&heavyWet?`Wind ${Math.round(wx.wind)} mph and ${conditions.sky==='snow'?'snow':'heavy rain'}`:harshWind?`Wind ${Math.round(wx.wind)} mph`:heavyWet?(conditions.sky==='snow'?'Heavy snow':'Heavy rain'):null;
+ if(weatherNote&&pass<.62)return{id:'stop_run',reason:`${weatherNote} Saturday limits deep throws — staff recommends stopping the run first.`,weatherNote};
+ let rec;
+ if(pass>=.54){rec=e.passProtection<=-4?{id:'pressure',reason:`Their pass protection grades ${e.passProtection}; attack it before routes develop.`}:{id:'protect_pass',reason:`Their ${Math.round(pass*100)}% pass tendency makes coverage the larger threat.`}}
+ else if(pass<=.46)rec={id:'stop_run',reason:`Their ${Math.round((1-pass)*100)}% run tendency puts the front at the center of the matchup.`};
+ else if(e.runGame>e.passGame+3)rec={id:'stop_run',reason:`Their run-game edge (${e.runGame}) is stronger than their pass-game edge (${e.passGame}).`};
+ else if(e.passGame>e.runGame+3)rec={id:'protect_pass',reason:`Their pass-game edge (${e.passGame}) is stronger than their run-game edge (${e.runGame}).`};
+ else rec={id:'balance',reason:'Neither offensive matchup has a decisive edge.'};
+ return weatherNote?{...rec,reason:`${rec.reason} ${weatherNote} Saturday also makes long throws tougher.`,weatherNote}:rec;
+}
 function matchupEdgeLabel(v){return v>=8?'Strong advantage':v>=3?'Advantage':v<=-8?'Major concern':v<=-3?'Disadvantage':'Even'}
 function applyGameplanWear(t,opponentName){
  const g=teamGameplanFor(t,opponentName),tier=GAMEPLAN_TIERS[g?.prep];
@@ -68,10 +86,11 @@ function weeklyGameplanDecision(t){
  const oppName=g.home===t.name?g.away:g.home,opp=T(oppName);
  if(!opp||decisionRecent('WEEKLY_GAMEPLAN',`${t.name}_${oppName}_${g.week}`,0))return null;
  const installing=!!(schemeTransition(t,'off')||schemeTransition(t,'def'));
- const passShare=OFF_SCHEMES[opp.offScheme].pass,analysis=gameMatchup(t,opp),recommendation=gameplanRecommendation(t,opp,analysis),staffPick=recommendation.id;
+ const passShare=OFF_SCHEMES[opp.offScheme].pass,analysis=gameMatchup(t,opp),conditions=matchupConditions(t,opp,g),recommendation=gameplanRecommendation(t,opp,analysis,conditions),staffPick=recommendation.id;
+ const forecastHeadline=recommendation.weatherNote?globalThis.DynastyGameConditions?.describe?.(conditions)?.headline:'';
  const cost=`3 wear for five key starters at kickoff${installing?'; costs 8 scheme-install familiarity':''}.`;
  return decisionRecord('WEEKLY_GAMEPLAN',t,null,`Gameplan for ${opp.name}`,
-  `${opp.offScheme} / ${opp.defScheme} · ${opp.w}-${opp.l}. Scheme tendency: about ${Math.round(passShare*100)}% pass. ${recommendation.reason}`,
+  `${opp.offScheme} / ${opp.defScheme} · ${opp.w}-${opp.l}. Scheme tendency: about ${Math.round(passShare*100)}% pass.${forecastHeadline?` Forecast: ${forecastHeadline}.`:''} ${recommendation.reason}`,
   [decisionOption('stop_run','Stop the run',`Stronger run front, weaker pass coverage. ${cost}`,staffPick==='stop_run'),
    decisionOption('protect_pass','Protect against the pass',`Tighter coverage, softer run front. ${cost}`,staffPick==='protect_pass'),
    decisionOption('pressure','Pressure the QB',`More pass pressure, weaker coverage if the throw gets away. ${cost}`),
