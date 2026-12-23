@@ -2,7 +2,7 @@
 
 ## v1.4.1 · Matchup and dynasty fixes
 
-Prepared December 23, 2026 on `work/call-sheet-1.4.1-fixes`. Unreleased. Corrects the 1.4.0 features: Training Center recovery and camp news, pregame recovery parity, Recruiting H2H after a flip, the Pressure the QB staff pick, the third-down crowd cue, Saturday Gauntlet challenge links and the local daily date. `DynastyFacilities.healRoster` holds the recovery rule for both the real week and the pregame view. `runSpringCamp` and `runFallCamp` call `DynastyFacilityCampPayoff` before the camp result is saved.
+Released December 23, 2026 on [GitHub Pages](https://markjrogers92.github.io/call-sheet/) from `work/call-sheet-1.4.1-fixes`. The [release tracker](../docs/roadmap/STATUS.md) links the validation runs. The ChatGPT Site and the installed Mac app were not updated. Corrects the 1.4.0 features: Training Center recovery and camp news, pregame recovery parity, Recruiting H2H after a flip, the Pressure the QB staff pick, the third-down crowd cue, Saturday Gauntlet challenge links and the local daily date. `DynastyFacilities.healRoster` holds the recovery rule for both the real week and the pregame view. `runSpringCamp` and `runFallCamp` call `DynastyFacilityCampPayoff` before the camp result is saved.
 
 ## v1.4.0 · Matchup stakes and connected dynasty
 

@@ -1,13 +1,17 @@
 # Call Sheet 1.4.1 · Matchup and dynasty fixes
 
-Last reconciled: 2026-12-23, source `8afcf50` (`v1.4.1`).
+Last reconciled: 2026-12-23, source `0af4059` (`v1.4.1`).
 
-**1.4.1 is prepared and unreleased.** It builds on `8afcf50` on `work/call-sheet-1.4.1-fixes`. The public sites still serve the previous release.
+**1.4.1 is live on GitHub Pages.** [Play Call Sheet](https://markjrogers92.github.io/call-sheet/) · [Quick Battle](https://markjrogers92.github.io/call-sheet/battle/)
+
+[Pages 6480bae](https://github.com/MarkJRogers92/call-sheet/commit/6480bae61bd67b0eee8422556d7198c6b13e8ed8) was published from the [release source](https://github.com/MarkJRogers92/call-sheet/tree/0af405918ce19c3262a24a6738a40b2ffc4a4b68). [Pull request 9](https://github.com/MarkJRogers92/call-sheet/pull/9) merged that source to `main`. This release did not update the ChatGPT Site or the installed Mac app.
 
 - **Dynasty:** Training Center recoveries reach The Wire in the week they happen, and camp payoffs are saved with the career. A recruit who flips moves the Recruiting H2H win to the new school. Pressure the QB now carries the Staff pick tag, so delegated weeks follow it.
 - **Live game day:** The pregame view clears the same recovered players as the recorded game.
 - **Quick Battle:** The road crowd cue shows on third down only. Results copied from the website include a link to the same Saturday Gauntlet. The daily challenge follows the local date.
 - **Existing careers:** H2H totals already counted twice by an earlier flip stay as saved.
+- **Release checks:** [Validation](https://github.com/MarkJRogers92/call-sheet/actions/runs/51327539151), [publication](https://github.com/MarkJRogers92/call-sheet/actions/runs/51328083647) and [Pages deployment](https://github.com/MarkJRogers92/call-sheet/actions/runs/51340715109) passed. The two Pages routes and all 140 files matched the release.
+- **Live checks:** In a fresh Chromium browser, the Dynasty page opened, a shared Saturday Gauntlet link started challenge `CS1-FOLD21-4`, and both routes reopened offline after 106 files were cached. Updating a saved 1.4.0 career on the live site and playing in Safari were not checked.
 
 ## Previous release · 1.4.0 · Matchup stakes and connected dynasty
 
