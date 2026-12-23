@@ -72,7 +72,7 @@ function validateSave(d){
     ||!Array.isArray(u.recruits)||!Array.isArray(u.schedule)
     ||u.teams.some(t=>!t||typeof t.name!=='string'||!Array.isArray(t.roster)))
     throw new Error('Invalid dynasty save. The current dynasty has not been replaced.');
-  if(u.gameArchiveVersion!==undefined&&u.gameArchiveVersion!==1)throw new Error('This game archive needs a newer version of Dynasty Lab.');
+  if(u.gameArchiveVersion!==undefined&&u.gameArchiveVersion!==1)throw new Error('This game archive needs a newer version of Call Sheet.');
   if(u.gameArchive!==undefined&&(!Array.isArray(u.gameArchive)||u.gameArchive.some(g=>!g||typeof g.id!=='string'||!g.home||!g.away||!g.score||!g.teamStats||!g.playerStats)))throw new Error('Invalid game archive.');
   if(u.playerArchive!==undefined&&!Array.isArray(u.playerArchive))throw new Error('Invalid player archive.');
   validateSaveText(u);

@@ -2279,7 +2279,7 @@ function normalizeCallSheet(u){
     const rates=integrationOn(STAFF_LINK)?trainingFor(me,pb):{};
     const teachers=['off','def'].map(side=>{const c=me.staff?.[side==='off'?'OC':'DC'];const roots=[...pb[side].base,...pb[side].wrinkles].map(id=>CS.packs.cardDef(id)).filter(Boolean).map(c=>c.evolvedFrom||c.upgradeOf||c.id);const n=Math.round(Math.max(0,...roots.map(id=>rates[id]||0))*100);return`${side==='off'?'Offensive':'Defensive'} staff${c?.name?` (${c.name})`:''}: ${n?`up to +${n}%`:'no extra'} mastery`;}).join(' · ');
     const unavailable=(me.roster||[]).filter(p=>Number(p.injuryWeeks)>0).length;
-    return`<div class="cpn-connections" aria-label="Dynasty Lab connections"><h4>Dynasty Lab → Game Day</h4><div class="cpn-bridge-grid">
+    return`<div class="cpn-connections" aria-label="Dynasty connections"><h4>Dynasty → Game Day</h4><div class="cpn-bridge-grid">
       <article><b>This week’s preparation</b><p>${escH(prep)}</p>${opp&&!active?link('gamelab','Scout & prepare'):''}</article>
       <article><b>Your people, your cards</b><p>${unavailable?`${unavailable} injured player${unavailable===1?' is':'s are'} unavailable. `:''}Roles & Depth chooses the real players on the field. Redshirts, academic holds and this week’s sit decisions are respected. Camp gains change their duel traits, not a second bonus.</p>${link('depth','Set the lineup')}${link('development','Develop players')}</article>
       <article><b>Coaches teach what you call</b><p>${escH(teachers)}. Coordinator development and player coaching support contribute. Only cards used in games earn the coaching boost.</p>${link('staff','Manage staff')}</article>

@@ -3639,7 +3639,7 @@ function gauntletDriveResult(b){
   return null;
 }
 function gauntletStars(clears){return clears>=5?3:clears===4?2:clears>=3?1:0}
-function gauntletResultSummary({seed,playbook,results,shareCode}={}){
+function gauntletResultSummary({seed,playbook,results,shareCode,link}={}){
   if(!Array.isArray(results)||!results.length)return null;
   const pb=typeof playbook==='string'?SATURDAY_GAUNTLET.playbooks.find(p=>p.id===playbook)||SATURDAY_GAUNTLET.playbooks[0]:playbook;
   if(!pb?.id)return null;
@@ -3653,7 +3653,8 @@ function gauntletResultSummary({seed,playbook,results,shareCode}={}){
   return[
     `Call Sheet · Saturday Gauntlet · ${code}`,
     `${pb.name} · ${clears}/${results.length} drives · ${starStr} · ${grid}`,
-    `${snaps} ${snaps===1?'snap':'snaps'} · ${combos} ${combos===1?'combo':'combos'}`
+    `${snaps} ${snaps===1?'snap':'snaps'} · ${combos} ${combos===1?'combo':'combos'}`,
+    ...(link?[link]:[])
   ].join('\n');
 }
 
@@ -3728,12 +3729,13 @@ function momentumShare(b){
 }
 
 function crowdCue(b,req){
-  if(!b||!req||req.role!=='off'||!(req.situation?.down>=3))return null;
+  // The resolver applies both crowd edges on third down only.
+  if(!b||!req||req.role!=='off'||req.situation?.down!==3)return null;
   const defEdges=b.teams?.[other(req.side)]?.edges?.def||[];
   const hasHostile=defEdges.some(e=>e.src==='Hostile crowd');
   const hasCrowd=hasHostile||defEdges.some(e=>e.src==='Crowd noise');
   if(!hasCrowd)return null;
-  return{hostile:hasHostile,level:hasHostile?'hostile':'loud',text:hasHostile?'Hostile road crowd · 3rd/4th-down read and protection under pressure.':'Loud road crowd · 3rd-down QB read under pressure.'};
+  return{hostile:hasHostile,level:hasHostile?'hostile':'loud',text:hasHostile?'Hostile road crowd · 3rd-down QB read and protection under pressure.':'Loud road crowd · 3rd-down QB read under pressure.'};
 }
 return{gauntletShareCode,parseGauntletShareCode,gauntletResultSummary,crowdCue,practiceRoleChallenges,practiceRoleSnap,filmClips,tryFilmCall,coachIdentity,canChangePace,setPaceMode,keyMomentReason,snapResultLabel,swingReview,formationPlans,audibleOptions,driveSummary,delegatedRecap,driveLog,tendencyCounts,covTendFor,setupProgress,canRedraw,redrawCost,setupCue,equippedComboSetup,lookUncertain,lookCertainty,snapVerdict,coachedSnapReview,practiceCoachedSnap,practiceRoleReps,turningPointSnaps,DRIVE_CHALLENGES,THREE_DRIVE_CHALLENGE,SATURDAY_GAUNTLET,createGauntlet,gauntletDriveResult,gauntletStars,visitorMatchesCard,cardProgramEdges,momentumShare,createChallenge,challengeResult,setupLook,dressPackage,packageLineup,archivedDrive,replayDrive,tryRewardCard,sameLookPair,seasonRecap,callFilm,duelSum,filmFog,scoutedForecast,quickForecast,quickTactics,lastCallRecap,lastUserCall,VERSION,HEADSET_RULES,headsetSettings,sidelineOptions,setSideline,revealedThreat,GROUPINGS,setGrouping,groupingFor,groupingOptions,bracketOptions:R.bracketOptions,kickerEdge,punterEdge,decidingMoments,comboFor,comboRead,comboRadar,buildGameObjectives,evaluateGameObjectives,create,advance,submit,preview,save,load,simulate,offOptions,defOptions,leanFor,presumedCall,lookFor,duelTally,BACKFIELD_MODES,setBackfield,snapLineup,leanRead,counterBadge,callReason,tacticRead,coachingRead,explainSnap,matchupStory,postgameTakeaway,adaptationRead,filmStudyRead,snapDecisions};
 });

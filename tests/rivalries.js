@@ -83,4 +83,15 @@ test('rivalry recruiting nudge and head-to-head signing series work without recu
  assert.equal(rival.rivalry.series.recruitLosses,1);
  assert.equal(me.rivalry.series.lastRecruitWin.name,r.name);
  assert.ok(u.events.some(ev=>ev.type==='RIVAL_RECRUIT_WIN'&&ev.recruitId===r.id));
+ // A flip moves the win instead of giving each side one.
+ assert.equal(e.decommitRecruit(r,'flip'),true);
+ assert.deepEqual([me.rivalry.series.recruitWins,rival.rivalry.series.recruitLosses],[0,0]);
+ assert.equal(me.rivalry.series.lastRecruitWin,null);
+ r.funnel={top5:[me.name,rival.name]};
+ assert.equal(e.commitRecruit(r,rival.name),true);
+ assert.deepEqual([me.rivalry.series.recruitWins,me.rivalry.series.recruitLosses],[0,1]);
+ assert.deepEqual([rival.rivalry.series.recruitWins,rival.rivalry.series.recruitLosses],[1,0]);
+ const wins=u.events.filter(ev=>ev.type==='RIVAL_RECRUIT_WIN');
+ assert.equal(new Set(wins.map(ev=>ev.id)).size,wins.length,'every event keeps its own id');
+ assert.ok(wins.every(ev=>Array.isArray(ev.playerIds)&&Number.isFinite(ev.timestampOrder)));
 });

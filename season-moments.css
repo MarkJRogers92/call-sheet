@@ -10,6 +10,7 @@
 #highlightsCard .hl-consequence{margin:0;font-size:14px;line-height:1.5}
 #highlightsCard .hl-consequence small{display:block;color:var(--bi-mute);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
 #highlightsCard .hl-consequence b{font-weight:600}
+#highlightsCard .hl-consequence .cpn-link{display:block;margin-top:2px;padding-inline:0;text-align:left}
 #highlightsCard .hl-week{margin-top:12px;border-top:1px solid var(--bi-line);padding-top:10px}
 #highlightsCard .hl-next{margin:0;font-weight:650;overflow-wrap:anywhere}
 #highlightsCard .hl-choices,#highlightsCard .hl-missing{margin:0;font-size:12px;color:var(--bi-mute)}

@@ -1,5 +1,9 @@
 # Latest session work
 
+## v1.4.1 · Matchup and dynasty fixes
+
+Prepared December 23, 2026 on `work/call-sheet-1.4.1-fixes`. Unreleased. Corrects the 1.4.0 features: Training Center recovery and camp news, pregame recovery parity, Recruiting H2H after a flip, the Pressure the QB staff pick, the third-down crowd cue, Saturday Gauntlet challenge links and the local daily date. `DynastyFacilities.healRoster` holds the recovery rule for both the real week and the pregame view. `runSpringCamp` and `runFallCamp` call `DynastyFacilityCampPayoff` before the camp result is saved.
+
 ## v1.4.0 · Matchup stakes and connected dynasty
 
 Prepared December 16, 2026 on `work/call-sheet-1.4-upgrades` for [GitHub Pages](https://markjrogers92.github.io/call-sheet/). Adds Saturday Gauntlet Wordle-style result sharing, halftime weather shift surfacing and hostile road crowd cues, weather-aware staff gameplan advice, Leader captain and active pro alumni visit hosts, Training Center injury recovery/camp payoffs/mastery, and rivalry recruiting H2H stakes. Retains the established 1.3.1/1.3.2 card odds after a 960-game equal-roster comparison.

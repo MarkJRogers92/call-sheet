@@ -1,4 +1,15 @@
-# Call Sheet 1.4.0 · Matchup stakes and connected dynasty
+# Call Sheet 1.4.1 · Matchup and dynasty fixes
+
+Last reconciled: 2026-12-23, source `8afcf50` (`v1.4.1`).
+
+**1.4.1 is prepared and unreleased.** It builds on `8afcf50` on `work/call-sheet-1.4.1-fixes`. The public sites still serve the previous release.
+
+- **Dynasty:** Training Center recoveries reach The Wire in the week they happen, and camp payoffs are saved with the career. A recruit who flips moves the Recruiting H2H win to the new school. Pressure the QB now carries the Staff pick tag, so delegated weeks follow it.
+- **Live game day:** The pregame view clears the same recovered players as the recorded game.
+- **Quick Battle:** The road crowd cue shows on third down only. Results copied from the website include a link to the same Saturday Gauntlet. The daily challenge follows the local date.
+- **Existing careers:** H2H totals already counted twice by an earlier flip stay as saved.
+
+## Previous release · 1.4.0 · Matchup stakes and connected dynasty
 
 Last reconciled: 2026-12-16, source `cf6e058` (`v1.4.0`).
 

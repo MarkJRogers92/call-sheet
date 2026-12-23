@@ -15,6 +15,7 @@ function v2GameDayPreparedTeams(home,away){
         p.wear=clamp((source.wear||0)-wearRecovery,0,100)
       }
     }
+    for(const team of [hc,ac])globalThis.DynastyFacilities?.healRoster?.(team);
   }
   applyGameplanWear(hc,ac.name);applyGameplanWear(ac,hc.name);
   return{home:hc,away:ac}

@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.4.1 — Matchup and dynasty fixes
+
+- See Training Center recoveries in The Wire the week they happen. Spring and fall camp payoffs appear there too, including after a reload.
+- The pregame view of a game you coach live now clears the same recovered players as the real game.
+- When your staff recommends Pressure the QB, that plan carries the Staff pick tag. Delegated weeks now follow the recommendation.
+- Recruiting H2H follows a recruit who flips. The win moves to the new school instead of giving each rival one.
+- The road crowd cue shows on third down only, which is when the crowd affects the play.
+- A Saturday Gauntlet result copied from the website includes a link that opens the same challenge. The daily challenge now changes at your midnight.
+- Training Center text states the weekly chance that an injured player returns a week sooner.
+- Tidied This Week tiles, the deciding-snap link, Latest Results and the Staff page wording. Unranked opponents say Unranked.
+
 ## v1.4.0 — Matchup stakes and connected dynasty
 
 - Copy a Wordle-style Saturday Gauntlet result summary (`Copy result`) beside your challenge code at the end of a run, with a selectable fallback when clipboard access is unavailable.

@@ -39,7 +39,7 @@ function yearbookHTML(y){
   (y.awards.length?`<section><h3>Honors</h3><ul class="yb-list">${y.awards.map(a=>`<li><b>${esc(a.name)}</b> <small>${esc(a.pos)}</small><span>${esc(a.award)}</span></li>`).join('')}</ul></section>`:'')+
   `<section><h3>Signing class</h3><p class="yb-line">${y.signing.count} signed · ${y.signing.five} five-star · ${y.signing.four} four-star</p></section>`+
   (y.picks.length?`<section><h3>Draft</h3><ul class="yb-list">${y.picks.map(p=>`<li><b>${esc(p.name)}</b> <small>${esc(p.pos)}</small><span>${esc(p.label)}</span></li>`).join('')}</ul></section>`:'')+
-  `<footer class="yb-foot">Head coach ${esc(y.coach)} · Dynasty Lab</footer></article><div class="yb-controls"><button type="button" class="bi-primary" data-yb-print>Print or save as PDF</button><button type="button" data-yb-close>Close</button></div></div>`;
+  `<footer class="yb-foot">Head coach ${esc(y.coach)} · Call Sheet</footer></article><div class="yb-controls"><button type="button" class="bi-primary" data-yb-print>Print or save as PDF</button><button type="button" data-yb-close>Close</button></div></div>`;
 }
 let closeYearbook=null;
 function openYearbook(){
