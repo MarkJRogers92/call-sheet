@@ -339,7 +339,7 @@ test('Gauntlet recap uses one stage number and counts snaps and combos',()=>{
   const results=g.stages.slice(0,-1).map(stage=>({name:stage.name,won:true,snaps:2,combos:0}));
   const gauntletRun={stage:results.length,results,playbook:g.playbooks[0],seed:'FOLD21'};
   run('finishGauntletDrive',{B,esc,gauntletRun,b:{log:[{type:'snap'}],combosHit:Array(combos).fill('combo')},
-   $:()=>modal,window:{ChallengeAwards:{earn:()=>false}},S:{fanfare(){}}},[{won:true}],['challengeSnapCount','wireGauntletSharing','gauntletShareTools']);
+   $:()=>modal,window:{ChallengeAwards:{earn:()=>false}},S:{fanfare(){}}},[{won:true}],['challengeSnapCount','wireGauntletSharing','gauntletShareTools','gauntletLink']);
   assert.match(modal.innerHTML,/data-g-share="CS1-FOLD21-1"/);
   assert.equal(typeof share.onclick,'function');
   assert.match(modal.innerHTML,/<li><strong>Opening Script<\/strong> · Cleared · 2 snaps/);

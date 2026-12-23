@@ -151,6 +151,7 @@ globalThis.__ENGINE__ = {
   captureRecruitment, transferFit, chooseTransferDestination, placeTransfer, familiarFaceItems, buildWeeklyHub, releasePlayerPromises, transferHistoryHTML, archivePlayerSeason,
   saveBrowser, loadBrowser, exportSave, importSave, installSave, validateSave, validateSaveText, validateImportedSaveText, ensureArchiveLoaded, archiveIsDeferred, ensureGamesLoaded, gamesAreDeferred, renderRecruiting, applyProgramEdit, inheritRecruitTraits, encyclopediaSearch, encyclopediaOpen, coachIndexRows, championTimeline, nationalTimeline, hallOfFame, conferenceStandings, conferenceNames, historySeasons, archiveRecord, addToArchive,
   POS, POS_COUNTS, ROLE_DEFS, OFF_SCHEMES, DEF_SCHEMES, GROWTH_CURVES, OFF_POS,
+  recoverWeek, clearUnitCache, v2GameDayPreparedTeams: typeof v2GameDayPreparedTeams==='function'?v2GameDayPreparedTeams:undefined,
   render: () => {},
 };
 })();`;

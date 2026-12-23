@@ -18,7 +18,7 @@ const start=page=>sharedStartNewDynasty(page);
   check('canonical scheme identity remains available',(await page.locator('#schemeCard').innerText()).length>20);
   check('coaching market remains available',await page.locator('#coachMarket').count()===1);
   check('coaching tree remains available',await page.locator('#coachingTree').count()===1);
-  const note=(await page.locator('.so-note').innerText()).toLowerCase();check('presentation explicitly avoids invented position coaches and mechanics',note.includes('does not invent position coaches')&&note.includes('separate staff mechanics'));
+  const note=(await page.locator('.so-note').innerText()).toLowerCase();check('presentation explicitly avoids invented position coaches and mechanics',note.includes('no position coaches')&&note.includes('separate staff mechanics'));
   const first=page.locator('[data-so-coach]').first();await first.click();await page.waitForSelector('#coachDialog[open]',{timeout:10000});check('visual coach name delegates to canonical coach profile',await page.locator('#coachDialog[open]').isVisible());await page.evaluate(()=>document.querySelector('#coachDialog')?.close?.());
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);check('no page-level horizontal overflow',overflow<=1,`${overflow}px`);
   check('no console errors',errors.length===0,errors.slice(0,4).join(' | '));await page.close();

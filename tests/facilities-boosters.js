@@ -342,8 +342,14 @@ test('Training Center speeds injury recovery deterministically, logs named camp 
   assert.ok(helped.length > 0, 'at least one injured player recovers faster at level 5');
   assert.equal(F.applyWeeklyRecovery(t).length, 0, 'never double-triggers in the same week');
   assert.ok(p.payoffs.some(x => x.kind === 'recovery' && x.playerName === helped[0].playerName));
+  // simWeek recovers players, plays the week, moves universe.week on and only then builds the news.
+  assert.equal(helped[0].week, e.universe.week + 1, 'the receipt names the week being played, counted from 1');
+  e.universe.week++;
   const news = F.newsItems(t);
-  assert.ok(news.some(n => n.kicker === 'MEDICAL' && n.sub.includes(helped[0].playerName)));
+  assert.ok(news.some(n => n.kicker === 'MEDICAL' && n.sub.includes(helped[0].playerName)), 'the news survives the week change');
+  e.universe.week++;
+  assert.ok(!F.newsItems(t).some(n => n.kicker === 'MEDICAL'), 'and does not linger into the next week');
+  e.universe.week -= 2;
   const campItem = F.recordCampPayoff(t, 'spring', [{id: t.roster[0].id, name: t.roster[0].name, pos: t.roster[0].pos, overallDelta: 4}]);
   assert.ok(campItem && campItem.text.includes(t.roster[0].name));
   assert.equal(F.recordCampPayoff(t, 'spring', [{id: t.roster[0].id, name: t.roster[0].name, pos: t.roster[0].pos, overallDelta: 4}]), null);
@@ -359,4 +365,38 @@ test('Training Center speeds injury recovery deterministically, logs named camp 
   assert.equal(r5.inside_zone, 0.1);
   const cappedTeam = {id: t.id, staff: {OC: {development: 100}}, facilityPlan: {levels: {training: 5}}};
   assert.equal(prog.trainingRates(cappedTeam, pb).inside_zone, 0.3);
+});
+
+test('the pregame preview clears the same Training Center recoveries as the recorded game', async () => {
+  const {e, F, t} = await setup(6115);
+  const u = e.universe, g = u.schedule[u.week].find(x => x.home === t.name || x.away === t.name);
+  const home = e.T(g.home), away = e.T(g.away);
+  for (const team of [home, away]) {
+    F.state(team).levels.training = 5;
+    for (const pl of team.roster.slice(0, 20)) { pl.injuryWeeks = 2; pl.injury = 'Hamstring'; }
+  }
+  const read = team => team.roster.map(p => [p.id, p.injuryWeeks || 0, p.injury || null, p.health]);
+  const before = JSON.stringify([home, away].map(read));
+  const preview = e.v2GameDayPreparedTeams(home, away);
+  assert.equal(JSON.stringify([home, away].map(read)), before, 'the preview leaves the live rosters alone');
+  e.recoverWeek();
+  assert.deepEqual(read(preview.home), read(home));
+  assert.deepEqual(read(preview.away), read(away));
+  assert.ok(home.roster.some(p => p.injury === null && p.injuryWeeks === 0));
+});
+
+test('a real camp saves its Training Center payoff and puts it in The Wire once', async () => {
+  const {e, F, t} = await setup(6116);
+  const u = e.universe, p = F.state(t);
+  p.levels.training = 3;
+  u.phase = 'complete'; u.weeklyHub = [];
+  u.offseason = e.makeOffseasonState(u.year, 'spring', ['review', 'departures', 'signing', 'portal']);
+  e.runSpringCamp();
+  const best = u.developmentState.springReport[0], news = () => u.weeklyHub.filter(x => /Training Center payoff/.test(x.main));
+  assert.ok(best.delta > 0, 'the fixture has a player who improved');
+  assert.equal(p.payoffs.filter(x => x.kind === 'development').length, 1);
+  assert.equal(news().length, 1);
+  assert.ok(news()[0].main.includes(best.name));
+  globalThis.DynastyFacilityCampPayoff(t, 'spring', u.developmentState.springReport);
+  assert.equal(news().length, 1, 'one item per camp');
 });

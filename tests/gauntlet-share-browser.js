@@ -4,6 +4,52 @@ const {chromium}=require('playwright-core');
 const {chromiumPath}=require('./helpers/chromium-path');
 const {bundle}=require('../forks/call-sheet/tools/bundle');
 
+async function playToEnd(p){
+ await p.evaluate(()=>{window.SliceFX.instant=true;window.SliceFX.speed=.001});
+ for(let stage=0;stage<5;stage++){
+  await p.evaluate(async()=>{
+   const s=window.__slice;
+   for(let n=0;n<75;n++){
+    if(document.querySelector('#modal.on [data-g-draft],#modal.on #gReplay'))return;
+    if(!s.busy&&s.req){
+     const r=s.req;
+     await s.go(r.kind==='fourth'?{type:'fourth',choice:r.recommended}:{type:'auto'});
+    }
+    await new Promise(resolve=>setTimeout(resolve,20));
+   }
+   throw new Error('Stage did not finish '+JSON.stringify(s.req?.kind));
+  });
+  assert.equal(await p.locator('#modal.on .challenge-calls li').count(),stage+1);
+  if(stage<4)await p.locator('[data-g-draft]').first().click();
+ }
+}
+
+// A friend opens the copied link: same challenge, no code to type, and their result links back to it.
+async function invited(browser){
+ const context=await browser.newContext({viewport:{width:320,height:700},reducedMotion:'reduce',timezoneId:'America/Los_Angeles'});
+ const p=await context.newPage(),home='https://callsheet.test/battle/',link=home+'?mode=gauntlet&code=CS1-FOLD21-4',errors=[];
+ p.setDefaultTimeout(18000);p.on('pageerror',e=>errors.push(e.message));
+ try{
+  await p.route('https://callsheet.test/**',r=>new URL(r.request().url()).pathname==='/battle/'
+   ?r.fulfill({contentType:'text/html; charset=utf-8',body:bundle({document:true})}):r.fulfill({status:404,body:''}));
+  await p.goto(link);
+  assert.match(await p.locator('.gauntlet-shared').innerText(),/Lockdown & Blitz/i);
+  await p.click('#gStartShared');
+  await p.waitForFunction(()=>window.__slice.b?.gauntlet?.stage===0);
+  assert.equal(await p.evaluate(()=>window.__slice.b.gauntlet.seed),'FOLD21');
+  await playToEnd(p);
+  assert.equal((await p.getAttribute('#modal.on [data-g-share-result]','data-g-share-result')).split('\n').at(-1),link);
+  // 8 PM on December 23 in Los Angeles is already December 24 in UTC.
+  await p.clock.setFixedTime(new Date('2026-12-24T04:00:00Z'));
+  for(const code of ['nonsense','CS1-20260230-1']){
+   await p.goto(home+'?mode=gauntlet&code='+code);
+   assert.equal(await p.locator('[data-g-share]').first().getAttribute('data-g-share'),'CS1-20261223-1','a bad code opens the local daily challenge');
+   assert.equal(await p.locator('#gStartShared').count(),0);
+  }
+  assert.deepEqual(errors,[]);console.log('A shared Gauntlet link opens and returns the same challenge. A bad link opens the local daily challenge.');
+ }finally{await context.close()}
+}
+
 async function run(browser){
  const p=await browser.newPage({viewport:{width:320,height:700},reducedMotion:'reduce'});
  const errors=[];p.setDefaultTimeout(18000);p.on('pageerror',e=>errors.push(e.message));
@@ -44,23 +90,7 @@ async function run(browser){
   await p.waitForFunction(()=>window.__slice.b?.gauntlet?.stage===0);
   const before=await opening();
   assert.equal(JSON.parse(before)[1].seed,'FOLD21');
-  await p.evaluate(()=>{window.SliceFX.instant=true;window.SliceFX.speed=.001});
-  for(let stage=0;stage<5;stage++){
-   await p.evaluate(async()=>{
-    const s=window.__slice;
-    for(let n=0;n<75;n++){
-     if(document.querySelector('#modal.on [data-g-draft],#modal.on #gReplay'))return;
-     if(!s.busy&&s.req){
-      const r=s.req;
-      await s.go(r.kind==='fourth'?{type:'fourth',choice:r.recommended}:{type:'auto'});
-     }
-     await new Promise(resolve=>setTimeout(resolve,20));
-    }
-    throw new Error('Stage did not finish '+JSON.stringify(s.req?.kind));
-   });
-   assert.equal(await p.locator('#modal.on .challenge-calls li').count(),stage+1);
-   if(stage<4)await p.locator('[data-g-draft]').first().click();
-  }
+  await playToEnd(p);
   assert.equal(await p.getAttribute('#modal.on [data-g-share]','data-g-share'),'CS1-FOLD21-4');
   await p.click('#modal.on [data-g-share]');assert.equal(await p.evaluate(()=>window.copiedCode),'CS1-FOLD21-4');
   const resultAttr=await p.getAttribute('#modal.on [data-g-share-result]','data-g-share-result');
@@ -78,5 +108,5 @@ async function run(browser){
 }
 (async()=>{
  const browser=await chromium.launch({executablePath:chromiumPath(),args:['--no-sandbox']});
- try{await run(browser)}finally{await browser.close()}
+ try{await run(browser);await invited(browser)}finally{await browser.close()}
 })().catch(e=>{console.error(e.stack);process.exitCode=1});

@@ -121,7 +121,7 @@ function exportSave(){if(ironmanActive()||activeSaveSlot===IRONMAN_SLOT)return b
 })}
 function importSave(file){if(ironmanActive()||activeSaveSlot===IRONMAN_SLOT)return blockIronmanAction();return storageOperation(async()=>{
   const text=await saveFileText(file);
-  let d;try{d=JSON.parse(text)}catch{throw new Error('That file is not a Dynasty Lab save.')}
+  let d;try{d=JSON.parse(text)}catch{throw new Error('That file is not a Call Sheet save.')}
   if(d.storageVersion||d.archiveRef)throw new Error('Import a complete exported JSON save, not an app storage record.');
   validateImportedSaveText(d?.universe||d);
   // A backup from v0.34 on carries this device's Legacy; merge it rather than replace what is here.

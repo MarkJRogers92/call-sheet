@@ -3347,7 +3347,14 @@ function challengeFinish(result){
   if($('#challengeOriginal'))$('#challengeOriginal').onclick=()=>startChallenge(c.id);
 }
 let gauntletRun=null;
-function dailyGauntletSeed(){return new Date().toISOString().slice(0,10)}
+// The daily challenge turns over at the player's midnight. A UTC date changed it mid-evening in the Americas.
+function dailyGauntletSeed(now=new Date()){return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`}
+// Opens the same challenge for a friend. Only a hosted page has an address worth sharing.
+function gauntletLink(code){
+  const at=window.location;
+  if(!code||at?.protocol!=='https:')return null;
+  return `${at.origin}${at.pathname}?mode=gauntlet&code=${encodeURIComponent(code)}`;
+}
 function randomGauntletSeed(){return Math.floor(Math.random()*36**6).toString(36).toUpperCase().padStart(6,'0')}
 function wireGauntletSharing(m){
   const fallback=m.querySelector('[data-g-copy-fallback]'),input=fallback?.querySelector('input'),
@@ -3461,7 +3468,7 @@ function finishGauntletDrive(result){
   if(stars>=2)S.fanfare();
   const starStr='★'.repeat(stars)+'☆'.repeat(3-stars);
   const shareCode=B.gauntletShareCode(state.seed,state.playbook.id);
-  const resultSummary=B.gauntletResultSummary({seed:state.seed,playbook:state.playbook,results:state.results,shareCode});
+  const resultSummary=B.gauntletResultSummary({seed:state.seed,playbook:state.playbook,results:state.results,shareCode,link:gauntletLink(shareCode)});
   m.innerHTML=`<section class="challenge-result"><p class="statline">${esc(g.name)} · ${esc(state.playbook.name)} · Seed ${esc(state.seed)}</p>
     <h1 tabindex="-1">${clears===5?'Gauntlet Champion!':clears>=3?'Gauntlet Cleared':'Gauntlet Complete'}</h1>
     <p class="gauntlet-stars" aria-label="${stars} of 3 Mastery Stars">${starStr}</p>
@@ -3746,9 +3753,12 @@ FX.speed=save.settings.fast?.45:1;if(!masterSound)S.setEnabled(save.settings.sou
 PT.mount($('#fx'));
 // Test hook: lets automated checks drive the slice without pixel hunting.
 window.__slice={resumeBattle,seasonEndScreen,signingDayScreen,rosterView,howToPlay,get b(){return b},get req(){return req},get busy(){return busy},save:()=>save,go,startGame,title,evolutionScreen,leagueScreen,breakoutScreen,setWeather,scoutingReport};
-const launchMode=!DYN&&new URLSearchParams(window.location?.search||'').get('mode');
+const launchParams=!DYN&&new URLSearchParams(window.location?.search||''),launchMode=launchParams&&launchParams.get('mode');
 if(challengeFrame||launchMode==='challenges')challengeMenu();
-else if(launchMode==='gauntlet')startGauntletRun();
+else if(launchMode==='gauntlet'){
+  const invite=B.parseGauntletShareCode(launchParams.get('code'));
+  invite?startGauntletRun(null,invite.seed,invite.playbook):startGauntletRun();
+}
 else if(launchMode==='drive')playOneDrive();
 else if(launchMode==='practice'||(quickBattleFrame&&frameData.practice==='true'))practiceField();
 else if(DYN)dynastyStart();else title();

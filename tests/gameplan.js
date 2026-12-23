@@ -144,6 +144,15 @@ test('harsh wind or heavy rain steers staff prep to stop_run without touching ga
  assert.match(airRec.reason,/Wind 22 mph/i);
  const dec=e.weeklyGameplanDecision(me);
  assert.ok(dec);
+ // Whatever the staff recommends carries the staff-pick tag, so a delegated week follows the advice it shows.
+ const line=opp.roster.filter(p=>['OT','OG','C'].includes(p.pos)).map(p=>[p,p.trueNow]);
+ for(const [p] of line)p.trueNow=30;
+ e.clearUnitCache?.();
+ const weak=e.weeklyGameplanDecision(me),advice=e.gameplanRecommendation(me,opp,e.gameMatchup(me,opp),{roof:'dome',wind:0,precip:0,sky:'dome'});
+ assert.equal(advice.id,'pressure');
+ assert.deepEqual(weak.options.filter(o=>o.recommended).map(o=>o.id),['pressure']);
+ for(const [p,now] of line)p.trueNow=now;
+ e.clearUnitCache?.();
  const rngAfter=e.gameplayRandom();
  const e2=await setup(3108);
  assert.equal(rngAfter,e2.gameplayRandom(),'matchupConditions and weeklyGameplanDecision consume zero gameplay RNG');

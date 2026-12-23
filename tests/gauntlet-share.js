@@ -109,6 +109,8 @@ test('gauntletResultSummary formats Wordle-style result grids, stars and plurali
     playbook:{id:'air_raid',name:'Air Raid'},
     results:[{won:true,snaps:1,combos:0},{won:true,snaps:0,combos:2},{won:true,snaps:0,combos:0},{won:true,snaps:0,combos:0},{won:true,snaps:0,combos:0}]
   });
+  const link='https://example.test/battle/?mode=gauntlet&code=CS1-FOLD21-2';
+  assert.equal(B.gauntletResultSummary({seed:'FOLD21',playbook:'air_raid',results:[{won:true}],link}).split('\n').at(-1),link);
   assert.match(perfect,/CS1-20261215-2/);
   assert.match(perfect,/★★★ · 🏈🏈🏈🏈🏈/);
   assert.match(perfect,/1 snap · 2 combos/);

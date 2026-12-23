@@ -89,6 +89,7 @@ test('halftime weather shift surfaces on halftimeRequest and crowdCue fires on 3
  E.startGame(off.game);Object.assign(off.game,{possession:'away',down:3,distance:7,fieldPosition:35});
  const r3=B.advance(off);
  assert.equal(B.crowdCue(off,r3)?.hostile,true);
+ assert.equal(B.crowdCue(off,{...r3,situation:{...r3.situation,down:4}}),null,'the crowd edge never applies on fourth down');
  off.game.down=1;off.snap=null;off.pending=null;off.seriesKey=null;
  const r1=B.advance(off);
  assert.equal(B.crowdCue(off,r1),null);

@@ -21,10 +21,10 @@ function makeRecruitingBattleSystem(){
   if(!t||!r||r.committed)return null;
   const rivalId=t.rivalry?.rivalId??t.protectedRivalIds?.[0];
   if(rivalId==null)return null;
-  const rival=(teams||[]).find(x=>String(x.id)===String(rivalId));
-  if(!rival)return null;
   const s=t.rivalry?.series;
   if(!(s?.lastResult==='W'||(s?.streak||0)>0))return null;
+  const rival=(teams||[]).find(x=>String(x.id)===String(rivalId));
+  if(!rival)return null;
   const top=r.funnel?.top5||r.funnel?.top3||[];
   const rivalIn=top.includes(rival.name)||r.leader===rival.name||r.challenger===rival.name||(rival.id===selectedId&&r.targeted);
   const teamIn=top.includes(t.name)||r.leader===t.name||r.challenger===t.name||(t.id===selectedId&&r.targeted);
@@ -55,20 +55,34 @@ else{
     t.rivalry??={rivalId:rival.id,series:{w:0,l:0,streak:0}};t.rivalry.series??={w:0,l:0,streak:0};
     rival.rivalry??={rivalId:t.id,series:{w:0,l:0,streak:0}};rival.rivalry.series??={w:0,l:0,streak:0};
     t.rivalry.series.recruitWins=(t.rivalry.series.recruitWins||0)+1;
-    t.rivalry.series.lastRecruitWin={year:universe.year,name:r.name,pos:r.pos,stars:r.stars,won:true};
+    t.rivalry.series.lastRecruitWin={year:universe.year,recruitId:r.id,name:r.name,pos:r.pos,stars:r.stars,won:true};
     rival.rivalry.series.recruitLosses=(rival.rivalry.series.recruitLosses||0)+1;
-    rival.rivalry.series.lastRecruitWin={year:universe.year,name:r.name,pos:r.pos,stars:r.stars,won:false};
+    rival.rivalry.series.lastRecruitWin={year:universe.year,recruitId:r.id,name:r.name,pos:r.pos,stars:r.stars,won:false};
+    r.recruitH2H={winnerId:t.id,loserId:rival.id};
     const u=selected();
     if(t===u||rival===u){
      const stars='★'.repeat(Math.max(1,Number(r.stars)||1));
-     universe.events??=[];
-     universe.events.push({id:`EVT_RIV_REC_${universe.year}_${r.id}`,type:'RIVAL_RECRUIT_WIN',season:universe.year,week:universe.week,schoolIds:[t.id,rival.id],recruitId:r.id,importance:60,
+     promiseState();const order=universe.nextEventId++;
+     universe.events.push({id:`EVT_${order}`,type:'RIVAL_RECRUIT_WIN',season:universe.year,week:universe.week,timestampOrder:order,schoolIds:[t.id,rival.id],playerIds:[],coachIds:[],recruitIds:[r.id],recruitId:r.id,gameIds:[],importance:60,
       summary:t===u?`Beat ${rival.name} for ${stars} ${r.pos} ${r.name}.`:`${rival.name} beat you for ${stars} ${r.pos} ${r.name}.`});
     }
    }
    return ok;
   };
  }
+ // A flip or a pulled offer takes the head-to-head win back; the next commitment then counts on its own.
+ const decommitRecruitBeforeRivalry=decommitRecruit;
+ decommitRecruit=function decommitRecruitWithRivalry(r){
+  const ok=decommitRecruitBeforeRivalry.apply(this,arguments),mark=r?.recruitH2H;
+  if(!ok||!mark)return ok;
+  delete r.recruitH2H;
+  for(const [id,key] of [[mark.winnerId,'recruitWins'],[mark.loserId,'recruitLosses']]){
+   const s=teamById(id)?.rivalry?.series;if(!s)continue;
+   s[key]=Math.max(0,(s[key]||0)-1);
+   if(s.lastRecruitWin?.recruitId===r.id)s.lastRecruitWin=null;
+  }
+  return ok;
+ };
  const recruitPitchBeforeV0955Battles=recruitPitch;
  recruitPitch=function(t,r){return recruitPitchBeforeV0955Battles(t,r)+(t?.id===selected()?.id?recruitingBattleSystem.focusBoost(r,t,universe):0)};
  function battleRows(r,n=5){return universe.teams.map(t=>({t,score:recruitPitch(t,r)+(t.name===selected()?.name&&r.targeted?10+r.relationship*.12:0)})).sort((a,b)=>b.score-a.score).slice(0,n)}
