@@ -923,7 +923,7 @@ test('rival moves show up in the desk, on the card, in the sidebar and in the we
  assert.match(desk,/class="ra-answer"[^>]*data-ra-action="visit"/,'the buttons that would answer it are marked');
  assert.match(desk,/class="ra-answer"[^>]*data-ra-action="inhome"|data-ra-action="inhome"/);
  assert.match(D.badge(r.id),new RegExp(rival.name));
- assert.match(D.nav(),/RIVAL MOVES/);assert.match(D.nav(),new RegExp(`data-rwid="${r.id}"`));
+ assert.match(D.nav(),/<summary>1 rival move to answer<\/summary>/);assert.match(D.nav(),new RegExp(`data-rwid="${r.id}"`));
  const reminder=globalThis.DynastyRecruitingRivals(t);assert.equal(reminder.count,1);assert.deepEqual(reminder.names,[r.name]);
  A.perform(r,t,'visit');
  assert.equal(globalThis.DynastyRecruitingRivals(t).count,0);assert.match(D.html(r.id),/Answered/);
