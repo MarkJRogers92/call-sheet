@@ -89,6 +89,8 @@
   hubSubnav.className='client-hub-subnav';
   hubSubnav.setAttribute('aria-label','Pages in this section');
   hubSubnav.hidden=true;
+  const edges=()=>{const left=hubSubnav.scrollLeft>4,right=hubSubnav.scrollLeft+hubSubnav.clientWidth<hubSubnav.scrollWidth-4;hubSubnav.dataset.more=left&&right?'both':left?'left':right?'right':''};
+  hubSubnav.addEventListener('scroll',edges,{passive:true});window.addEventListener('resize',edges);
   tabsShell.insertAdjacentElement('afterend',hubSubnav);
 
   const mobile=document.createElement('nav');
@@ -150,7 +152,7 @@
     if(heading){const title=item.key==='career'?'Career':'Program';if(heading.textContent!==title)heading.textContent=title}
     if(shownPage!==tab+'/'+view){
       shownPage=tab+'/'+view;
-      hubSubnav.querySelector('.active')?.scrollIntoView?.({block:'nearest',inline:'center',behavior:'instant'});
+      hubSubnav.querySelector('.active')?.scrollIntoView?.({block:'nearest',inline:'center',behavior:'instant'});edges();
     }
     syncStatus();
   }

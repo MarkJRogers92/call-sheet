@@ -193,8 +193,8 @@ const LEGENDS={
  recruiting:[['★★★★★','National prospect tier.'],['42%','The prospect’s current interest in your program. Visits, pitch fit and the recruiting race move it.'],['36% sure','How confident your staff report is. Quick Film and Full Evaluation raise it and spend weekly hours.'],['14 / 14h left','Weekly evaluation hours, shared by the current and rising classes. They reset each week.']],
  program:[['Admin confidence','0–100. Secure 80+, Backed 60–79, Watched 40–59, Hot seat 20–39, Final warning below 20.'],['Season goals','Goals the administration set this year; finishing them raises confidence at season’s end.'],['Win pace','Your wins against the expectation set by program prestige.']]
 };
-function legendHTML(key){return `<details class="bi-legend"><summary>How to read this</summary><dl>${LEGENDS[key].map(([t,d])=>`<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></details>`}
-function mountLegends(){for(const key of Object.keys(LEGENDS)){const head=document.querySelector(`#${key} > .section-head`);if(head&&!head.querySelector('.bi-legend'))head.insertAdjacentHTML('beforeend',legendHTML(key))}}
+function legendHTML(key){return `<details class="cs-tip bi-legend"><summary aria-label="How to read this page">?</summary><dl>${LEGENDS[key].map(([t,d])=>`<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></details>`}
+function mountLegends(){for(const key of Object.keys(LEGENDS)){const head=document.querySelector(`#${key} > .section-head`);if(head&&!head.querySelector('.bi-legend'))head.querySelector('h2').insertAdjacentHTML('afterend',legendHTML(key))}}
 function mount(){
  if(typeof document==='undefined')return;
  const start=()=>{

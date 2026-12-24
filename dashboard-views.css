@@ -81,11 +81,14 @@
 
 /* While a decision is waiting, the Desk is the matchup and the decision. The week's other stops come back after it. */
 #dashboard .command-center:has(>#weeklyDecisions .decision-option:enabled) #cardDeskLink :is(.cpn-rundown,#installTipWeek){display:none}
-/* Live coaching cannot start while a decision is waiting; the line at the top already says so. */
-#gamelab #v2InteractiveGameDay:has([data-v2-gameday-start]:disabled){display:none}
 /* Last game: the box score above has the score and the drives. */
 #gamelab:has(#v2GameDayRecap .v2-release-score) .event-recent :is(.event-recent-score,.event-drive-strip){display:none}
 /* Nothing to work on until the portal opens. */
 .portal-shell:has(#portalOpen:disabled):has(#portalBoard [colspan]) :is(.portal-actions,.portal-filters,.table-wrap,#portalPanels,#portalLog,#portalDesk){display:none}
 #dashboard[data-view="staff"] #weeklyDeskDetails{margin-top:0}
 #top15 .lineitem>:last-child{white-space:nowrap}
+/* Last game and Play-by-play look back: the next game's buttons and gate stay on the pages that prepare it. */
+#gamelab:is([data-view="last"],[data-view="log"]) :is(#detailedGateNote,.section-head>.button-row){display:none}
+/* Twenty-five stat lines: name over numbers on a phone. */
+@media(max-width:700px){#teamStatTable .lineitem{display:grid;gap:2px;justify-items:start;text-align:left}}
+#confStandings .rankhead{display:flex;justify-content:flex-end;padding:0 4px 4px;font-size:var(--fs-1);color:var(--cs-mute)}

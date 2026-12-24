@@ -12,14 +12,14 @@
     {key:'roster',group:'Team',label:'Roster',icon:'roster',pages:[['roster','offense','Offense'],['roster','defense','Defense & kicking'],['roster','locker','Locker room']]},
     {key:'lineup',group:'Team',label:'Lineup',icon:'depth',pages:[['depth','offense','Offense'],['depth','defense','Defense'],['depth','roles','All roles'],['depth','cards','Card lineup']]},
     {key:'training',group:'Team',label:'Training',icon:'development',pages:[['development','plans','Plans'],['development','files','Player files'],['development','camp','Camp']]},
-    {key:'staff',group:'Team',label:'Staff',icon:'staff',pages:[['staff','coaches','Coaches'],['staff','impact','Game impact'],['staff','contracts','Contracts & schemes'],['staff','assignments','Assignments'],['staff','tree','Coaching tree']]},
+    {key:'staff',group:'Team',label:'Staff',icon:'staff',pages:[['staff','coaches','Coaches'],['staff','impact','Game impact'],['staff','contracts','Contracts'],['staff','assignments','Assignments'],['staff','tree','Coaching tree']]},
     {key:'recruiting',group:'Build',label:'Recruiting',icon:'recruiting',pages:[['recruiting','board','Board'],['recruiting','targets','Targets'],['recruiting','needs','Needs'],['recruiting','class','Class'],['recruiting','rising','Next class'],['recruiting','map','Map']]},
     {key:'offseason',group:'Build',label:'Offseason',icon:'offseason',pages:[['offseason','watch','Watch list'],['offseason','portal','Portal'],['offseason','report','Report']]},
-    {key:'program',group:'Program',label:'Program',icon:'program',pages:[['program','overview','Overview'],['program','boosters','Campus & boosters'],['program','conference','Conference'],['program','identity','Identity'],['program','settings','Settings']]},
+    {key:'program',group:'Program',label:'Program',icon:'program',pages:[['program','overview','Overview'],['program','boosters','Campus'],['program','conference','Conference'],['program','identity','Identity'],['program','settings','Settings']]},
     {key:'career',group:'Program',label:'Career',icon:'legacy',pages:[['program','career','Career'],['program','honors','Trophies'],['program','pros','Pros & classes'],['legacy','legacy','Legacy']]},
     {key:'league',group:'League',label:'League',icon:'season',pages:[['season','schedule','Schedule'],['season','standings','Standings'],['season','rankings','Rankings'],['stats','leaders','Leaders'],['stats','team','Team stats']]},
     {key:'news',group:'League',label:'News',icon:'newsletter',pages:[['newsletter','headlines','Headlines'],['newsletter','cards','Card notes']]},
-    {key:'history',group:'League',label:'History',icon:'history',pages:[['history','seasons','Seasons'],['history','archive','Archive'],['history','hall','Hall of fame'],['records','awards','Awards & draft'],['records','books','Record books']]}
+    {key:'history',group:'League',label:'History',icon:'history',pages:[['history','seasons','Seasons'],['history','archive','Archive'],['history','hall','Hall of fame'],['records','awards','Awards'],['records','books','Record books']]}
   ];
 
   // A block matches when it is, or contains, one of the selectors. `inside` lists containers whose own

@@ -48,7 +48,7 @@ function recruitMapHTML(m){
   <g class="rm-schools">${schools}</g><g class="rm-arcs">${arcs}</g><g class="rm-marks">${marks}</g>
   <g class="rm-campus"><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="9"/><text x="${cx.toFixed(1)}" y="${(cy+4).toFixed(1)}" text-anchor="middle">★</text></g>
  </svg><div class="rm-tip" data-rm-tip hidden></div></div>
- <p class="small muted">Dot size is star rating. Click a recruit to open his profile. Small squares are other programs.</p>`;
+ <p class="small muted">Dot size is star rating. Pick a recruit to open his profile. Small squares are other programs.</p>`;
 }
 function renderRecruitMap(){
  const anchor=document.querySelector('#classSummary');if(!anchor)return;

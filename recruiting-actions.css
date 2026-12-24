@@ -102,3 +102,5 @@
 /* Keep the first prospects visible while the full board guide is folded. */
 .recruit-nil-offer label {display:grid;gap:4px;padding-top:10px;border-top:1px solid var(--cs-line-strong)}
 .recruit-nil-offer select {width:100%;min-width:0;min-height:44px}
+/* The hours are in the row above, next to the view buttons. */
+.recruit-workspace-nav .ra-nav>strong{display:none}

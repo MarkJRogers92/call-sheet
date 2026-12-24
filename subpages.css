@@ -20,6 +20,10 @@ html.bi-brand #app .client-nav-item.active .client-nav-icon{color:var(--cs-gold)
 /* The pages of the current sidebar item. */
 .client-hub-subnav{position:sticky;top:var(--client-top-h);z-index:19;display:flex;gap:4px;padding:0 max(20px,calc((100% - 1492px)/2));overflow-x:auto;scrollbar-width:none;background:var(--cs-page);border-bottom:1px solid var(--cs-line)}
 .client-hub-subnav[hidden]{display:none}
+/* More pages off the edge: the row fades out on that side. */
+.client-hub-subnav:is([data-more="right"],[data-more="both"]){--r:36px}
+.client-hub-subnav:is([data-more="left"],[data-more="both"]){--l:36px}
+.client-hub-subnav:is([data-more="left"],[data-more="right"],[data-more="both"]){-webkit-mask:linear-gradient(90deg,transparent,#000 var(--l,0px),#000 calc(100% - var(--r,0px)),transparent);mask:linear-gradient(90deg,transparent,#000 var(--l,0px),#000 calc(100% - var(--r,0px)),transparent)}
 .client-hub-subnav::-webkit-scrollbar{display:none}
 html.bi-brand #app .client-hub-tab{flex:none;min-height:44px;padding:0 12px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--cs-mute);font:600 var(--fs-2)/1.2 var(--font-body);white-space:nowrap}
 html.bi-brand #app .client-hub-tab:hover{color:var(--cs-text);transform:none}

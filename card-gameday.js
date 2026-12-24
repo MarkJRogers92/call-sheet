@@ -1626,7 +1626,7 @@ function normalizeCallSheet(u){
   }
   function albumsHTML(){
     if(!programRewardsOn()||!universe.callSheet?.playbook)return'';const list=albumProgress(),complete=list.filter(a=>a.have>=a.need).length;
-    return`<details class="cpn-albums" data-card-fold="albums"><summary>Albums · ${complete}/${list.length} complete</summary>${list.map(a=>`<p class="cpn-foot"><b>${a.have>=a.need?'✓ ':''}${escH(a.name)}</b> ${a.have}/${a.need}${a.missing?.length&&a.have<a.need?` · missing ${escH(a.missing.map(id=>CS.packs.cardDef(id)?.name||id).join(', '))}`:''}${a.id===cardMeta().trackedAlbum?' · Tracking':a.have<a.need?` <button type="button" class="cpn-link" data-track-album="${a.id}" aria-label="Track ${escH(a.name)}">Track album</button>`:''}</p>`).join('')}<p class="cpn-foot cpn-album-note" style="opacity:.75">Completing an album earns an Album Pack. Evolved cards count for the card they grew from.</p></details>`;
+    return`<details class="cpn-albums" data-card-fold="albums" open><summary>Albums · ${complete}/${list.length} complete</summary>${list.map(a=>`<p class="cpn-foot"><b>${a.have>=a.need?'✓ ':''}${escH(a.name)}</b> ${a.have}/${a.need}${a.missing?.length&&a.have<a.need?` · missing ${escH(a.missing.map(id=>CS.packs.cardDef(id)?.name||id).join(', '))}`:''}${a.id===cardMeta().trackedAlbum?' · Tracking':a.have<a.need?` <button type="button" class="cpn-link" data-track-album="${a.id}" aria-label="Track ${escH(a.name)}">Track album</button>`:''}</p>`).join('')}<p class="cpn-foot cpn-album-note" style="opacity:.75">Completing an album earns an Album Pack. Evolved cards count for the card they grew from.</p></details>`;
   }
 
   // ============================================================== 9. the card game is the game
@@ -1724,7 +1724,7 @@ function normalizeCallSheet(u){
     const fit=recruitingFit(u,r);
     const visiting=!!r.visit&&!r.committed&&Number(r.visitWeek)>=universe.week;
     return`<button type="button" class="cs-mini prospect" data-card-recruit="${escH(r.id)}" style="--tc:#24324f;--tc2:#8ea2d6" title="Range from your scouting (${Math.round(pe.conf)}% confidence)">
-      <span class="cs-mini-ovr">${pe.lo===pe.hi?pe.lo:`${pe.lo}–${pe.hi}`}</span>${portraitTag(r,56,'card','recruit')}<b>${escH(r.name)}</b><small>${escH(ROLE_NAMES[pe.role]||pe.role)} · ${'★'.repeat(r.stars||0)}</small><small>${escH(pe.bp.archetype||r.pos)}</small><em>${visiting?`VISIT WK ${r.visitWeek}`:fit.bonus>=1?`FIT +${fit.bonus}`:'PROSPECT'}</em></button>`;
+      <span class="cs-mini-ovr">${pe.lo===pe.hi?pe.lo:`${pe.lo}–${pe.hi}`}</span>${portraitTag(r,56,'card','recruit')}<b>${escH(r.name)}</b><small>${escH(ROLE_NAMES[pe.role]||pe.role)} · ${'★'.repeat(r.stars||0)}</small><small>${escH(pe.bp.archetype||r.pos)}</small>${visiting?`<em>VISIT WK ${r.visitWeek}</em>`:fit.bonus>=1?`<em>FIT +${fit.bonus}</em>`:''}</button>`;
   }
   function wireCards(host){
     if(!host)return;
@@ -2054,7 +2054,7 @@ function normalizeCallSheet(u){
         const addId=res.find(id=>!deck.includes(id))||res[0];
         const removeId=deck.find(id=>id!==addId);
         if(!addId||!removeId)continue;
-        return{active:false,seed,side,slot,addId,removeId,addName:cardName(addId),removeName:cardName(removeId),reason:ident?`Counter ${opp.name} (${ident.label})`:`Fresh matchup look vs ${opp.name}`};
+        return{active:false,seed,side,slot,addId,removeId,addName:cardName(addId),removeName:cardName(removeId),reason:ident?.offLean&&ident.offLean!=='balanced'?`${opp.name} lean ${ident.offLean}`:`a look ${opp.name} has not seen`};
       }
     }
     return null;

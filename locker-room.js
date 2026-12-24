@@ -216,7 +216,7 @@ if(typeof module==='object'&&module.exports){
   const watch=s.watch.length?`<div class="small"><strong>Watch list:</strong> ${s.watch.map(x=>`${lrEsc(x.p.pos)} ${lrEsc(x.p.name)} (morale ${Math.round(x.morale)})`).join(', ')}</div>`:'';
   const voices=s.voices.length?`<div class="small"><strong>Other voices:</strong> ${s.voices.map(x=>`${lrEsc(x.p.pos)} ${lrEsc(x.p.name)} (${x.lead})`).join(', ')}</div>`:'';
   const log=s.log.length?`<details class="fb-log"><summary>Locker room notes</summary><ul>${s.log.slice().reverse().map(x=>`<li><span class="muted">${x.year} · week ${x.week}</span> ${lrEsc(x.text)}</li>`).join('')}</ul></details>`:'';
-  return`<div class="section-head"><div><div class="eyebrow">LOCKER ROOM</div><h3>${lrEsc(s.label)}</h3><div class="muted">Captains, personalities and the chemistry that carries into Saturday.</div></div></div>
+  return`<div class="section-head"><h3>${lrEsc(s.label)}</h3></div>
   <div class="fb-summary"><div><span class="small muted">Chemistry</span><strong>${s.chemistry}<small> ${lrEsc(s.label)}</small></strong></div><div><span class="small muted">Saturday effect</span><strong>${edge}<small> offense &amp; defense</small></strong></div><div><span class="small muted">Heading toward</span><strong>${s.target.value}</strong></div></div>
   <div class="lr-meter" role="meter" aria-label="Chemistry" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
   <div class="lr-status ${tone}"><span>${lrEsc(why)}</span></div>

@@ -288,13 +288,9 @@ html.bi-brand .client-shell-ready #saveStatus.save-status{display:none}
 .leader-who{display:flex;align-items:center;gap:10px;min-width:0}
 .leader-who canvas.portrait{width:34px;height:34px;flex:0 0 auto;border-radius:50%;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.12),#0d141d 70%);box-shadow:0 0 0 1px rgba(255,255,255,.08)}
 .leader-who>span{min-width:0}
-/* "How to read this" keys sit in the section header and open in place. */
+/* The page key opens from the ? beside the page title. */
 .section-head{flex-wrap:wrap}
-.bi-legend{flex:1 1 100%;order:9;margin-top:2px}
-.bi-legend>summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;font:800 var(--fs-1)/1 var(--bi-display);letter-spacing:.06em;text-transform:uppercase;color:color-mix(in srgb,var(--bi-gold) 70%,#8c9bb0)}
-.bi-legend>summary::-webkit-details-marker{display:none}
-.bi-legend>summary::before{content:"?";display:grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid currentColor;font-size:var(--fs-1);letter-spacing:0}
-.bi-legend dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 18px;margin:10px 0 4px;padding:12px 14px;border:1px solid var(--bi-line);border-radius:12px;background:rgba(5,8,12,.6)}
+.bi-legend dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 18px;margin:16px 0 4px;padding:12px 14px;border:1px solid var(--cs-line-strong);border-radius:8px;background:var(--cs-raised);font:400 var(--fs-2)/1.45 var(--font-body)}
 .bi-legend dl>div{display:grid;gap:3px}
 .bi-legend dt{font:800 var(--fs-3)/1.1 var(--bi-display);color:var(--bi-gold-hi)}
 .bi-legend dd{margin:0;font-size:var(--fs-1);line-height:1.45;color:var(--cs-soft)}
@@ -308,7 +304,7 @@ html.bi-brand :is(.broadcast-versus b,.event-center b,.matchup-center b,.matchup
 html.bi-brand :is(.broadcast-feature-main,.gameday-event-hero,#nextGameCard .matchup-shell,.season-next){border-color:var(--bi-line);border-radius:var(--bi-radius)}
 @media(max-width:720px){html.bi-brand :is(.event-team-copy>strong,.broadcast-team strong){font-size:var(--fs-4)}}
 /* ---------- Rival Watch: the coach across the field ---------- */
-.rival-watch{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(100deg,rgba(214,90,99,.12),transparent 45%),linear-gradient(180deg,#141018,#0d1118)!important;border-color:rgba(214,90,99,.35)!important}
+.rival-watch{position:relative;overflow:hidden;isolation:isolate;}
 .rival-watch::after{content:"";position:absolute;z-index:-1;right:-40px;bottom:-30px;width:340px;height:200px;opacity:.06;background:var(--bi-chalk-play) center/contain no-repeat;transform:scaleX(-1)}
 .rvw-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .rival-watch .eyebrow{color:var(--cs-bad)!important}
@@ -327,7 +323,7 @@ html.bi-brand :is(.broadcast-feature-main,.gameday-event-hero,#nextGameCard .mat
 .rvw-meter i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--v);border-radius:inherit;background:linear-gradient(90deg,#8e3b44,#e58a92)}
 .rvw-meter b{font:800 var(--fs-2)/1 var(--bi-display);color:var(--cs-text);text-align:right}
 .rvw-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
-.rvw-facts>div{padding:9px 11px;border:1px solid rgba(255,255,255,.07);border-radius:10px;background:rgba(5,8,12,.45)}
+.rvw-facts>div{padding:9px 11px;border:1px solid var(--cs-line);border-radius:10px;background:var(--cs-raised)}
 .rvw-facts span{display:block;font:800 var(--fs-1)/1 var(--bi-display);letter-spacing:.06em;text-transform:uppercase;color:var(--cs-mute)}
 .rvw-facts b{display:block;margin-top:5px;font:800 var(--fs-4)/1 var(--bi-display);color:var(--cs-text)}
 .rvw-quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:12px}

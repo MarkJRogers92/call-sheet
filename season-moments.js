@@ -15,7 +15,7 @@ function saveStatusHTML(status,context){
  const labels={pending:'Save queued',saving:'Saving',saved:'Saved',unsaved:'Not saved',failed:'Save failed'};
  if(!status||!context||!labels[status.state]||context.slot==null)return'';
  if(['slot','year','week','programId','world'].some(k=>status[k]==null||String(status[k])!==String(context[k])))return'';
- return`<p class="hl-save" data-save-state="${status.state}" role="status"><b>${labels[status.state]}</b>${status.message&&status.state!=='saved'?` · ${esc(status.message)}`:''}</p>`;
+ return`<p class="hl-save" data-save-state="${status.state}" role="status"><b>${labels[status.state]}</b>${status.message&&!['saved','saving'].includes(status.state)?` · ${esc(status.message)}`:''}</p>`;
 }
 function highlightsHTML(h,rhythm,status){
  if(!h)return'';
