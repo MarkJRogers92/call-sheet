@@ -1,4 +1,17 @@
-# Call Sheet 1.4.1 · Matchup and dynasty fixes
+# Call Sheet 1.5.0 · Snappier playcalling, 7-hub Dynasty shell and daily Gauntlet
+
+Last reconciled: 2026-12-23, source `1060e75` (`v1.5.0`).
+
+**1.5.0** on `main` · [Play Call Sheet](https://markjrogers92.github.io/call-sheet/) · [Quick Battle](https://markjrogers92.github.io/call-sheet/battle/)
+
+- **Live snap pacing & drama:** Compact `#speedToggle` (`1×` / `2×` / `⚡`), tighter clash timings, non-blocking `#duelRibbon` on routine snaps, 1-decimal live clash math (2-decimal Film Room), and `Key moments` replay default for new Dynasty careers.
+- **Pre-snap UX & field reads:** Deduplicated forecast text, double-click & `1`/`2`/`3` + `Space` quick snapping, on-demand `Coach's pick`, and SVG field read-zone highlights on hover/focus.
+- **7-hub Dynasty shell:** Consolidated the 17-item rail into 7 hubs with `#clientHubSubnav` sub-tabs and moved Coach's Notebook into the top status bar.
+- **Front door, Gauntlet & bridge:** Promoted **Play One Drive** and **Today's Gauntlet** (`#N` + daily streak) on the title screen, added `&beat=N` friend target links/verdicts, and added **Take over in Dynasty →** scheme bridging.
+- **Milestones & League Workshop:** Added read-only mid-game player milestone / Heisman Watch badges and Step 1 / Step 5 custom league `.json` import buttons.
+- **Accessibility:** Fixed empty Hall of Fame list markup on the Legacy page (`ul.lg-hof`).
+
+## Previous release · 1.4.1 · Matchup and dynasty fixes
 
 Last reconciled: 2026-12-23, source `0af4059` (`v1.4.1`).
 
