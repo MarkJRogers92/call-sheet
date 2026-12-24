@@ -244,7 +244,7 @@ if(typeof module==='object'&&module.exports){
   const mem=(x,i)=>`<tr class="${x.t===t?'is-mine':''}"><td>${i+1}</td><td>${raEsc(x.t.name)}</td><td>${x.brand}</td><td>${x.t.prestige??'—'}</td></tr>`;
   const moveLine=m=>`<li><span class="muted">${m.year}</span> <strong>${raEsc(m.up.name)}</strong> ${raEsc(m.up.from)} → ${raEsc(m.up.to)} · <strong>${raEsc(m.down.name)}</strong> ${raEsc(m.down.from)} → ${raEsc(m.down.to)}${m.brokenRivalries?.length?`<div class="small muted">Ended: ${m.brokenRivalries.map(b=>`${raEsc(b.trophy)} (${raEsc(b.school)} ${b.w}-${b.l} against ${raEsc(b.rival)})`).join('; ')}</div>`:''}</li>`;
   const pending=s.pending&&s.pending.schoolId===t.id?`<div class="ra-invite small"><strong>The ${raEsc(s.pending.to)} has invited you.</strong> Answer on This Week before the preseason.</div>`:'';
-  return`<div class="section-head has-art">${globalThis.DynastyArt?.img('globe','dl-art dl-art-head')||''}<div><div class="eyebrow">CONFERENCE &amp; REALIGNMENT</div><h3>${raEsc(t.conference)}</h3><div class="muted">Media deals are renegotiated every ${realign.CYCLE} seasons. Programs weigh the money, travel and rivalries.</div></div></div>
+  return`<div class="section-head"><div><div class="eyebrow">CONFERENCE &amp; REALIGNMENT</div><h3>${raEsc(t.conference)}</h3><div class="muted">Media deals are renegotiated every ${realign.CYCLE} seasons. Programs weigh the money, travel and rivalries.</div></div></div>
   <div class="fb-summary"><div><span class="small muted">Media rank</span><strong>#${o.rank}<small> of ${o.of}</small></strong></div><div><span class="small muted">Payout</span><strong>${o.payout}<small> units a season</small></strong></div><div><span class="small muted">Your brand</span><strong>${o.brand}<small> #${o.place} of ${o.size}</small></strong></div><div><span class="small muted">Next window</span><strong>${o.nextWindow}<small> offseason</small></strong></div></div>
   <div class="ra-status ra-${o.status}" data-ra-status="${o.status}"><strong>${STATUS_LABEL[o.status]}</strong> <span>${raEsc(o.text)}</span></div>${pending}
   <p class="small muted">Brand is prestige, fan support and facilities. When the window opens, the conference above looks at the best few brands below it, takes off a point for every ${realign.MILES_PER_POINT} miles of travel, and invites one that is at least ${realign.GAP} points clear of its own weakest member; the payout goes into your booster fund each offseason.</p>
@@ -301,7 +301,7 @@ if(typeof module==='object'&&module.exports){
    autosaveAfter('management');render();
   });
   card.querySelector('[data-ra-ack]')?.addEventListener('click',()=>{realign.state().lastWindow.ack=true;autosaveAfter('management');renderAnnouncement()});
-  card.querySelector('[data-ra-program]')?.addEventListener('click',()=>goToTab('program'));
+  card.querySelector('[data-ra-program]')?.addEventListener('click',()=>goToTab('program','conference'));
  }
  extendRender('dashboard',renderAnnouncement);
  // The Next button stops once for an open invitation, the way it stops before signing day.

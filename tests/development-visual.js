@@ -2,6 +2,7 @@ const {chromium}=require('playwright-core');
 const {chromiumPath}=require('./helpers/chromium-path');
 const path=require('path');
 const {startNewDynasty}=require('./helpers/start-new-dynasty');
+const {openView}=require('./helpers/client-shell');
 const goDevelopment=page=>page.evaluate(()=>{const g=document.querySelector('.tab-groups button[data-group="program"]');if(g&&!g.classList.contains('active'))g.click();document.querySelector('.tabs button[data-tab="development"]')?.click()});
 
 (async()=>{
@@ -9,7 +10,7 @@ const goDevelopment=page=>page.evaluate(()=>{const g=document.querySelector('.ta
  for(const [label,viewport] of [['desktop',{width:1280,height:900}],['iphone',{width:390,height:844}]]){
   const page=await browser.newPage({viewport}),errors=[];page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});page.on('pageerror',e=>errors.push(String(e)));
   await page.goto('file://'+path.join(__dirname,'..','index.html'));await startNewDynasty(page);
-  const featuredPrepared=await page.evaluate(()=>window.__DL_TEST__.prepareFeaturedDevelopmentPlans());if(!featuredPrepared)throw new Error('Featured development-plan fixture could not find QB, RB, and WR players');await page.evaluate(()=>window.__DL_TEST__.prepareDevelopmentResults());await goDevelopment(page);await page.waitForSelector('.development-results-hero');await page.waitForSelector('#developmentVisualLab');
+  const featuredPrepared=await page.evaluate(()=>window.__DL_TEST__.prepareFeaturedDevelopmentPlans());if(!featuredPrepared)throw new Error('Featured development-plan fixture could not find QB, RB, and WR players');await page.evaluate(()=>window.__DL_TEST__.prepareDevelopmentResults());await goDevelopment(page);await openView(page,'development','camp');await page.waitForSelector('.development-results-hero');await openView(page,'development','files');await page.waitForSelector('#developmentVisualLab');
   const lab=page.locator('#developmentVisualLab'),guardrail=(await lab.locator('.dev-viz-guardrail').innerText()).toLowerCase(),picker=lab.locator('.dev-player-picker [data-dev-player]');
   const checks=[
    ['results summary hero',await page.locator('.development-results-hero').count()===1],

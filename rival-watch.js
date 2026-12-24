@@ -72,7 +72,6 @@ function paint(){
  const next=JSON.stringify(snap);if(host&&next===sig)return;sig=next;
  const html=cardHTML(snap);
  if(host)host.outerHTML=html;else{const anchor=dash.querySelector('#broadcastFeature')||dash.querySelector('.command-center');anchor?anchor.insertAdjacentHTML('afterend',html):dash.insertAdjacentHTML('beforeend',html)}
- dash.querySelector('#rivalWatch')?.setAttribute('data-dview','week');
 }
 function queue(){if(queued)return;queued=true;(window.requestAnimationFrame||setTimeout)(paint)}
 function mount(){

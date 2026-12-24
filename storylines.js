@@ -78,14 +78,14 @@ function paint(){
  const next=snap.signature;if(host&&next===sig)return;sig=next;
  const html=sectionHTML(snap);if(!html){host?.remove();return}
  if(host)host.outerHTML=html;else{const anchor=dash.querySelector('#v0102PlayerStories')||dash.querySelector('#seasonStoryRail');anchor?anchor.insertAdjacentHTML('beforebegin',html):dash.insertAdjacentHTML('beforeend',html)}
- host=dash.querySelector('#storylinesCard');host.dataset.dview='stories';
+ host=dash.querySelector('#storylinesCard');
  host.querySelectorAll('[data-player]').forEach(b=>b.addEventListener('click',()=>document.querySelector(`#roster [data-player="${CSS.escape(b.dataset.player)}"]`)?.click()||globalThis.DynastyLabShowPlayer?.(b.dataset.player)));
  globalThis.DynastyLabPortraits?.paint?.(host);
 }
 function queue(){if(queued)return;queued=true;setTimeout(paint,60)}
 function mount(){
  if(typeof document==='undefined')return;
- const start=()=>{for(const sel of ['#recordBig','#weekLine','#teamName'])document.querySelectorAll(sel).forEach(el=>new MutationObserver(queue).observe(el,{childList:true,subtree:true,characterData:true}));document.addEventListener('click',e=>{if(e.target.closest('[data-dash-view],[data-tab="dashboard"],[data-client-tab="dashboard"]'))queue()});queue()};
+ const start=()=>{for(const sel of ['#recordBig','#weekLine','#teamName'])document.querySelectorAll(sel).forEach(el=>new MutationObserver(queue).observe(el,{childList:true,subtree:true,characterData:true}));document.addEventListener('click',e=>{if(e.target.closest('[data-tab="dashboard"],[data-client-tab="dashboard"]'))queue()});queue()};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 }
 return{ARCS,detect,select,chapters,sectionHTML,raceHTML,mount};

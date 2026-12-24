@@ -535,7 +535,8 @@ function normalizeCallSheet(u){
     if(!latestTurningFilm())return;
     document.getElementById('gameDialog')?.close();
     goToTab('deckroom');
-    document.querySelector('#deckroom #turningPointFilm')?.focus();
+    const film=document.querySelector('#deckroom #turningPointFilm');
+    globalThis.DynastySubpages?.reveal(film);film?.focus();
   }
   // Keep the latest samples available when old game archives haven't been loaded yet.
   function recordCardFilm(record,film){
@@ -698,7 +699,7 @@ function normalizeCallSheet(u){
     const g=currentCardGame();if(!g)return'There is no game for your program this week.';
     if(g.played&&universe.callSheet?.activeBattle?.seed!==battleSeed(g))return'This week\'s game is already complete.';
     if(hasPendingCareerChoice())return'Choose your next job before playing this week.';
-    if(hasPendingWeeklyDecisions())return'Resolve the Coach’s Desk decisions before playing this week.';
+    if(hasPendingWeeklyDecisions())return'Make this week’s decisions before playing this week.';
     if(universe.liveGameDay)return'A Classic Game Day is in progress. Finish it first.';
     return null;
   }
@@ -1666,7 +1667,7 @@ function normalizeCallSheet(u){
     if(label&&btn.textContent!==label){btn.textContent=label;btn.title='Coach this game as a card battle. Sim Week (season controls) lets your coordinators play it instead.'}
   }
   if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('click',e=>{
-    const t=e.target?.closest?.('#hubAdvance,[data-client-tab="gamelab"],[data-tab="gamelab"],#broadcastFeature [data-sports-tab="gamelab"]');if(!t)return;
+    const t=e.target?.closest?.('#hubAdvance,#broadcastFeature [data-sports-tab="gamelab"]');if(!t)return;
     if(t.id==='hubAdvance'&&t.__weekHandoff){
       e.preventDefault();e.stopImmediatePropagation();
       if(t.textContent!==t.__weekHandoff.label){labelNextButton();return}
@@ -1699,10 +1700,11 @@ function normalizeCallSheet(u){
     const shot=group[(Number(number)||0)%group.length];
     return `<span class="nb-uniform">${CS.playbookUI?.photograph?.(shot)||''}
       <svg viewBox="0 0 110 88" aria-hidden="true">
-        <path fill="var(--tc)" stroke="#ffffff96" d="M40 5Q55 10 70 5L95 12Q101 14 107 44L87 51L80 43L83 84H27L30 43L23 51L3 44Q9 14 15 12Z"/>
-        <path fill="#0006" d="M27 84L30 43L23 51L3 44L5 38L21 41L28 27L34 57L30 84ZM83 84L80 43L87 51L107 44L105 38L89 41L82 27L76 57L80 84Z"/>
-        <path fill="#ffffff23" d="M8 25L16 13L40 6L51 22L31 17ZM102 25L94 13L70 6L59 22L79 17Z"/>
-        <path fill="#09111d" stroke="var(--tc2)" stroke-width="3" d="M41 6Q55 10 69 6Q67 15 55 21Q43 15 41 6Z"/>
+        <path fill="var(--tc)" stroke="#071220" stroke-width="3" stroke-linejoin="round" d="M40 5Q55 10 70 5L95 12Q101 14 107 44L87 51L80 43L83 84H27L30 43L23 51L3 44Q9 14 15 12Z"/>
+        <path fill="#071220" opacity=".42" d="M83 84L80 43L87 51L107 44L105 38L89 41L82 27L75 57L78 84ZM30 43L23 51L20 49L28 27L32 50Z"/>
+        <path fill="none" stroke="#071220" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="0 3.4" opacity=".6" d="M73 24V82M69.6 29V82M66.2 25V82M33 60V82M36.4 70V82"/>
+        <path fill="none" stroke="#fff6dc" stroke-width="1.6" stroke-linecap="round" opacity=".6" d="M11 27Q13 17 17 15L37 9.5M31 22L30 38"/>
+        <path fill="#071220" stroke="var(--tc2)" stroke-width="3" d="M41 6Q55 10 69 6Q67 15 55 21Q43 15 41 6Z"/>
         <path stroke="var(--tc2)" stroke-width="5" d="M6 32L26 39M104 32L84 39"/>
         <path stroke="#fff9" stroke-width="1.5" d="M5 38L24 45M105 38L86 45"/>
         <text x="55" y="67" text-anchor="middle" fill="white" stroke="#071220" stroke-width="3" paint-order="stroke" font-weight="800" font-size="47">${escH(number)}</text>
@@ -1787,6 +1789,8 @@ function normalizeCallSheet(u){
     const byId=new Map(players.map(p=>[String(p.id),p]));
     function filterCards(){
       const term=search.value.trim().toLowerCase(),mode=group.value;
+      // Looking someone up searches the whole team, whichever unit is open.
+      grid.classList.toggle('is-filtered',!!term||mode!=='all'||f!=='ALL');
       let count=0;
       for(const section of grid.querySelectorAll('.cs-roster-group')){
         let visible=0;
@@ -2096,12 +2100,10 @@ function normalizeCallSheet(u){
     if(!box){feature.insertAdjacentHTML('beforeend','<div id="matchupCards" class="cs-cards"></div>');box=feature.querySelector('#matchupCards')}
     const history=rivalryHistory(me,opp),rematch=rivalryWinFor(g,me,opp),ident=opponentIdentityFor(me,opp),film=filmNote(me,opp,g),stakes=CS.packs.packStakes({rivalry:(me.protectedRivalIds||[]).includes(opp.id),stage:g.stage||null});
     const recruiting=recruitingMatchupHTML(recruitingMatchupRows(me,opp,lu),g,opp),swap=pregameSwapSuggestion(me,opp,g),locked=deckEditsLocked();
-    const swapHTML=swap?`<p class="cpn-foot" id="pregameSwap">${swap.active?`<b>Pregame swap active:</b> ${escH(swap.addName)} in for ${escH(swap.removeName)}. <button type="button" class="cpn-link" data-revert-pregame-swap${locked?' disabled':''}>Undo swap</button>`:`<b>Suggested matchup swap:</b> Bring in ${escH(swap.addName)} for ${escH(swap.removeName)} (${escH(swap.reason)}). <button type="button" class="cpn-link" data-apply-pregame-swap>Swap for this game</button>`}</p>`:'';
+    const swapHTML=swap?.active?`<p class="cpn-foot" id="pregameSwap"><b>Pregame swap active:</b> ${escH(swap.addName)} in for ${escH(swap.removeName)}. <button type="button" class="cpn-link" data-revert-pregame-swap${locked?' disabled':''}>Undo swap</button></p>`:'';
     box.innerHTML=`<h4>${escH(opp.name)} · players to beat</h4>${stakes.elevated?`<p class="cpn-foot" id="packStakes"><b>${escH(stakes.text)}</b></p>`:''}${rivalryHistoryHTML(history,g,opp)}${recruiting}${rematch?`<p class="cpn-foot" id="rivalryWinFilm">${escH(rematch.text)}</p>`:''}${ident?`<p class="cpn-foot" id="opponentIdentity">${escH(ident.text)}</p>`:''}${swapHTML}${film?`<p class="cpn-foot" id="filmNote">${escH(film.text)}</p>`:''}<div class="cs-mini-row">${top.map(x=>miniCardHTML(x.p,opp,{role:x.role})).join('')}</div>`;wireCards(box);
-    const applyBtn=box.querySelector('[data-apply-pregame-swap]');
-    if(applyBtn)applyBtn.onclick=()=>{if(!applyPregameSwap().ok)return;paintMatchupCards();paintCardRoom();box.querySelector('[data-revert-pregame-swap]')?.focus()};
     const revertBtn=box.querySelector('[data-revert-pregame-swap]');
-    if(revertBtn)revertBtn.onclick=()=>{if(!revertPregameSwap().ok)return;paintMatchupCards();paintCardRoom();box.querySelector('[data-apply-pregame-swap]')?.focus()};
+    if(revertBtn)revertBtn.onclick=()=>{if(!revertPregameSwap().ok)return;paintMatchupCards();paintCardRoom()};
     const prepButton=box.querySelector('[data-rivalry-prep]');
     if(prepButton)prepButton.onclick=()=>{
       if(!setRivalryPrep(prepButton.getAttribute('aria-pressed')!=='true'))return;
@@ -2368,7 +2370,6 @@ function normalizeCallSheet(u){
   });
   function openDynastyConnection(tab){
     if(!['deckroom','collection','gamelab','depth','development','staff','recruiting','season'].includes(tab))return;
-    // Calling the existing router directly avoids the card-first Game Day nav shortcut.
     goToTab(tab);
     if(tab==='gamelab')document.querySelector('#v0102WeeklyCoaching')?.scrollIntoView?.({block:'start'});
   }
@@ -2421,7 +2422,7 @@ function normalizeCallSheet(u){
       if(!missing.length)armed.push(c);
       else if(missing.length===1&&col.has(missing[0]))near.push({c,card:cardName(missing[0])});
     }
-    const armedBadges=armed.slice(0,6).map(c=>`<span class="cpn-combo-pill">⚡ ${escH(c.name)}</span>`).join('');
+    const armedBadges=armed.slice(0,6).map(c=>`<span class="cpn-combo-pill">${escH(c.name)}</span>`).join('');
     const nearNote=near.slice(0,2).map(n=>`Equip <b>${escH(n.card)}</b> to unlock <b>${escH(n.c.name)}</b>`).join(' · ');
     return `<section class="cpn-combos" aria-label="Deck combos"><h3>Deck Combos (${armed.length}/${CS.data.COMBOS.length} supported)</h3>${armedBadges?`<div class="cpn-combo-row">${armedBadges}</div>`:'<p class="cpn-foot">Add complementary plays to unlock combo chains.</p>'}${nearNote?`<p class="cpn-foot">1 card away in Collection: ${nearNote}</p>`:''}</section>`;
   }
@@ -2491,7 +2492,7 @@ function normalizeCallSheet(u){
     const locked=deckEditsLocked();
     const coach=locked?'<button type="button" class="cpn-btn" data-coach-cards>Resume Battle</button>':postCoachHTML()||(coachableGame()?'<button type="button" class="cpn-link" data-coach-cards>Coach this game</button>':'');
     return`<div id="cardProgram" class="card cpn">
-      <span class="eyebrow">CARDS &amp; DECK / CALL SHEET</span><h2>Deck Room</h2><p class="cpn-intro">Keep four base calls ready. A formation can change the fourth. Other plays and tactics come from separate piles.</p>
+      <h2>Playbook</h2><p class="cpn-intro">Keep four base calls ready. A formation can change the fourth. Other plays and tactics come from separate piles.</p>
       <div class="cpn-actions"><button type="button" class="cpn-btn" data-card-deck${locked?' disabled':''}>Build Deck</button>${coach}${globalThis.CallSheetBundle?'<button type="button" data-quick-battle data-practice class="cpn-link">Practice Field</button><button type="button" id="deckDriveChallenges" class="cpn-link" data-drive-challenges aria-haspopup="dialog">Drive Challenges</button>':''}</div>
       ${locked?'<p class="cpn-foot">Your deck is locked for the current battle. Finish it before editing.</p>':''}
       ${formationHTML(pb,locked)}${clinicHTML(cs,locked)}
@@ -2536,7 +2537,7 @@ function normalizeCallSheet(u){
       return `<details class="cpn-pile" data-card-fold="cards-${side}" ${side==='off'?'open':''}><summary>${side==='off'?'Offense':'Defense'} · ${inDeck.length+unselected.length} owned</summary>${faces?`<div class="cpn-faces">${faces}</div>`:'<p class="cpn-foot">No cards yet.</p>'}</details>`;
     }).join('');
     const log=(cs.newsLog||[]).slice().reverse().slice(0,8),packs=cs.rewardPacks||[],banked=pb.gamePacks||[];
-    return `<div id="cardBinder" class="card cpn"><span class="eyebrow">CARDS &amp; DECK / CALL SHEET</span><h2>Collection</h2>
+    return `<div id="cardBinder" class="card cpn"><h2>Playbook</h2>
       <p class="cpn-intro">Every card your program owns, including the ones you haven’t picked for your deck.</p>
       ${banked.length?`<section class="cpn-locker"><h3>Saved game packs · ${banked.length}</h3><p class="cpn-foot">Open these between games. If a legendary gets claimed or an upgrade no longer fits, its slot offers a rare alternate.</p><button type="button" class="cpn-btn cpn-reward" data-game-pack="${escH(banked[0].key)}" ${cs.activeBattle?'disabled':''}>Open ${escH(banked[0].title)}</button> <span class="cpn-foot">${banked[0].year} · ${escH(banked[0].source)}</span></section>`:''}
       <div class="cpn-actions">${packs.length?`<button type="button" class="cpn-btn cpn-reward" data-reward-pack ${cs.activeBattle?'disabled':''}>Open ${escH(packs[0].title)}${packs.length>1?` (+${packs.length-1} more)`:''}</button>`:banked.length?'':'<span class="cpn-foot">No unopened reward packs.</span>'}<button type="button" data-card-deck class="cpn-link"${locked?' disabled aria-describedby="collectionDeckLock"':''}>Build Deck</button>${locked?'<span id="collectionDeckLock" class="cpn-foot">Deck locked during active game</span>':''}</div>
@@ -2633,21 +2634,20 @@ function normalizeCallSheet(u){
     const g=currentCardGame(),opp=g?T(g.home===me.name?g.away:g.home):null;
     const pb=universe.callSheet?.playbook;
     const count=withDeck&&pb&&CS.playbookUI?.deckCounts?.(pb,'off');
-    const picture=n=>CS.playbookUI?.photograph?.(n)||'';
     const oppCell=withDeck
-      ?`<div class="cpn-rundown-cell">${picture(17)}<span>Deck</span><b>${deckEditsLocked()?'In game':count?count.teamActive+' active cards':'Review cards'}</b><button type="button" class="cpn-link" data-card-dynasty-tab="deckroom">Deck Room</button></div>`
-      :g&&opp?`<div class="cpn-rundown-cell">${picture(7)}<span>Opponent</span><b>${g.postseason?escH(g.label):`Week ${g.week} · ${g.home===me.name?'vs':'at'} ${escH(opp.name)}`}</b><button type="button" class="cpn-link" data-coach-cards>Coach with Cards</button></div>`
-      :`<div class="cpn-rundown-cell">${picture(7)}<span>Opponent</span><b>Week ${universe.week+1}</b><button type="button" class="cpn-link" data-card-dynasty-tab="gamelab">Game Plan</button></div>`;
-    const visitCell=`<div class="cpn-rundown-cell">${picture(10)}<span>Visits</span><b data-rundown-visits>${saturdayVisitsText(me)}</b><button type="button" class="cpn-link" data-card-dynasty-tab="recruiting">Recruiting</button></div>`;
+      ?`<div class="cpn-rundown-cell"><span>Deck</span><b>${deckEditsLocked()?'In game':count?count.teamActive+' active cards':'Review cards'}</b><button type="button" class="cpn-link" data-card-dynasty-tab="deckroom">Deck Room</button></div>`
+      :g&&opp?`<div class="cpn-rundown-cell"><span>Opponent</span><b>${g.postseason?escH(g.label):`Week ${g.week} · ${g.home===me.name?'vs':'at'} ${escH(opp.name)}`}</b><button type="button" class="cpn-link" data-coach-cards>Coach with Cards</button></div>`
+      :`<div class="cpn-rundown-cell"><span>Opponent</span><b>Week ${universe.week+1}</b><button type="button" class="cpn-link" data-card-dynasty-tab="gamelab">Game Plan</button></div>`;
+    const visitCell=`<div class="cpn-rundown-cell"><span>Visits</span><b data-rundown-visits>${saturdayVisitsText(me)}</b><button type="button" class="cpn-link" data-card-dynasty-tab="recruiting">Recruiting</button></div>`;
     const starters=typeof roleDesignations==='function'?Object.values(roleDesignations(me).off||{}).concat(Object.values(roleDesignations(me).def||{})).filter(Boolean):[];
     const outCount=starters.filter(p=>typeof gameAvailable==='function'&&!gameAvailable(p)).length;
     const limCount=starters.filter(p=>p?.injury?.status==='limited').length;
     const battles=typeof guidanceStoredDecisions==='function'?guidanceStoredDecisions(me).filter(d=>d.type==='STARTER_CHALLENGE').length:0;
     const availText=outCount?`${outCount} starter${outCount===1?'':'s'} out${limCount?`, ${limCount} limited`:''}`:limCount?`${limCount} starter${limCount===1?'':'s'} limited`:battles?`${battles} starter battle${battles===1?'':'s'}`:'Starters healthy';
-    const availCell=`<div class="cpn-rundown-cell">${picture(14)}<span>Availability</span><b>${availText}</b><button type="button" class="cpn-link" data-card-dynasty-tab="depth">Roles &amp; Depth</button></div>`;
+    const availCell=`<div class="cpn-rundown-cell"><span>Availability</span><b>${availText}</b><button type="button" class="cpn-link" data-card-dynasty-tab="depth">Roles &amp; Depth</button></div>`;
     const goals=(me.seasonGoals||[]).filter(x=>x.type!=='wager');
     const goalLine=goals[0]&&typeof seasonGoalStatus==='function'?seasonGoalStatus(me,goals[0]).progress:`${me.w||0}–${me.l||0}${me.rank?` · #${me.rank}`:''}`;
-    const stakeCell=`<div class="cpn-rundown-cell">${picture(8)}<span>Season goal</span><b>${escH(goalLine)}</b><button type="button" class="cpn-link" data-card-dynasty-tab="program">Program</button></div>`;
+    const stakeCell=`<div class="cpn-rundown-cell"><span>Season goal</span><b>${escH(goalLine)}</b><button type="button" class="cpn-link" data-card-dynasty-tab="program">Program</button></div>`;
     return `<div class="cpn-rundown" aria-label="Saturday rundown">${oppCell}${visitCell}${availCell}${stakeCell}</div>`;
   }
   function quickWeekSummary(){
@@ -2797,7 +2797,7 @@ function normalizeCallSheet(u){
     if(review)review.onclick=()=>{
       if(!live())return;
       const item=h.plan.pending.slice().sort((a,b)=>b.priority-a.priority)[0];
-      if(item&&!globalThis.DynastyDecisionRoom?.open(item.id))document.querySelector('#weeklyDecisions')?.scrollIntoView({block:'center'});
+      if(item&&!globalThis.DynastyDecisionRoom?.open(item.id)){const decisions=document.querySelector('#weeklyDecisions');globalThis.DynastySubpages?.reveal(decisions);decisions?.scrollIntoView({block:'center'})}
     };
     const delegate=host.querySelector('[data-quick-delegate-decisions]');
     if(delegate){
@@ -2841,7 +2841,7 @@ function normalizeCallSheet(u){
     const payoffLine=installPayoffHTML();
     const movement=typeof notebookPeople==='function'?notebookHighlight(notebookPeople(selected())):'';
     const pinned=movement?`<button class="cpn-link nb-week" type="button" data-nb-week>${escH(movement)} ›</button>`:'';
-    const shortcut=`<div id="cardDeskLink" class="card cpn-shortcut" data-dview="week">${deckLink}${packs?`<button type="button" data-card-dynasty-tab="collection">${packs} unopened pack${packs===1?'':'s'}</button>`:''}${quickBar}${rundown}${pinned}${payoffLine}${wonLine}${tipLine}</div>`;
+    const shortcut=`<div id="cardDeskLink" class="card cpn-shortcut">${deckLink}${packs?`<button type="button" data-card-dynasty-tab="collection">${packs} unopened pack${packs===1?'':'s'}</button>`:''}${quickBar}${rundown}${pinned}${payoffLine}${wonLine}${tipLine}</div>`;
     if(old)old.outerHTML=shortcut;else dash.insertAdjacentHTML('beforeend',shortcut);
     bindWeekActions(dash.querySelector('#cardDeskLink'),handoff);
     const weeklyPin=dash.querySelector('[data-nb-week]');
@@ -2851,7 +2851,7 @@ function normalizeCallSheet(u){
         const desk=dash.querySelector(':scope > .command-center');
         const feature=dash.querySelector(':scope > #broadcastFeature');
         const link=dash.querySelector('#cardDeskLink');
-        const anchor=desk||dash.querySelector(':scope > .dash-views');
+        const anchor=desk;
         if(anchor&&feature&&anchor.nextElementSibling!==feature)anchor.after(feature);
         // Keep the weekly action ahead of the shortcut so it fits on the first phone screen.
         const focus=desk?.querySelector(':scope > #weeklyDeskFocus');
@@ -2901,7 +2901,7 @@ function normalizeCallSheet(u){
 .cpn-stats div{background:rgba(255,255,255,.06);border-radius:10px;padding:8px 10px}
 .cpn-stats span{display:block;font-size:var(--fs-1);color:var(--cs-soft)}.cpn-stats b{font-size:var(--fs-4)}
 .cpn-feed{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
-.cpn-news{padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.05);border-left:4px solid #6b7bb5;font-size:var(--fs-2)}
+.cpn-news{padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.05);font-size:var(--fs-2)}
 .cpn-news span{font-weight:600}.cpn-wk{color:var(--cs-mute);font-size:var(--fs-1);margin-right:4px}.cpn-news em{font-style:normal;font-size:var(--fs-1);text-transform:uppercase;letter-spacing:.06em;margin-left:4px}
 .cpn-news.rare{border-color:#4da3ff}.cpn-news.rare em{color:var(--cs-soft)}
 .cpn-news.legendary{border-color:#ffb81c;background:linear-gradient(90deg,rgba(255,184,28,.22),rgba(255,255,255,.04))}.cpn-news.legendary em{color:var(--cs-gold)}
@@ -3078,7 +3078,7 @@ function normalizeCallSheet(u){
     CS.playbookUI?.injectFaceCSS?.();
     const st=document.createElement('style');st.id='cardPlayerStyles';st.textContent=`
 .cs-pcard{display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px;margin:0 0 16px;padding:14px;border-radius:14px;background:var(--cs-panel);color:var(--cs-text);border:1px solid var(--cs-line-strong)}
-.cs-signature-story,.cs-alumni{min-width:0;overflow-wrap:anywhere}.cs-signature-story{border-left:3px solid #e8b956;background:var(--cs-raised);color:var(--cs-text);padding:9px 12px;margin:8px 0;border-radius:3px 8px 8px 3px}.cs-signature-story small,.cs-signature-story strong{display:block}.cs-signature-story small,.cs-alumni .eyebrow{color:var(--cs-gold);font-weight:600}.cs-signature-story p,.cs-alumni p{font-size:var(--fs-2);line-height:1.4;margin:3px 0}.cs-alumni{background:var(--cs-panel);color:var(--cs-text);border:1px solid #625234;border-radius:12px;padding:16px;margin-bottom:14px}.cs-alumni h3{margin:4px 0;color:var(--cs-text)}
+.cs-signature-story,.cs-alumni{min-width:0;overflow-wrap:anywhere}.cs-signature-story{background:var(--cs-raised);color:var(--cs-text);padding:9px 12px;margin:8px 0;border-radius:8px}.cs-signature-story small,.cs-signature-story strong{display:block}.cs-signature-story small,.cs-alumni .eyebrow{color:var(--cs-gold);font-weight:600}.cs-signature-story p,.cs-alumni p{font-size:var(--fs-2);line-height:1.4;margin:3px 0}.cs-alumni{background:var(--cs-panel);color:var(--cs-text);border:1px solid #625234;border-radius:12px;padding:16px;margin-bottom:14px}.cs-alumni h3{margin:4px 0;color:var(--cs-text)}
 :is(.cs-pcard-body,.cs-alumni)>.cs-signature-illustration{height:76px;margin-top:8px;border:1px solid #8b7445;border-radius:6px}
 .cs-pcard.sig{border-color:#ffd34d;box-shadow:0 0 0 1px #ffd34d,0 0 24px rgba(255,211,77,.2)}
 .cs-pcard-face{position:relative;border-radius:12px;padding:10px;background:linear-gradient(170deg,var(--tc),#0b0f1c 82%);border:2px solid var(--tc2);display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}

@@ -2,6 +2,7 @@
 
 // A real week, an optional recap, a management checkpoint, and a cold re-entry.
 const assert=require('node:assert/strict');
+const {openView}=require('./helpers/client-shell');
 const path=require('node:path');
 const {chromium}=require('playwright-core');
 const {chromiumPath}=require('./helpers/chromium-path');
@@ -72,11 +73,11 @@ async function resolveChoices(page){
    const selection=await page.evaluate(()=>window.DynastyRecruitingWorkspaceView.read().selectedId);
    if(width<=700)await page.click('[data-rw-back]');
    await page.click('[data-rwm="table"]');
-   await page.click('[data-recruit-class="rising"]');
+   await openView(page,'recruiting','rising');
    await page.reload();await page.waitForSelector('#titleContinue');await page.click('#titleContinue');
    await page.waitForFunction(()=>!document.querySelector('#app')?.hidden,null,{timeout:60000});
    assert.equal(await page.locator('#recruiting.active').count(),1,'safe workspace is restored on a cold return');
-   assert.equal(await page.evaluate(()=>window.DynastyRecruitingClasses.current()),'rising','class view is retained');
+   assert.equal(await page.evaluate(()=>window.DynastySubpages.view('recruiting')),'rising','class view is retained');
    assert.deepEqual(await page.evaluate(()=>{const v=window.DynastyRecruitingWorkspaceView.read();return{mode:v.mode,selectedId:v.selectedId}}),{mode:'table',selectedId:selection},'mode and selected prospect survive a cold return');
    assert.equal(await page.evaluate(()=>window.__DL_TEST__.preseasonDebug().targeted),targets,'management checkpoint survives cold reload');
    await saved(page);

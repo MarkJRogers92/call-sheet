@@ -1,26 +1,14 @@
 /* Saturday program. Keep team colors for uniforms, the score and primary actions. */
 :root{--paper:var(--cs-text);--amber:var(--cs-gold);--steel:var(--cs-line);--stand:var(--cs-panel);--sport:'Barlow Condensed',Impact,sans-serif}
 html.bi-brand body{background:var(--cs-page);color-scheme:dark}
-html.bi-brand #app.client-shell-ready .client-rail{background:var(--cs-panel);border-color:var(--cs-line)}
-html.bi-brand #app .client-rail-brand{display:flex;align-items:center;justify-content:start;gap:10px;padding:13px 14px;border-bottom:1px solid var(--steel)}
-html.bi-brand #app .client-rail-logo{width:76px;height:auto;margin:0;flex:none}
 html.bi-brand #app .rail-sub-brand{font:800 var(--fs-3)/1 var(--sport);color:var(--paper);letter-spacing:.035em;margin:0}
-html.bi-brand #app .client-rail-nav{padding:5px 10px;gap:6px}
-html.bi-brand #app .client-nav-item{border-radius:3px;min-height:32px;font-size:var(--fs-2)}
-html.bi-brand #app .client-nav-item.active{color:var(--amber);background:var(--cs-raised);box-shadow:inset 3px 0 var(--amber)}
-html.bi-brand #app .client-nav-label{letter-spacing:.06em;font-size:var(--fs-1);color:var(--cs-mute)}
-html.bi-brand #app .client-rail-footer [data-client-version]{color:var(--cs-mute)}
-html.bi-brand #app .client-nav-group{margin:3px 0;gap:1px}
 html.bi-brand #app .topbar,.client-shell-ready .tabs-shell{background:var(--cs-panel)}
 html.bi-brand #app :is(.hud-playbook-trigger, #coachHelp){border-radius:4px;color:var(--cs-text);border:1px solid var(--cs-line-strong);background:var(--cs-raised);min-height:36px}
-html.bi-brand #app .tab>.section-head{align-items:center}
-html.bi-brand #app .tab>.section-head h2{letter-spacing:0}
-html.bi-brand #app :is(.dash-views,.recruit-class-views,.recruit-mode-buttons){border:0;background:transparent;gap:3px;padding:0;border-radius:0}
-html.bi-brand #app :is(.dash-views,.recruit-class-views,.recruit-mode-buttons) button{border-radius:2px;min-height:38px;line-height:1.15}
-html.bi-brand #app :is(.dash-views,.recruit-class-views,.recruit-mode-buttons) button:is(.active,[aria-pressed=true]){
+html.bi-brand #app .recruit-mode-buttons{border:0;background:transparent;gap:3px;padding:0;border-radius:0}
+html.bi-brand #app .recruit-mode-buttons button{border-radius:2px;min-height:38px;line-height:1.15}
+html.bi-brand #app .recruit-mode-buttons button:is(.active,[aria-pressed=true]){
  background:var(--cs-raised);color:var(--amber);box-shadow:inset 0 -2px var(--amber)}
-html.bi-brand #app :is(.dash-views,.recruit-class-views,.recruit-mode-buttons) button:hover{background:var(--cs-raised)}
-html.bi-brand #app .dash-views button.active i{background:#30465c;color:white}
+html.bi-brand #app .recruit-mode-buttons button:hover{background:var(--cs-raised)}
 html.bi-brand #app :is(#hubAdvance,.cpn-btn,#autoTarget),#dynastySetup :is(.setup-continue,.setup-feature button):enabled{background:#ffc36c;color:var(--cs-dark);border-radius:3px;border-color:#ffcf81;box-shadow:none}
 html.bi-brand #app :is(#hubAdvance,.cpn-btn,#autoTarget):enabled:hover,#dynastySetup :is(.setup-continue,.setup-feature button):enabled:hover{background:#ffdb9a}
 #dynastySetup .setup-feature{background:var(--cs-panel);border-radius:4px;border-top:3px solid var(--amber);display:flex;flex-direction:column;align-items:start;justify-content:flex-start}
@@ -48,7 +36,6 @@ html.bi-brand #app #dashboard :is(.masthead-status,.masthead-copy){text-shadow:0
 html.bi-brand #app #dashboard .masthead-status>.eyebrow{display:none}
 html.bi-brand #app #dashboard #teamName{font-size:var(--fs-5);color:var(--paper)}
 html.bi-brand #app #dashboard #teamMeta{color:var(--cs-text)}
-html.bi-brand #app #dashboard .dash-views{margin-bottom:3px}
 html.bi-brand #app #dashboard .command-center{padding:10px 0 0;border-top:1px solid var(--steel)}
 html.bi-brand #app #dashboard .command-center>.section-head{margin:0;padding:0 0 9px}
 html.bi-brand #app #dashboard .command-center>.section-head .eyebrow{display:none}
@@ -56,12 +43,6 @@ html.bi-brand #app #dashboard .command-center>.section-head h2{font-size:var(--f
 html.bi-brand #app #weeklyDeskFocus{margin:6px 0;padding:9px 13px}
 html.bi-brand #app #cardDeskLink{gap:8px;background:var(--cs-panel);border:1px solid var(--cs-line);border-radius:3px;padding:9px 12px;box-shadow:none}
 #cardDeskLink .cpn-quick-week{flex:1 1 auto;border:0;margin:0 0 0 auto;padding:0;justify-content:flex-end}
-#cardDeskLink .cpn-rundown{gap:0;border-top:1px solid var(--cs-line);margin:0}
-#cardDeskLink .cpn-rundown-cell{border:0;border-radius:0;background:none;padding:9px 10px 0;align-content:space-between}
-#cardDeskLink .cpn-rundown-cell span{color:var(--cs-soft);font:600 var(--fs-2) var(--sport);letter-spacing:.06em}
-#cardDeskLink .cpn-rundown-cell b{font-size:var(--fs-2)}
-#cardDeskLink .cpn-rundown-cell button{min-height:34px;line-height:1.3;text-decoration:none;color:var(--amber)}
-#cardDeskLink .cpn-rundown-cell button:hover{text-decoration:underline}
 #cardDeskLink button:not(.cpn-link){border-radius:3px}
 #cardDeskLink .cpn-quick-btn{min-height:38px}
 #cardDeskLink .cpn-quick-ok{color:var(--cs-good)}
@@ -106,7 +87,7 @@ html.bi-brand #app #cardDeskLink{gap:8px;background:var(--cs-panel);border:1px s
 #app .cs-coach article ul{padding-left:13px;line-height:1.45;color:var(--cs-soft)}
 #app #recruiting.active>#rwPriorities{order:1;margin-bottom:7px}
 #recruiting.rw-phone-dossier #rwPriorities{display:none}
-#rwPriorities{border-left:3px solid var(--amber);background:var(--cs-raised);color:var(--cs-text)}
+#rwPriorities{background:var(--cs-raised);color:var(--cs-text)}
 #rwPriorities summary{padding:11px 14px;cursor:pointer;font-weight:600}
 #rwPriorities summary small{font-size:var(--fs-2);color:var(--cs-soft);margin-left:14px;font-weight:400}
 .priority-body{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:0 14px 12px}
@@ -122,7 +103,6 @@ html.bi-brand #app #cardDeskLink{gap:8px;background:var(--cs-panel);border:1px s
 .priority-body small{flex-basis:100%}
 #app #rwSwitch{margin:2px 0 8px}
 #app #rwFilters{padding:5px 12px;border-radius:2px}
-#app #recruitClassViews{margin-block:3px}
 #app #recruitWorkspace .rw-rank{color:var(--cs-soft)}
 #app #recruitWorkspace .rw-conf{height:17px;border-radius:2px}
 #app #recruitWorkspace .rw-conf b{line-height:17px;font-size:var(--fs-1)}
@@ -153,9 +133,7 @@ html.bi-brand #app #cardDeskLink{gap:8px;background:var(--cs-panel);border:1px s
 }
 @media(max-width:720px){
  /* Keep the compact desktop theme from shrinking phone touch targets. */
- html.bi-brand #app .client-nav-item{min-height:46px}
- html.bi-brand #app :is(.dash-views,.recruit-class-views,.recruit-mode-buttons) button,
- #cardDeskLink :is(.cpn-quick-btn,.cpn-rundown-cell button){min-height:44px}
+  html.bi-brand #app .recruit-mode-buttons button{min-height:44px}
  html.bi-brand #app #clientStatus button{min-width:40px;min-height:40px}
  #app .cs-cards .cs-mini .cs-mini-note,#app #recruitWorkspace .rw-conf b{font-size:var(--fs-1)}
 }
@@ -172,20 +150,20 @@ html.bi-brand #app #cardDeskLink{gap:8px;background:var(--cs-panel);border:1px s
  #app #cardProgram .cpn-intro{max-width:100%;text-shadow:0 1px 4px #000}
  #app #cardProgram{background:var(--cs-panel)}
  #cardDeskLink .cpn-quick-week{justify-content:flex-start}
- #cardDeskLink .cpn-rundown-cell{padding:8px 4px 0}
- #app .cs-cards .cs-mini-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #app .cs-cards .cs-mini-row{grid-template-columns:repeat(2,minmax(0,1fr))}
  #app .cs-cards .cs-mini-ovr{font-size:var(--fs-4)}
  /* Recruiting is the only tab in its group. The bottom nav and board heading already identify it. */
  #app:has(#recruiting.active) .tabs-shell{display:none}
  #rwPriorities summary small{font-size:var(--fs-1);margin-left:6px}
  .priority-body>div{max-height:40vh}
  .cs-roster-tools input{width:100%}
- #app #clientStatus{display:grid;grid-auto-flow:column;grid-template-columns:minmax(0,1fr);grid-template-rows:22px 18px;row-gap:0}
+ #app #clientStatus{display:grid;grid-auto-flow:column;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:center;row-gap:2px}
  #app #clientStatus .client-status-program{grid-area:1 / 1;min-width:0}
- #app #clientStatus .client-status-program strong{font-size:var(--fs-3);max-width:100%;line-height:19px}
+ #app #clientStatus .client-status-program strong{font-size:var(--fs-2);max-width:100%;line-height:1.1;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
  #app #clientStatus .client-status-facts{grid-area:2 / 1;min-width:0;gap:6px;justify-content:flex-start}
  #app #clientStatus .client-status-facts [data-client-record]{font-size:var(--fs-2);color:var(--cs-gold)}
- #app #clientStatus .client-status-facts [data-client-week]{font-size:var(--fs-1);max-width:none}
+ #app #clientStatus .client-status-facts [data-client-week]{font-size:0;max-width:none}
+ #app #clientStatus .client-status-facts [data-short-week]::after{content:attr(data-short-week);font-size:var(--fs-1)}
  #app #clientStatus>:not(.client-status-program,.client-status-facts){grid-row:span 2}
  html.bi-brand #app #recruiting #rwSwitch .recruit-mode-buttons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%;gap:2px}
  html.bi-brand #app #rwSwitch .recruit-mode-buttons button{grid-column:span 2;padding:6px 2px;font-size:var(--fs-2);letter-spacing:.03em}
@@ -196,8 +174,6 @@ html.bi-brand #app #cardDeskLink{gap:8px;background:var(--cs-panel);border:1px s
 }
 @media(max-width:380px){
  #app #clientStatus{column-gap:3px}
- #app #clientStatus .client-status-facts [data-client-week]{overflow:hidden;text-overflow:ellipsis;font-size:0}
- #app #clientStatus .client-status-facts [data-short-week]::after{content:attr(data-short-week);font-size:var(--fs-1)}
  #app #clientStatus .client-status-program strong{font-size:var(--fs-2)}
  #app #clientStatus .hud-playbook-trigger,#app #clientStatus .hud-pause-trigger{padding:0}
  #app #clientStatus .hud-playbook-trigger kbd{display:none}

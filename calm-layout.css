@@ -5,7 +5,7 @@
 .v2-matchup-grid,.v0102-weekly-grid{gap:20px 28px}
 .v2-matchup-plan{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0 0}
 .v2-matchup-tendency{background:none;padding:0}
-.v0102-staff-card{background:none;border:0;border-left:2px solid var(--line);border-radius:0;padding:4px 0 4px 12px}
+.v0102-staff-card{background:none;border:0;border-radius:0;padding:4px 0 4px 12px}
 
 /* Preparation choices: compact chips; the full description shows on the chosen ones only. */
 .v0102-prep-focus{min-height:0;padding:9px 12px}
@@ -23,22 +23,22 @@
 /* v0.17.2: on phones an achievement sits below the notices rather than on top of them. */
 @media(max-width:700px){.lg-toast{top:calc(128px + env(safe-area-inset-top,0px))}}
 /* v0.20: the one stop before an offseason stage that holds a decision. */
-.offseason-stop{margin:14px 0;padding:16px 18px;border:1px solid var(--cs-warn);border-left-width:4px;border-radius:12px;background:rgba(243,202,120,.06)}
+.offseason-stop{margin:14px 0;padding:16px 18px;border:1px solid var(--cs-warn);border-radius:12px;background:rgba(243,202,120,.06)}
 .offseason-stop h3{margin:4px 0 6px}.offseason-stop p{margin:0 0 12px;color:var(--cs-mute);max-width:70ch}
 /* v0.24: signing day decisions announced inside the offseason stop. */
 .offseason-signing{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px;max-width:70ch}
-.offseason-signing li{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,.03);border-left:3px solid var(--cs-line)}
-.offseason-signing li.signing-good{border-left-color:var(--cs-good)}
-.offseason-signing li.signing-bad{border-left-color:var(--cs-bad)}
+.offseason-signing li{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--cs-line)}
+.offseason-signing li.signing-good{border-color:color-mix(in srgb,var(--cs-good) 55%,var(--cs-line))}
+.offseason-signing li.signing-bad{border-color:color-mix(in srgb,var(--cs-bad) 55%,var(--cs-line))}
 @media(prefers-reduced-motion:no-preference){.offseason-signing li:last-child{animation:dl-value-in .35s ease both}}
 /* v0.28: decisions inside the offseason stop card */
 .stop-decide{margin:0 0 12px;max-width:70ch}
 .stop-decide-head{display:flex;justify-content:space-between;gap:12px;font-size:var(--fs-2);color:var(--cs-mute);margin:0 0 6px}
 .stop-decide-head strong{color:var(--cs-text);font-variant-numeric:tabular-nums}
 .stop-rows{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.stop-rows li{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,.03);border-left:3px solid var(--cs-line)}
-.stop-rows li.stop-risk{border-left-color:var(--cs-warn)}
-.stop-rows li.stop-held{border-left-color:var(--cs-good)}
+.stop-rows li{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--cs-line)}
+.stop-rows li.stop-risk{border-color:color-mix(in srgb,var(--cs-warn) 55%,var(--cs-line))}
+.stop-rows li.stop-held{border-color:color-mix(in srgb,var(--cs-good) 55%,var(--cs-line))}
 .stop-who{display:flex;flex-direction:column;gap:2px;min-width:0}
 .stop-who small{color:var(--cs-mute);font-size:var(--fs-1)}
 .stop-btns{display:flex;gap:6px;flex-wrap:wrap}

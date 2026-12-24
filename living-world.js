@@ -86,9 +86,6 @@ function paint(){
   host.innerHTML=content;lastHTML=content;if(open)host.querySelector('details').open=true;
   if(focusKey){const next=[...host.querySelectorAll(`[${focusAttr}]`)].find(b=>b.getAttribute(focusAttr)===focusKey);(next||host.querySelector('summary'))?.focus()}
  }
- // Keep detailed coverage available inside the existing optional briefing, below the short summary.
- const detail=document.getElementById('weeklyDeskDetails');
- if(detail)for(const id of ['rivalWatch']){const card=document.getElementById(id);if(card&&card.parentElement!==detail)detail.append(card)}
  decorate(snap);
 }
 function queue(){if(queued)return;queued=true;setTimeout(paint,90)}
@@ -99,7 +96,7 @@ function mount(){
    const follow=e.target.closest('[data-lw-follow]'),open=e.target.closest('[data-lw-open]');
    if(follow){store??=load();const snap=snapshot([follow.dataset.lwFollow]);if(snap){store=toggleFollow(store,snap,follow.dataset.lwFollow);persist();paint()}}
    else if(open)globalThis.DynastyLivingWorldSnapshot?.open(open.dataset.lwOpen);
-   if(e.target.closest('[data-player],[data-coach],[data-tab],[data-client-tab],[data-dash-view]'))queue();
+   if(e.target.closest('[data-player],[data-coach],[data-tab],[data-client-tab]'))queue();
   });
   for(const sel of ['#weekLine','#recordBig','#teamName','#saveStatus','#weeklyHub'])document.querySelectorAll(sel).forEach(el=>new MutationObserver(queue).observe(el,{childList:true,subtree:true,characterData:true}));
   for(const id of ['playerDialog','coachDialog']){const el=document.getElementById(id);if(el)new MutationObserver(queue).observe(el,{attributes:true,attributeFilter:['open','data-lw-entity']})}

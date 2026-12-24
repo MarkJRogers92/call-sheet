@@ -15,7 +15,7 @@ function saveStatusHTML(status,context){
  const labels={pending:'Save queued',saving:'Saving',saved:'Saved',unsaved:'Not saved',failed:'Save failed'};
  if(!status||!context||!labels[status.state]||context.slot==null)return'';
  if(['slot','year','week','programId','world'].some(k=>status[k]==null||String(status[k])!==String(context[k])))return'';
- return`<p class="hl-save" data-save-state="${status.state}" role="status"><b>${labels[status.state]}</b>${status.message?` · ${esc(status.message)}`:''}</p>`;
+ return`<p class="hl-save" data-save-state="${status.state}" role="status"><b>${labels[status.state]}</b>${status.message&&status.state!=='saved'?` · ${esc(status.message)}`:''}</p>`;
 }
 function highlightsHTML(h,rhythm,status){
  if(!h)return'';
@@ -23,10 +23,9 @@ function highlightsHTML(h,rhythm,status){
  const result=h?`<div class="hl-head"><div><span class="eyebrow">LAST FINAL · ${esc(h.label&&h.label!=='Regular season'?h.label:`WEEK ${h.week??''}`)}</span><strong>${outcome} ${esc(h.us)}–${esc(h.them)} <small>vs ${esc(h.opponent)}</small></strong></div><div class="hl-actions">${h.gameId&&h.hasBoxScore!==false?'<button type="button" data-hl-box data-hl-focus="box">Box score</button>':''}</div></div>`:'';
  const payoff=h?`<div class="hl-payoff">${performers[0]?performerHTML(performers[0],'Top performer'):'<p class="hl-missing">Individual game statistics unavailable here.</p>'}${h.consequence?`<p class="hl-consequence"><small>What changed</small><b>${esc(h.consequence)}</b></p>`:''}</div>`:'';
  const next=rhythm?.next,note=next?`Next opponent: ${next.home===false?'at':'vs'} ${next.opponent} · ${next.label==='Regular season'?`Week ${next.week}`:next.label}`:rhythm?.phase==='complete'?'No further games this season.':rhythm?'Next opponent not set yet.':'';
- const choices=rhythm?.careerChoice?'Coaching post choice pending.':rhythm?.requiredChoices?`${rhythm.requiredChoices} required choice${rhythm.requiredChoices===1?'':'s'} in This Week.`:'No required weekly choices.';
- const weekly=rhythm?`<div class="hl-week"><p class="hl-next">${rhythm.bye?`Week ${esc(rhythm.week)} is a bye. `:''}${esc(note)}</p><p class="hl-choices">${esc(choices)}</p></div>`:'';
+ const weekly=rhythm?`<div class="hl-week"><p class="hl-next">${rhythm.bye?`Week ${esc(rhythm.week)} is a bye. `:''}${esc(note)}</p></div>`:'';
  const more=h&&(performers.length>1||plays.length||h.hasReplay)?`<details class="hl-more"><summary data-hl-focus="more">More from this game</summary>${performers.length>1?`<div class="hl-stars">${performers.slice(1).map(p=>performerHTML(p,'Contributor')).join('')}</div>`:''}${plays.length?`<ol class="hl-plays">${plays.map(p=>`<li class="${p.ours?'is-ours':'is-theirs'}"><span>${esc(p.clock)}</span>${esc(p.text)}</li>`).join('')}</ol>`:''}${h.hasReplay?'<div class="hl-actions"><button type="button" data-hl-watch data-hl-focus="watch">Watch highlights</button></div>':''}</details>`:'';
- const stop=rhythm?.stop?`<p class="hl-stop">${esc(rhythm.stop)}</p>`:'';
+ const stop=rhythm?.stop?`<p class="hl-stop">${esc(rhythm.stop.split('. ')[0].replace(/\.$/,''))}.</p>`:'';
  return`<section id="highlightsCard" data-hl-game="${esc(h?.gameId||'')}" class="card highlights${outcome?` is-${outcome==='W'?'win':outcome==='L'?'loss':'tie'}`:''}" aria-label="Weekly rhythm and game result">${result}${payoff}${h.firstStart?`<p class="hl-next"><b>Signing class</b> · ${esc(h.firstStart)}</p>`:''}${weekly}${stop}${saveStatusHTML(status,rhythm?.context)}${more}</section>`;
 }
 function yearbookHTML(y){
@@ -72,7 +71,7 @@ function paint(){
  const html=highlightsHTML(h,rhythm,status);
  if(!html)host?.remove();else if(host)host.outerHTML=html;else{const anchor=dash.querySelector(':scope > #broadcastFeature')||dash.querySelector(':scope > .command-center');anchor?anchor.insertAdjacentHTML('afterend',html):dash.insertAdjacentHTML('beforeend',html)}
  host=dash.querySelector('#highlightsCard');
- if(host){host.dataset.dview='week';
+ if(host){
   if(expanded&&host.querySelector('.hl-more'))host.querySelector('.hl-more').open=true;
   if(focused)[...host.querySelectorAll('[data-hl-focus]')].find(el=>el.getAttribute('data-hl-focus')===focused)?.focus({preventScroll:true});
   if(yb?.done&&!host.querySelector('[data-yearbook]'))host.querySelector('.hl-actions')?.insertAdjacentHTML('beforeend','<button type="button" data-yearbook>Season yearbook</button>');

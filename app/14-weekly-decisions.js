@@ -263,14 +263,14 @@ function renderWeeklyDecisions(){
  const open=guidanceStoredDecisions(t),required=open.filter(d=>d.type!=='WEEKLY_GAMEPLAN').sort((a,b)=>(b.priority||0)-(a.priority||0));
  const blocked=required.length>0,followUp=weeklyDecisionFollowUp(t),next=followUp.length?required[0]:null;
  const card=d=>`<div class="decision-card${d.source==='PLAYER'?' player-request':''}"><div class="decision-kicker">${d===next?'NEXT DECISION · REQUIRED':d.type==='WEEKLY_GAMEPLAN'?'OPTIONAL PREPARATION':d.source==='PLAYER'?'PLAYER REQUEST':d.type==='STARTER_CHALLENGE'?'ROLES & DEPTH':'DECISION REQUIRED'}</div><div class="decision-title">${d.type==='STARTER_CHALLENGE'&&d.pos?gameEscape(`Set the ${d.pos} rotation`):gameEscape(d.title)}</div>${decisionFacesHTML(d)}<div class="decision-summary">${gameEscape(d.summary)}</div>${d.type!=='WEEKLY_GAMEPLAN'?`<button type="button" class="decision-room-link" data-decision-room="${gameEscape(d.id)}">Compare and decide</button>`:''}<div class="decision-options">${d.options.map(o=>`<button class="decision-option" data-decision="${gameEscape(d.id)}" data-choice="${gameEscape(o.id)}">${gameEscape(o.label)}${o.recommended?' · Staff pick':''}<small>${gameEscape(o.description)}</small></button>`).join('')}</div></div>`;
- host.innerHTML=weeklyDecisionFollowUpHTML(followUp,next)+required.map(card).join('');
+ host.innerHTML=required.map(card).join('')+weeklyDecisionFollowUpHTML(followUp,next);
  const optional=$('#optionalWeeklyDecisions');if(optional)optional.innerHTML=open.filter(d=>d.type==='WEEKLY_GAMEPLAN').map(card).join('');
  const medical=host.querySelector('[data-weekly-medical-policy]');
  if(medical)medical.onclick=()=>{
   goToTab('staff');
   requestAnimationFrame(()=>{
    const control=$('#staffAssignments [data-sa-medical]');
-   control?.scrollIntoView?.({block:'center'});control?.focus?.({preventScroll:true});
+   globalThis.DynastySubpages?.reveal(control);control?.scrollIntoView?.({block:'center'});control?.focus?.({preventScroll:true});
   });
  };
  for(const id of ['#simWeek','#seasonWeek'])$(id).disabled=openingPreseason()||blocked;

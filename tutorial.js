@@ -70,6 +70,7 @@ if(typeof module==='object'&&module.exports){
   if(typeof goToTab==='function')goToTab(step.tab);
   // A tour must reveal the content it introduces, including optional closed desks.
   const target=step.target.map(sel=>document.querySelector(sel)).find(Boolean);
+  if(target)globalThis.DynastySubpages?.reveal(target);
   for(let parent=target?.parentElement;parent;parent=parent.parentElement){if(parent.tagName==='DETAILS')parent.open=true}
   let layer=document.getElementById('tourLayer');
   if(!layer){

@@ -9,10 +9,10 @@
 .dw-button:disabled{opacity:.45;cursor:not-allowed}
 .dw-button[aria-pressed="true"]{border-color:var(--cs-soft);background:rgba(217,164,65,.16)}
 .dw-actions{display:flex;flex-wrap:wrap;gap:6px}
-.ra-status,.lr-status{margin:6px 0 8px;padding:9px 11px;border-radius:6px;border-left:4px solid var(--line,rgba(255,255,255,.3));background:rgba(255,255,255,.04);display:flex;flex-wrap:wrap;gap:4px 10px}
-.ra-rising,.lr-good{border-left-color:#5fae7a}
-.ra-at-risk,.lr-bad{border-left-color:#d0605a}
-.ra-watching,.lr-warn{border-left-color:#d9a441}
+.ra-status,.lr-status{margin:6px 0 8px;padding:9px 11px;border:1px solid var(--cs-line);border-radius:6px;background:rgba(255,255,255,.04);display:flex;flex-wrap:wrap;gap:4px 10px}
+.ra-rising,.lr-good{border-color:color-mix(in srgb,#5fae7a 55%,var(--cs-line))}
+.ra-at-risk,.lr-bad{border-color:color-mix(in srgb,#d0605a 55%,var(--cs-line))}
+.ra-watching,.lr-warn{border-color:color-mix(in srgb,#d9a441 55%,var(--cs-line))}
 .ra-invite{margin:6px 0;padding:8px 10px;border:1px solid #5fae7a;border-radius:6px}
 .ra-details{margin-top:8px}
 .ra-details table,.lr-table table,.noncon-card table{width:100%}
@@ -37,10 +37,10 @@
 .noncon-week>summary .noncon-week-head{display:inline-flex;width:calc(100% - 22px);vertical-align:top}
 .pro-career{margin-top:12px;padding-top:10px;border-top:1px solid var(--line,rgba(255,255,255,.14))}
 /* v0.34: coaching rivals (This Week and Program page). */
-.coach-rival-week{margin:8px 0;padding:9px 12px;border-radius:6px;border:1px solid var(--line,rgba(255,255,255,.14));border-left:4px solid var(--cs-soft)}
+.coach-rival-week{margin:8px 0;padding:9px 12px;border-radius:6px;border:1px solid var(--line,rgba(255,255,255,.14))}
 .coach-rival-week p{margin:4px 0 0}
 /* v0.34: Senior Day (This Week). */
-.senior-day{margin:8px 0;padding:10px 12px;border-radius:6px;border:1px solid var(--line,rgba(255,255,255,.14));border-left:4px solid #5fae7a}
+.senior-day{margin:8px 0;padding:10px 12px;border-radius:6px;border:1px solid var(--line,rgba(255,255,255,.14));border-color:color-mix(in srgb,var(--cs-good) 48%,var(--cs-line))}
 .senior-day h3{margin:2px 0 6px}
 .senior-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 16px}
 .senior-list li{padding:3px 0}
@@ -56,13 +56,13 @@
 .tc-shelf.is-empty{border-style:dashed;border-color:var(--line,rgba(255,255,255,.2));background:transparent;opacity:.75}
 .trophy-case-card p.small,.coach-rivals-card p.small{text-transform:none;letter-spacing:normal}
 /* v0.34: trap game (This Week). */
-.trap-game{margin:8px 0;padding:9px 12px;border-radius:6px;border:1px solid var(--line,rgba(255,255,255,.14));border-left:4px solid #d0605a}
+.trap-game{margin:8px 0;padding:9px 12px;border-radius:6px;border:1px solid var(--line,rgba(255,255,255,.14));border-color:color-mix(in srgb,var(--cs-bad) 48%,var(--cs-line))}
 .trap-game p{margin:4px 0 0}
 /* v0.35: bet with the administration (This Week). */
 .admin-wager .stop-rows li{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .admin-wager [data-wager-decline]{margin-top:10px}
 /* v0.35: home streak (This Week). */
-.home-streak{margin:8px 0;padding:9px 12px;border-radius:6px;border:1px solid var(--line,rgba(255,255,255,.14));border-left:4px solid var(--cs-soft)}
+.home-streak{margin:8px 0;padding:9px 12px;border-radius:6px;border:1px solid var(--line,rgba(255,255,255,.14))}
 .home-streak p{margin:4px 0 0}
 /* v0.35: your dynasty in one page (History). */
 .dp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 18px;margin:8px 0}
@@ -73,7 +73,7 @@
 .players-of-week{margin:8px 0;padding:9px 12px;border-radius:6px;border:1px solid var(--line,rgba(255,255,255,.14))}
 .potw-list{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 16px}
 .potw-list small{display:block;opacity:.75}
-.potw-list li.is-mine{border-left:3px solid var(--cs-soft);padding-left:8px}
+.potw-list li.is-mine{font-weight:800}
 .players-of-week .player-button{padding:0;min-height:0}
 /* v0.36: retired numbers (Program page). */
 .rn-number{display:inline-block;align-self:flex-start;width:auto;min-width:2.2em;text-align:center;padding:1px 6px;border:1px solid var(--cs-soft);border-radius:5px;margin-right:6px}

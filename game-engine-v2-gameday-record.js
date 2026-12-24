@@ -20,7 +20,7 @@ function recordInteractiveV2GameDay(session,options={}){
   if(universe.phase!=='regular')throw new Error('Interactive Game Day recording is currently limited to regular-season scheduled games.');
   if(g.played)throw new Error('This scheduled game is already complete.');
   if(hasPendingCareerChoice())throw new Error('Choose your next job before recording this game.');
-  if(hasPendingWeeklyDecisions())throw new Error('Resolve the Coach’s Desk decisions before recording this game.');
+  if(hasPendingWeeklyDecisions())throw new Error('Make this week’s decisions before recording this game.');
   const key=v2GameLabKey(g),expectedId=`v0101-gameday-${key}`;if(session.gameId!==expectedId)throw new Error('Interactive Game Day session does not match the current scheduled game.');
   const home=T(g.home),away=T(g.away);if(!home||!away)throw new Error('Scheduled teams could not be resolved.');
   if(options.expectedIntegrity&&v2LabIntegrity(g,home,away)!==options.expectedIntegrity)throw new Error('The live dynasty changed after this Interactive Game Day preview began. Reset the preview before recording.');

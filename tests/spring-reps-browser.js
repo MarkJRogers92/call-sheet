@@ -1,5 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {openView}=require('./helpers/client-shell');
 const {chromium}=require('playwright-core');
 const {chromiumPath}=require('./helpers/chromium-path');
 const {testPageURL}=require('./helpers/browser-url');
@@ -53,7 +54,7 @@ async function play(browser){
   await page.reload({waitUntil:'domcontentloaded'});await page.click('#titleContinue');await trigger.waitFor();
   assert.equal(await page.evaluate(()=>window.__DL_TEST__.selected().roleDepth.QB1[0]),chosen);
   await page.evaluate(()=>document.querySelector('.tabs button[data-tab="recruiting"]').click());
-  await page.click('[data-recruit-class="outlook"]');
+  await openView(page,'recruiting','needs');
   const report=page.locator('[data-succession-role="QB1"] .succession-audition');
   assert.match(await report.innerText(),/Same 3 spring reps/i);
   assert((await report.innerText()).includes(names[1]));

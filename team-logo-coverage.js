@@ -3,7 +3,7 @@
 
 // Presentation-only completion pass for legacy surfaces that still expose team names
 // instead of numeric IDs. The atlas itself remains keyed only by numeric teamId.
-const TEAM_LOGO_ATLAS='assets/team-logos-atlas-32.png';
+const TEAM_LOGO_ATLAS='assets/team-logos-ink-atlas.webp';
 const TEAM_LOGO_COLS=12,TEAM_LOGO_ROWS=10;
 const TEAM_NAMES=[
 'Chicago Metropolitan','Great Lakes University','Wisconsin Commonwealth','Milwaukee State','Michigan Commonwealth','Detroit Metropolitan','Lake Erie University','Ohio Western','Indiana Commonwealth','Fort Wayne State','Twin Cities University','Iowa Lakes University',

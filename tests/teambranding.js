@@ -71,7 +71,7 @@ test('coverage adapter replaces every remaining initials-based team identity fam
  assert.match(src,/\.player-hero-team-mark/,'player school identity is included');
  assert.match(src,/\.commitment-school/,'recruiting commitment identity is included');
  assert.match(src,/topbar-team-logo/,'the app header initials mark is superseded');
- assert.match(src,/assets\/team-logos-atlas-32\.png/,'the adapter uses the locked real-logo atlas');
+ assert.match(src,/assets\/team-logos-ink-atlas\.webp/,'the adapter uses the locked real-logo atlas');
 });
 
 function luminance(hex){

@@ -31,7 +31,7 @@
 .legacy-memory-grid{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:18px;padding:0 3px 14px}
 .legacy-memory-section{min-width:0}.legacy-memory-section h4{margin:3px 0 6px;font-size:var(--fs-2)}.legacy-memory-section h5{margin:0 0 3px;font-size:var(--fs-1)}
 .legacy-note{display:block;font-size:var(--fs-1);line-height:1.5;color:var(--cs-mute);overflow-wrap:anywhere}.legacy-memory p{margin:4px 0 9px}
-.legacy-deferred{padding-left:8px;border-left:2px solid var(--cs-gold)}
+.legacy-deferred{padding-left:8px;}
 .legacy-class{padding:10px 0;border-top:1px solid var(--cs-line)}
 .legacy-player-file{min-width:0;padding:7px 0}.legacy-player-file+.legacy-player-file{border-top:1px solid rgba(143,163,184,.13)}
 .legacy-player-file .legacy-person{font-size:var(--fs-1)}

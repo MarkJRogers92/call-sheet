@@ -1,4 +1,5 @@
 const {testPageURL}=require('./helpers/browser-url');
+const {openView}=require('./helpers/client-shell');
 'use strict';
 
 const assert=require('node:assert/strict');
@@ -22,7 +23,7 @@ const goTab=async(page,id)=>page.evaluate(({id,group})=>{
   try{
     await page.goto(testPageURL());
     await startNewDynasty(page);
-    await page.click('#weeklyDeskDetails > summary');
+    await openView(page,'dashboard','staff');
 
     await page.waitForSelector('#firstSeasonBriefing',{state:'visible',timeout:15000});
     const flow=await page.evaluate(()=>window.getFirstSeasonFlow?.());
@@ -102,6 +103,7 @@ const goTab=async(page,id)=>page.evaluate(({id,group})=>{
     const weekBeforeAdvance=await page.evaluate(()=>window.__DL_TEST__.preseasonDebug().week);
     await page.click('#hubAdvance');
     await page.waitForFunction(before=>window.__DL_TEST__.preseasonDebug().week===before+1,weekBeforeAdvance,{timeout:15000});
+    await openView(page,'dashboard','staff');
     await page.waitForSelector('#firstSeasonBriefing',{state:'visible',timeout:10000});
     const nextFlow=await page.evaluate(()=>window.getFirstSeasonFlow());
     assert.equal(nextFlow.mode,'explicit','Week 2 should still use explicit first-season guidance');

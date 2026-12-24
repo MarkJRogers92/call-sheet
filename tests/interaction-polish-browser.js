@@ -1,3 +1,4 @@
+const {openView}=require('./helpers/client-shell');
 const {chromium}=require('playwright-core');
 const {chromiumPath}=require('./helpers/chromium-path');
 const path=require('path');
@@ -18,7 +19,7 @@ const start=page=>sharedStartNewDynasty(page);
   // The reveal class lives for ~360ms. Seeing it in the wait is the proof; asking again in a second round trip loses the race on a busy machine.
   const dossierRevealed=await page.waitForFunction(()=>document.querySelector('.recruit-workspace-dossier')?.classList.contains('dl-motion-detail'),null,{timeout:3000}).then(()=>true,()=>false);const after=(await page.locator('.recruit-workspace-dossier').innerText()).trim();check('recruit dossier change receives restrained detail reveal',dossierRevealed&&before!==after);
 
-  await goTab(page,'development','program');await page.waitForSelector('#developmentVisualLab',{state:'visible',timeout:10000});
+  await goTab(page,'development','program');await openView(page,'development','files');await page.waitForSelector('#developmentVisualLab',{state:'visible',timeout:10000});
   const devPlayers=page.locator('#developmentVisualLab [data-dev-player]');if(await devPlayers.count()>1){await devPlayers.nth(1).click();const playerRevealed=await page.waitForFunction(()=>document.querySelector('#developmentVisualLab .dev-player-detail')?.classList.contains('dl-motion-detail'),null,{timeout:3000}).then(()=>true,()=>false);check('development player file receives state-change reveal',playerRevealed)}else check('development player file remains available with sparse roster data',await page.locator('#developmentVisualLab .dev-player-detail').count()===1);
 
   await goTab(page,'history','world');await page.waitForSelector('#dynastyMuseum',{state:'visible',timeout:10000});check('history presentation remains reachable after motion layer',await page.locator('#dynastyMuseum').isVisible());

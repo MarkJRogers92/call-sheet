@@ -98,7 +98,7 @@ const root=path.join(__dirname,'..');
    return {src:img.getAttribute('src'),alt:img.alt,width:img.naturalWidth,height:img.naturalHeight};
   });
   assert.deepEqual(rail,{src:'assets/call-sheet-icon-192.png',alt:'Call Sheet',width:192,height:192});
-  const offlineArt=new Set(['assets/team-helmets-meshy-atlas-128.webp',rail.src,...manifest.icons.map(icon=>icon.src)]);
+  const offlineArt=new Set(['assets/team-helmets-ink-atlas.webp',rail.src,...manifest.icons.map(icon=>icon.src)]);
   for(const src of offlineArt){
    assert.equal(await page.evaluate(async file=>!!(await caches.match(file)),src),true,`${src} was installed in the offline cache`);
    const loaded=await page.evaluate(src=>new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(true);img.onerror=()=>resolve(false);img.src=src}),src);

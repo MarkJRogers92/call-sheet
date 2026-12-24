@@ -6,7 +6,7 @@
 (function(){
  'use strict';
  if(typeof extendRender!=='function')return;
- const FOLDS=[{view:'development',body:'#trainingBody',keep:12,noun:'players'}];
+ const FOLDS=[{view:'development',body:'#trainingBody',keep:8,noun:'players'}];
  const expanded=new Set();
  function apply(fold){
   const body=document.querySelector(fold.body);if(!body)return;

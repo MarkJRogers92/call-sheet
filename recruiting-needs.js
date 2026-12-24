@@ -62,7 +62,7 @@ else // Roster needs — read-only Recruiting-tab card. Thin groups are derived 
  }
  function render(){
   queued=false;
-  const includeSuccession=tab.classList.contains('active')&&tab.dataset.recruitClassView==='outlook';
+  const includeSuccession=tab.classList.contains('active')&&tab.dataset.view==='needs';
   const snap=api.snapshot?.({includeSuccession}),node=ensureHost();
   if(!node)return;
   if(!snap){node.hidden=true;lastSig='';return}
@@ -76,13 +76,13 @@ else // Roster needs — read-only Recruiting-tab card. Thin groups are derived 
   node.querySelector('#recruitingNeedsRows').innerHTML=rows.map(x=>`<article class="roster-outlook-position" data-outlook-pos="${esc(x.pos)}"${x.gap?` data-need-pos="${esc(x.pos)}"`:""}><div class="roster-outlook-title"><h4>${esc(x.pos)}</h4><strong>${x.gap?`${x.gap} short`:'Depth covered'}</strong></div><dl><div><dt>On roster</dt><dd>${x.current}</dd></div><div><dt>Eligibility exits</dt><dd>${x.departing}</dd></div><div><dt>Returning</dt><dd>${x.returning}</dd></div><div><dt>Committed, not enrolled</dt><dd>${x.committed}</dd></div><div><dt>Projected / target</dt><dd>${x.projected} of ${x.target}</dd></div><div><dt>Current targets</dt><dd>${x.targeted}</dd></div><div><dt>Watched · ${snap.year+1}</dt><dd data-outlook-watched>${x.watched}</dd></div></dl><div class="roster-outlook-actions"><button type="button" data-need-current="${esc(x.pos)}">Find current ${esc(x.pos)}</button><button type="button" data-need-rising="${esc(x.pos)}">Find rising ${esc(x.pos)}</button></div></article>`).join('');
   node.querySelector('.small.muted').textContent=`Projected ${snap.year+1} = returning players + commitments not yet enrolled. Targets and watched class ${snap.year+1} prospects are not roster additions. Transfers and early draft departures can change these totals.${snap.enrolled?' Signing is complete; enrolled recruits are already counted on the roster.':''}`;
   node.querySelectorAll('[data-need-current]').forEach(b=>b.onclick=()=>{
-   globalThis.DynastyRecruitingClasses?.show('current');
+   globalThis.DynastySubpages?.show('recruiting','board');
    tab.querySelector('[data-rwm="workspace"]')?.click();tab.querySelector('[data-rwf="all"]')?.click();
    globalThis.DynastyLabRecruitingFilters?.setState({pos:b.dataset.needCurrent,stage:'ALL',verdict:'ALL',state:'ALL',query:'',targetedOnly:false});
    tab.querySelector('#rwSearch')?.focus({preventScroll:true});
   });
   node.querySelectorAll('[data-need-rising]').forEach(b=>b.onclick=()=>{
-   globalThis.DynastyRecruitingClasses?.show('rising');
+   globalThis.DynastySubpages?.show('recruiting','rising');
    const only=tab.querySelector('[data-rising-only]');if(only?.checked){only.checked=false;only.dispatchEvent(new Event('change',{bubbles:true}))}
    const pos=tab.querySelector('[data-rising-pos]');if(pos){pos.value=b.dataset.needRising;pos.dispatchEvent(new Event('change',{bubbles:true}));tab.querySelector('[data-rising-pos]')?.focus({preventScroll:true})}
   });
@@ -100,13 +100,13 @@ else // Roster needs — read-only Recruiting-tab card. Thin groups are derived 
    api.openDevelopment();
    const focus=document.querySelector(`#trainingBody [data-training="${CSS.escape(b.dataset.successionTraining)}"]`);
    if(focus?.closest('tr')?.hidden)document.querySelector('[data-fold-toggle="#trainingBody"]')?.click();
-   focus?.scrollIntoView({block:'center'});focus?.focus({preventScroll:true});
+   globalThis.DynastySubpages?.reveal(focus);focus?.scrollIntoView({block:'center'});focus?.focus({preventScroll:true});
   });
  }
  function queue(){if(queued)return;queued=true;(window.requestAnimationFrame||setTimeout)(render,0)}
  const summary=tab.querySelector('#classSummary');
  if(summary&&window.MutationObserver)new MutationObserver(queue).observe(summary,{childList:true,subtree:true,characterData:true});
- document.addEventListener('click',event=>{if(event.target.closest?.('[data-tab="recruiting"],[data-client-tab="recruiting"],[data-recruit-class="outlook"]'))setTimeout(queue,0)});
+ document.addEventListener('click',event=>{if(event.target.closest?.('[data-tab="recruiting"],[data-client-tab="recruiting"]'))setTimeout(queue,0)});
  document.querySelector('#userTeam')?.addEventListener('change',()=>{lastSig='';setTimeout(queue,0)});
  queue();
 })();

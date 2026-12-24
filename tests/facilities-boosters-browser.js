@@ -2,6 +2,7 @@
 // Facilities & boosters on the Program page, and the weather/stadium strip on Game Day, in a real browser at
 // desktop and phone width. The booster controls must work, spend only what exists, leave the game stream alone
 // and never overflow the page.
+const {openBlock}=require('./helpers/client-shell');
 const assert = require('node:assert/strict'), path = require('node:path');
 const {chromium} = require('playwright-core'), {chromiumPath} = require('./helpers/chromium-path'), {startNewDynasty} = require('./helpers/start-new-dynasty');
 const {startLiveGame}=require('./helpers/start-live-game');
@@ -31,7 +32,7 @@ const num = text => Number(String(text).match(/-?\d+/)?.[0]);
 
       // --- Program page: the card renders with all three tracks and the booster controls.
       await openProgram(page);
-      await page.waitForSelector('#facilitiesBoosters .fb-track', {timeout: 15000});
+      await openBlock(page, '#facilitiesBoosters .fb-track');
       assert.equal(await page.locator('#facilitiesBoosters .fb-track').count(), 3, `[${label}] three build tracks`);
       assert.match(await page.locator('#facilitiesBoosters').textContent(), /Stadium & Game Day[\s\S]*Training & Performance Center[\s\S]*Football Operations Building/);
       assert.equal(await page.locator('#facilitiesBoosters [data-fb-campaign]').count(), 4, `[${label}] two campaigns, each to facilities or NIL`);

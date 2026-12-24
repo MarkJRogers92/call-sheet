@@ -436,6 +436,14 @@
       stroke('M-48 72Q-2 66 46 72','#ffffff6d',1);
     }
     ctx.restore();
+    // The printed finish the rest of the artwork has: ink dots that swell toward the shaded side.
+    ctx.setTransform(scale,0,0,scale,0,0);
+    ctx.fillStyle=ink+'6b';ctx.beginPath();
+    for(let row=0;row<43;row++)for(let col=18;col<43;col++){
+      const x=col*6+(row%2?3:0),y=row*6+3,r=(x-100)/156*2.3;
+      ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,Math.PI*2);
+    }
+    ctx.fill();
     return canvas;
   }
 

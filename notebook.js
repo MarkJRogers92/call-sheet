@@ -68,49 +68,15 @@ function notebookProfile(kind,p){
   update();button.onclick=()=>{notebookToggle(t,kind,p);update()};
   host.insertBefore(button,host.querySelector('.dialog-close'));
 }
-// Navigate within long management pages without adding another permanent tab bar.
-const notebookSections={
-  depth:{offPackages:'Schemes',depthFormationBoard:'Field assignments',depthCards:'Card lineup',depthGrid:'Depth chart'},
-  staff:{staffCards:'Game bonuses',staffOrganizationBoard:'Organization',staffList:'Coaches',schemeCard:'Schemes',coachMarket:'Open jobs',coachingTree:'Coaching tree',coachHistoryList:'Staff history'},
-  development:{developmentVisualLab:'Player files',teamTrainingFocus:'Team training',positionChangePlayer:'Position changes',trainingBody:'Individual plans',developmentResults:'Development results',campReport:'Camp report'},
-  program:{programHeritage:'Home field & uniforms',trophyCase:'Trophy museum',careerContract:'Your contract',programAttributes:'Program ratings',facilitiesBoosters:'Facilities & boosters',programTrends:'Trends',careerMilestones:'Milestones',gameSettings:'Game settings',programGoals:'Season goals',careerHistory:'Career',programHistory:'Program history',programDNA:'Identity'},
-  season:{confStandings:'Standings',latestResults:'Latest results',teamSchedule:'Schedule'},
-  stats:{passingLeaders:'Passing',rushingLeaders:'Rushing',receivingLeaders:'Receiving',defensiveLeaders:'Defense',teamStatTable:'Team production'},
-  offseason:{transferWatch:'Transfer watch',developmentWatch:'Development',offseasonReport:'Offseason report',portalStatus:'Transfer portal',movementLog:'Roster moves'},
-  records:{awardsBoard:'Awards',draftBoard:'Pro draft',nationalRecords:'National records',schoolRecords:'School records'},
-  history:{archiveSearch:'Search',gameHistoryList:'Games'}
-};
+// Open the page that holds a block, then bring that block to the top.
 function notebookJump(id){
   const node=document.getElementById(id);
   if(!node)return;
+  globalThis.DynastySubpages?.reveal(node);
   const section=node.closest('.card')||node;
   section.tabIndex=-1;section.focus({preventScroll:true});
   const offset=($('.topbar')?.offsetHeight||0)+($('.tabs-shell')?.offsetHeight||0)+16;
   window.scrollBy({top:section.getBoundingClientRect().top-offset,behavior:'instant'});
-}
-function dynastySectionArt(tab){
-  const photo={roster:11,depth:13,staff:8,newsletter:9,gamelab:2,season:7,stats:1,recruiting:10,
-    program:16,development:15,offseason:3,records:12,legacy:5,history:14,deckroom:17,collection:0}[tab];
-  if(photo==null||!globalThis.CallSheet?.playbookUI?.photograph)return;
-  const head=$('#'+tab+' > .section-head');
-  if(!head||head.classList.contains('nb-cover'))return;
-  head.classList.add('nb-cover');
-  const destinations=notebookSections[tab];
-  if(destinations){
-    const select=document.createElement('select');
-    select.className='nb-jump';select.setAttribute('aria-label','Jump to section');
-    select.innerHTML='<option value="">Jump to…</option>'+Object.entries(destinations).map(([id,label])=>`<option value="${id}">${gameEscape(label)}</option>`).join('');
-    select.onfocus=select.onpointerdown=()=>{
-      for(const option of select.options){
-        if(!option.value)continue;
-        const target=document.getElementById(option.value);
-        option.hidden=!target?.getClientRects().length||target.offsetHeight===0;
-      }
-    };
-    select.onchange=()=>{if(select.value)notebookJump(select.value);select.value=''};
-    head.appendChild(select);
-  }
-  head.insertAdjacentHTML('beforeend',globalThis.CallSheet.playbookUI.photograph(photo));
 }
 (()=>{
   const h=value=>gameEscape(String(value??''));
@@ -260,7 +226,7 @@ function dynastySectionArt(tab){
       }
       if(d.nbPos){
         openTab('recruiting');
-        globalThis.DynastyRecruitingClasses?.show('current');
+        globalThis.DynastySubpages?.show('recruiting','board');
         $('#recruiting [data-rwm="workspace"]')?.click();
         $('#recruiting [data-rwf="all"]')?.click();
         globalThis.DynastyLabRecruitingFilters?.setState({pos:d.nbPos,stage:'ALL',verdict:'ALL',state:'ALL',query:'',targetedOnly:false});

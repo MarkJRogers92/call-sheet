@@ -1,5 +1,6 @@
 /* global correctnessTest -- defined inside the page by the injected hook below */
 const {testPageURL}=require('./helpers/browser-url');
+const {openView}=require('./helpers/client-shell');
 // Synthetic, disposable browser profile: no user saves or remote service is used.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/chromium-path'),{startNewDynasty}=require('./helpers/start-new-dynasty');
@@ -13,7 +14,7 @@ const root=path.join(__dirname,'..'),fixture=path.join(root,'.correctness-browse
  page.on('pageerror',e=>errors.push(String(e)));
  try{
   await page.goto(testPageURL(path.basename(fixture)));await startNewDynasty(page);
-  if(!await page.locator('#weeklyDeskDetails').evaluate(el=>el.open))await page.click('#weeklyDeskDetails > summary');
+  await openView(page,'dashboard','staff');
   const before=await page.evaluate(()=>({text:document.querySelector('#firstSeasonBriefing').innerText,bullets:document.querySelectorAll('#firstSeasonBriefing li').length}));assert.ok(before.bullets<=3);assert.equal(await page.locator('#firstSeasonBriefing [data-player]').count(),2,'the first briefing introduces two real profile links');
   const chosen=await page.evaluate(()=>{
    const e=correctnessTest,u=e.universe,t=e.selected(),p=e.importantStarters(t)[0];Object.assign(p,{health:70,wear:76,injuryWeeks:0,redshirtActive:false});u.weeklyDecisions=[];

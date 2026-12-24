@@ -2,7 +2,9 @@
 // v0.32 in a real browser at desktop and phone width: the conference card on the Program page, the locker room on
 // the Roster page (captains can be changed before Week 1), a locker-room flashpoint on This Week, and nonconference
 // trades on the Season page. Nothing may overflow the page or log an error.
+const {openBlock}=require('./helpers/client-shell');
 const assert=require('node:assert/strict'),path=require('node:path');
+const {openView}=require('./helpers/client-shell');
 const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/chromium-path'),{startNewDynasty}=require('./helpers/start-new-dynasty');
 
 const open=(page,group,tab)=>page.evaluate(([group,tab])=>{
@@ -23,7 +25,7 @@ const shots=process.env.DW_SHOTS;
 
    // --- Program page: conference and realignment.
    await open(page,'program','program');
-   await page.waitForSelector('#conferenceOutlook .fb-summary',{timeout:15000});
+   await openBlock(page,'#conferenceOutlook .fb-summary');
    const conf=await page.locator('#conferenceOutlook').textContent();
    assert.match(conf,/CONFERENCE & REALIGNMENT/,`[${label}] the conference card is on the Program page`);
    assert.match(conf,/Media rank[\s\S]*Payout[\s\S]*Your brand[\s\S]*Next window/);
@@ -31,7 +33,7 @@ const shots=process.env.DW_SHOTS;
    assert.ok(await overflow(page)<=1,`[${label}] program page fits`);
    if(shots)await page.locator('#conferenceOutlook').screenshot({path:path.join(shots,`conference-${label}.png`)});
    // --- Program page: the pro pipeline.
-   await page.waitForSelector('#proPipeline .fb-summary',{timeout:15000});
+   await openBlock(page,'#proPipeline .fb-summary');
    assert.match(await page.locator('#proPipeline').textContent(),/PRO PIPELINE[\s\S]*Active pros[\s\S]*Pro Bowlers[\s\S]*National rank/,`[${label}] the pro pipeline card is on the Program page`);
    const pro=await page.evaluate(()=>window.__DL_TEST__.proPipeline());
    assert.equal(pro.pros,0,`[${label}] no pros before the first draft`);
@@ -39,7 +41,7 @@ const shots=process.env.DW_SHOTS;
 
    // --- Roster page: the locker room, with four captains the coach can change before Week 1.
    await open(page,'program','roster');
-   await page.waitForSelector('#lockerRoom .lr-captain',{timeout:15000});
+   await openBlock(page,'#lockerRoom .lr-captain');
    assert.equal(await page.locator('#lockerRoom .lr-captain').count(),4,`[${label}] four captains named`);
    const first=await page.locator('#lockerRoom .lr-captain [data-lr-captain]').first().getAttribute('data-lr-captain');
    await page.locator(`#lockerRoom .lr-captain [data-lr-captain="${first}"]`).click();
@@ -53,27 +55,27 @@ const shots=process.env.DW_SHOTS;
 
    // --- Coaching rivals: the Program page card, and This Week names a nemesis before the next meeting.
    await open(page,'program','program');
-   await page.waitForSelector('#coachRivals',{timeout:15000});
+   await openBlock(page,'#coachRivals');
    assert.match(await page.locator('#coachRivals').textContent(),/COACHING RIVALS/,`[${label}] the coaching rivals card is on the Program page`);
-   await page.waitForSelector('#trophyCase .tc-shelf',{timeout:15000});
+   await openBlock(page,'#trophyCase .tc-shelf');
    const tc=await page.locator('#trophyCase').textContent();
    assert.match(tc,/TROPHY CASE[\s\S]*National titles[\s\S]*Conference titles[\s\S]*Bowl wins/,`[${label}] the trophy case is on the Program page`);
    assert.ok(await page.locator('#trophyCase .tc-shelf').count()>=5,`[${label}] every shelf is shown, empty or not`);
    assert.ok(await overflow(page)<=1,`[${label}] trophy case fits`);
    if(shots)await page.locator('#trophyCase').screenshot({path:path.join(shots,`trophy-case-${label}.png`)});
-   await page.waitForSelector('#traditions',{timeout:15000});
+   await openBlock(page,'#traditions');
    assert.match(await page.locator('#traditions').textContent(),/TRADITIONS[\s\S]*10 straight home wins/,`[${label}] traditions are on the Program page`);
    // Retired numbers: a decorated former player can be honoured, once a season.
    const rnNumber=await page.evaluate(()=>window.__DL_TEST__.retiredNumberFixture());
-   await page.waitForSelector(`#retiredNumbers [data-retire]`,{timeout:15000});
+   await openBlock(page,`#retiredNumbers [data-retire]`);
    await page.locator('#retiredNumbers [data-retire]').first().click();
-   await page.waitForSelector(`#retiredNumbers [data-retired="${rnNumber}"]`,{timeout:15000});
+   await openBlock(page,`#retiredNumbers [data-retired="${rnNumber}"]`);
    assert.match(await page.locator('#saveStatus').textContent(),new RegExp(`No\\. ${rnNumber} is retired`));
    assert.ok(await overflow(page)<=1,`[${label}] retired numbers fit`);
    if(shots)await page.locator('#retiredNumbers').screenshot({path:path.join(shots,`retired-numbers-${label}.png`)});
    await open(page,'home','dashboard');
    const nemesis=await page.evaluate(()=>window.__DL_TEST__.coachRivalsFixture());
-   await page.waitForSelector('#coachRivalWeek',{timeout:15000});
+   await openBlock(page,'#coachRivalWeek');
    const h2h=await page.locator('#coachRivalWeek').innerText();
    assert.ok(h2h.includes(nemesis)&&/NEMESIS/.test(h2h)&&/0-3/.test(h2h),`[${label}] This Week names the nemesis: ${h2h}`);
    assert.equal((await page.evaluate(()=>window.__DL_TEST__.coachRivals())).nemesis,nemesis);
@@ -83,7 +85,7 @@ const shots=process.env.DW_SHOTS;
    // --- Senior Day: the week before the last home game, This Week lists the seniors.
    const seniors=await page.evaluate(()=>window.__DL_TEST__.seniorDayFixture(true));
    assert.ok(seniors>0,`[${label}] the roster has seniors`);
-   await page.waitForSelector('#seniorDay [data-senior]',{timeout:15000});
+   await openBlock(page,'#seniorDay [data-senior]');
    assert.equal(await page.locator('#seniorDay [data-senior]').count(),seniors,`[${label}] every senior is named`);
    assert.match(await page.locator('#seniorDay').innerText(),/SENIOR DAY · WEEK \d+/);
    assert.ok(await overflow(page)<=1,`[${label}] Senior Day fits`);
@@ -95,7 +97,7 @@ const shots=process.env.DW_SHOTS;
    const alum=await page.evaluate(()=>window.__DL_TEST__.alumniCoachFixture());
    assert.ok(alum,`[${label}] an alumni candidate is in the pool`);
    await open(page,'program','staff');
-   await page.waitForSelector('[data-alumni-coach]',{timeout:15000});
+   await openBlock(page,'[data-alumni-coach]');
    const alumCard=await page.locator('.candidate-card',{has:page.locator('[data-alumni-coach]')}).innerText();
    assert.ok(alumCard.includes(alum)&&/Former player/.test(alumCard)&&/pro seasons/.test(alumCard),`[${label}] the card shows his pro career: ${alumCard}`);
    assert.ok(await overflow(page)<=1,`[${label}] staff page fits`);
@@ -105,14 +107,14 @@ const shots=process.env.DW_SHOTS;
    // --- Records: the draft board says when a class of early entrants is thin.
    await page.evaluate(()=>{const dh={},y=2020;for(let k=0;k<4;k++)dh[y+k]=Array.from({length:k===3?2:12},(_,i)=>({year:y+k,playerId:`dc${k}_${i}`,playerName:'Early '+i,pos:'WR',school:'X',reason:'Declared early for draft',round:1,pick:i+1,status:'Drafted',label:'R1'}));window.__DL_TEST__.setDraftHistory?.(dh)});
    await open(page,'world','records');
-   await page.waitForSelector('#draftClassNote',{timeout:15000});
+   await openBlock(page,'#draftClassNote');
    assert.match(await page.locator('#draftClassNote').textContent(),/2023 class: a thin one\. Only 2 underclassmen declared early, against 12 a class before it/,`[${label}] the draft board explains a thin class`);
    await open(page,'home','dashboard');
 
    // --- This Week: the board offers a bet before the first game.
    await open(page,'home','dashboard');
    await page.click('#adminWager > summary');
-   await page.waitForSelector('#adminWager [data-wager]',{timeout:15000});
+   await openBlock(page,'#adminWager [data-wager]');
    assert.equal(await page.locator('#adminWager [data-wager]').count(),3,`[${label}] three promises on the table`);
    assert.ok(await overflow(page)<=1,`[${label}] the bet card fits`);
    if(shots)await page.locator('#adminWager').screenshot({path:path.join(shots,`admin-wager-${label}.png`)});
@@ -122,7 +124,7 @@ const shots=process.env.DW_SHOTS;
 
    // --- History: your dynasty in one page (a fresh dynasty has one post and no completed season yet).
    await open(page,'world','history');
-   await page.waitForSelector('#dynastyPage',{timeout:15000});
+   await openBlock(page,'#dynastyPage');
    assert.match(await page.locator('#dynastyPage').textContent(),/YOUR DYNASTY[\s\S]*Where you coached/,`[${label}] the dynasty page leads History`);
    assert.ok(await overflow(page)<=1,`[${label}] history page fits`);
    if(shots)await page.locator('#dynastyPage').screenshot({path:path.join(shots,`dynasty-page-${label}.png`)});
@@ -130,14 +132,14 @@ const shots=process.env.DW_SHOTS;
 
    // --- This Week: last week's national Players of the Week.
    const potwName=await page.evaluate(()=>window.__DL_TEST__.playersOfWeekFixture());
-   await page.waitForSelector('#playersOfWeek .is-mine',{timeout:15000});
+   await openBlock(page,'#playersOfWeek .is-mine');
    const potwText=await page.locator('#playersOfWeek').textContent();
    assert.ok(/NATIONAL PLAYERS OF THE WEEK/.test(potwText)&&potwText.includes(potwName)&&/412 pass yds/.test(potwText),`[${label}] players of the week: ${potwText}`);
    assert.ok(await overflow(page)<=1,`[${label}] players of the week fits`);
 
    // --- This Week: a long home streak is named.
    const hs=await page.evaluate(()=>window.__DL_TEST__.homeStreakFixture(12));
-   await page.waitForSelector('#homeStreak',{timeout:15000});
+   await openBlock(page,'#homeStreak');
    const hsText=await page.locator('#homeStreak').innerText();
    assert.ok(/HOME STREAK/.test(hsText)&&/The Fortress/.test(hsText)&&/12 straight home wins/.test(hsText),`[${label}] the streak is named: ${hsText}`);
    assert.ok(hs.home||hsText.includes(hs.host),`[${label}] a road streak names the host`);
@@ -145,7 +147,7 @@ const shots=process.env.DW_SHOTS;
 
    // --- This Week: a trap game before a big one.
    const trapOpp=await page.evaluate(()=>window.__DL_TEST__.trapGameFixture());
-   await page.waitForSelector('#trapGame',{timeout:15000});
+   await openBlock(page,'#trapGame');
    const trapText=await page.locator('#trapGame').innerText();
    assert.ok(trapText.includes(trapOpp)&&/TRAP GAME/.test(trapText)&&/#4 /.test(trapText),`[${label}] the trap game is flagged: ${trapText}`);
    assert.ok(await overflow(page)<=1,`[${label}] trap game card fits`);
@@ -153,7 +155,7 @@ const shots=process.env.DW_SHOTS;
    // --- This Week: a flashpoint waits for an answer.
    await open(page,'home','dashboard');
    await page.evaluate(()=>window.__DL_TEST__.lockerRoomFlashpointFixture());
-   await page.waitForSelector('#lockerRoomFlashpoint [data-lr-respond]',{timeout:15000});
+   await openBlock(page,'#lockerRoomFlashpoint [data-lr-respond]');
    assert.equal(await page.locator('#lockerRoomFlashpoint [data-lr-respond]').count(),3,`[${label}] three responses`);
    if(shots)await page.locator('#lockerRoomFlashpoint').screenshot({path:path.join(shots,`flashpoint-${label}.png`)});
    const before=(await page.evaluate(()=>window.__DL_TEST__.lockerRoom())).chemistry;
@@ -164,12 +166,12 @@ const shots=process.env.DW_SHOTS;
 
    const wire=page.locator('#weeklyHub .hub-item').filter({hasText:'You disciplined'});
    assert.equal(await wire.count(),1,`[${label}] the resolved flashpoint appears once in the Wire`);
-   await page.locator('#weeklyDeskDetails > summary').click();
+   await openView(page,'dashboard','staff');
    await wire.click();assert.equal(await page.locator('#lockerRoom').isVisible(),true,`[${label}] its link opens the roster`);
 
    // --- Season page: trade a nonconference date.
    await open(page,'season','season');
-   await page.waitForSelector('#nonconSchedule .noncon-week',{timeout:15000});
+   await openBlock(page,'#nonconSchedule .noncon-week');
    assert.equal(await page.locator('#nonconSchedule .noncon-week').count(),4,`[${label}] four nonconference weeks`);
    const nc=await page.evaluate(()=>window.__DL_TEST__.noncon());
    assert.equal(nc.left,2);assert.equal(nc.games[0].tradable,false,`[${label}] the opener is locked`);

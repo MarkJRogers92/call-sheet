@@ -38,9 +38,6 @@ function momentsConsequence(g,side,t,outcome){
  if(outcome==='W'&&g.label==='National Championship')return'National champions.';
  if(outcome==='W'&&/ Championship$/.test(g.label||''))return`${g.label} won.`;
  if(outcome==='W'&&/ Bowl$/.test(g.label||''))return`${g.label} won.`;
- const before=/^(\d+)[-–](\d+)$/.exec(g[side]?.record||'');
- if(before&&outcome!=='T')return`Record after this game: ${Number(before[1])+(outcome==='W'?1:0)}–${Number(before[2])+(outcome==='L'?1:0)}.`;
- if(Number.isInteger(t.w)&&Number.isInteger(t.l)&&t.w>=0&&t.l>=0)return`Current season record: ${t.w}–${t.l}.`;
  return null;
 }
 function momentsActorName(a,g){if(!a)return null;for(const v of Object.values(a)){const id=typeof v==='object'?v?.id:v;if(id==null)continue;const p=[...(g.playerStats?.home||[]),...(g.playerStats?.away||[])].find(p=>String(p.id)===String(id));if(p?.name)return p.name}return null}

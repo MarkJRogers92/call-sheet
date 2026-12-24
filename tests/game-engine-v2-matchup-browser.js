@@ -1,5 +1,6 @@
 const {testPageURL}=require('./helpers/browser-url');
 const {startLiveGame}=require('./helpers/start-live-game');
+const {openView}=require('./helpers/client-shell');
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright-core');
 const {chromiumPath}=require('./helpers/chromium-path');
@@ -13,7 +14,7 @@ const startNewDynasty=page=>sharedStartNewDynasty(page);
   try{
     await page.goto(testPageURL());await startNewDynasty(page);
     const ready=await page.evaluate(()=>window.__DL_TEST__.v2PrepareDetailedGame());assert.equal(ready.career,false);assert.equal(ready.ready,true,`matchup fixture should resolve/delegate weekly blockers before Game Day: ${JSON.stringify(ready)}`);
-    await goTab(page,'gamelab');
+    await goTab(page,'gamelab');await openView(page,'gamelab','matchup');
     await page.waitForSelector('#v2MatchupIntelligence',{state:'visible',timeout:15000});const pre=await page.evaluate(()=>window.__DL_TEST__.v2MatchupSummary());assert.equal(pre.matchup.visible,true);
     for(const phrase of ['GAME DAY INTELLIGENCE','Where the game tilts','Opponent identity','Staff recommendation','Your key players','Players to know'])assert.match(pre.matchup.text,new RegExp(phrase,'i'));
     assert.match(pre.matchup.text,/% pass/i);assert.match(pre.matchup.text,/Active plan/i);

@@ -1,3 +1,4 @@
+const {openView}=require('./helpers/client-shell');
 const assert=require('node:assert/strict');
 const path=require('path');
 const {chromium}=require('playwright-core');
@@ -22,7 +23,7 @@ async function waitButtonText(page,selector,pattern){await page.waitForFunction(
     await goTab(page,'development');await page.click('#runSpringCamp');await page.waitForFunction(()=>!document.querySelector('#runFallCamp')?.disabled,{timeout:60000});assert.ok(await page.locator('#developmentResults tbody tr').count()>0);await page.click('#runFallCamp');await goTab(page,'offseason');await waitButtonText(page,'#runOffseason',/Open New Season/);await page.click('#runOffseason');await page.waitForFunction(y=>{const text=document.querySelector('#weekLine')?.textContent||'';return text.includes(String(y))&&/Week 1$|Week 0|Opening week|Preseason/.test(text)},year1+1,{timeout:120000});
     const year2=Number((await page.locator('#weekLine').textContent()).match(/\d{4}/)?.[0]);assert.equal(year2,year1+1);
 
-    await goTab(page,'history');if(await page.locator('#gameHistoryYear').count()){await page.selectOption('#gameHistoryYear',String(year1));await page.waitForTimeout(50)}await openGamePlayByPlay(page,firstYear1Id,'Year 1 opening Interactive Game Day');await openGamePlayByPlay(page,lastYear1Id,'Year 1 closing Interactive Game Day');
+    await goTab(page,'history');await openView(page,'history','archive');if(await page.locator('#gameHistoryYear').count()){await page.selectOption('#gameHistoryYear',String(year1));await page.waitForTimeout(50)}await openGamePlayByPlay(page,firstYear1Id,'Year 1 opening Interactive Game Day');await openGamePlayByPlay(page,lastYear1Id,'Year 1 closing Interactive Game Day');
 
     await goTab(page,'gamelab');const prep=await page.evaluate(()=>window.__DL_TEST__.v2PrepareDetailedGame());assert.equal(prep.career,false,`Year 2 Game Day blocked by career choice: ${JSON.stringify(prep)}`);assert.equal(prep.ready,true,`Year 2 Game Day blockers not resolved: ${JSON.stringify(prep)}`);await page.waitForSelector('[data-v2-gameday-start]',{timeout:60000});
     const before=await page.evaluate(()=>window.__DL_TEST__.v2GameDayCommitDebug().archiveLength);await startLiveGame(page);await page.click('[data-v2-gameday-delegate]');/* the live game records itself at the final whistle */await page.waitForFunction(n=>window.__DL_TEST__.v2GameDayCommitDebug().archiveLength===n+1,before,{timeout:60000});

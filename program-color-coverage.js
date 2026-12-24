@@ -10,7 +10,7 @@ function idFromLogo(el){
  if(!el)return null;
  const explicit=Number(el.dataset?.coverageTeamId||el.dataset?.teamId||el.dataset?.brandTeamId);
  if(Number.isInteger(explicit)&&explicit>=1&&explicit<=BRAND.teamCount)return explicit;
- if(!String(el.style.backgroundImage||'').includes('team-logos-atlas-32.png'))return null;
+ if(!String(el.style.backgroundImage||'').includes('team-logos-ink-atlas.webp'))return null;
  const size=parseFloat(el.style.width)||parseFloat(getComputedStyle(el).width)||0;
  const pos=String(el.style.backgroundPosition||'').match(/(-?\d+(?:\.\d+)?)px\s+(-?\d+(?:\.\d+)?)px/);
  if(!size||!pos)return null;

@@ -30,9 +30,9 @@ const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/ch
   const hub=await page.locator('#hubAdvance').boundingBox();
   assert.ok(hub&&hub.y+hub.height<=900,`[${label}] the primary action stays in the first viewport: ${JSON.stringify(hub)}`);
 
-  // One menu language: the active in-page view is brass in every switcher.
-  const brass=await page.evaluate(()=>getComputedStyle(document.querySelector('.dash-views button.active')).boxShadow);
-  assert.match(brass,/rgb\(237, 191, 121\).*0px -2px.*inset/,`[${label}] active dashboard view uses the brass track`);
+  // One menu language: the open page is marked the same way on every tab.
+  const marked=()=>page.evaluate(()=>{const c=getComputedStyle(document.querySelector('#clientHubSubnav .client-hub-tab.active'));return[c.color,c.borderBottomColor,c.borderBottomWidth].join('|')});
+  const active=await marked();
 
   // Program Lab: radar values equal the canonical attributes.
   await page.evaluate(()=>document.querySelector('.tabs [data-tab="program"]').click());
@@ -51,10 +51,9 @@ const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/ch
   await page.evaluate(()=>document.querySelector('.tabs [data-tab="stats"]').click());
   assert.match(await page.locator('#defensiveLeaders').innerText(),/No defensive statistics yet/,`[${label}] zero-stat leaders are not listed`);
 
-  // Recruiting: active class view is brass as well.
+  // Recruiting marks its open page the same way.
   await page.evaluate(()=>document.querySelector('.tabs [data-tab="recruiting"]').click());
-  await page.waitForSelector('#recruitClassViews [aria-pressed="true"]');
-  assert.match(await page.evaluate(()=>getComputedStyle(document.querySelector('#recruitClassViews [aria-pressed="true"]')).backgroundImage),/gradient/,`[${label}] active recruiting view uses the brass track`);
+  assert.equal(await marked(),active,`[${label}] every tab marks its open page the same way`);
 
   for(const tab of ['dashboard','program','roster','stats','recruiting','season']){
    await page.evaluate(t=>document.querySelector(`.tabs [data-tab="${t}"]`).click(),tab);

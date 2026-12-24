@@ -42,9 +42,9 @@ const tab = (page, id) => page.evaluate(t => document.querySelector(`.tabs butto
       }
       assert.ok(gated, `[${label}] reached a gated week within eight weeks`);
       await page.waitForSelector('#detailedGateNote:not([hidden])', { timeout: 10000 });
-      assert.match(await page.locator('#detailedGateNote').innerText(), /Resolve the Coach’s Desk decisions before playing this week\./, `[${label}] the gate states its reason`);
+      assert.match(await page.locator('#detailedGateNote').innerText(), /Make this week’s decisions before playing this week\./, `[${label}] the gate states its reason`);
       assert.equal(await page.locator('#watchDetailedGame').isDisabled(), true, `[${label}] watch is gated`);
-      assert.match(await page.locator('#watchDetailedGame').getAttribute('title'), /Coach’s Desk/, `[${label}] the disabled button carries the reason as a tooltip`);
+      assert.match(await page.locator('#watchDetailedGame').getAttribute('title'), /this week’s decisions/, `[${label}] the disabled button carries the reason as a tooltip`);
       assert.doesNotMatch(await page.locator('#gamelab .section-head').first().innerText(), /drive\/play engine|fast-sims/, `[${label}] intro is plain language`);
       await page.click('#detailedGateNote .gate-note-go');
       await page.waitForFunction(() => document.querySelector('#dashboard')?.classList.contains('active'));
@@ -73,7 +73,7 @@ const tab = (page, id) => page.evaluate(t => document.querySelector(`.tabs butto
       const total = await page.locator('#trainingBody tr').count();
       assert.ok(total > 40, `[${label}] the training table still holds every player (${total})`);
       const visible = () => page.locator('#trainingBody tr:not([hidden])').count();
-      assert.equal(await visible(), 12, `[${label}] twelve training rows show by default`);
+      assert.equal(await visible(), 8, `[${label}] eight training rows show by default`);
       assert.match(await page.locator('[data-fold-toggle="#trainingBody"]').innerText(), new RegExp(`^Show all ${total} players$`), `[${label}] the toggle names the count`);
       const folded = await page.evaluate(() => document.documentElement.scrollHeight);
       assert.ok(folded < (label === 'iphone' ? 9000 : 5500), `[${label}] Development page is shorter when folded (${folded}px)`);
@@ -81,11 +81,10 @@ const tab = (page, id) => page.evaluate(t => document.querySelector(`.tabs butto
       await page.waitForFunction(n => document.querySelectorAll('#trainingBody tr:not([hidden])').length === n, total);
       assert.match(await page.locator('[data-fold-toggle="#trainingBody"]').innerText(), /^Show fewer players$/, `[${label}] the toggle flips`);
       await page.click('[data-fold-toggle="#trainingBody"]');
-      await page.waitForFunction(() => document.querySelectorAll('#trainingBody tr:not([hidden])').length === 12);
+      await page.waitForFunction(() => document.querySelectorAll('#trainingBody tr:not([hidden])').length === 8);
 
-      // 3. Routine decision confirmations are not ticker headlines.
-      const ticker = await page.evaluate(() => document.querySelector('.hud-ticker')?.innerText || '');
-      assert.doesNotMatch(ticker, /Decision recorded:/, `[${label}] the ticker skips routine decision confirmations`);
+      // 3. Nothing scrolls across the page: the headline ticker is gone.
+      assert.equal(await page.locator('.hud-ticker').count(), 0, `[${label}] no headline ticker`);
 
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, `[${label}] no horizontal overflow`);
       assert.deepEqual(errors, [], `[${label}] no console errors`);

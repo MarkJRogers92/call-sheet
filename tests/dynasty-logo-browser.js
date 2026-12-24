@@ -60,7 +60,7 @@ const {startNewDynasty}=require('./helpers/start-new-dynasty');
    assert.ok(await page.locator('#titleMainMenu').isVisible(),`${name}: setup returns to title`);
    await checkTitle();
    await startNewDynasty(page,{beginSeason:false});
-   if(viewport.width<=860)await page.click('.client-nav-toggle');
+   if(viewport.width<=860)await page.click('.client-mobile-nav [data-client-more]');
    await checkLogo('.client-rail-logo');
    const title=await page.locator('.client-rail-brand .rail-sub-brand').evaluate(el=>({
     text:el.textContent,size:parseFloat(getComputedStyle(el).fontSize),fits:el.scrollWidth<=el.clientWidth+1,

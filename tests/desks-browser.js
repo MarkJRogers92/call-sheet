@@ -1,3 +1,4 @@
+const {openBlock}=require('./helpers/client-shell');
 const {testPageURL}=require('./helpers/browser-url');
 const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict');
@@ -50,11 +51,11 @@ async function reopenAfterSave(page){
 
    // Staff assignments.
    await T(()=>window.__DL_TEST__.goToTab('staff'));
-   await page.waitForSelector('#staffAssignments');
+   await openBlock(page,'#staffAssignments');
    await waitForSaved(page);
    await page.click('[data-sa-suggest]');
    await reopenAfterSave(page);
-   await T(()=>window.__DL_TEST__.goToTab('staff'));
+   await openBlock(page,'#staffAssignments');
    const assigned=await page.$$eval('#staffAssignments [data-sa-region]',s=>s.filter(x=>x.value).length);
    assert.equal(assigned,5,'every coach gets a territory');
    await page.selectOption('#staffAssignments [data-sa-region="RC"]','');
@@ -66,7 +67,7 @@ async function reopenAfterSave(page){
 
    // Situational playbook.
    await T(()=>window.__DL_TEST__.goToTab('gamelab'));
-   await page.waitForSelector('#situationalPlaybook');
+   await openBlock(page,'#situationalPlaybook');
    await page.selectOption('#situationalPlaybook [data-pb="fourthDown"]','aggressive');
    await reopenAfterSave(page);
    await T(()=>window.__DL_TEST__.goToTab('gamelab'));
@@ -83,7 +84,7 @@ async function reopenAfterSave(page){
    assert.match(await page.textContent('.arc-story'),/You won him over Rival U with pitches on Early Role \(12 hours\)/);
    await page.keyboard.press('Escape');
    await T(()=>window.__DL_TEST__.goToTab('program'));
-   await page.waitForSelector('#arcClasses .arc-class');
+   await openBlock(page,'#arcClasses .arc-class');
    assert.equal(await page.$$eval('#arcClasses .arc-class',x=>x.length),3);
    await noOverflow('class cards');
    pass(`[${label}] player arc on the profile and class report cards`);

@@ -67,7 +67,7 @@ test('client-shell.js and brand-identity.css unify Call Sheet Front Office with 
   assert.match(shell, /src="assets\/call-sheet-icon-192\.png" alt="Call Sheet"/);
   assert.doesNotMatch(shell, /alt="Dynasty Lab"/);
   assert.match(shell, /Call Sheet · Front Office/);
-  assert.match(brand, /content:"CS"/);
+  assert.doesNotMatch(brand, /content:"CS"/, 'one logo, not a drawn monogram behind it');
 });
 
 test('card-gameday.js adds Quick Saturday Huddle (.cpn-quick-week) with canonical delegation', () => {

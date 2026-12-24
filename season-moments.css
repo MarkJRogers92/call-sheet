@@ -13,7 +13,7 @@
 #highlightsCard .hl-consequence .cpn-link{display:block;margin-top:2px;padding-inline:0;text-align:left}
 #highlightsCard .hl-week{margin-top:12px;border-top:1px solid var(--bi-line);padding-top:10px}
 #highlightsCard .hl-next{margin:0;font-weight:600;overflow-wrap:anywhere}
-#highlightsCard .hl-choices,#highlightsCard .hl-missing{margin:0;font-size:var(--fs-1);color:var(--bi-mute)}
+#highlightsCard .hl-missing{margin:0;font-size:var(--fs-1);color:var(--bi-mute)}
 #highlightsCard .hl-stop{margin:12px 0 0;font-size:var(--fs-2);font-weight:600;overflow-wrap:anywhere}
 #highlightsCard .hl-save{margin:5px 0 0;font-size:var(--fs-1);color:var(--bi-mute);overflow-wrap:anywhere}
 #highlightsCard .hl-save[data-save-state='failed'],#highlightsCard .hl-save[data-save-state='unsaved']{color:var(--bi-loss)}
@@ -22,3 +22,11 @@
 #highlightsCard .hl-more .hl-actions{margin-top:10px}
 #highlightsCard button:focus-visible,#highlightsCard summary:focus-visible{outline:2px solid var(--bi-gold);outline-offset:3px}
 @media(max-width:600px){#highlightsCard .hl-payoff{grid-template-columns:minmax(0,1fr);gap:9px}#highlightsCard .hl-head{gap:9px}#highlightsCard .hl-head strong small{display:block;margin-top:3px}#highlightsCard .hl-plays li{grid-template-columns:64px minmax(0,1fr);padding:8px;overflow-wrap:anywhere}}
+
+/* On the Desk the last game is one line; its full recap is on the Game page. */
+#dashboard[data-view="desk"] #highlightsCard{padding:10px 16px}
+#dashboard[data-view="desk"] #highlightsCard :is(.hl-payoff,.hl-week,.hl-stop,.hl-more){display:none}
+#dashboard[data-view="desk"] #highlightsCard .hl-save{margin:2px 0 0}
+#dashboard[data-view="desk"] #highlightsCard .hl-save[data-save-state="saved"]{position:absolute;right:16px;top:8px}
+#dashboard[data-view="desk"] #highlightsCard{position:relative}
+#dashboard[data-view="desk"] #highlightsCard .hl-actions{margin-top:14px}

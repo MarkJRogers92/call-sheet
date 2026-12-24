@@ -44,7 +44,7 @@ function recordV2GameLabResult(options={}){
   if(universe.phase!=='regular')throw new Error('The v0.10.1 recorded v2 gate is limited to regular-season scheduled games.');
   if(g.played)throw new Error('This scheduled game is already complete.');
   if(hasPendingCareerChoice())throw new Error('Choose your next job before playing this week.');
-  if(!options.advancingWeek&&hasPendingWeeklyDecisions())throw new Error('Resolve the Coach’s Desk decisions before playing this week.');
+  if(!options.advancingWeek&&hasPendingWeeklyDecisions())throw new Error('Make this week’s decisions before playing this week.');
   recoverWeek();const home=T(g.home),away=T(g.away);if(!home||!away)throw new Error('Scheduled teams could not be resolved.');const rollback=v2RecordCapture(g,home,away);
   try{
     advanceAcademicsForWeek(selected());const before=beginGame(home,away,false,{week:g.week,label:'Regular season'}),homeProfile=gameProfiles(home,away.name),awayProfile=gameProfiles(away,home.name),prepared=v2RecordPrepared(g,home,away,homeProfile,awayProfile,options.externalState||null),preview=prepared.preview,candidate=prepared.candidate;

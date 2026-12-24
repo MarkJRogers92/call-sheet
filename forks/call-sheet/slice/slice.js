@@ -783,7 +783,7 @@ function renderBug(st=sitNow(),score=b.game.score){
   }
   const dd=st.possession&&st.down?`${['','1ST','2ND','3RD','4TH'][st.down]} & ${st.field+st.distance>=100?'GOAL':st.distance} · ${st.field>50?'OPP '+(100-st.field):st.field===50?'50':'OWN '+st.field}`:'';
   const tm=s=>`<div class="tm ${s}" style="--uniform:${teamOf(s).colors[0]}"><span class="poss ${st.possession===s?'on':''}"></span><div><div class="ab">${esc(teamOf(s).short)}</div>${s===b.user?'<div class="you">YOU</div>':''}</div><div class="sc">${score[s]}</div></div>`;
-  $('#bug').innerHTML=`<div class="bug">${tm('home')}<div class="mid"><div class="clk">${b.weather&&b.weather!=='clear'?`<span title="${WX[b.weather].label}">${WX[b.weather].icon}</span> `:''}${clock(st)}</div><div class="dd">${dd}</div></div>${tm('away')}</div>`;
+  $('#bug').innerHTML=`<div class="bug">${tm('home')}<div class="mid"><div class="clk">${b.weather&&b.weather!=='clear'?`<span class="wx-tag">${WX[b.weather].label}</span> `:''}${clock(st)}</div><div class="dd">${dd}</div></div>${tm('away')}</div>`;
   // v0.40.0 HUD pills: Drive Heat, Coach Drive shortcut, Combo Book, Game Card Goals
   const heatEl=$('#driveHeat'),stage=$('#stage');
   const fireCount=b?Object.values(b.fire||{}).length:0;
@@ -1508,7 +1508,7 @@ function renderLook(){
     if(l.coverage.confirmed)tags.push(['coverage',`COVERAGE: ${l.coverage.value}`,true]);
     else if(l.covTend)tags.push(['covTend',`FILM TENDENCY: ${l.covTend.toUpperCase()}`,null,'lean']);
     if(l.lean.value&&l.lean.confirmed)tags.push(['lean',B.leanRead(l.lean.value),true,'lean']);
-    if(l.heat)tags.push(['heat','🔥 BLITZ-HAPPY',true,'lean']);
+    if(l.heat)tags.push(['heat','BLITZ-HAPPY',true,'lean']);
     if(req.leanMeter){const text=leanMeterText(req);if(text)tags.push(['meter',text,true,'lean'])}
   }else{
     const t=req.offTendency,f=req.offLook.family;
@@ -2210,7 +2210,7 @@ function openMatchHub(initialTab='combos'){
   const tc=teamOf(b.user).colors||['#234875','#d6b45e'];
   const roles=roleWatch(b,DYN?.roleStakes),showStakes=!!(vis.length||roles.length);
   const tab=(['combos','goals','visitors'].includes(initialTab)&&(initialTab!=='visitors'||showStakes))?initialTab:'combos';
-  const armed=radar.ready.map(r=>`<div class="cs-hud-item is-armed"><strong>⚡ ${esc(r.combo.name)} (${esc(r.cardName)})</strong><small>${esc(r.combo.reward)} · ${esc(r.combo.how)}</small></div>`).join('');
+  const armed=radar.ready.map(r=>`<div class="cs-hud-item is-armed"><strong>${esc(r.combo.name)} (${esc(r.cardName)})</strong><small>${esc(r.combo.reward)} · ${esc(r.combo.how)}</small></div>`).join('');
   const oneAway=radar.oneAway.map(r=>`<div class="cs-hud-item"><strong>1 Snap Away · ${esc(r.name)}</strong><small>${esc(r.hint)}</small></div>`).join('');
   const known=D.COMBOS.filter(c=>seenIds.has(c.id)).map(c=>`<div class="cs-hud-item is-done"><strong>✓ ${esc(c.name)}</strong><small>${esc(c.how)} · ${esc(c.reward)}</small></div>`).join('');
   const unknown=D.COMBOS.filter(c=>!seenIds.has(c.id)).map(c=>`<div class="cs-hud-item"><strong>??? Undiscovered (${c.side==='def'?'Defense':'Offense'})</strong><small>Hint: ${esc(c.how)}</small></div>`).join('');
@@ -2451,7 +2451,7 @@ function syncSpeedToggle(){
   const btn=$('#speedToggle');if(!btn)return;
   const mode=FX.instant||save.settings.motion==='instant'?'instant':save.settings.fast?'fast':'normal';
   btn.dataset.pace=mode;
-  btn.textContent=mode==='instant'?'⚡':mode==='fast'?'2×':'1×';
+  btn.textContent=mode==='instant'?'Skip':mode==='fast'?'2×':'1×';
   btn.setAttribute('aria-label',`Playback speed: ${mode==='instant'?'Instant':mode==='fast'?'Fast (2×)':'Normal (1×)'}. Tap to change.`);
 }
 if($('#speedToggle'))$('#speedToggle').onclick=()=>{
@@ -2975,7 +2975,7 @@ function finalScreen(){
   const goals=B.evaluateGameObjectives(b),goalsDone=goals.filter(g=>g.done).length;
   const visImp=(b.visitors||[]).filter(v=>(v.hits||0)>0),readyEvo=EV.ready(save.playbook);
   const honorsHTML=(mvp||goals.length||(b.visitors||[]).length||readyEvo.length)?`<div class="honors-grid">
-    ${mvp?`<div class="honor-card is-mvp"><span class="eyebrow">Game Ball MVP${b._breakout?.playerId===mvp.id?' · ⭐ Breakout':''}</span><div class="mvp-head"><canvas width="52" height="52" id="mvpPortrait"></canvas><div><strong>${esc(mvp.name)}</strong><small>${esc(mvp.role)}${mvpTally?` · ${mvpTally.w}–${mvpTally.l} duels`:''}</small></div></div><p>${esc(line(mvp)||'Key contributor')}</p></div>`:''}
+    ${mvp?`<div class="honor-card is-mvp"><span class="eyebrow">Game Ball MVP${b._breakout?.playerId===mvp.id?' · Breakout':''}</span><div class="mvp-head"><canvas width="52" height="52" id="mvpPortrait"></canvas><div><strong>${esc(mvp.name)}</strong><small>${esc(mvp.role)}${mvpTally?` · ${mvpTally.w}–${mvpTally.l} duels`:''}</small></div></div><p>${esc(line(mvp)||'Key contributor')}</p></div>`:''}
     ${goals.length?`<div class="honor-card"><span class="eyebrow">Coach's Game Card</span><strong>${goalsDone}/${goals.length} Objectives</strong><p>${goalsDone>=2?'Unlocked +1 Bonus Pack Choice!':'Complete 2+ next game for a bonus pack pick.'}</p></div>`:''}
     ${(b.visitors||[]).length?`<div class="honor-card"><span class="eyebrow">Recruiting Buzz</span><strong>${visImp.length}/${b.visitors.length} Impressed</strong><p>${visImp.length?visImp.map(v=>`${esc(v.name)} (+${Math.min(3,v.hits*1.5)} int)`).join(', '):'Visitors left without a signature showcase.'}</p></div>`:''}
     ${readyEvo.length?`<div class="honor-card"><span class="eyebrow">Playbook Evolution</span><strong>${readyEvo.length} Card${readyEvo.length===1?'':'s'} Ready</strong><p>Choose an evolution branch after opening your pack.</p></div>`:''}
@@ -2990,7 +2990,7 @@ function finalScreen(){
     ${deciderHTML()}${coachedSnapReviewHTML()}${takeawayHTML()}${DYN?[b._saved?.protectionReview,b._saved?.runDefenseReview].filter(Boolean).map(review=>`<p class="statline">${esc(review)}</p>`).join(''):''}${driveLogHTML()}
     ${b.rivalry?(DYN?`<p class="statline">RIVALRY ${won?'WON':'LOST'}</p>`:`<div class="trophyWrap ${won?'won':''}">${trophyImg()}<p class="statline">${won?`<b>${esc(trophyName())}</b> ${save.world.trophy.holder==='user'?'stays':'comes'} home`:`${esc(specOf(oppId()).short)} keeps <b>${esc(trophyName())}</b>`}</p></div>`):''}
     ${milestoneHTML()}
-    <button class="btn go" id="openPack">${b._breakout&&!b._breakoutResolved?'⭐ SEE THE BREAKOUT':won?(P.STAGE_PACKS?.[DYN?.stage]?`OPEN ${P.STAGE_PACKS[DYN.stage].title.toUpperCase()}`:b.rivalry?'OPEN RIVALRY PACK':'OPEN VICTORY PACK'):'OPEN FILM STUDY PACK'}</button>${bankButton()}</div>`;
+    <button class="btn go" id="openPack">${b._breakout&&!b._breakoutResolved?'SEE THE BREAKOUT':won?(P.STAGE_PACKS?.[DYN?.stage]?`OPEN ${P.STAGE_PACKS[DYN.stage].title.toUpperCase()}`:b.rivalry?'OPEN RIVALRY PACK':'OPEN VICTORY PACK'):'OPEN FILM STUDY PACK'}</button>${bankButton()}</div>`;
   m.classList.add('on');
   if(mvp&&mvpLu&&$('#mvpPortrait'))paintPortrait($('#mvpPortrait'),mvpLu,teamOf(b.user).colors,52);
   if(won){PT.confetti(220);S.fanfare()}else S.groan();
@@ -3129,7 +3129,7 @@ async function afterPack(){
 }
 
 // ================================================================ weather, rivalry, breakouts
-const WX={clear:{label:'Clear',icon:'☀',note:'No effect on the duels'},rain:{label:'Rain',icon:'🌧',note:'Wet ball: every pass Finish −1'},wind:{label:'Wind',icon:'🌬',note:'Swirling wind: deep passes Key −1'},snow:{label:'Snow',icon:'❄',note:'Every Finish −1; run Gates +1'}};
+const WX={clear:{label:'Clear',note:'No effect on the duels'},rain:{label:'Rain',note:'Wet ball: every pass Finish −1'},wind:{label:'Wind',note:'Swirling wind: deep passes Key −1'},snow:{label:'Snow',note:'Every Finish −1; run Gates +1'}};
 function weatherFor(){if(DYN)return DYN.weather||'clear';const r=window.DynastyRng.create(`wx:${save.world.seed}:${save.games}`).next();return r<.55?'clear':r<.72?'rain':r<.88?'wind':'snow'}
 let wxLoop=null;
 function setWeather(kind){
@@ -3784,7 +3784,7 @@ function scoutingReport(){
     <p class="big" style="font-size:clamp(40px,8vw,96px);color:${spec.colors[0]};-webkit-text-stroke:2px #fff">${esc(spec.name.toUpperCase())}</p>
     <p class="statline">${esc(identity(spec))} · coordinator <b>${esc(spec.coach)}</b> · record <b>${prog.record.w}-${prog.record.l}</b> · ${pb.packsOpened} packs opened</p>
     ${W.isRivalry(save.world)?`<div class="rivalry"><div class="rivTag">RIVALRY WEEK</div>${trophyImg()}<p class="statline"><b>${esc(trophyName())}</b> · held by <b>${esc(save.world.trophy.holder==='user'?'YOU':specOf(save.world.trophy.holder).name)}</b> · win it for a 5-card rivalry pack</p></div>`:''}
-    <p class="statline">FORECAST: <b>${WX[weatherFor()].icon} ${WX[weatherFor()].label}</b> · ${WX[weatherFor()].note}</p>
+    <p class="statline">FORECAST: <b>${WX[weatherFor()].label}</b> · ${WX[weatherFor()].note}</p>
     <p class="statline" style="margin-top:14px">${uniq.length?'WATCH FOR':'STANDARD PLAYBOOK · NO NEW CARDS TO SCOUT'}</p>
     <div class="pbgrid" id="watch"></div>
     <button class="btn go" id="kick">KICKOFF</button><button class="btn" id="back">BACK</button></div>`;

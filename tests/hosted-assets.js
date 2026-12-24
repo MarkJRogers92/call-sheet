@@ -18,7 +18,7 @@ test('hosted frame and portable battle share a build ID and the same media',()=>
     .map(m=>m[1]||m[2]).filter(url=>url.startsWith('assets/'));
   assert.ok(urls.includes('assets/card-art/game-night.webp'));
   assert.ok(hosted.includes("--cs-pack-image:url('data:image/webp;base64,"),'local-file reward masks remain usable');
-  assert.ok(urls.includes('assets/turntables/rivalry-lantern.webp'));
+  assert.ok(urls.includes('assets/awards/rivalry-lantern.webp'));
   assert.ok(urls.includes('assets/fonts/barlow-condensed-800.woff2'));
   for(const url of new Set(urls)){
     const bytes=fs.readFileSync(path.join(root,url));

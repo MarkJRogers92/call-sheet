@@ -179,7 +179,7 @@ function openStage(key){
   if(key==='decisions'){if(typeof goToTab==='function')goToTab('dashboard')}
   else if(key==='personnel'){if(typeof goToTab==='function')goToTab('dashboard')}
   else if(key==='opponent'||key==='prep'||key==='gameday'){if(typeof goToTab==='function')goToTab('gamelab')}
-  requestAnimationFrame(()=>{const el=stageTarget(key);el?.scrollIntoView?.({behavior:'smooth',block:'center'});if(el){el.tabIndex=-1;el.focus?.({preventScroll:true})}})
+  requestAnimationFrame(()=>{const el=stageTarget(key);globalThis.DynastySubpages?.reveal(el);el?.scrollIntoView?.({behavior:'smooth',block:'center'});if(el){el.tabIndex=-1;el.focus?.({preventScroll:true})}})
 }
 function renderPrepPath(state){
   const host=ensurePrepPathHost();if(!host)return;

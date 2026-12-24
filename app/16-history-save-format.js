@@ -166,13 +166,13 @@ function readSessionViewContext(){
   }
   const workspace=row.recruitingWorkspace;
   const recruitingWorkspace=workspace&&typeof workspace==='object'?{mode:workspace.mode==='table'?'table':'workspace',filter:['board','all','commits'].includes(workspace.filter)?workspace.filter:'board',selectedId:typeof workspace.selectedId==='string'?workspace.selectedId.slice(0,100):'',shown:Number.isInteger(workspace.shown)?Math.max(1,Math.min(220,workspace.shown)):30}:null;
-  return {key,tab:TAB_GROUPS.some(group=>group.tabs.includes(row.tab))?row.tab:'dashboard',recruitingWorkspace,dashboardView:['week','stories','league'].includes(row.dashboardView)?row.dashboardView:'week',recruitingView:['current','rising','outlook','map','shortlist','summary','history'].includes(row.recruitingView)?row.recruitingView:'current',selects,recruitFilters};
+  return {key,tab:TAB_GROUPS.some(group=>group.tabs.includes(row.tab))?row.tab:'dashboard',recruitingWorkspace,view:typeof row.view==='string'&&/^[a-z]{1,20}$/.test(row.view)?row.view:'',selects,recruitFilters};
  }catch{return null}
 }
 function rememberSessionViewContext(){
  if(sessionViewRestoring)return false;const key=sessionViewIdentity();if(!key)return false;
  const selects={};for(const id of SESSION_VIEW_SELECTS){const value=$('#'+id)?.value;if(typeof value==='string'&&value.length<=80)selects[id]=value}
- const row={key,tab:activeTab,dashboardView:window.DynastyDashboardViews?.current?.()||'week',recruitingView:window.DynastyRecruitingClasses?.current?.()||'current',selects,recruitFilters:window.DynastyLabRecruitingFilters?.getState?.()||null,recruitingWorkspace:window.DynastyRecruitingWorkspaceView?.read?.()||null};
+ const row={key,tab:activeTab,view:window.DynastySubpages?.view?.(activeTab)||'',selects,recruitFilters:window.DynastyLabRecruitingFilters?.getState?.()||null,recruitingWorkspace:window.DynastyRecruitingWorkspaceView?.read?.()||null};
  const search=$('#rwSearch');if(row.tab==='recruiting'&&row.recruitingWorkspace?.mode==='workspace'&&search?.tagName==='INPUT')row.recruitFilters={...(row.recruitFilters||{}),query:String(search.value||'').slice(0,40)};
  try{const prior=JSON.parse(localStorage.getItem(SESSION_VIEW_KEY)||'[]'),rows=Array.isArray(prior)?prior:[];localStorage.setItem(SESSION_VIEW_KEY,JSON.stringify([...rows.filter(x=>x?.key!==key).slice(-11),row]));return true}catch{return false}
 }
@@ -181,12 +181,10 @@ function restoreSessionViewContext(){
  const record=readSessionViewContext();if(!record)return false;
  sessionViewRestoring=true;
  try{
-  window.DynastyDashboardViews?.show?.(record.dashboardView);
-  window.DynastyRecruitingClasses?.show?.(record.recruitingView);
   if(record.recruitFilters)window.DynastyLabRecruitingFilters?.setState?.(record.recruitFilters);
   // Rendering the destination first supplies dynamic week/season options. Setting
   // allowlisted controls directly never dispatches their gameplay event handlers.
-  goToTab(record.tab);let changed=false;
+  goToTab(record.tab,record.view);let changed=false;
   for(const [id,value] of Object.entries(record.selects)){
    const control=$('#'+id);if(control&&Array.from(control.options||[]).some(option=>option.value===value)&&control.value!==value){control.value=value;changed=true}
   }

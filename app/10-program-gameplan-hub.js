@@ -203,8 +203,8 @@ function guidanceActionBlockers(action,t=selected()){
  });
  if(['advance-week','detailed-game'].includes(action)&&hasPendingWeeklyDecisions(t))out.push({
   id:`coach-desk:${universe.year}:${universe.week}:${t?.id??'team'}`,kind:'weekly_decisions',
-  message:action==='detailed-game'?'Resolve the Coach’s Desk decisions before playing this week.':'Resolve the Coach’s Desk decisions before advancing the week.',
-  title:'Resolve Coach’s Desk decisions',destination:{tab:'dashboard',focus:'weekly-decisions'}
+  message:action==='detailed-game'?'Make this week’s decisions before playing this week.':'Make this week’s decisions before advancing the week.',
+  title:'Make this week’s decisions',destination:{tab:'dashboard',focus:'weekly-decisions'}
  });
  return out;
 }
@@ -233,7 +233,7 @@ function renderGateNote(noteSel,gate,buttonSels,{extra='',scrollTo=null}={}){
  go.textContent=blocker.destination?.focus==='career-post'?'Choose your next job':'Go to decisions';
  go.onclick=()=>{
   goToTab(blocker.destination?.tab||'dashboard');
-  requestAnimationFrame(()=>{const target=$(blocker.destination?.focus==='career-post'?'#careerPost':scrollTo||'#weeklyDecisions');target?.scrollIntoView?.({behavior:'smooth',block:'center'})});
+  requestAnimationFrame(()=>{const target=$(blocker.destination?.focus==='career-post'?'#careerPost':scrollTo||'#weeklyDecisions');globalThis.DynastySubpages?.reveal(target);target?.scrollIntoView?.({behavior:'smooth',block:'center'})});
  };
  note.append(text,go);
 }
@@ -422,7 +422,7 @@ function advanceSeasonTo(id){
   }
   const week=universe.week;
   if(!delegateWeeklyDecisions(team)){
-   reason='A Coach’s Desk decision needs your attention.';
+   reason='A decision needs your attention.';
    break;
   }
   simWeek(true);

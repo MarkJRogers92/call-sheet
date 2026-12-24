@@ -17,7 +17,7 @@ const {startNewDynasty}=require('./helpers/start-new-dynasty');
    console.error('Initial recruiting phone diagnostic:',JSON.stringify({errors,state:await page.evaluate(()=>{
     const describe=node=>{if(!node)return null;const style=getComputedStyle(node),rect=node.getBoundingClientRect();return{tag:node.tagName,id:node.id,classes:node.className,hidden:node.hidden,dataset:{...node.dataset},display:style.display,visibility:style.visibility,opacity:style.opacity,rect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height},rects:node.getClientRects().length}};
     const first=document.querySelector('.recruit-workspace-card'),ancestors=[];for(let node=first;node&&ancestors.length<10;node=node.parentElement)ancestors.push(describe(node));
-    return{viewport:{width:innerWidth,height:innerHeight,scrollY,visibility:document.visibilityState},workspace:window.DynastyRecruitingWorkspaceView?.read?.(),classView:window.DynastyRecruitingClasses?.current?.(),filters:window.DynastyLabRecruitingFilters?.getState?.(),save:window.DynastySessionStatus?.read?.(),setup:window.__DL_TEST__?.setupDebug?.(),world:window.__DL_TEST__?.preseasonDebug?.(),activeTabs:[...document.querySelectorAll('.tabs button.active')].map(node=>node.dataset.tab),activePanels:[...document.querySelectorAll('.tab.active')].map(node=>node.id),counts:{cards:document.querySelectorAll('.recruit-workspace-card').length,rows:document.querySelectorAll('#recruitBody tr').length,targets:document.querySelectorAll('#recruitBody tr.target').length},hosts:Object.fromEntries(['#app','#recruiting','#recruitWorkspace','.recruit-workspace-list','.recruit-workspace-dossier','#rwSwitch','#recruitClassViews'].map(selector=>[selector,describe(document.querySelector(selector))])),ancestors,pool:{...document.querySelector('[data-recruit-pool]')?.dataset},listText:document.querySelector('.rw-card-list')?.textContent?.slice(0,700),status:document.querySelector('#saveStatus')?.textContent};
+    return{viewport:{width:innerWidth,height:innerHeight,scrollY,visibility:document.visibilityState},workspace:window.DynastyRecruitingWorkspaceView?.read?.(),classView:window.DynastySubpages?.view('recruiting'),filters:window.DynastyLabRecruitingFilters?.getState?.(),save:window.DynastySessionStatus?.read?.(),setup:window.__DL_TEST__?.setupDebug?.(),world:window.__DL_TEST__?.preseasonDebug?.(),activeTabs:[...document.querySelectorAll('.tabs button.active')].map(node=>node.dataset.tab),activePanels:[...document.querySelectorAll('.tab.active')].map(node=>node.id),counts:{cards:document.querySelectorAll('.recruit-workspace-card').length,rows:document.querySelectorAll('#recruitBody tr').length,targets:document.querySelectorAll('#recruitBody tr.target').length},hosts:Object.fromEntries(['#app','#recruiting','#recruitWorkspace','.recruit-workspace-list','.recruit-workspace-dossier','#rwSwitch','#recruitClassViews'].map(selector=>[selector,describe(document.querySelector(selector))])),ancestors,pool:{...document.querySelector('[data-recruit-pool]')?.dataset},listText:document.querySelector('.rw-card-list')?.textContent?.slice(0,700),status:document.querySelector('#saveStatus')?.textContent};
    })}));throw error;
   }
   const screenshotDir=process.env.DYNASTY_RECRUIT_SCREENSHOT_DIR;
@@ -37,8 +37,8 @@ const {startNewDynasty}=require('./helpers/start-new-dynasty');
   await page.waitForFunction(()=>document.querySelector('[data-recruit-filter="pos"]').value==='ALL');
   await page.click('#rwFilters > summary');
   await page.click('[data-rw-more]');
-  assert.equal(await page.locator('.recruit-workspace-card').count(),60);
-  const card=page.locator('.recruit-workspace-card').nth(40),id=await card.getAttribute('data-rwid');
+  assert.equal(await page.locator('.recruit-workspace-card').count(),24);
+  const card=page.locator('.recruit-workspace-card').nth(20),id=await card.getAttribute('data-rwid');
   await card.scrollIntoViewIfNeeded();
   await card.focus();
   const before=await page.evaluate(()=>({list:document.querySelector('.rw-card-list').scrollTop,page:window.scrollY,week:window.__DL_TEST__.preseasonDebug().week}));
@@ -54,7 +54,7 @@ const {startNewDynasty}=require('./helpers/start-new-dynasty');
   assert.equal(await page.locator('.recruit-workspace-list').isVisible(),false,'scouting stays in the phone dossier');
   await page.click('[data-rw-back]');
   assert.equal(await page.locator('.recruit-workspace-list').isVisible(),true);
-  assert.equal(await page.locator('.recruit-workspace-card').count(),60,'Back keeps loaded cards');
+  assert.equal(await page.locator('.recruit-workspace-card').count(),24,'Back keeps loaded cards');
   const after=await page.evaluate(()=>({list:document.querySelector('.rw-card-list').scrollTop,page:window.scrollY,week:window.__DL_TEST__.preseasonDebug().week,focus:document.activeElement.dataset.rwid}));
   assert.ok(Math.abs(after.list-before.list)<3,'Back restores the list scroll');
   assert.ok(Math.abs(after.page-before.page)<3,'Back restores page scroll');

@@ -1,4 +1,4 @@
-.arc-story{display:grid;gap:3px;padding:10px 12px;margin:0 0 10px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:9px;background:var(--panel2)}
+.arc-story{display:grid;gap:3px;padding:10px 12px;margin:0 0 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2)}
 .arc-story p{margin:0;line-height:1.4}
 .arc-classes{margin-top:12px}
 .arc-class-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin-top:8px}

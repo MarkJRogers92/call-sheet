@@ -32,10 +32,8 @@ html.bi-brand :focus-visible{outline:2px solid var(--bi-gold);outline-offset:2px
 html.bi-brand main h2,html.bi-brand .rd-roster-head h2,html.bi-brand .rd-depth-head h2,html.bi-brand #hubTitle,html.bi-brand #teamName{
  font-family:var(--bi-display);font-weight:800;letter-spacing:.01em;line-height:.98
 }
-html.bi-brand main .section-head h2{font-size:var(--fs-6);display:flex;align-items:center;gap:12px}
-html.bi-brand main .section-head h2::before{content:"";flex:0 0 auto;width:6px;height:.8em;border-radius:2px;background:linear-gradient(180deg,var(--bi-gold-hi),var(--bi-gold-deep));box-shadow:none}
 html.bi-brand main h3{font-family:var(--bi-display);font-weight:800;letter-spacing:.01em;font-size:var(--fs-4)}
-html.bi-brand .eyebrow,html.bi-brand .hub-kicker,html.bi-brand .client-nav-label,html.bi-brand th,html.bi-brand .decision-kicker{
+html.bi-brand .eyebrow,html.bi-brand .hub-kicker,html.bi-brand th,html.bi-brand .decision-kicker{
  font-family:var(--bi-display);font-weight:800;letter-spacing:.06em
 }
 html.bi-brand main .eyebrow{color:color-mix(in srgb,var(--bi-gold) 62%,#8c9bb0);font-size:var(--fs-1)}
@@ -57,24 +55,6 @@ html.bi-brand .metric,html.bi-brand .program-attr,html.bi-brand .profile-stat{
 html.bi-brand .lineitem{border-bottom-color:var(--bi-line)}
 
 /* ---------- Navigation rail: one brass accent for "you are here" ---------- */
-html.bi-brand .client-rail{background:var(--cs-page);border-right-color:#141f2c}
-html.bi-brand .client-rail-brand{position:relative;padding-left:48px}
-html.bi-brand .client-rail-brand::before{
- content:"CS";position:absolute;left:6px;top:2px;width:34px;height:38px;display:grid;place-items:center;
- font:800 var(--fs-2)/1 var(--bi-display);letter-spacing:.04em;color:var(--bi-gold-hi);
- clip-path:polygon(50% 0,100% 18%,100% 62%,50% 100%,0 62%,0 18%);
- background:linear-gradient(160deg,rgba(var(--bi-gold-rgb),.28),rgba(var(--bi-gold-rgb),.06));
- box-shadow:inset 0 0 0 2px rgba(var(--bi-gold-rgb),.75)
-}
-html.bi-brand .client-rail-brand strong{font:800 var(--fs-4)/1 var(--bi-display);letter-spacing:.06em;background:linear-gradient(90deg,#fff 0 58%,var(--bi-gold-hi) 58%);-webkit-background-clip:text;background-clip:text;color:transparent}
-html.bi-brand .client-rail-brand span,html.bi-brand .client-rail-brand .rail-sub-brand{color:var(--bi-gold-hi);font-family:var(--bi-display);font-weight:800;letter-spacing:.06em}
-html.bi-brand .client-nav-label{color:var(--cs-mute);font-size:var(--fs-1)}
-html.bi-brand .client-nav-item{font-weight:600;transition:background .18s var(--bi-ease),color .18s}
-html.bi-brand .client-nav-item.active{
- background:linear-gradient(90deg,rgba(var(--bi-gold-rgb),.16),rgba(var(--bi-gold-rgb),0) 85%);color:var(--cs-text);
- box-shadow:inset 3px 0 var(--bi-gold)
-}
-html.bi-brand .client-nav-item.active .client-nav-icon{color:var(--bi-gold-hi)}
 
 /* ---------- Top bar as a broadcast scorebug ---------- */
 html.bi-brand .client-shell-ready .topbar{background:rgba(6,10,15,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom-color:var(--cs-line)}
@@ -93,18 +73,17 @@ html.bi-brand .client-shell-ready .tabs button.active{color:var(--cs-text);backg
 html.bi-brand .client-shell-ready .tabs button::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--bi-gold);transform:scaleX(0);transition:transform .22s var(--bi-ease)}
 html.bi-brand .client-shell-ready .tabs button.active::after{transform:scaleX(1);box-shadow:none}
 
-html.bi-brand .dash-views,html.bi-brand .recruit-class-views,html.bi-brand .recruit-mode-buttons{
+html.bi-brand .recruit-mode-buttons{
  display:flex;gap:2px;padding:4px;border:1px solid var(--bi-line-2);border-radius:12px;background:rgba(4,7,11,.75);
  box-shadow:inset 0 1px 3px rgba(0,0,0,.5);width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none
 }
-html.bi-brand .dash-views::-webkit-scrollbar,html.bi-brand .recruit-class-views::-webkit-scrollbar{display:none}
-html.bi-brand .dash-views button,html.bi-brand .recruit-class-views button,html.bi-brand .recruit-mode-buttons button{
+html.bi-brand .recruit-mode-buttons button{
  flex:0 0 auto;min-height:36px;padding:8px 14px;border:0;border-radius:9px;background:transparent;color:var(--cs-mute);
  font:800 var(--fs-2)/1 var(--bi-display);letter-spacing:.06em;white-space:nowrap;box-shadow:none;
  transition:background .2s var(--bi-ease),color .2s
 }
-html.bi-brand .dash-views button:hover,html.bi-brand .recruit-class-views button:hover,html.bi-brand .recruit-mode-buttons button:hover{color:var(--cs-text);background:rgba(255,255,255,.06)}
-html.bi-brand .dash-views button.active,html.bi-brand #recruitClassViews.recruit-class-views button[aria-pressed="true"],html.bi-brand .recruit-mode-buttons button.active{
+html.bi-brand .recruit-mode-buttons button:hover{color:var(--cs-text);background:rgba(255,255,255,.06)}
+html.bi-brand .recruit-mode-buttons button.active{
  color:var(--cs-dark);background:linear-gradient(180deg,var(--bi-gold-hi),var(--bi-gold));box-shadow:inset 0 1px 0 rgba(255,255,255,.3)
 }
 html.bi-brand .recruit-mode-buttons{padding:3px}
@@ -144,11 +123,11 @@ html.bi-brand #teamName{font-size:var(--fs-6)}
 html.bi-brand #dashboard .masthead-identity{gap:18px}
 .bi-strip-host{min-width:0;margin:2px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)}
 
-/* Helmets from the shared Meshy atlas (12 × 10), addressed by --col/--row. */
+/* Helmets from the shared inked atlas (12 × 10), addressed by --col/--row. */
 .bi-helmet{position:relative;display:inline-block;flex:0 0 auto;width:40px;aspect-ratio:1}
 .bi-helmet-shell,.bi-helmet-logo{position:absolute;background-repeat:no-repeat;background-size:1200% 1000%;background-position:calc(var(--col,0)*100%/11) calc(var(--row,0)*100%/9)}
-.bi-helmet-shell{inset:0;background-image:url("assets/team-helmets-meshy-atlas-128.webp")}
-.bi-helmet-logo{left:19%;top:31%;width:28%;height:28%;background-image:url("assets/team-logos-atlas-32.png");filter:drop-shadow(0 0 .5px #fff) drop-shadow(0 0 .5px #fff)}
+.bi-helmet-shell{inset:0;background-image:url("assets/team-helmets-ink-atlas.webp")}
+.bi-helmet-logo{left:19%;top:31%;width:28%;height:28%;background-image:url("assets/team-logos-ink-atlas.webp")}
 .bi-helmet.is-away .bi-helmet-shell{scale:-1 1}.bi-helmet.is-away .bi-helmet-logo{left:auto;right:19%}
 .bi-helmet--none{border-radius:50%;background:var(--cs-raised)}
 .bi-helmet--hero{width:76px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4))}
@@ -172,7 +151,7 @@ html.bi-brand #dashboard .masthead-identity{gap:18px}
 .bi-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* Required decision: the focus line reads as a status header, not a second copy of the card below. */
-html.bi-brand .weekly-desk-focus{border-left-width:4px;border-radius:0 10px 10px 0;padding:8px 14px 9px;background:linear-gradient(90deg,rgba(var(--bi-gold-rgb),.09),transparent 70%)}
+html.bi-brand .weekly-desk-focus{border-radius:0 10px 10px 0;padding:8px 14px 9px;background:linear-gradient(90deg,rgba(var(--bi-gold-rgb),.09),transparent 70%)}
 html.bi-brand .weekly-desk-focus[data-status="ready"],html.bi-brand .weekly-desk-focus[data-status="clear"]{background:linear-gradient(90deg,rgba(95,211,154,.08),transparent 70%)}
 html.bi-brand .command-center:has(#weeklyDecisions .decision-card:not(.decision-resolved)) .weekly-desk-focus[data-status="blocked"] h3{font-size:var(--fs-3);margin:3px 0 2px;text-transform:none;font-family:inherit;font-weight:800}
 html.bi-brand .decision-card{border-radius:12px;border-color:rgba(var(--bi-gold-rgb),.38);background:linear-gradient(180deg,rgba(var(--bi-gold-rgb),.06),rgba(var(--bi-gold-rgb),.015)),var(--bi-panel)}
@@ -244,17 +223,11 @@ html.bi-brand .rd-position-group:hover,html.bi-brand .hub-item.hub-link:hover{bo
 html.bi-brand .matchup-shell .matchup-team,html.bi-brand .matchup-shell .matchup-center{animation:none}
 html.bi-brand .hud-weekflip{display:none}
 /* The latest headline updates in place, using the same still treatment as the phone ticker. */
-html.bi-brand .hud-ticker-track{mask-image:none}
-html.bi-brand .hud-ticker-reel{animation:none;display:flex;width:100%}
-html.bi-brand .hud-ticker-reel span{display:none;padding:0 .8rem;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-html.bi-brand .hud-ticker-reel span:first-child{display:block}
-html.bi-brand .hud-ticker-reel span::before{margin-right:.7rem}
 
 /* ---------- Responsive ---------- */
 @media (max-width:1100px){.bi-program-visual{grid-template-columns:repeat(2,minmax(0,1fr))}.bi-figure--radar{grid-row:span 2}}
 @media (max-width:860px){
- html.bi-brand main .section-head h2{font-size:var(--fs-5)}
- html.bi-brand #teamName{font-size:var(--fs-5)}
+  html.bi-brand #teamName{font-size:var(--fs-5)}
  html.bi-brand #recordBig{font-size:var(--fs-6)}
  .bi-helmet--hero{width:70px}
  html.bi-brand #dashboard .program-masthead::after{width:300px;height:170px;right:-80px}
@@ -262,7 +235,7 @@ html.bi-brand .hud-ticker-reel span::before{margin-right:.7rem}
  html.bi-brand .client-status-facts [data-client-record]{font-size:var(--fs-4)}
  html.bi-brand .client-shell-ready .tabs button{font-size:var(--fs-1);padding:9px 9px}
  html.bi-brand .client-shell-ready .tabs button::after{left:9px;right:9px}
- html.bi-brand .dash-views button,html.bi-brand .recruit-class-views button,html.bi-brand .recruit-mode-buttons button{font-size:var(--fs-2);padding:8px 11px;min-height:34px}
+html.bi-brand .recruit-mode-buttons button{font-size:var(--fs-2);padding:8px 11px;min-height:34px}
 }
 @media (max-width:560px){
  .bi-program-visual{grid-template-columns:1fr 1fr;gap:8px}.bi-figure--radar{grid-column:1/-1;grid-row:auto}
@@ -286,12 +259,10 @@ html.bi-brand .broadcast-kicker{font-family:var(--bi-display);font-weight:800;le
 /* Recruiting: the mode toggle is a control, not a headline — the explainer steps aside. */
 html.bi-brand .recruit-workspace-switcher{padding:0;border:0;background:none;box-shadow:none;justify-content:flex-end;margin:-6px 0 12px}
 html.bi-brand .recruit-workspace-switcher>div:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-html.bi-brand .rw-conf>i{background:linear-gradient(90deg,rgba(var(--team-secondary-rgb,115,168,255),.55),var(--bi-gold))}
 html.bi-brand .rw-conf>b{color:var(--cs-text);text-shadow:0 1px 2px rgba(0,0,0,.8);font-family:var(--bi-display);font-size:var(--fs-1);letter-spacing:.06em}
 body.motion-reduced .rw-conf>i{animation:none!important}
 @media(prefers-reduced-motion:reduce){html.bi-brand .rw-conf>i{animation:none!important}}
 /* Wide screens: the mode toggle shares the row with the class views instead of taking its own. */
-@media(min-width:1380px){html.bi-brand #recruitClassViews+.recruit-workspace-switcher{width:max-content;margin:-54px 0 18px auto}}
 /* Season pulse: helmets and display numbers. */
 .season-pulse-main.bi-has-helmet>.season-pulse-logo,.season-next.bi-has-helmet>.season-next-logo{display:none}
 .bi-helmet--pulse{width:76px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
@@ -360,7 +331,7 @@ html.bi-brand :is(.broadcast-feature-main,.gameday-event-hero,#nextGameCard .mat
 .rvw-facts span{display:block;font:800 var(--fs-1)/1 var(--bi-display);letter-spacing:.06em;text-transform:uppercase;color:var(--cs-mute)}
 .rvw-facts b{display:block;margin-top:5px;font:800 var(--fs-4)/1 var(--bi-display);color:var(--cs-text)}
 .rvw-quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:12px}
-.rvw-quotes blockquote{margin:0;padding:10px 14px;border-left:3px solid #d65a63;background:rgba(214,90,99,.07);border-radius:0 10px 10px 0}
+.rvw-quotes blockquote{margin:0;padding:10px 14px;background:rgba(214,90,99,.07);border-radius:0 10px 10px 0}
 .rvw-quotes p{margin:0;font:600 var(--fs-4)/1.15 var(--bi-display);color:var(--cs-text)}
 .rvw-quotes footer{margin-top:5px;font-size:var(--fs-1);color:var(--cs-mute)}.rvw-quotes footer span{color:var(--cs-mute)}
 .rvw-others{display:grid;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)}
@@ -404,7 +375,7 @@ body.motion-reduced .v2-gameday-decision{animation:none!important}
 .cer-card h2{margin:4px 0 0;font:800 clamp(40px,8vw,72px)/.92 var(--bi-display);text-transform:uppercase;letter-spacing:.01em;background:linear-gradient(180deg,#fff 20%,var(--bi-gold-hi) 75%,var(--bi-gold-deep));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(var(--bi-gold-rgb),.35));animation:cer-pop .6s .1s var(--bi-ease) both}
 .cer-team{margin:6px 0 0;font:800 var(--fs-5)/1 var(--bi-display);color:var(--cs-text)}
 .cer-sub{margin:2px 0 8px;color:var(--cs-soft);font-size:var(--fs-2)}
-.cer-trophy{width:min(260px,52vw);aspect-ratio:3/4;background:url("assets/trophy-still-v3.png") center/contain no-repeat;filter:drop-shadow(0 22px 40px rgba(0,0,0,.6)) drop-shadow(0 0 40px rgba(var(--bi-gold-rgb),.45));animation:cer-rise .9s var(--bi-ease) both}
+.cer-trophy{width:min(260px,52vw);aspect-ratio:3/4;background:url("assets/trophy-still-v4.webp") center/contain no-repeat;filter:drop-shadow(0 22px 40px rgba(0,0,0,.6)) drop-shadow(0 0 40px rgba(var(--bi-gold-rgb),.45));animation:cer-rise .9s var(--bi-ease) both}
 .cer-helmet{width:140px;filter:drop-shadow(0 18px 24px rgba(0,0,0,.55));animation:cer-rise .8s var(--bi-ease) both}
 .cer-faceoff{display:flex;align-items:center;gap:18px}.cer-faceoff b{font:800 var(--fs-6)/1 var(--bi-display);color:var(--cs-text)}.cer-faceoff .cer-helmet{width:110px}
 .cer-stars{display:flex;gap:10px;margin:4px 0 6px}.cer-stars span{display:grid;justify-items:center;min-width:64px;padding:8px 10px;border:1px solid rgba(var(--bi-gold-rgb),.35);border-radius:10px;font:800 var(--fs-2)/1 var(--bi-display);color:var(--bi-gold-hi)}.cer-stars b{font-size:var(--fs-5);color:var(--cs-text)}
@@ -451,7 +422,7 @@ body.motion-reduced .ceremony,body.motion-reduced .ceremony *{animation:none!imp
 .sl-race h4{margin:0 0 6px;font:800 var(--fs-3)/1 var(--bi-display);color:var(--bi-gold-hi)}
 .sl-race ol{display:grid;gap:4px;margin:0;padding:0;list-style:none}
 .sl-race li{display:grid;grid-template-columns:22px minmax(0,auto) minmax(0,1fr) 32px;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;background:rgba(5,8,12,.45)}
-.sl-race li.is-mine{background:rgba(var(--bi-gold-rgb),.12);box-shadow:inset 3px 0 var(--bi-gold)}
+.sl-race li.is-mine{background:rgba(var(--bi-gold-rgb),.12);background-color:rgba(255,255,255,.055)}
 .sl-rank{font:800 var(--fs-3)/1 var(--bi-display);color:var(--cs-mute)}.sl-race li:first-child .sl-rank{color:var(--bi-gold-hi)}
 .sl-race button{padding:0;border:0;background:none;color:var(--cs-text);font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sl-race small{font-size:var(--fs-1);color:var(--bi-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -490,13 +461,13 @@ body.motion-reduced .ceremony,body.motion-reduced .ceremony *{animation:none!imp
 .hl-plays{display:grid;gap:6px;margin:12px 0 0;padding:0;list-style:none}
 .hl-plays li{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;align-items:center;padding:8px 12px;border-radius:10px;border:1px solid var(--bi-line);background:rgba(5,8,12,.45);font-weight:600}
 .hl-plays li span{font:800 var(--fs-2)/1 var(--bi-display);letter-spacing:.06em;color:var(--bi-mute)}
-.hl-plays li.is-ours{box-shadow:inset 3px 0 var(--bi-gold)}.hl-plays li.is-theirs{opacity:.75}
+.hl-plays li.is-ours{background-color:rgba(255,255,255,.055)}.hl-plays li.is-theirs{opacity:.75}
 /* ---------- Rivalry Week ---------- */
 .rvw-week-ribbon{grid-column:1/-1;margin:-4px -4px 2px;padding:7px 12px;border-radius:9px;background:linear-gradient(90deg,#8e2d36,#d65a63 60%,#8e2d36);color:var(--cs-text);font:800 var(--fs-2)/1.1 var(--bi-display);letter-spacing:.06em;text-transform:uppercase;text-align:center;box-shadow:0 6px 18px rgba(214,90,99,.35)}
 .rival-watch.is-rivalry-week{border-color:#d65a63!important;box-shadow:0 0 0 1px rgba(214,90,99,.6),0 18px 40px rgba(214,90,99,.18)!important}
 /* ---------- Yearbook ---------- */
 .yearbook{position:fixed;inset:0;z-index:2147482500;display:grid;place-items:start center;overflow:auto;padding:24px 16px;background:rgba(3,5,8,.9);backdrop-filter:blur(6px)}
-.yb-page{width:min(760px,100%);padding:28px 30px;border-radius:16px;background:#f6f1e6;color:var(--cs-dark);box-shadow:0 30px 80px rgba(0,0,0,.6);font-family:Georgia,"Times New Roman",serif}
+.yb-page{width:min(760px,100%);padding:28px 30px;border-radius:16px;background:#f6f1e6;color:var(--cs-dark);box-shadow:0 30px 80px rgba(0,0,0,.6);font-family:var(--font-body)}
 .yb-cover{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;padding-bottom:16px;border-bottom:3px double var(--cs-line)}
 .yb-helmet{width:120px}
 .yb-cover span{font:800 var(--fs-2)/1 var(--bi-display);letter-spacing:.06em;text-transform:uppercase;color:var(--cs-gold)}
@@ -517,8 +488,8 @@ body.motion-reduced .ceremony,body.motion-reduced .ceremony *{animation:none!imp
 .hl-star small{display:block;font:800 var(--fs-1)/1 var(--bi-display);letter-spacing:.06em;text-transform:uppercase;color:var(--bi-gold)}.hl-star b{display:block;font:800 var(--fs-4)/1.1 var(--bi-display)}.hl-star em{display:block;font-style:normal;font-size:var(--fs-1);color:var(--bi-mute)}
 
 /* ---------- Saturday desk: a compact nameplate, then the week's lead story ---------- */
-html.bi-brand .client-nav-label,html.bi-brand .client-shell-ready .tabs[data-section]::before{color:var(--cs-mute)}
-html.bi-brand :is(#dashboard,#recruiting,#gamelab,#history)>.section-head h2::before,
+html.bi-brand .client-shell-ready .tabs[data-section]::before{color:var(--cs-mute)}
+
 html.bi-brand #dashboard .command-center>.section-head h2::before{display:none}
 html.bi-brand #dashboard .program-masthead{
  padding:12px 18px;gap:7px 20px;border-radius:3px;border-width:0 0 1px;border-color:var(--bi-line-2);
@@ -557,7 +528,6 @@ html.bi-brand #dashboard .hub-item:is(.alert,.action){border-top-color:rgba(var(
 html.bi-brand #dashboard .broadcast-feature-main,html.bi-brand #dashboard .broadcast-result{border-radius:3px;box-shadow:none}
 
 /* ---------- Recruiting: indexed scouting rows beside a ruled prospect file ---------- */
-html.bi-brand #recruiting>.section-head{padding-bottom:12px;border-bottom:2px solid var(--bi-line-2)}
 html.bi-brand #recruiting .recruit-workspace{grid-template-columns:180px minmax(0,1fr) 290px;gap:12px}
 html.bi-brand #recruiting :is(.recruit-workspace-nav,.recruit-workspace-list,.recruit-workspace-dossier){border-radius:3px;border-color:var(--bi-line);box-shadow:none}
 html.bi-brand #recruiting .recruit-workspace-nav{padding:12px;background:transparent;border-width:0 1px 0 0}
@@ -567,7 +537,7 @@ html.bi-brand #recruiting .rw-list-head strong{font:800 var(--fs-4)/1 var(--bi-d
 html.bi-brand #recruiting .rw-card-list{padding:0 4px}
 html.bi-brand #recruiting .recruit-workspace-card{border-radius:0;transition:background-color .15s,border-color .15s}
 html.bi-brand #recruiting .recruit-workspace-card:hover{transform:none;background:rgba(255,255,255,.045)}
-html.bi-brand #recruiting .recruit-workspace-card.active{background:rgba(var(--bi-gold-rgb),.07);box-shadow:inset 3px 0 var(--bi-gold)}
+html.bi-brand #recruiting .recruit-workspace-card.active{background:rgba(var(--bi-gold-rgb),.07);box-shadow:inset 0 0 0 1px var(--bi-gold)}
 html.bi-brand #recruiting .rw-rank{font:800 var(--fs-4)/1 var(--bi-display);color:var(--bi-mute)}
 html.bi-brand #recruiting .rw-main strong{font-size:var(--fs-2);white-space:normal;overflow-wrap:anywhere;line-height:1.25}
 html.bi-brand #recruiting .recruit-workspace-dossier{border-top:3px solid var(--bi-gold-deep);background:var(--bi-panel);gap:13px}
@@ -593,14 +563,13 @@ html.bi-brand .v2-gameday-scoreboard{padding:18px 14px;border-radius:3px;backgro
 html.bi-brand .v2-gameday-team span{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
 html.bi-brand .v2-gameday-scoreboard b{font-size:54px;line-height:1;font-variant-numeric:tabular-nums}
 html.bi-brand .v2-gameday-center strong{font:800 var(--fs-4)/1 var(--bi-display);letter-spacing:.06em}
-html.bi-brand .v2-gameday-decision{border-radius:3px;box-shadow:inset 3px 0 var(--bi-gold)}
+html.bi-brand .v2-gameday-decision{border-radius:3px;box-shadow:inset 0 0 0 1px var(--bi-gold)}
 html.bi-brand .v2-gameday-feed,html.bi-brand .gm-panel{border-radius:3px;background:transparent}
 html.bi-brand .v2-gameday-feed-row{border-bottom-color:var(--bi-line)}
 html.bi-brand .gcf-bug strong,html.bi-brand .gc-board strong{font-family:var(--bi-display);font-size:var(--fs-5)}
 html.bi-brand .gcf-stage{border-radius:3px;border:1px solid var(--bi-line-2)}
 
 /* ---------- History: an almanac of seasons, people and recorded results ---------- */
-html.bi-brand #history>.section-head{padding-bottom:16px;border-bottom:3px double var(--bi-line-2)}
 html.bi-brand #history .card{border-width:0 0 1px;border-radius:0;padding:16px 0 20px;background:none;box-shadow:none}
 html.bi-brand #history .card::before{display:none}
 html.bi-brand #history .dynasty-museum{gap:12px}
@@ -650,9 +619,7 @@ html.bi-brand #history .historyrow span{min-width:0;overflow-wrap:anywhere}
  html.bi-brand #dashboard .command-center>.section-head h2{font-size:var(--fs-5)}
  html.bi-brand #dashboard #hubAdvance{width:100%;min-height:44px}
  /* Bring the board into the first phone viewport without shrinking touch targets. */
- html.bi-brand #recruiting>.section-head{padding-bottom:6px;margin-bottom:4px}
- html.bi-brand #recruiting #autoTarget{min-height:44px}
- html.bi-brand #recruiting #recruitClassViews{padding:2px;margin-bottom:6px}
+  html.bi-brand #recruiting #autoTarget{min-height:44px}
  html.bi-brand #recruiting #rwSwitch{margin:-4px 0 4px}
  html.bi-brand #recruiting #rwFilters{padding:0 12px;margin-bottom:4px}
  html.bi-brand #recruiting #rwFilters>summary{min-height:44px;padding:12px 0}
@@ -662,7 +629,7 @@ html.bi-brand #history .historyrow span{min-width:0;overflow-wrap:anywhere}
  html.bi-brand #recruiting .rw-list-head{padding:8px 12px}
  html.bi-brand #recruiting .rw-main strong{font-size:var(--fs-2)}
  html.bi-brand #recruiting .rw-state{max-width:86px}
- html.bi-brand .dash-views button,html.bi-brand .recruit-class-views button,html.bi-brand .recruit-mode-buttons button,
+ html.bi-brand .recruit-mode-buttons button,
  html.bi-brand #recruiting .rw-filter-stack button,html.bi-brand #recruiting .rw-actions button{min-height:44px}
  html.bi-brand #dashboard .desk-details>summary{min-height:36px;padding:8px 0}
  html.bi-brand #gamelab .gameday-event-hero{padding:10px}
@@ -713,13 +680,3 @@ h3:has(>.dl-art-h3){display:flex;align-items:center;gap:8px}
 .v2-gameday-decision:has(>.dl-art-decision){position:relative;padding-right:84px}
 .v2-gameday-decision>.dl-art-decision{position:absolute;top:8px;right:8px;width:64px;height:64px}
 @media(max-width:760px){.v2-gameday-decision:has(>.dl-art-decision){padding-right:56px}.v2-gameday-decision>.dl-art-decision{width:44px;height:44px}}
-/* v0.26 — the championship ring turns under the national title. 36 frames of 192px in one row, stepped by pixels. */
-.cer-ring{width:120px;height:120px;margin:6px auto 0;background:url("assets/ring-turn-v1.webp") 0 0/4320px 120px no-repeat;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(var(--bi-gold-rgb),.35));animation:cer-ring-turn 6s steps(36) infinite,cer-rise .9s var(--bi-ease) .25s both}
-@keyframes cer-ring-turn{to{background-position:-4320px 0}}
-@media(prefers-reduced-motion:reduce){.cer-ring{animation:none}}
-/* Turntable strips (assets/turntables, 36 frames in one row): rivalry trophies and season honors. With reduced motion the first frame, the usual three-quarter view, stays still. */
-.cer-turn{--s:132px;width:var(--s);height:var(--s);margin:0 auto 6px;background:var(--turn) 0 0/calc(var(--s)*36) var(--s) no-repeat;filter:drop-shadow(0 12px 20px rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(var(--bi-gold-rgb),.3));animation:cer-turn 7.2s steps(36) infinite,cer-rise .9s var(--bi-ease) .2s both}
-@keyframes cer-turn{to{background-position:calc(var(--s)*-36) 0}}
-@media(prefers-reduced-motion:reduce){.cer-turn{animation:cer-rise .9s var(--bi-ease) .2s both}}
-.motion-reduced .cer-turn{animation:none}
-@media(max-width:760px){.cer-turn{--s:96px}}

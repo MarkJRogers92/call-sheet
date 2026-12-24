@@ -13,17 +13,17 @@
   .dl-motion-value{animation:dl-value-in var(--dl-motion-fast) var(--dl-motion-ease) both}
   .dl-motion-result{animation:dl-result-in var(--dl-motion-slow) var(--dl-motion-ease) both}
 
-  .client-nav-item,.client-mobile-item,.client-nav-toggle,.recruit-workspace-card,.rw-filter-stack button,.rw-actions button,.dev-viz-row,.dev-player-picker button,.dev-player-head button,.pi-chip,.event-team,.season-result,.season-next,.legacy-chip,.legacy-season{
+  .client-nav-item,.client-mobile-item,.recruit-workspace-card,.rw-filter-stack button,.rw-actions button,.dev-viz-row,.dev-player-picker button,.dev-player-head button,.pi-chip,.event-team,.season-result,.season-next,.legacy-chip,.legacy-season{
     transition:background-color var(--dl-motion-fast) ease,border-color var(--dl-motion-fast) ease,color var(--dl-motion-fast) ease,opacity var(--dl-motion-fast) ease,transform var(--dl-motion-fast) var(--dl-motion-ease)
   }
-  .client-nav-item:hover,.client-nav-toggle:hover,.recruit-workspace-card:hover,.rw-filter-stack button:hover,.rw-actions button:hover,.dev-viz-row:hover,.dev-player-picker button:hover,.dev-player-head button:hover,.legacy-season:hover{transform:translateY(-1px)}
+  .client-nav-item:hover,.recruit-workspace-card:hover,.rw-filter-stack button:hover,.rw-actions button:hover,.dev-viz-row:hover,.dev-player-picker button:hover,.dev-player-head button:hover,.legacy-season:hover{transform:translateY(-1px)}
   .recruit-workspace-card:active,.rw-actions button:active,.dev-viz-row:active,.dev-player-picker button:active,.dev-player-head button:active{transform:translateY(0)}
 
   .rw-confidence>i,.dev-attr-row i>b,.dev-group-row i>b,.season-progress i{transition:width var(--dl-motion-slow) var(--dl-motion-ease),transform var(--dl-motion-slow) var(--dl-motion-ease)}
   .dev-chart polyline,.dev-chart-point{transition:stroke-dashoffset var(--dl-motion-slow) var(--dl-motion-ease),opacity var(--dl-motion-standard) ease,transform var(--dl-motion-standard) var(--dl-motion-ease)}
 }
 
-.client-nav-item:focus-visible,.client-mobile-item:focus-visible,.client-nav-toggle:focus-visible,.recruit-workspace-card:focus-visible,.rw-filter-stack button:focus-visible,.rw-actions button:focus-visible,.dev-viz-row:focus-visible,.dev-player-picker button:focus-visible,.dev-player-head button:focus-visible{
+.client-nav-item:focus-visible,.client-mobile-item:focus-visible,.recruit-workspace-card:focus-visible,.rw-filter-stack button:focus-visible,.rw-actions button:focus-visible,.dev-viz-row:focus-visible,.dev-player-picker button:focus-visible,.dev-player-head button:focus-visible{
   outline:2px solid rgba(var(--team-secondary-rgb,120,170,225),.78);outline-offset:2px
 }
 
@@ -35,5 +35,5 @@ html[data-dl-motion="reduced"] .dl-motion-result{animation:none!important;transf
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important}
   .dl-motion-surface,.dl-motion-detail,.dl-motion-value,.dl-motion-result{animation:none!important;transform:none!important}
-  .client-nav-item,.client-mobile-item,.client-nav-toggle,.recruit-workspace-card,.rw-filter-stack button,.rw-actions button,.dev-viz-row,.dev-player-picker button,.dev-player-head button,.pi-chip,.event-team,.season-result,.season-next,.legacy-chip,.legacy-season,.rw-confidence>i,.dev-attr-row i>b,.dev-group-row i>b,.season-progress i,.dev-chart polyline,.dev-chart-point{transition:none!important;transform:none!important}
+  .client-nav-item,.client-mobile-item,.recruit-workspace-card,.rw-filter-stack button,.rw-actions button,.dev-viz-row,.dev-player-picker button,.dev-player-head button,.pi-chip,.event-team,.season-result,.season-next,.legacy-chip,.legacy-season,.rw-confidence>i,.dev-attr-row i>b,.dev-group-row i>b,.season-progress i,.dev-chart polyline,.dev-chart-point{transition:none!important;transform:none!important}
 }

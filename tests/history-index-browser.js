@@ -3,6 +3,7 @@ const path = require('path');
 const { chromium } = require('playwright-core');
 const { chromiumPath } = require('./helpers/chromium-path');
 const { startNewDynasty } = require('./helpers/start-new-dynasty');
+const {openView}=require('./helpers/client-shell');
 
 const FILE = 'file://' + path.join(__dirname, '..', 'index.html');
 
@@ -19,6 +20,7 @@ const FILE = 'file://' + path.join(__dirname, '..', 'index.html');
       await page.goto(FILE);
       await startNewDynasty(page);
       await page.evaluate(() => document.querySelector('.tabs button[data-tab="history"]').click());
+      await openView(page,'history','hall');
       await page.waitForSelector('#historyIndex [data-coach-id]', { timeout: 10000 });
       assert.ok(await page.locator('#historyIndex [data-coach-id]').count() > 10, `[${label}] coaches are listed`);
 

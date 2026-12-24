@@ -40,8 +40,10 @@ const shots=process.env.CARD_SHOTS||'';
     assert.equal(await page.locator('#gamelabCoachCards').isVisible(),true);assert.equal(await page.locator('#watchDetailedGame').isHidden(),true,'no classic Watch');
     assert.match(await page.locator('#gamelab > .section-head .muted').innerText(),/card battle/);
     await page.evaluate(()=>window.__DL_TEST__.goToTab('dashboard'));await page.waitForTimeout(300);
-    // Game Day (nav) opens the battle; closing it keeps it resumable from Next.
-    await page.locator('[data-client-tab="gamelab"]').first().click();
+    // The sidebar opens Game Prep; its Coach button opens the battle, and closing it keeps it resumable from Next.
+    await page.locator('#clientRail [data-client-tab="gamelab"]').click();
+    assert.equal(await page.locator('#cardGameDay iframe').count(),0,'the sidebar opens a page, never a game');
+    await page.locator('#gamelabCoachCards').click();
     await page.waitForSelector('#cardGameDay iframe',{timeout:10000});
     const frame=await (await page.$('#cardGameDay iframe')).contentFrame();
     await frame.waitForFunction(()=>window.__slice&&(document.querySelector('#gotIt')||window.__slice.req),null,{timeout:30000});

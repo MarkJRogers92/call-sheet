@@ -1,4 +1,5 @@
 const assert = require('assert/strict');
+const {openView}=require('./helpers/client-shell');
 const path = require('path');
 const { chromium } = require('playwright-core');
 const { chromiumPath } = require('./helpers/chromium-path');
@@ -18,7 +19,7 @@ const FILE = 'file://' + path.join(__dirname, '..', 'index.html');
       await page.goto(FILE);
       await startNewDynasty(page);
       await page.evaluate(() => document.querySelector('.tabs button[data-tab="recruiting"]').click());
-      await page.click('[data-recruit-class="rising"]');
+      await openView(page,'recruiting','rising');
       await page.waitForSelector('#risingClass .rising-row', { timeout: 10000 });
 
       assert.equal(await page.locator('#risingClass').isVisible(), true, `[${label}] the rising class card is visible`);

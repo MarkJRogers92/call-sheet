@@ -1,4 +1,5 @@
 const assert=require('node:assert/strict');
+const {openView}=require('./helpers/client-shell');
 const path=require('node:path');
 const {chromium}=require('playwright-core');
 const {chromiumPath}=require('./helpers/chromium-path');
@@ -13,7 +14,7 @@ const startNewDynasty=page=>sharedStartNewDynasty(page,{beginSeason:false});
  try{
   await page.goto('file://'+path.join(__dirname,'..','index.html'));
   await startNewDynasty(page);
-  await page.click('#weeklyDeskDetails > summary');
+  await openView(page,'dashboard','staff');
 
   assert.match(await page.locator('#coachingAgenda').innerText(),/COACHING AGENDA/i);
   assert.match(await page.locator('#advanceForecast').innerText(),/Week 1 becomes available/i);
@@ -23,6 +24,7 @@ const startNewDynasty=page=>sharedStartNewDynasty(page,{beginSeason:false});
 
   await page.evaluate(()=>{window.__guidanceConfirmCount=0;window.confirm=()=>{window.__guidanceConfirmCount++;return true}});
   await page.evaluate(()=>{const t=window.__DL_TEST__.selected();for(const p of t.roster){p.health=70;p.wear=76;p.injuryWeeks=0;p.redshirtActive=false}});
+  await openView(page,'dashboard','desk');
   await page.click('#hubAdvance');
   await page.waitForFunction(()=>document.querySelector('#hubAdvance')?.dataset.openingPreseason==='false');
   assert.equal(await page.evaluate(()=>window.__guidanceConfirmCount),0,'Begin Season does not add a confirmation');

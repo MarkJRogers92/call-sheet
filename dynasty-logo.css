@@ -4,11 +4,6 @@
 .setup-brand{display:grid;justify-items:start;gap:4px;min-width:0}
 .setup-call-sheet{color:var(--cs-gold);font:800 var(--fs-5)/.9 "Barlow Condensed",Impact,sans-serif;letter-spacing:.01em;text-transform:uppercase}
 
-html.bi-brand .client-rail-brand{padding:0 8px 14px;gap:6px}
-html.bi-brand .client-rail-brand::before{content:none}
-.client-rail-logo{width:188px}
-.client-rail-brand>span{text-align:center}
-
 @media(max-width:700px){
  /* Give progress its own row rather than squeezing seven steps between the
     wordmark and Exit Setup at narrow phone widths. */

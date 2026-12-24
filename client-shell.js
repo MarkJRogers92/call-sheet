@@ -1,22 +1,18 @@
 (function(){
   'use strict';
 
-  const NAV=[
-    {tab:'dashboard',label:'This Week'},
-    {tab:'gamelab',label:'Game Day'},
-    {tab:'deckroom',label:'Playbook',children:[['deckroom','Deck Room'],['collection','Collection']]},
-    {tab:'roster',label:'Team',children:[['roster','Roster'],['depth','Roles & Depth'],['development','Development']]},
-    {tab:'recruiting',label:'Recruiting'},
-    {tab:'program',label:'Program',children:[['program','Program'],['staff','Staff'],['offseason','Offseason']]},
-    {tab:'season',label:'League',children:[['season','Schedule'],['stats','Stats'],['newsletter','News'],['history','History'],['records','Awards & Records'],['legacy','Legacy']]}
-  ];
-  const HUB_FOR_TAB=new Map();
-  for(const hub of NAV){
-    if(hub.children)for(const [child] of hub.children)HUB_FOR_TAB.set(child,hub);
-    else HUB_FOR_TAB.set(hub.tab,hub);
-  }
-  function navHubButton(hub){
-    return navButton(hub.tab,hub.label);
+  const PAGES=window.DynastySubpages;
+  if(!PAGES)return;
+  const NAV=PAGES.NAV;
+  // The first sidebar item on a tab carries the plain tab; a second one (Career, on Program) names its view.
+  const claimed=new Set();
+  function railHTML(){
+    let group='';
+    return NAV.map(item=>{
+      const [tab,view]=item.pages[0],second=claimed.has(tab);claimed.add(tab);
+      const head=item.group!==group?`<span class="client-nav-label">${item.group}</span>`:'';group=item.group;
+      return head+`<button type="button" class="client-nav-item" data-client-tab="${tab}" data-client-item="${item.key}"${second?` data-client-view="${view}"`:''}>${navIcon(item.icon)}<span>${item.label}</span></button>`;
+    }).join('');
   }
 
   // Outline icons (16x16, stroke = currentColor) so the nav can be scanned, not just read.
@@ -57,7 +53,7 @@
   rail.setAttribute('aria-label','Call Sheet · Front Office navigation');
   rail.innerHTML=`
     <div class="client-rail-brand"><img class="dynasty-logo client-rail-logo" src="assets/call-sheet-icon-192.png" alt="Call Sheet" width="192" height="192"><span class="rail-sub-brand" aria-hidden="true">Call Sheet</span></div>
-    <nav class="client-rail-nav">${NAV.map(navHubButton).join('')}</nav>
+    <nav class="client-rail-nav">${railHTML()}</nav>
     <div class="client-rail-footer">
       <details class="client-utilities">
         <summary>Dynasty &amp; Saves</summary>
@@ -67,13 +63,6 @@
     </div>`;
   topbar.insertAdjacentElement('beforebegin',rail);
 
-  const navToggle=document.createElement('button');
-  navToggle.type='button';
-  navToggle.className='client-nav-toggle';
-  navToggle.setAttribute('aria-label','Open navigation');
-  navToggle.setAttribute('aria-expanded','false');
-  navToggle.innerHTML='<span aria-hidden="true">☰</span><span>Menu</span>';
-  topbar.insertAdjacentElement('afterbegin',navToggle);
 
   const book=document.createElement('button');
   book.type='button';book.className='client-nb-trigger';book.setAttribute('aria-haspopup','dialog');
@@ -98,25 +87,24 @@
   const hubSubnav=document.createElement('nav');
   hubSubnav.id='clientHubSubnav';
   hubSubnav.className='client-hub-subnav';
-  hubSubnav.setAttribute('aria-label','Section views');
+  hubSubnav.setAttribute('aria-label','Pages in this section');
   hubSubnav.hidden=true;
   tabsShell.insertAdjacentElement('afterend',hubSubnav);
 
   const mobile=document.createElement('nav');
   mobile.className='client-mobile-nav';
   mobile.setAttribute('aria-label','Quick navigation');
-  mobile.innerHTML=`${navButton('dashboard','Home','client-mobile-item')}${navButton('deckroom','Cards','client-mobile-item')}${navButton('program','Program','client-mobile-item')}${navButton('recruiting','Recruit','client-mobile-item')}${navButton('gamelab','Game','client-mobile-item')}<button type="button" class="client-mobile-item" data-client-more>${navIcon('more')}<span>More</span></button>`;
+  mobile.innerHTML=`${navButton('dashboard','Week','client-mobile-item')}${navButton('gamelab','Prep','client-mobile-item')}${navButton('deckroom','Cards','client-mobile-item')}${navButton('depth','Lineup','client-mobile-item')}${navButton('recruiting','Recruit','client-mobile-item')}<button type="button" class="client-mobile-item" data-client-more>${navIcon('more')}<span>More</span></button>`;
   app.appendChild(mobile);
 
   function currentTab(){return app.querySelector('.tabs button.active[data-tab]')?.dataset.tab||'dashboard'}
 
-  function go(tab){
-    const changed=currentTab()!==tab;
-    // The tab handler syncs its own group. Clicking the group first would also
-    // activate its default page, launching Game Day on the way to Stats or Schedule.
+  function go(tab,view){
+    const changed=currentTab()!==tab||(view&&PAGES.view(tab)!==view);
+    // The tab handler syncs its own group. Clicking the group first would also open its default page.
     const target=app.querySelector(`.tabs button[data-tab="${tab}"]`);
-    if(target)target.click();
-    if(tab==='dashboard')window.DynastyDashboardViews?.show('week');
+    if(currentTab()!==tab&&target)target.click();
+    PAGES.show(tab,view);
     closeRail();
     if(changed)window.scrollTo?.({top:0,left:0,behavior:'instant'});
     setTimeout(sync,0);
@@ -137,44 +125,43 @@
     const version=document.querySelector('[data-app-version]')?.textContent?.trim();const versionEl=rail.querySelector('[data-client-version]');if(versionEl&&version)versionEl.textContent=`Call Sheet ${version}`;
   }
 
+  const mark=(button,active)=>{button.classList.toggle('active',active);button.setAttribute('aria-current',active?'page':'false')};
+  let shownPage='';
   function sync(){
-    const tab=currentTab(),hub=HUB_FOR_TAB.get(tab)||NAV[0];
-    if(hub?.children){
-      const sig=hub.tab+':'+hub.children.map(([t])=>t).join(',');
-      if(hubSubnav.dataset.hub!==sig){
-        hubSubnav.dataset.hub=sig;
-        hubSubnav.innerHTML=hub.children.map(([t,label])=>`<button type="button" class="client-hub-tab" data-client-tab="${t}">${label}</button>`).join('');
-      }
-      hubSubnav.hidden=false;
-    }else{
-      hubSubnav.hidden=true;
+    const tab=currentTab(),view=PAGES.view(tab),item=PAGES.itemFor(tab)||NAV[0];
+    const pages=item.pages.filter(([t,v])=>PAGES.available(t,v)||(t===tab&&v===view));
+    const sig=item.key+':'+pages.map(([t,v])=>t+'/'+v).join(',');
+    if(hubSubnav.dataset.pages!==sig){
+      const focused=hubSubnav.contains(document.activeElement)?document.activeElement.dataset.clientTab+'/'+document.activeElement.dataset.clientView:'';
+      hubSubnav.dataset.pages=sig;
+      hubSubnav.innerHTML=pages.map(([t,v,label])=>`<button type="button" class="client-hub-tab" data-client-tab="${t}" data-client-view="${v}">${label}</button>`).join('');
+      if(focused)[...hubSubnav.children].find(b=>b.dataset.clientTab+'/'+b.dataset.clientView===focused)?.focus({preventScroll:true});
     }
-    rail.querySelectorAll('[data-client-tab]').forEach(button=>{
-      const active=button.dataset.clientTab===hub?.tab;
-      button.classList.toggle('active',active);
-      button.setAttribute('aria-current',active?'page':'false');
-    });
-    hubSubnav.querySelectorAll('[data-client-tab]').forEach(button=>{
-      const active=button.dataset.clientTab===tab;
-      button.classList.toggle('active',active);
-      button.setAttribute('aria-current',active?'page':'false');
-    });
+    hubSubnav.hidden=pages.length<2;
+    rail.querySelectorAll('[data-client-item]').forEach(button=>mark(button,button.dataset.clientItem===item.key));
+    hubSubnav.querySelectorAll('[data-client-tab]').forEach(button=>mark(button,button.dataset.clientTab===tab&&button.dataset.clientView===view));
+    let direct=false;
     mobile.querySelectorAll('[data-client-tab]').forEach(button=>{
-      const active=button.dataset.clientTab===hub?.tab||(button.dataset.clientTab===tab);
-      button.classList.toggle('active',active);
-      button.setAttribute('aria-current',active?'page':'false');
+      const active=item.pages.some(([t])=>t===button.dataset.clientTab);direct||=active;mark(button,active);
     });
+    // Everything without its own phone button lives behind More, so More is where you are.
+    mark(mobile.querySelector('[data-client-more]'),!direct);
+    const heading=tab==='program'&&document.querySelector('#program > .section-head h2');
+    if(heading){const title=item.key==='career'?'Your Career':'Your Program';if(heading.textContent!==title)heading.textContent=title}
+    if(shownPage!==tab+'/'+view){
+      shownPage=tab+'/'+view;
+      hubSubnav.querySelector('.active')?.scrollIntoView?.({block:'nearest',inline:'center',behavior:'instant'});
+    }
     syncStatus();
   }
+  document.addEventListener('dynasty:view',sync);
 
   const narrow=window.matchMedia?.('(max-width:860px)'),moreButton=mobile.querySelector('[data-client-more]');
-  let railOpener=navToggle;
+  let railOpener=moreButton;
   function setRail(open){
     app.classList.toggle('client-rail-open',open);
     rail.inert=!!narrow?.matches&&!open;
-    for(const button of [navToggle,moreButton]){
-      button.setAttribute('aria-controls',rail.id);button.setAttribute('aria-expanded',String(open));
-    }
+    moreButton.setAttribute('aria-controls',rail.id);moreButton.setAttribute('aria-expanded',String(open));
   }
   function openRail(){
     railOpener=document.activeElement;setRail(true);
@@ -190,12 +177,11 @@
   setRail(false);
 
   app.addEventListener('click',event=>{
-    const nav=event.target.closest('[data-client-tab]');if(nav){event.preventDefault();go(nav.dataset.clientTab);return}
+    const nav=event.target.closest('[data-client-tab]');if(nav){event.preventDefault();go(nav.dataset.clientTab,nav.dataset.clientView);return}
     const more=event.target.closest('[data-client-more]');if(more){event.preventDefault();app.classList.contains('client-rail-open')?closeRail():openRail();return}
     const utilityButton=event.target.closest('.client-utility-actions button');if(utilityButton){setTimeout(closeRail,0);return}
     if(event.target.closest('.tabs button,.tab-groups button'))setTimeout(sync,0);
   });
-  navToggle.addEventListener('click',()=>app.classList.contains('client-rail-open')?closeRail():openRail());
   document.addEventListener('keydown',event=>{if(event.key==='Escape')closeRail()});
   document.querySelector('#userTeam')?.addEventListener('change',()=>setTimeout(syncStatus,0));
 

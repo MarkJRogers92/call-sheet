@@ -60,6 +60,10 @@ function render(options={}){
     gradient('grass',[[0,dark?'#82c267':'#b3ce58'],[.35,dark?'#39865a':'#62a746'],[1,dark?'#07413b':'#22603f']]),
     gradient('edge',[[.38,ink,0],[1,ink,.44]],true),
     crowd,
+    // The same printed dots as the rest of the artwork, heaviest at the edges of the frame.
+    pattern('dots',7,7,`<circle cx="3.5" cy="3.5" r="1.55" fill="${ink}"/>`),
+    gradient('fall',[[.3,'#000'],[1,'#fff']],true),
+    `<mask id="${name}tone">${rect(0,0,900,260,url('fall'))}</mask>`,
     pattern('glass',12,9,rect(0,0,12,9,ink)+rect(1,1,10,6,dark?'#f8d898':'#70adc4')+path('M1 1h8L2 7H1Z',white,'opacity=".24"')),
     pattern('lamps',6,5,rect(0,0,6,5,'#557189')+rect(.6,.5,4.8,4,dark||big?white:'#e7ecdf')),
     `<g id="${name}flag">`+line('M0 1v-21',ink,1.2)+path('M0-20C7-23 12-15 21-19L18-14 21-10C12-7 8-15 0-11Z',main)+
@@ -185,7 +189,7 @@ function render(options={}){
     path('M-26 0L-202 186H211L27 0Z',url('beam'),`opacity="${dark ? .57 : .14}"`)+
     rect(-97,-90,194,180,url('glow'),dark||big ? .96 : .48)+
     line('M-100 0H100',white,1,.6)+'</g>');
-  effects+=pair('flare')+rect(0,0,900,260,url('edge'));
+  effects+=pair('flare')+rect(0,0,900,260,url('edge'))+`<g mask="${url('tone')}">${rect(0,0,900,260,url('dots'),.6)}</g>`;
   if(big){
     defs.push(pattern('confetti',173,109,repeat(18,i=>
       path(`M${(i*57)%173} ${(i*i*11)%109}l${i%2?3:-2} 4 2-1-2-4Z`,[white,main,trim][i%3]))));

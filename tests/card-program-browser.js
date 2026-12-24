@@ -23,12 +23,12 @@ const shots=process.env.CARD_SHOTS||'';
       assert.equal(await page.evaluate(()=>window.DynastyCardGameDay.meta().playbook.off.openingScript||''),'','Cancel discards changes');
       await room.locator('[data-card-deck]').click();await page.click('#deckEditor [data-more-options] > summary');await page.selectOption('#openingScript','screen');await page.click('#deckEditor [data-save]');
       assert.match(await room.innerText(),/Opening script: RB Screen/);
-      if(view.name==='desktop')await page.click('#clientHubSubnav [data-client-tab="collection"]');
-      else {await page.click('.client-mobile-nav [data-client-tab="deckroom"]');await page.click('#clientHubSubnav [data-client-tab="collection"]')}
+      if(view.name==='desktop')await page.click('#clientHubSubnav [data-client-tab="collection"][data-client-view="offense"]');
+      else {await page.click('.client-mobile-nav [data-client-tab="deckroom"]');await page.click('#clientHubSubnav [data-client-tab="collection"][data-client-view="offense"]')}
       const panel=page.locator('#collection.active #cardBinder');await panel.waitFor();
       assert.ok(await panel.locator('.cpn-pile [data-face]').count()>0,'the binder contains real owned cards');
       assert.equal(await panel.locator('.cpn-pile').count(),2,'one owned pool for each side');
-      assert.equal(await page.locator('#clientHubSubnav [data-client-tab="collection"]').getAttribute('aria-current'),'page');
+      assert.equal(await page.locator('#clientHubSubnav [data-client-tab="collection"][data-client-view="offense"]').getAttribute('aria-current'),'page');
       const open=panel.locator('[data-reward-pack]');assert.match(await open.innerText(),/Open Booster Pack/);
       assert.match(await panel.locator('.cpn-albums summary').innerText(),/Albums · \d+\/\d+ complete/);
       // The Ring of Honor binder shows graduated players' career cards.

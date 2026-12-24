@@ -67,11 +67,12 @@ else{
   const shell=d.helmet==='white'?'#ecefe9':d.helmet==='trim'?d.secondary:d.primary;
   const stripe=d.stripe==='clean'?'':`<path d="M12 65L42 77M135 77L166 65" stroke="${d.secondary}" stroke-width="8"/>${d.stripe==='double'?'<path d="M10 72L39 84M138 84L168 72" stroke="#f6f1df" stroke-width="4"/>':''}`;
   return `<svg viewBox="0 0 230 165" aria-hidden="true" class="ph-kit">
-   <defs><linearGradient id="ph-light" x2=".4" y2="1"><stop stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-opacity="0"/><stop offset="1" stop-opacity=".36"/></linearGradient></defs>
+   <defs><linearGradient id="ph-fall" x1=".25" x2=".8" y2="1"><stop offset=".4"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="ph-shade" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#ph-fall)"/></mask><pattern id="ph-dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><circle cx="2.5" cy="2.5" r="1.5" fill="#071220"/></pattern></defs>
    <ellipse cx="117" cy="151" rx="103" ry="10" fill="#09121e" opacity=".48"/>
    <g transform="translate(0 2)">
     <path d="M30 34 67 18Q89 32 110 18L150 33 172 81 138 94 132 80 135 148Q87 157 42 148L45 80 39 94 4 81Z" fill="${d.primary}" stroke="#081624" stroke-width="4"/>
-    <path d="M30 34 67 18 89 41 110 18 150 33 172 81 138 94 132 80 135 148Q87 157 42 148L45 80 39 94 4 81Z" fill="url(#ph-light)"/>
+    <path d="M30 34 67 18 89 41 110 18 150 33 172 81 138 94 132 80 135 148Q87 157 42 148L45 80 39 94 4 81Z" fill="url(#ph-dots)" mask="url(#ph-shade)"/>
+    <path d="M34 42L62 27" fill="none" stroke="#fff6dc" stroke-width="3" stroke-linecap="round" opacity=".6"/>
     <path d="M66 19Q88 30 112 19L89 45Z" fill="#101824" stroke="${d.secondary}" stroke-width="5"/>
     <path d="M47 53L42 103M128 53L134 103" stroke="#0004" stroke-width="4"/>${stripe}
     <text x="88" y="63" fill="#fff" stroke="#152235" stroke-width="2.5" paint-order="stroke" font-size="14" font-weight="900" text-anchor="middle">${h(d.code)}</text>
@@ -79,7 +80,8 @@ else{
    </g>
    <g transform="translate(105 76)">
     <path d="M14 53C4 12 35 -3 62 1Q105 5 102 43L89 46 84 67 72 71 57 62 26 64Z" fill="${shell}" stroke="#0a1726" stroke-width="4"/>
-    <path d="M15 53C4 12 35 -3 62 1Q105 5 102 43L89 46 84 67 72 71 57 62 26 64Z" fill="url(#ph-light)"/>
+    <path d="M15 53C4 12 35 -3 62 1Q105 5 102 43L89 46 84 67 72 71 57 62 26 64Z" fill="url(#ph-dots)" mask="url(#ph-shade)"/>
+    <path d="M22 34Q26 13 48 9" fill="none" stroke="#fff6dc" stroke-width="4" stroke-linecap="round" opacity=".7"/>
     ${d.stripe==='clean'?'':`<path d="M54 2Q89 3 94 39" fill="none" stroke="${d.helmet==='trim'?d.primary:d.secondary}" stroke-width="${d.stripe==='double'?9:5}"/>`}
     <path d="M76 39L104 38 90 49 85 63Z" fill="#0c1523"/>
     <path d="M65 47L114 54 116 71Q96 76 81 70L69 55M88 49L98 74M68 52L115 62" fill="none" stroke="#b4c1cc" stroke-width="3" stroke-linejoin="round"/>

@@ -15,7 +15,7 @@
 .league-control-grid input[readonly]{opacity:.65}
 .league-toolbar{display:flex;align-items:center;gap:8px;padding:12px 22px;border-top:1px solid var(--cs-line);border-bottom:1px solid var(--cs-line);background:var(--cs-page)}
 .league-toolbar span{margin-left:auto;color:var(--cs-mute);font-size:var(--fs-1);font-weight:800;letter-spacing:.03em}
-.league-errors{margin:14px 22px 0;padding:12px 14px;border-left:3px solid #e38b75;background:#241615;color:var(--cs-bad);font-size:var(--fs-1);line-height:1.5}
+.league-errors{margin:14px 22px 0;padding:12px 14px;border:1px solid;border-color:color-mix(in srgb,var(--cs-bad) 48%,var(--cs-line));background:#241615;color:var(--cs-bad);font-size:var(--fs-1);line-height:1.5}
 .league-errors strong{display:block;margin-bottom:5px;color:var(--cs-bad)}.league-errors ul{margin:0;padding-left:18px}
 .league-template-io{margin:14px 22px;border:1px solid var(--cs-line);border-radius:8px;background:var(--cs-page)}
 .league-template-io summary{padding:11px 13px;color:var(--cs-soft);font-size:var(--fs-1);font-weight:800;cursor:pointer}

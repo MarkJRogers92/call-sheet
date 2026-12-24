@@ -81,7 +81,7 @@
     }
     action(key==='dashboard'?'Show next step':'This week',()=>{
       if(key!=='dashboard')find('#clientRail [data-client-tab="dashboard"]')?.click();
-      window.DynastyDashboardViews?.show('week');
+      window.DynastySubpages?.show('dashboard','desk');
       requestAnimationFrame(()=>{const button=find('#hubAdvance');button?.scrollIntoView({block:'center'});button?.focus({preventScroll:true})});
     });
     if(link){

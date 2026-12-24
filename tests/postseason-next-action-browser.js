@@ -1,4 +1,5 @@
 const assert=require('node:assert/strict');
+const {openView}=require('./helpers/client-shell');
 const path=require('path');
 const {chromium}=require('playwright-core');
 const {chromiumPath}=require('./helpers/chromium-path');
@@ -12,7 +13,6 @@ const startNewDynasty=page=>sharedStartNewDynasty(page);
     await page.goto('file://'+path.join(__dirname,'..','index.html'));
     await startNewDynasty(page);
     await page.click('#programDetails > summary');
-    await page.click('#weeklyDeskDetails > summary');
     await page.click('#simSeason');
     await page.waitForFunction(()=>!document.querySelector('#simConf').disabled,{timeout:60000});
     assert.match(await page.locator('#hubAdvance').innerText(),/conference championships/i);

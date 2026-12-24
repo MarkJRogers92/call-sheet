@@ -179,9 +179,9 @@ test('program switches cannot inherit a checkpoint saved under another controlle
 test('malformed stored view preferences cannot invoke actions or restore unknown filter values',async()=>{
  const f=await fixture(8321),{e,privateApi,values}=f;await e.saveBrowser();privateApi.capture();
  const key=[...values.keys()][0],rows=JSON.parse(values.get(key));
- Object.assign(rows[0],{tab:'simWeek',dashboardView:'advance',recruitingView:'commit',selects:{positionFilter:'DELETE',userTeam:'Somewhere'},recruitFilters:{pos:'DELETE',stage:'bogus',verdict:'bogus',state:'anywhere',query:'x'.repeat(90),targetedOnly:'true',advance:true}});
+ Object.assign(rows[0],{tab:'simWeek',view:'<advance>',selects:{positionFilter:'DELETE',userTeam:'Somewhere'},recruitFilters:{pos:'DELETE',stage:'bogus',verdict:'bogus',state:'anywhere',query:'x'.repeat(90),targetedOnly:'true',advance:true}});
  values.set(key,JSON.stringify(rows));const normalized=privateApi.readView();
- assert.equal(normalized.tab,'dashboard');assert.equal(normalized.dashboardView,'week');assert.equal(normalized.recruitingView,'current');
+ assert.equal(normalized.tab,'dashboard');assert.equal(normalized.view,'');
  assert.equal(Object.hasOwn(normalized.selects,'userTeam'),false);assert.equal(normalized.recruitFilters.pos,'ALL');assert.equal(normalized.recruitFilters.targetedOnly,false);assert.equal(normalized.recruitFilters.query.length,40);
  const opened=[];privateApi.setNavigator(id=>opened.push(id));const before=JSON.stringify(e.universe);privateApi.restore();
  assert.deepEqual(opened,['dashboard']);assert.equal(JSON.stringify(e.universe),before);

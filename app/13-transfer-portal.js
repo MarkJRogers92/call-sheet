@@ -425,7 +425,6 @@ const TAB_RENDERERS={dashboard:()=>runRender('dashboard',()=>{}),roster:renderRo
 let activeTab='dashboard';
 function renderActiveTab(){
  (TAB_RENDERERS[activeTab]||(()=>{}))();
- if(typeof dynastySectionArt==='function')dynastySectionArt(activeTab);
 }
 // One map of the game: the groups drive tab visibility and keyboard group shortcuts.
 const TAB_GROUPS=[
@@ -447,12 +446,12 @@ function showTabGroup(id,{activate=true}={}){
 // Anything that activates a tab — a hub tile, the weekly plan, go() — must bring its group with it,
 // or the tab would open with the wrong group highlighted and its siblings hidden.
 function syncTabGroup(tab){showTabGroup(groupOf(tab).id,{activate:false})}
-function setActiveTab(id){activeTab=id;syncTabGroup(id);renderActiveTab();if(id==='dashboard'&&typeof renderGuidanceSystem==='function')renderGuidanceSystem()}
-function goToTab(id){if(!$('#'+id))return;$$('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));$$('.tab').forEach(x=>x.classList.toggle('active',x.id===id));setActiveTab(id);$('#'+id).scrollIntoView?.({block:'start'})}
+function setActiveTab(id,view){activeTab=id;globalThis.DynastySubpages?.show(id,view);syncTabGroup(id);renderActiveTab();if(id==='dashboard'&&typeof renderGuidanceSystem==='function')renderGuidanceSystem()}
+function goToTab(id,view){if(!$('#'+id))return;$$('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));$$('.tab').forEach(x=>x.classList.toggle('active',x.id===id));setActiveTab(id,view);$('#'+id).scrollIntoView?.({block:'start'})}
 // Team Branding v1. Numeric teamId is the only key ever used — never school-name strings — and the
 // atlas ordering (row-major, 12 cols, ID 1 at row0/col0) is fixed by team-branding-v1's own spec.
 // This is presentation only: it never reads or writes simulation state.
-const TEAM_LOGO_ATLAS='assets/team-logos-atlas-32.png',TEAM_LOGO_COLS=12,TEAM_LOGO_ROWS=10;
+const TEAM_LOGO_ATLAS='assets/team-logos-ink-atlas.webp',TEAM_LOGO_COLS=12,TEAM_LOGO_ROWS=10;
 function commissionerMode(){return universe?.mode==='commissioner'}
 function legacyControlMode(save,u){
  const controlled=save?.userTeam,careerSchool=u?.tenure?.school;

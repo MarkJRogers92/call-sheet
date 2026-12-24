@@ -8,7 +8,6 @@ summary{min-height:44px!important;box-sizing:border-box;align-content:center}
 /* Names in tables and lists are controls too: keep them inline, give them the height. */
 .player-button,.so-coach-name,.guidance-text-action,.game-link{display:inline-flex;align-items:center;min-height:44px}
 .guidance-text-action{padding-inline:8px}
-.client-nav-item{min-height:46px}
 .tabs button{min-height:44px;padding-block:10px;flex:0 0 auto;white-space:nowrap}
 select{padding-block:8px}
 /* A checkbox keeps its size; its label is the target. */
@@ -17,8 +16,7 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){display:inline-fl
 .v2-live-field *,.gc-field *{min-height:0;min-width:0}
 
 /* Reading floor. */
-.small,small,th,.pill,.scheme-badge,
-.client-nav-label,.client-utilities summary,.client-rail-footer span,.dynasty-session-status span,.client-mobile-item span,
+.small,small,th,.pill,.scheme-badge,.client-utilities summary,.dynasty-session-status span,.client-mobile-item span,
 .rw-main small,.rw-state,.rw-state b,.rw-update-chip,.rd-jersey,.rd-role-label,.rd-group-flags b,.rd-player-meta span,.rd-player-meta strong,
 .so-metric b,.so-metric strong,.so-node-foot span,.so-node-foot small,.so-node-lane,.so-node-role,.so-node-meta,.so-node-focus b,.so-node-focus span,.staff-scouting-identity span,.staff-scouting-identity small,
 .bi-chip-wk,.dev-confidence,.development-feature-btn,.development-feature-btn span,.v2-matchup-player span,.v2-matchup-player small,.milestone em,.hud-pause-trigger,
@@ -40,10 +38,6 @@ select{min-width:44px}
 .guidance-boundary,.guidance-meaning,.guidance-entity,blockquote footer,blockquote footer span,.legacy-memory-summary span,.legacy-note,.client-utility-actions button,.current-plan-item span,.hub-kicker,.hub-sub,.rd-roster-head span,.rvw-facts span,.rvw-meter span,.v2-matchup-plan span,.first-season-next button,.lw-follow{font-size:var(--fs-1)!important}
 #roster header>div>strong,#depth header>div>span,.guidance-flow-empty{font-size:var(--fs-1)!important}
 /* Taller controls cost height; on Recruiting the two header controls share a row so the first prospect stays high. */
-#recruiting>.section-head{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:6px 12px}
-#recruiting>.section-head>div:first-child{flex:1 0 100%}
-#recruiting>.section-head>details{flex:0 1 auto!important;width:auto!important}
-#recruiting>.section-head>details[open]{flex:1 0 100%!important}
 /* The open Scouting Center is outside the board and has its own compact labels. */
 #recruitDialog :is(
  .eyebrow,.recruit-hero-rail span,.cs-pcard-badge,.cs-fit-grade,.cs-fit-chip b,.cs-visit-tag,

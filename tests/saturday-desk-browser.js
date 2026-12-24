@@ -1,4 +1,5 @@
 'use strict';
+const {openBlock}=require('./helpers/client-shell');
 const {chromium}=require('playwright-core');
 const {chromiumPath}=require('./helpers/chromium-path');
 const {testPageURL}=require('./helpers/browser-url');
@@ -15,6 +16,7 @@ const assert=require('node:assert/strict');
   await page.goto(testPageURL());
   await startNewDynasty(page,{staffRecruiting:true});
   await page.evaluate(()=>window.__DL_TEST__.setAutosave(false));
+  await openBlock(page,'#saturdayDeskLink button');
   await open.tap({timeout:18000});await root.waitFor();await shot('picks');
   const picks=await root.locator('.air-pick').allInnerTexts();
   assert.equal(picks.length,3);assert.match(await root.innerText(),/Preseason title pick/i);

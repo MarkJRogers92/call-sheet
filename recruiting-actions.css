@@ -84,7 +84,7 @@
 
 .ra-next-action{display:block;min-height:44px;margin-top:8px;white-space:normal}
 .ra-followup{color:var(--muted);font-size:var(--fs-1);line-height:1.4}
-.ra-followup-ready{display:grid;gap:5px;border-inline-start:3px solid var(--accent);padding:4px 0 4px 10px}
+.ra-followup-ready{display:grid;gap:5px}
 .ra-followup-ready b{color:var(--accent);font-size:var(--fs-2)}
 .ra-followup small{display:block;font-size:var(--fs-1);line-height:1.4;font-weight:400}
 .ra-followup-choices{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(152px,100%),1fr))}
@@ -98,17 +98,5 @@
 .ra-policy {display:grid;gap:4px;min-width:0;max-width:100%;font-size:var(--fs-2)}
 .ra-policy select {min-width:0;max-width:100%;min-height:44px}
 /* Keep the first prospects visible while the full board guide is folded. */
-@media(max-width:700px) {
- html.bi-brand #app #recruiting>.section-head.has-art {
-   display:grid!important;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;gap:6px;padding:8px 10px;margin:0 0 6px;
- }
- html.bi-brand #app #recruiting>.section-head h2 {font-size:clamp(18px,5.7vw,24px);line-height:1.05}
- html.bi-brand #app #recruiting>.section-head #autoTarget {font-size:var(--fs-2);padding:6px 10px}
- html.bi-brand #app #recruiting>.section-head .bi-legend:not([open])>summary {
-   display:flex;justify-content:center;gap:0;width:44px;min-height:44px;font-size:0;letter-spacing:0;
- }
- html.bi-brand #app #recruiting>.section-head .bi-legend>summary::before {width:22px;height:22px;font-size:var(--fs-3)}
- html.bi-brand #app #recruiting>.section-head .bi-legend[open] {grid-column:1/-1}
-}
 .recruit-nil-offer label {display:grid;gap:4px;padding-top:10px;border-top:1px solid var(--cs-line-strong)}
 .recruit-nil-offer select {width:100%;min-width:0;min-height:44px}

@@ -1,4 +1,5 @@
 'use strict';
+const {openBlock}=require('./helpers/client-shell');
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
 const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/chromium-path'),{startNewDynasty}=require('./helpers/start-new-dynasty');
 const shots=process.env.CARD_SHOTS||'';
@@ -30,6 +31,7 @@ async function run(page){
  const depth=page.locator('[data-formation="12"][data-assignment="player"]');
  await depth.selectOption({index:1});const id=await depth.inputValue();assert.ok(id);
  await select.scrollIntoViewIfNeeded();await shot(page,'390-package');
+ await openBlock(page,'[data-card-fold="career"] summary');
  await page.locator('[data-card-fold="career"] summary').first().click();
  await page.click('[data-card-clinic="off"]');
  await page.click('[data-card-clinic="boot"]');

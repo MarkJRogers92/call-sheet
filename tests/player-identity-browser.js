@@ -1,3 +1,4 @@
+const {openView}=require('./helpers/client-shell');
 const {chromium}=require('playwright-core');
 const {chromiumPath}=require('./helpers/chromium-path');
 const path=require('path');
@@ -8,7 +9,7 @@ const start=page=>sharedStartNewDynasty(page);
  const browser=await chromium.launch({executablePath:chromiumPath(),args:['--no-sandbox']});let pass=0,fail=0;
  for(const [label,viewport] of [['desktop',{width:1280,height:900}],['iphone',{width:390,height:844}]]){
   const page=await browser.newPage({viewport}),errors=[];page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});page.on('pageerror',e=>errors.push(String(e)));const check=(name,ok,detail='')=>{ok?pass++:fail++;console.log(`${ok?'PASS':'FAIL'} [${label}] ${name}${detail?` — ${detail}`:''}`)};
-  await page.goto('file://'+path.join(__dirname,'..','index.html'));await start(page);await goTab(page,'depth');if(await page.locator('[data-fold-toggle="#depthGrid"]').count())await page.click('[data-fold-toggle="#depthGrid"]');await page.waitForSelector('#depthGrid select[data-role="QB1"]',{timeout:10000});
+  await page.goto('file://'+path.join(__dirname,'..','index.html'));await start(page);await goTab(page,'depth');await openView(page,'depth','roles');if(await page.locator('[data-fold-toggle="#depthGrid"]').count())await page.click('[data-fold-toggle="#depthGrid"]');await page.waitForSelector('#depthGrid select[data-role="QB1"]',{timeout:10000});
   // Timers can re-render depth after the season starts; read QB1 only once the grid matches stored depth.
   await page.waitForFunction(()=>document.querySelector('#depthGrid select[data-role="QB1"]')?.value===window.__DL_TEST__.selected()?.roleDepth?.QB1?.[0],null,{timeout:10000});const qb=await page.locator('#depthGrid select[data-role="QB1"]').inputValue();await goTab(page,'roster');
   // Folding is attached on the next animation frame, after the canonical rows appear.

@@ -1,5 +1,6 @@
 // Focused browser coverage for the new-dynasty preseason boundary.
 const {chromium} = require('playwright-core');
+const {openView}=require('./helpers/client-shell');
 const {chromiumPath}=require('./helpers/chromium-path');
 const assert = require('node:assert/strict');
 const path = require('path');
@@ -57,10 +58,11 @@ const startNewDynasty=page=>sharedStartNewDynasty(page,{beginSeason:false});
       `${label}: no Game Day action is exposed during preseason`);
 
     await goTab(page, 'dashboard');
-    await page.click('#weeklyDeskDetails > summary');
+    await openView(page,'dashboard','staff');
     await page.locator('#weeklyHub .hub-item[data-tab="depth"]').click();
     await page.locator('#depth.active').waitFor({state: 'visible'});
     await goTab(page, 'dashboard');
+    await openView(page,'dashboard','staff');
     await page.locator('#weeklyHub .hub-item[data-tab="recruiting"]').click();
     await page.locator('#recruiting.active').waitFor({state: 'visible'});
     await page.click('#autoTarget');
@@ -80,7 +82,7 @@ const startNewDynasty=page=>sharedStartNewDynasty(page,{beginSeason:false});
     assert.equal((await debug(page)).targeted, targeted,
       `${label}: preseason recruiting setup survives save and reload`);
     await goTab(page, 'recruiting');
-    await page.click('[data-recruit-class="summary"]');
+    await openView(page,'recruiting','class');
     assert.match(await page.locator('#classSummary').innerText(), new RegExp(`${targeted} active targets?`),
       `${label}: the restored recruiting edit remains visible`);
 

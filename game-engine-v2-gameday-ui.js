@@ -44,7 +44,7 @@ function v2GameDayUIFinishPending(){
 // let the player finish a game that then cannot count. Restoring a saved live game is deliberately not gated.
 function v2GameDayUIAssertStartable(){
   if(hasPendingCareerChoice())throw new Error('Choose your next job before playing this week.');
-  if(hasPendingWeeklyDecisions())throw new Error('Resolve the Coach’s Desk decisions before playing this week.')
+  if(hasPendingWeeklyDecisions())throw new Error('Make this week’s decisions before playing this week.')
 }
 function v2GameDayUIStartBigMoments(){
  v2GameDayUIAssertStartable();v2GameDayUIPrepare(undefined,undefined,'moments');v2GameDayUIRun('decision');return v2InteractiveGameDay?.session||null
@@ -61,10 +61,12 @@ function v2GameDayUIRun(action){
   if(session.state.status==='final'&&!api.pendingDecision(session)&&!v2GameDayHoldFinal){try{v2GameDayUIRecord();return}catch(err){console.error(err);setStatus(`Final not recorded yet: ${err.message||err} Choose Record Final to try again.`)}}
   v2GameDayUIPersist();renderV2InteractiveGameDay()
 }
+// A game finished on this tab opens its own result page.
+function v2GameDayUIShowFinal(){if(document.querySelector('.tab.active')?.id==='gamelab')globalThis.DynastySubpages?.show('gamelab','last')}
 function v2GameDayUIRecord(options={}){
   if(!v2InteractiveGameDay)throw new Error('No Game Day session is available to record.');
   const out=recordInteractiveV2GameDay(v2InteractiveGameDay.session,{...options,expectedIntegrity:v2InteractiveGameDay.integrity});
-  v2InteractiveGameDay=null;delete universe.liveGameDay;setStatus(`Game Day recorded: ${out.result.away} ${out.result.ap} – ${out.result.hp} ${out.result.home}.`);render();return out
+  v2InteractiveGameDay=null;delete universe.liveGameDay;setStatus(`Game Day recorded: ${out.result.away} ${out.result.ap} – ${out.result.hp} ${out.result.home}.`);render();v2GameDayUIShowFinal();return out
 }
 // Live names with the players attributed to each play so far. Attribution is deterministic in event order, so the
 // names shown live are the ones the final box score records. Recomputed only when new events arrive.
@@ -177,8 +179,8 @@ function renderV2InteractiveGameDay(){
   v2GameDayUILayout(host,!!v2InteractiveGameDay&&v2InteractiveGameDay.session.state.status!=='final');
   if(!ctx||!api){host.innerHTML=`<div class="muted">${typeof openingPreseason==='function'&&openingPreseason()?'Choose Begin Season in This Week to open your first matchup.':'Your next scheduled game will appear here.'}</div>`;return}
   if(!v2InteractiveGameDay){
-    const lockAttr=(hasPendingCareerChoice()||hasPendingWeeklyDecisions())?' disabled title="Resolve the Coach’s Desk decisions before playing this week."':'';
-    host.innerHTML=`<div class="section-head has-art">${globalThis.DynastyArt?.img('coin-toss','dl-art dl-art-head')||''}<div><div class="eyebrow">LIVE GAME DAY</div><h3>Coach the next game live</h3><div class="muted">${lockAttr?'Resolve this week’s Coach’s Desk decisions in This Week first.':'Call every drive and the big defensive downs, or stop only for the big moments. The result counts as soon as the game ends.'}</div></div><div class="button-row"><button type="button" data-v2-gameday-start class="bi-primary"${lockAttr}>Coach It Live</button><button type="button" data-v2-gameday-moments${lockAttr}>Coach big moments</button></div></div>`;
+    const lockAttr=(hasPendingCareerChoice()||hasPendingWeeklyDecisions())?' disabled title="Make this week’s decisions before playing this week."':'';
+    host.innerHTML=`<div class="section-head"><div><div class="eyebrow">LIVE GAME DAY</div><h3>Coach the next game live</h3><div class="muted">${lockAttr?'Make this week’s decisions on This Week first.':'Call every drive and the big defensive downs, or stop only for the big moments. The result counts as soon as the game ends.'}</div></div><div class="button-row"><button type="button" data-v2-gameday-start class="bi-primary"${lockAttr}>Coach It Live</button><button type="button" data-v2-gameday-moments${lockAttr}>Coach big moments</button></div></div>`;
     host.querySelector('[data-v2-gameday-moments]').onclick=()=>{try{v2GameDayUIStartBigMoments()}catch(err){console.error(err);setStatus(`Game Day stopped: ${err.message||err}`)}};
     host.querySelector('[data-v2-gameday-start]').onclick=()=>{try{v2GameDayUIAssertStartable();v2GameDayUIPrepare()}catch(err){console.error(err);setStatus(`Game Day stopped: ${err.message||err}`)}};return
   }
@@ -188,7 +190,7 @@ function renderV2InteractiveGameDay(){
   const fieldHTML=`<div class="v2-live-field3d" data-v2-live-field3d></div>${v2GameDayUIField(session)}`,fieldBelow=!!d;
   host.innerHTML=`<div class="v2-gameday-head"><div><div class="eyebrow">LIVE GAME DAY${v2InteractiveGameDay.mode==='moments'?' · BIG MOMENTS':''}${final?' · FINAL':''}</div><h3>${gameEscape(session.names.away)} at ${gameEscape(session.names.home)}</h3></div></div>${v2GameDayUIScoreboard(session)}${fieldBelow?'':fieldHTML}${v2GameDayUIDecision(session)}${v2GameDayUIConsequence(session)}${fieldBelow?fieldHTML:''}<div class="v2-gameday-controls button-row">${!final&&!d?'<button type="button" data-v2-gameday-next>Next Play</button><button type="button" data-v2-gameday-decision>Advance to Next Decision</button>':''}${!final?'<button type="button" data-v2-gameday-delegate>Delegate Rest</button>':''}${final?'<button type="button" data-v2-gameday-record class="recommended">Record Final</button>':''}${!final?`<button type="button" class="v2-gameday-prep-toggle" data-v2-gameday-prep aria-pressed="${v2GameDayShowPrep}">${v2GameDayShowPrep?'Hide scouting and prep':'Show scouting and prep'}</button>`:''}</div>${v2GameDayUIConditions(session)}${v2GameDayUIMomentum(session)}<div class="v2-gameday-feed"><div class="v2-gameday-feed-head"><strong>Game feed</strong><span class="muted">Newest first</span></div>${v2GameDayUIFeed(session)}</div><div class="v2-shadow-safety"><strong>${final?'Final whistle.':'Live game.'}</strong> ${final?'Record the final to keep this result.':'Saved as you play. Your staff can finish this game when you advance the week.'}</div>`;
   v2GameDayUIMountField(host,session);
-  host.querySelector('[data-v2-gameday-prep]')?.addEventListener('click',()=>{v2GameDayShowPrep=!v2GameDayShowPrep;renderV2InteractiveGameDay()});
+  host.querySelector('[data-v2-gameday-prep]')?.addEventListener('click',()=>{v2GameDayShowPrep=!v2GameDayShowPrep;renderV2InteractiveGameDay();if(v2GameDayShowPrep)globalThis.DynastySubpages?.show('gamelab','matchup')});
   host.querySelector('[data-v2-gameday-next]')?.addEventListener('click',()=>{try{v2GameDayUIRun('next')}catch(err){console.error(err);setStatus(`Game Day stopped: ${err.message||err}`)}});
   host.querySelector('[data-v2-gameday-decision]')?.addEventListener('click',()=>{try{v2GameDayUIRun('decision')}catch(err){console.error(err);setStatus(`Game Day stopped: ${err.message||err}`)}});
   host.querySelector('[data-v2-gameday-delegate]')?.addEventListener('click',()=>{try{v2GameDayUIRun('delegate')}catch(err){console.error(err);setStatus(`Game Day stopped: ${err.message||err}`)}});
@@ -200,13 +202,17 @@ function v2GameDayUIGuard(name,original){return function(...args){if(v2Interacti
 simWeek=v2GameDayUIGuard('simWeek',simWeek);
 // Sim Season loops on simWeek; finish the live game once up front so a refusal stops the loop.
 if(typeof simSeason==='function'){const simSeasonBeforeLive=simSeason;simSeason=function(...args){if(v2InteractiveGameDay||universe?.liveGameDay){if(guidanceActionEligibility('simulate-season').allowed)delegateWeeklyDecisions(selected());try{v2GameDayUIFinishPending()}catch(err){console.error(err);setStatus(`Your live game must be recorded first: ${err.message||err}`);return}}return simSeasonBeforeLive.apply(this,args)}}
-if(typeof simulateUserDetailed==='function')simulateUserDetailed=v2GameDayUIGuard('simulateUserDetailed',simulateUserDetailed);
+if(typeof simulateUserDetailed==='function'){
+  const run=v2GameDayUIGuard('simulateUserDetailed',simulateUserDetailed);
+  simulateUserDetailed=function simulateUserDetailedToFinal(){const before=universe.lastDetailedGame?.gameId,out=run();if(universe.lastDetailedGame?.gameId!==before)v2GameDayUIShowFinal();return out};
+}
 if(typeof watchUserDetailed==='function')watchUserDetailed=v2GameDayUIGuard('watchUserDetailed',watchUserDetailed);
 // "Coach it live" from anywhere: open Game Day, start the live session if none is running, and bring it into view.
 function v2GameDayUICoachLive(){
   const tab=document.querySelector('.tabs button[data-tab="gamelab"]');if(tab&&!tab.classList.contains('active'))tab.click();
   try{if(!v2InteractiveGameDay&&v2GameDayUILiveContext()){v2GameDayUIAssertStartable();v2GameDayUIPrepare()}else renderV2InteractiveGameDay()}catch(err){console.error(err);setStatus(`Game Day stopped: ${err.message||err}`)}
-  document.querySelector('#v2InteractiveGameDay')?.scrollIntoView({behavior:'smooth',block:'start'})
+  const live=document.querySelector('#v2InteractiveGameDay');globalThis.DynastySubpages?.reveal(live);
+  live?.scrollIntoView({behavior:'smooth',block:'start'})
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-coach-live]'))v2GameDayUICoachLive()});
 globalThis.DynastyGameEngineV2LabBridge.interactive={coachLive:v2GameDayUICoachLive,start:v2GameDayUIPrepare,render:renderV2InteractiveGameDay,getSession:()=>v2InteractiveGameDay?.session||null,record:v2GameDayUIRecord,reset:()=>{v2InteractiveGameDay=null;renderV2InteractiveGameDay()}};

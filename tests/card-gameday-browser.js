@@ -257,7 +257,7 @@ async function checkPauseSave(browser){
     while(await page.locator('#weeklyDecisions [data-decision]').count())await page.locator('#weeklyDecisions [data-decision]').first().click();
     await page.locator('#hubAdvance').click();
     await page.click('#clientRail [data-client-tab="deckroom"]');
-    await page.click('#clientHubSubnav [data-client-tab="collection"]');
+    await page.click('#clientHubSubnav [data-client-tab="collection"][data-client-view="offense"]');
     await page.waitForFunction(()=>document.querySelectorAll('#cardBinder .cpn-news').length>0,null,{timeout:10000});
     const news=await page.evaluate(()=>window.DynastyCardGameDay.news());
     assert.ok(news.length>0&&news.every(n=>n.year&&n.week),'news is saved with the week it happened');
@@ -273,7 +273,7 @@ async function checkPauseSave(browser){
     assert.match(await page.locator('#playerBattleCard').innerText(),/Duels[\s\S]*Card games/,'the player page shows his card career from the coached game');
     if(shots)await page.locator('#playerBattleCard').screenshot({path:`${shots}/c9-playercard.png`});
     await page.keyboard.press('Escape');await page.locator('[data-client-tab="dashboard"]:visible, [data-tab="dashboard"]:visible').first().click();
-    if(shots){await page.click('#clientRail [data-client-tab="deckroom"]');await page.click('#clientHubSubnav [data-client-tab="collection"]');await page.locator('#cardBinder').screenshot({path:`${shots}/c8-news.png`})}
+    if(shots){await page.click('#clientRail [data-client-tab="deckroom"]');await page.click('#clientHubSubnav [data-client-tab="collection"][data-client-view="offense"]');await page.locator('#cardBinder').screenshot({path:`${shots}/c8-news.png`})}
     // The weekly newsletter carries the card battle notes for the week.
     await page.evaluate(()=>document.querySelector('[data-tab="newsletter"]').click());
     await page.waitForSelector('#newsCallSheet',{timeout:8000});

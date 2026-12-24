@@ -1,3 +1,4 @@
+const {openView}=require('./helpers/client-shell');
 const assert = require('assert/strict');
 const path = require('path');
 const { chromium } = require('playwright-core');
@@ -53,7 +54,7 @@ const resolveDecisions = async page => {
       assert.match(await page.locator('#programTrends').innerText(), /Complete two seasons to see the trend\./, `[${label}] the trend chart waits for two seasons`);
 
       // Roles & Depth: the dense role cards fold on a phone only.
-      await tab(page, 'depth');
+      await openView(page, 'depth', 'roles');
       await page.waitForSelector('#depthGrid select[data-role]', { state: 'attached' });
       if (phone) {
         assert.match(await page.locator('[data-fold-toggle="#depthGrid"]').innerText(), /^Show all \d+ role controls$/, `[${label}] the role cards offer a toggle`);
@@ -99,26 +100,13 @@ const resolveDecisions = async page => {
       }
       assert.ok(gated, `[${label}] reached a gated week`);
       if(!await page.locator('#simWeek').isVisible())await page.click('#programDetails > summary');
-      assert.match(await page.locator('#weekGateNote').innerText(), /Resolve the Coach’s Desk decisions before advancing the week\. Or use Sim Regular Season and your staff will decide\./, `[${label}] the hero states why and offers the alternative`);
+      assert.match(await page.locator('#weekGateNote').innerText(), /Make this week’s decisions before advancing the week\. Or use Sim Regular Season and your staff will decide\./, `[${label}] the hero states why and offers the alternative`);
       assert.equal(await page.locator('#weekGateNote .gate-note-go').innerText(), 'Go to decisions', `[${label}] and offers the jump`);
       await resolveDecisions(page);
       await page.waitForFunction(() => document.querySelector('#weekGateNote')?.hidden === true, null, { timeout: 10000 });
 
-      // The phone ticker is one still headline.
-      if (phone) {
-        // A fresh dynasty can reach its first required decision without playing a game.
-        // Setup/decision confirmations are deliberately excluded from the ticker, so
-        // arrange two eligible headlines through its normal status-line input rather
-        // than depending on a randomly generated starting week to have produced one.
-        for (const headline of ['Scouting update: phone ticker fixture one', 'Scouting update: phone ticker fixture two']) {
-          await page.evaluate(text => { document.querySelector('#saveStatus').textContent = text; }, headline);
-          await page.waitForFunction(text => [...document.querySelectorAll('.hud-ticker-reel span')].some(s => s.textContent === text), headline, { timeout: 10000 });
-        }
-        await page.waitForSelector('.hud-ticker', { state: 'attached', timeout: 10000 });
-        const shown = await page.evaluate(() => [...document.querySelectorAll('.hud-ticker-reel span')].filter(s => getComputedStyle(s).display !== 'none').length);
-        assert.equal(shown, 1, `[${label}] one headline shows on a phone`);
-        assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.hud-ticker-reel')).animationName), 'none', `[${label}] and it does not scroll`);
-      }
+      // No headline ticker, on a phone or anywhere else.
+      assert.equal(await page.locator('.hud-ticker').count(), 0, `[${label}] no headline ticker`);
 
       // Game Center.
       await tab(page, 'gamelab');

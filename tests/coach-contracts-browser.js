@@ -1,5 +1,6 @@
 'use strict';
 // Set up the decision point with season tools, then use only real offer buttons and saves.
+const {openBlock}=require('./helpers/client-shell');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/chromium-path');
 const {testPageURL}=require('./helpers/browser-url'),{startNewDynasty}=require('./helpers/start-new-dynasty');
@@ -28,7 +29,7 @@ const {clickShellUtility}=require('./helpers/client-shell');
     render();window.__DL_TEST__.goToTab('program');
     return {id:t.id,year:u.year,school:t.name,next:next.id,terms,funds:nilRemaining(t),project:F.projectFor(t,'stadium')};
    });
-   await page.waitForSelector('#careerContract [data-sign-contract=open]');
+   await openBlock(page,'#careerContract [data-sign-contract=open]');
    assert.ok(fixture.project);
    const buttons=page.locator('#careerPost [data-post]');
    const quote=await buttons.first().innerText();assert.ok(quote.includes('$2M buyout')&&quote.includes(fixture.terms.confidence+'/100'),quote);

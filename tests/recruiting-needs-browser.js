@@ -1,4 +1,5 @@
 const assert = require('assert/strict');
+const {openView}=require('./helpers/client-shell');
 const path = require('path');
 const { chromium } = require('playwright-core');
 const { chromiumPath } = require('./helpers/chromium-path');
@@ -27,7 +28,7 @@ const FILE = 'file://' + path.join(__dirname, '..', 'index.html');
         return { outgoing: starter.name, backup: backup.name, backupId: backup.id };
       });
       await page.evaluate(() => document.querySelector('.tabs button[data-tab="recruiting"]').click());
-      await page.click('[data-recruit-class="outlook"]');
+      await openView(page,'recruiting','needs');
       await page.waitForSelector('#recruitingNeeds [data-need-pos]', { timeout: 10000 });
 
       assert.equal(await page.locator('#recruitingNeeds').isVisible(), true, `[${label}] the roster needs card is visible`);

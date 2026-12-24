@@ -1,4 +1,5 @@
 const {testPageURL}=require('./helpers/browser-url');
+const {openView}=require('./helpers/client-shell');
 'use strict';
 // Sound, storylines, legacy, highlights, Rivalry Week and the yearbook, played through real weeks.
 // None of it may advance time, draw gameplay randomness or write into the dynasty save.
@@ -27,7 +28,7 @@ const simWeek=async page=>{for(let i=0;i<12;i++){const before=await page.evaluat
 
   const before=await page.evaluate(()=>window.__DL_TEST__.preseasonDebug());
   // Highlights: the last game with box-score performers that are the user's own players.
-  await page.locator('#weeklyDeskDetails > summary').click();
+  await openView(page,'dashboard','game');
   await page.waitForSelector('#highlightsCard');
   const h=await page.evaluate(()=>window.DynastySeasonMoments.highlights());
   assert.match(await page.locator('#highlightsCard').innerText(),new RegExp(`${h.us}–${h.them}`),`[${label}] highlights show the real final score`);
@@ -35,11 +36,11 @@ const simWeek=async page=>{for(let i=0;i<12;i++){const before=await page.evaluat
   assert.ok(h.performers.length>0&&h.performers.every(p=>roster.includes(p.id)),`[${label}] performers come from your box score`);
 
   // Storylines: every shown arc carries the evidence behind it.
-  await page.locator('[data-dash-view="stories"]').click();
+  await openView(page,'dashboard','stories');
   const snap=await page.evaluate(()=>{const s=window.DynastyStorylineSnapshot.read(),S=window.DynastyStorylines;return{mine:S.select(s.team,{limit:4}).length,league:S.select(s.league,{limit:4,minScore:64,maxPerType:1}).length,race:s.race.length}});
   if(snap.mine||snap.league||snap.race){await page.waitForSelector('#storylinesCard');assert.equal(await page.locator('#storylinesCard').isVisible(),true,`[${label}] storylines live in Players & goals`)}
   assert.equal(await page.locator('#storylinesCard .sl-card').count(),snap.mine+snap.league,`[${label}] one card per selected storyline`);
-  await page.locator('[data-dash-view="week"]').click();
+  await openView(page,'dashboard','desk');
 
   // Legacy: first win unlocked, page renders, a challenge can be taken.
   await page.evaluate(()=>document.querySelector('.tabs [data-tab="legacy"]').click());

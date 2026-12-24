@@ -1,15 +1,5 @@
-/* Dashboard view switcher: one job per screen instead of a 4,600px scroll. */
-.dash-views{display:flex;gap:6px;margin:0 0 14px;padding:4px;border:1px solid var(--cs-line);border-radius:12px;background:rgba(10,16,24,.7);width:max-content;max-width:100%;overflow-x:auto}
-.dash-views button{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border:0;border-radius:9px;background:transparent;color:var(--cs-mute);font-weight:600;font-size:var(--fs-2);letter-spacing:.01em;cursor:pointer;white-space:nowrap}
-.dash-views button:hover{color:var(--cs-text);background:rgba(255,255,255,.05)}
-.dash-views button.active{color:var(--cs-dark);background:#e8bf4a}
-.dash-views button i{font-style:normal;font-size:var(--fs-1);min-width:18px;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.14);color:inherit}
-.dash-views button.active i{background:rgba(11,16,23,.18)}
-.dash-views button i:empty{display:none}
-#dashboard[data-view="week"]>[data-dview="stories"],#dashboard[data-view="week"]>[data-dview="league"],
-#dashboard[data-view="stories"]>[data-dview="week"],#dashboard[data-view="stories"]>[data-dview="league"],
-#dashboard[data-view="league"]>[data-dview="week"],#dashboard[data-view="league"]>[data-dview="stories"]{display:none!important}
-@media (max-width:700px){.dash-views{width:100%}.dash-views button{flex:1;justify-content:center;padding:9px 8px;font-size:var(--fs-1)}}
+/* A block that belongs to another page of its tab (see subpages.js). */
+[data-view-off]:not(.is-filtered>*){display:none!important}
 
 /* Agenda rows that point at a decision panel just below: one line each, the panel carries the detail. */
 .guidance-item.guidance-linked{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;padding:10px 14px}
@@ -60,7 +50,7 @@
 .program-details[open] .metric-grid{margin:10px 0}
 .program-details .masthead-actions{justify-content:flex-start;margin-top:10px}
 #dashboard .command-center>.section-head{margin-bottom:12px;align-items:center}
-.weekly-desk-focus{border-left:3px solid var(--good);padding:4px 14px 6px;margin-bottom:16px}
+.weekly-desk-focus{padding:4px 14px 6px;margin-bottom:16px}
 .weekly-desk-focus[data-status="blocked"]{border-color:var(--warn)}
 .weekly-desk-status{color:var(--good);font-size:var(--fs-1);letter-spacing:.06em;text-transform:uppercase;font-weight:800}
 .weekly-desk-focus[data-status="blocked"] .weekly-desk-status{color:var(--warn)}

@@ -1,6 +1,7 @@
 // Browser smoke test: loads the built standalone HTML in Chromium, exercises
 // the UI end to end and fails on any console error or page exception.
 const { chromium } = require('playwright-core');
+const {openView}=require('./helpers/client-shell');
 const {chromiumPath}=require('./helpers/chromium-path');
 const path = require('path');
 // Tabs live inside groups since v0.9.26; selecting the group is part of navigating to a tab.
@@ -88,16 +89,16 @@ const startNewDynasty=page=>sharedStartNewDynasty(page);
 
     // The latest result promotes its permanent statistical box score.
     await goTab(page, 'dashboard');
-    const dashboardBox=page.locator('#broadcastFeature [data-game][data-game-tab="Box Score"]');
+    const dashboardBox=page.locator('#highlightsCard [data-hl-box]');
     await dashboardBox.waitFor({state:'visible'});
-    check(`[${label}] Command Center promotes View Box Score`,(await dashboardBox.innerText()).trim()==='View Box Score');
+    check(`[${label}] the Desk promotes the last game's box score once`,/box score/i.test(await dashboardBox.innerText())&&!(await page.locator('#broadcastFeature [data-game-tab="Box Score"]').isVisible()));
     await dashboardBox.click();await page.waitForSelector('#gameDialog[open]',{timeout:10000});
     check(`[${label}] promoted result opens directly to Box Score`,await page.locator('#gameTabs [data-game-tab="Box Score"]').getAttribute('aria-pressed')==='true');
     await page.getByRole('button',{name:'Close Game Center',exact:true}).click();
 
     // Weekly hub items link to the tab they describe.
     const hubTab = await page.$eval('#weeklyHub .hub-link', el => el.dataset.tab);
-    await page.click('#weeklyDeskDetails > summary');
+    await openView(page,'dashboard','staff');
     await page.click('#weeklyHub .hub-link');
     await page.waitForTimeout(120);
     check(`[${label}] hub item opens its tab (${hubTab})`,
@@ -116,7 +117,7 @@ const startNewDynasty=page=>sharedStartNewDynasty(page);
     }
     check(`[${label}] Game Center fits viewport`,await page.locator('#gameDialog').evaluate(el=>el.getBoundingClientRect().right<=innerWidth&&el.scrollWidth<=el.clientWidth+1));
     await page.getByRole('button',{name:'Close Game Center',exact:true}).click();
-    await goTab(page, 'history');await page.locator('#gameHistoryList [data-game]').first().click();
+    await openView(page,'history','archive');await page.locator('#gameHistoryList [data-game]').first().click();
     check(`[${label}] school history reopens same score`,await page.locator('#gameDialogName').innerText()===gameTitle);
     await page.getByRole('button',{name:'Close Game Center',exact:true}).click();
 

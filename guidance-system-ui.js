@@ -63,7 +63,7 @@
   host.querySelectorAll('[data-setup-open]').forEach(b=>b.addEventListener('click',()=>openGuidanceItem(b.dataset.setupOpen)));
   host.querySelectorAll('[data-setup-later]').forEach(b=>b.addEventListener('click',()=>{callGuidance('guidanceDeferItem',b.dataset.setupLater);renderGuidanceSystem()}));
  }
- function revealDetails(el){if(el?.closest('#dashboard'))window.DynastyDashboardViews?.show('week');for(let parent=el?.parentElement;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true}
+ function revealDetails(el){window.DynastySubpages?.reveal(el);for(let parent=el?.parentElement;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true}
  function renderAgenda(model){
   const host=target('#coachingAgenda');if(!host)return;
   const visible=model.visible||model,leading=visible.leading||model.leading||[],remaining=visible.remaining||model.remaining||[],snoozed=model.snoozed||[];
@@ -111,9 +111,9 @@
   if(restoreSessionViewContext())return;
   // Unmatched worlds and programs begin at a neutral view, never an old person's
   // dialog, an advancement button, or the other program's recruiting filters.
-  window.DynastyDashboardViews?.show?.('week');window.DynastyRecruitingClasses?.show?.('current');
+  for(const tab of window.DynastySubpages?.tabs?.()||[])window.DynastySubpages.show(tab);
   window.DynastyLabRecruitingFilters?.reset?.();
-  window.DynastyRecruitingWorkspaceView?.restore?.({mode:'workspace',filter:'all',selectedId:'',shown:30});
+  window.DynastyRecruitingWorkspaceView?.restore?.({mode:'workspace',filter:'all',selectedId:'',shown:12});
   for(const [id,value] of [['positionFilter','ALL'],['statsScope','national']]){const control=target('#'+id);if(control)control.value=value}
   if(previous)goToTab('dashboard');
  }
@@ -124,7 +124,7 @@
   if(typeof queueMicrotask==='function')queueMicrotask(remember);else setTimeout(remember,0);
  };
  document.addEventListener('click',event=>{
-  if(event.target?.closest?.('.tabs button,.tab-groups button,[data-client-tab],[data-dash-view],[data-recruit-class],[data-recruit-view],[data-recruit-filter-reset],[data-rwid],[data-rwm],[data-rwf]'))rememberViewAfterEvent();
+  if(event.target?.closest?.('.tabs button,.tab-groups button,[data-client-tab],[data-recruit-view],[data-recruit-filter-reset],[data-rwid],[data-rwm],[data-rwf]'))rememberViewAfterEvent();
  });
  document.addEventListener('change',event=>{
   if(SESSION_VIEW_SELECTS.includes(event.target?.id)||event.target?.matches?.('[data-recruit-filter]'))rememberViewAfterEvent();
@@ -149,7 +149,6 @@
  }
  function focusDestination(item){
   const destination=item.destination||{},focus=destination.focus;
-  if(['scholarship-summary','recruiting-board'].includes(focus))window.DynastyRecruitingClasses?.show(focus==='scholarship-summary'?'summary':'current');
   let el=null;
   if(focus==='weekly-decision'&&destination.decisionId){
    el=[...document.querySelectorAll('[data-decision]')].find(button=>button.dataset.decision===String(destination.decisionId))?.closest('.decision-card')||target('#weeklyDecisions');

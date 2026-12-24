@@ -258,7 +258,7 @@ if(typeof module==='object'&&module.exports){
   function draw(focus){
    const list=matching(view.key),s=list.find(x=>x.year===view.year)||list[0];
    const title=shelves.find(([key])=>key===view.key)?.[1]||'All honors';
-   host.innerHTML=`<div class="tc-heading">${globalThis.DynastyArt?.img('championship-ring','dl-art dl-art-head')||''}
+   host.innerHTML=`<div class="tc-heading">
     <div><div class="eyebrow">TROPHY CASE</div><h3>School museum</h3></div>
     <div class="tc-program">${teamLink(t,'team')}<small>${total?total+(total===1?' honor':' honors'):'No honors yet'}</small></div></div>
     <div class="tc-shelves">${shelves.map(shelf).join('')}</div>${recordBook()}

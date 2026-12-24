@@ -80,7 +80,7 @@
 .plan-detail{margin-top:1px}
 .hub-wire-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--cs-line)}
 .command-center .hub-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.hub-item{min-height:0;padding:11px 12px 10px;border-radius:9px;box-shadow:none;background:var(--cs-panel);border-left-width:3px}
+.hub-item{min-height:0;padding:11px 12px 10px;border-radius:9px;box-shadow:none;background:var(--cs-panel);}
 .hub-kicker{display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:var(--fs-1)}
 .hub-kicker::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.9}
 .hub-item.alert{order:0;background:rgba(231,188,98,.06)}.hub-item.alert .hub-kicker{color:var(--dl-gold)}
@@ -90,7 +90,7 @@
 .hub-item.hub-link .hub-kicker::after{margin-left:auto;color:var(--cs-mute)}
 .hub-item.hub-link:hover,.hub-item.hub-link:focus-visible{transform:none;background:var(--cs-raised)}
 /* Tiles already promoted into the broadcast strip collapse to one-line links. */
-.hub-item.hub-promoted{order:9;grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:6px 10px;background:transparent;border-color:var(--cs-line);border-left-width:2px}
+.hub-item.hub-promoted{order:9;grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:6px 10px;background:transparent;border-color:var(--cs-line);}
 .hub-item.hub-promoted .hub-kicker{margin:0;flex:0 0 auto;color:var(--cs-mute)}
 .hub-item.hub-promoted .hub-kicker::after{display:none}
 .hub-item.hub-promoted .hub-main{font-size:var(--fs-1);font-weight:600;color:var(--cs-soft)}
@@ -304,7 +304,7 @@ th.sortable.sorted{color:var(--team-secondary)}
 .profile-callout{padding:9px 11px;margin:6px 0 4px;border:1px solid var(--line-2);border-radius:var(--radius-sm);background:var(--surf-2)}
 .profile-callout .eyebrow{display:block;margin-bottom:3px}
 .profile-callout strong{font-size:var(--t-table);line-height:1.45}
-.profile-note{margin-top:8px;padding:8px 10px;border-left:2px solid var(--team-secondary);font-size:var(--t-meta);color:var(--ink-2);background:rgba(var(--team-rgb),.05);border-radius:0 6px 6px 0}
+.profile-note{margin-top:8px;padding:8px 10px;font-size:var(--t-meta);color:var(--ink-2);background:rgba(var(--team-rgb),.05);border-radius:0 6px 6px 0}
 .profile-subhead{margin:12px 0 2px;font-size:var(--t-eyebrow);font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-4)}
 .timeline{margin-top:6px}
 .timeline-row strong{font-size:var(--t-table)}
@@ -353,7 +353,7 @@ td .small.muted,.lineitem .small.muted,.battle-card .small.muted,#classSummary .
 .interest-val{font-weight:600;font-size:var(--fs-2)}
 #recruiting td[data-label="Leader"]{font-size:var(--fs-1);color:var(--ink-2)}
 #recruiting td button,#recruiting td select{padding:5px 8px;font-size:var(--fs-1)}
-#recruiting tbody tr.target td:first-child{box-shadow:inset 3px 0 0 var(--team-secondary)}
+#recruiting tbody tr.target td:first-child{background-color:rgba(255,255,255,.055)}
 .battle-card{padding:10px 0}
 .battle-schools .battle-school:first-child{border-color:color-mix(in srgb,var(--team-secondary) 50%,var(--line-3));color:var(--ink-1)}
 .signing-class-board{background:var(--surf-1);border-color:var(--line-2)}

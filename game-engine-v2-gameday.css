@@ -13,16 +13,17 @@
 .v0102-staff-room>summary::-webkit-details-marker{display:none}
 .v0102-staff-room>summary::after{content:"Show";margin-left:auto;font-size:var(--fs-1);font-weight:800;color:var(--cs-gold)}
 .v0102-staff-room[open]>summary::after{content:"Hide"}
-.v2-gameday-conditions{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:8px 0 2px;padding:7px 11px;border:1px solid var(--line,rgba(255,255,255,.14));border-left:3px solid var(--line,rgba(255,255,255,.3));border-radius:6px;font-size:var(--fs-2)}
+.v2-gameday-conditions{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:8px 0 2px;padding:7px 11px;border:1px solid var(--line,rgba(255,255,255,.14));border-radius:6px;font-size:var(--fs-2)}
 .v2-gameday-conditions span{opacity:.78}
-.v2-gameday-conditions[data-severity="rough"],.v2-gameday-conditions[data-severity="harsh"]{border-left-color:#d9a441}
-.v2-gameday-conditions[data-severity="harsh"]{border-left-color:#e0605a}
+.v2-gameday-conditions[data-severity="rough"],.v2-gameday-conditions[data-severity="harsh"]{border-color:color-mix(in srgb,#d9a441 55%,var(--cs-line))}
+.v2-gameday-conditions[data-severity="harsh"]{border-color:color-mix(in srgb,#e0605a 55%,var(--cs-line))}
 .v2-forecast{font-weight:600}
 .v2-forecast[data-severity="rough"],.v2-forecast[data-severity="harsh"]{color:var(--cs-gold)}
 .game-conditions{margin:0 0 .6rem}
 
 /* v0.19: a live game takes the screen. Preparation, scouting and the last game step aside until the final. */
 #gamelab.v2-live>:not(#v2InteractiveGameDay){display:none!important}
+#gamelab.v2-live>#v2InteractiveGameDay{display:block!important}
 .v2-gameday-prep-toggle{margin-left:auto;background:transparent;border-color:transparent;color:var(--muted);text-decoration:underline;font-weight:400}
 /* The field strip. */
 .v2-live-field{position:relative;height:84px;margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--cs-raised)}

@@ -10,25 +10,19 @@
   const tabsNav=document.querySelector('.tabs');
   if(!groupsNav||!tabsNav)return;
 
-  // Mirrors TAB_GROUPS in app.js (app scope is not global).
-  const GROUP_TABS={home:['dashboard','newsletter'],program:['program','roster','depth','development','staff','offseason'],recruiting:['recruiting'],season:['gamelab','season','stats'],world:['history','records','legacy'],cards:['deckroom','collection']};
-  const ICONS={deckroom:'▤',collection:'▦',dashboard:'◆',program:'⚑',history:'⌛',roster:'☰',depth:'⇅',development:'▲',recruiting:'★',gamelab:'⚙',season:'▦',stats:'∑',newsletter:'✉',staff:'♟',offseason:'↻',records:'♛',legacy:'✦'};
-  const HINTS={deckroom:'Build your deck, set your opening script & check roster fit',collection:'Browse owned cards, reward packs & albums',dashboard:'This week’s opponent, choices & news',program:'Identity, budget & facilities',history:'Archive & program legacy',roster:'Full player list',depth:'Roles and depth chart',development:'Training plans & camp',recruiting:'Board, scouting & signing class',gamelab:'Game plan & matchup',season:'Schedule & standings',stats:'Leaders & team stats',newsletter:'Weekly headlines',staff:'Coordinators & schemes',offseason:'Transitions & portal',records:'Awards & record book',legacy:'Achievements, records & hall of fame'};
+  // Extra words people search for. Page names come from the sidebar map.
+  const HINTS={'dashboard/desk':'next step choices decisions','dashboard/game':'opponent matchup result','dashboard/staff':'agenda scouting report goals','gamelab/prep':'game plan weekly prep live coach','gamelab/situations':'fourth down two-point clock','deckroom/deck':'cards formations opening script','deckroom/practice':'film study coaching path','collection/albums':'packs trades crafting ring trophies','roster/offense':'players ratings quarterback','roster/defense':'players ratings kicker punter','depth/offense':'depth chart starters formation','depth/defense':'depth chart starters formation','depth/roles':'packages schemes','development/plans':'practice focus','development/camp':'spring fall','staff/coaches':'hire fire coordinators','staff/assignments':'medical territory','recruiting/board':'prospects scouting','recruiting/targets':'shortlist cards','recruiting/class':'signing day history','offseason/portal':'transfers','program/boosters':'facilities stadium budget','program/conference':'realignment','program/identity':'uniforms heritage traditions','program/settings':'difficulty rules','program/career':'contract milestones rivals','season/rankings':'top 15 playoff race','stats/leaders':'statistics passing rushing','history/hall':'coaches champions','records/awards':'draft heisman watch'};
   const titleOpen=()=>{const t=document.querySelector('#titleScreen');return !!t&&!t.hidden&&getComputedStyle(t).display!=='none'};
   const typing=el=>!!el&&(el.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
   const groupButtons=()=>[...groupsNav.querySelectorAll('button[data-group]')];
 
   function entries(){
-    return groupButtons().flatMap(g=>{
-      const ids=GROUP_TABS[g.dataset.group]||[];
-      return ids.map(id=>{const b=tabsNav.querySelector(`button[data-tab="${id}"]`);return b&&{id,group:g.firstChild.textContent.trim(),label:b.textContent.trim()}}).filter(Boolean);
-    });
+    const pages=window.DynastySubpages;if(!pages)return[];
+    return pages.NAV.flatMap(item=>item.pages.filter(([tab,view])=>pages.available(tab,view)).map(([tab,view,label])=>({
+      id:tab+'/'+view,tab,view,group:item.label,label:label===item.label?label:item.label+' · '+label
+    })));
   }
-  function go(id){
-    const g=Object.keys(GROUP_TABS).find(k=>GROUP_TABS[k].includes(id));
-    groupsNav.querySelector(`button[data-group="${g}"]`)?.click();
-    tabsNav.querySelector(`button[data-tab="${id}"]`)?.click();
-  }
+  function go(entry){window.DynastySubpages.open(entry.tab,entry.view);window.scrollTo?.({top:0,left:0,behavior:'instant'})}
 
   // ---- Sliding group indicator + number keys ----
   const bar=document.createElement('span');
@@ -87,19 +81,19 @@
     // A name beats a loose hint-text hit: typing a person or program should open them.
     items=entityRows.map(r=>({kind:r.kind,id:r.id,label:r.name,meta:r.meta,group:'Result',row:r})).concat(sectionItems);
     cursor=Math.min(cursor,Math.max(0,items.length-1));
-    const current=tabsNav.querySelector('button.active')?.dataset.tab||null;
+    const active=tabsNav.querySelector('button.active')?.dataset.tab||null,current=active&&active+'/'+window.DynastySubpages?.view(active);
     list.replaceChildren(...items.map((e,i)=>{
       const li=document.createElement('li');
       const isTab=e.kind==='tab';
-      li.setAttribute('role','option');li.id='hudOpt'+i;li.dataset.tab=isTab?e.id:'';
+      li.setAttribute('role','option');li.id='hudOpt'+i;li.dataset.tab=isTab?e.tab:'';li.dataset.view=isTab?e.view:'';
       li.dataset.kind=e.kind;
       li.setAttribute('aria-selected',String(i===cursor));
       li.className=(i===cursor?'is-cursor ':'')+(isTab&&e.id===current?'is-current':'');
       li.innerHTML='<span class="hud-icon" aria-hidden="true"></span><span class="hud-copy"><strong></strong><small></small></span><span class="hud-chip"></span>';
-      li.querySelector('.hud-icon').textContent=isTab?(ICONS[e.id]||'•'):(e.kind==='team'?'⚑':e.kind==='coach'?'♟':'●');
+      li.querySelector('.hud-icon').textContent=isTab?'':(e.kind==='team'?'⚑':e.kind==='coach'?'♟':'●');
       li.querySelector('strong').textContent=e.label;
-      li.querySelector('small').textContent=isTab?(HINTS[e.id]||''):(e.meta||'');
-      li.querySelector('.hud-chip').textContent=isTab?(e.id===current?'ON FIELD':e.group.toUpperCase()):e.kind.toUpperCase();
+      li.querySelector('small').textContent=isTab?'':(e.meta||'');
+      li.querySelector('.hud-chip').textContent=isTab?(e.id===current?'Here now':''):e.kind[0].toUpperCase()+e.kind.slice(1);
       li.addEventListener('mousemove',()=>{if(cursor!==i){cursor=i;render()}});
       li.addEventListener('click',()=>pick(i));
       return li;
@@ -118,7 +112,7 @@
     overlay.classList.remove('is-open');overlay.hidden=true;
     returnFocus?.focus?.();
   }
-  function pick(i){const e=items[i];if(!e)return;close();if(e.kind==='tab')go(e.id);else globalThis.DynastyEncyclopedia?.open(e.row)}
+  function pick(i){const e=items[i];if(!e)return;close();if(e.kind==='tab')go(e);else globalThis.DynastyEncyclopedia?.open(e.row)}
 
   input.addEventListener('input',()=>{cursor=0;render()});
   overlay.addEventListener('keydown',ev=>{
@@ -155,21 +149,20 @@
   document.body.append(pause);
   const pauseMenu=pause.querySelector('nav');
   const ACTIONS=[
-    ['Resume','▶',()=>{}],
-    ['Playbook','⌕',()=>setTimeout(open,30)],
-    ['Save Dynasty','💾',()=>document.querySelector('#saveBrowser')?.click(),'#saveBrowser'],
-    ['Load Save','⤓',()=>document.querySelector('#loadBrowser')?.click(),'#loadBrowser'],
-    ['Export Save','⇪',()=>document.querySelector('#exportSave')?.click(),'#exportSave'],
-    ['Title Screen','⏏',()=>document.querySelector('#newUniverse')?.click(),'#newUniverse']];
+    ['Resume',()=>{}],
+    ['Playbook',()=>setTimeout(open,30)],
+    ['Save Dynasty',()=>document.querySelector('#saveBrowser')?.click(),'#saveBrowser'],
+    ['Load Save',()=>document.querySelector('#loadBrowser')?.click(),'#loadBrowser'],
+    ['Export Save',()=>document.querySelector('#exportSave')?.click(),'#exportSave'],
+    ['Title Screen',()=>document.querySelector('#newUniverse')?.click(),'#newUniverse']];
   function openPause(){
     returnFocus=document.activeElement;
     const txt=sel=>document.querySelector(sel)?.textContent?.trim()||'';
     pause.querySelector('.hud-pause-title').textContent=txt('#teamName')||'Front Office';
     pause.querySelector('.hud-pause-meta').textContent=[txt('#recordBig'),txt('#rankLine'),txt('#weekLine')].filter(Boolean).join(' · ');
-    pauseMenu.replaceChildren(...ACTIONS.filter(a=>!a[3]||document.querySelector(a[3]+':not([hidden])')).map(([label,icon,fn],i)=>{
+    pauseMenu.replaceChildren(...ACTIONS.filter(a=>!a[2]||document.querySelector(a[2]+':not([hidden])')).map(([label,fn],i)=>{
       const b=document.createElement('button');b.type='button';b.className='hud-pause-item';b.style.setProperty('--i',i);
-      b.innerHTML='<span aria-hidden="true"></span><strong></strong>';
-      b.firstChild.textContent=icon;b.lastChild.textContent=label;
+      b.innerHTML='<strong></strong>';b.firstChild.textContent=label;
       b.addEventListener('click',()=>{closePause(false);fn()});
       return b;
     }));
@@ -203,7 +196,7 @@
   }
   if(statusLine)new MutationObserver(()=>{
     const v=statusLine.textContent.trim();
-    if(v&&v!==lastStatus&&!titleOpen()){if(!/^Week \d+ final: /.test(v)&&!splash(v)&&!ROUTINE_STATUS.test(v))toast(v);tick(v)}
+    if(v&&v!==lastStatus&&!titleOpen()){if(!/^Week \d+ final: /.test(v)&&!splash(v)&&!ROUTINE_STATUS.test(v))toast(v)}
     lastStatus=v;
   }).observe(statusLine,{childList:true,characterData:true,subtree:true});
 
@@ -221,19 +214,6 @@
     document.body.append(el);
     setTimeout(()=>el.classList.add('is-leaving'),2400);setTimeout(()=>el.remove(),2900);
     return true;
-  }
-
-  // ---- Broadcast ticker of this session's headlines ----
-  const ticker=document.createElement('div');
-  ticker.className='hud-ticker';ticker.setAttribute('aria-label','Session headlines');
-  ticker.innerHTML='<span class="hud-ticker-tag">LIVE</span><div class="hud-ticker-track"><div class="hud-ticker-reel"></div></div>';
-  const reel=ticker.querySelector('.hud-ticker-reel');const feed=[];
-  function tick(text){
-    if(/^(Saved|Loaded|Exported)/.test(text)||/^Season begun|^Decision recorded:|accepted\. Your dynasty is saved/i.test(text)||feed.includes(text))return;
-    feed.unshift(text);feed.length=Math.min(feed.length,8);
-    const top=document.querySelector('.topbar');if(top&&!ticker.isConnected)top.after(ticker);
-    reel.replaceChildren(...[...feed,...feed].map(t=>{const s=document.createElement('span');s.textContent=t;return s}));
-    reel.style.setProperty('--dur',Math.max(18,feed.join(' ').length/7)+'s');
   }
 
   // ---- Status bar: animated record/rank, rank movement, week flip ----

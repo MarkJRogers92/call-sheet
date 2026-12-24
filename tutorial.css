@@ -5,7 +5,7 @@
 .tour-card p{margin:0;line-height:1.45;font-size:var(--fs-2)}
 .tour-actions{display:flex;gap:6px;align-items:center}
 .tour-actions span{flex:1}
-.tour-offer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;border-left:3px solid var(--accent)}
+.tour-offer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
 .tour-offer>div:first-child{display:grid;gap:2px;min-width:0;flex:1 1 240px}
 .tour-offer-actions{display:flex;gap:6px;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){.tour-spot{transition:none}}

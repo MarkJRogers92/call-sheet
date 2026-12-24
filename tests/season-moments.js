@@ -37,14 +37,14 @@ test('ties are not labeled losses or credited with an invented record change',()
  const h=api.highlights();assert.equal(h.outcome,'T');assert.equal(h.consequence,null);
  assert.match(ui.highlightsHTML(h),/T 21–21/);assert.doesNotMatch(ui.highlightsHTML(h),/is-loss|Player of the game/);
 });
-test('the consequence uses the archived pregame record, rather than a later program record',()=>{
+test('an ordinary final repeats no record: the header already shows it',()=>{
  const {home,api}=fixture();home.w=8;home.l=4;
- assert.equal(api.highlights().consequence,'Record after this game: 3–1.');
+ assert.equal(api.highlights().consequence,null);
 });
 test('postseason consequences require a recorded result and never invent a first achievement',()=>{
  const {u,game,api}=fixture();u.phase='complete';game.week=17;game.label='National Championship';
  assert.equal(api.highlights().consequence,'National champions.');
- game.score={home:20,away:23};assert.doesNotMatch(api.highlights().consequence,/champions|first/i);
+ game.score={home:20,away:23};assert.equal(api.highlights().consequence,null);
 });
 test('performers retain their recorded names and compact play-log sides identify our actual plays',()=>{
  const {u,game,api}=fixture();
@@ -91,7 +91,7 @@ test('one standout is visible while secondary performers and replay stay in an o
  const {api}=fixture(),h=api.highlights(),html=ui.highlightsHTML(h,api.weeklyRhythm());
  const collapsed=html.split('<details')[0];assert.equal((collapsed.match(/class="hl-star"/g)||[]).length,1);
  assert.match(html,/<details class="hl-more"><summary[^>]*>More from this game/);assert.doesNotMatch(html,/<details[^>]*\bopen\b/);
- assert.match(collapsed,/Record after this game: 3–1/);assert.match(collapsed,/Next/);assert.doesNotMatch(html,/data-.*(?:dismiss|acknowledge)/);
+ assert.match(collapsed,/Next/);assert.doesNotMatch(html,/data-.*(?:dismiss|acknowledge)/);
 });
 test('before the first final the existing weekly desk stands alone',()=>{
  const {u,home,api}=fixture();u.gameArchive=[];home.schedule[0].played=false;u.week=0;
@@ -111,7 +111,7 @@ test('save status comes from a matching persistence snapshot and remains separat
  for(const state of ['pending','saving','saved','unsaved','failed']){
   const html=ui.highlightsHTML(h,r,statusFor(r,state));assert.match(html,new RegExp(`data-save-state="${state}"`));
  }
- const html=ui.highlightsHTML(h,r,statusFor(r));assert.match(html,/class="hl-stop"[^>]*>Week complete\. Pick up with/);assert.match(html,/Autosave finished\./);
+ const html=ui.highlightsHTML(h,r,statusFor(r));assert.match(html,/class="hl-stop"[^>]*>Week complete\.</);assert.match(html,/data-save-state="saved"[^>]*><b>Saved</);assert.doesNotMatch(html,/Autosave finished/);assert.match(ui.highlightsHTML(h,r,statusFor(r,'failed')),/Save failed<\/b> · Autosave is off\./);
  for(const [key,value] of Object.entries({slot:'dynasty-2',year:2027,week:3,programId:2,world:'other'})){
   assert.doesNotMatch(ui.highlightsHTML(h,r,{...statusFor(r),[key]:value}),/data-save-state|Autosave finished/);
  }

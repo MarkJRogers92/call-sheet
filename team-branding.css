@@ -18,7 +18,7 @@
 
 .tabs button.active::after{background:linear-gradient(90deg,var(--team-secondary),var(--team-accent));box-shadow:0 0 14px rgba(var(--team-secondary-rgb),.48)}
 .player-button:hover,.player-button:focus{color:var(--cs-text);text-decoration-color:var(--team-secondary)}
-.hub-item.action{border-left-color:var(--team-secondary)}
+.hub-item.action{border-color:color-mix(in srgb,var(--team-secondary) 55%,var(--cs-line))}
 .hub-item.hub-link .hub-kicker::after{color:var(--team-accent)}
 .hub-item.hub-link:hover,.hub-item.hub-link:focus-visible{outline-color:color-mix(in srgb,var(--team-secondary) 58%,#39516e)}
 .pipeline-dot{background:var(--team-secondary)}
@@ -81,7 +81,6 @@
 #archiveResults .lineitem[data-brand-team-id],
 #historyLog .historyrow[data-brand-team-id]{
   background-image:linear-gradient(90deg,rgba(var(--program-primary-rgb),.10),transparent 58%);
-  box-shadow:inset 2px 0 rgba(var(--program-secondary-rgb),.48);
 }
 .broadcast-team[data-brand-team-id],.matchup-team[data-brand-team-id],.sb-team[data-brand-team-id]{
   border-color:color-mix(in srgb,var(--program-secondary) 36%,var(--cs-line-strong))!important;
@@ -89,7 +88,6 @@
 }
 .player-hero-team-mark[data-brand-team-id],.commitment-school[data-brand-team-id]{
   border-color:color-mix(in srgb,var(--program-secondary) 42%,var(--cs-line-strong))!important;
-  box-shadow:inset 3px 0 rgba(var(--program-accent-rgb),.55);
 }
 .battle-school[data-brand-team-id] strong,.leader-row[data-brand-team-id] strong{ text-decoration-color:var(--program-secondary) }
 

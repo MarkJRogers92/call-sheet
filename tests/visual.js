@@ -8,6 +8,7 @@ const TAB_GROUP={"dashboard": "home", "program": "program", "history": "world", 
 const goTab=async(page,id)=>page.evaluate(({id,group})=>{const g=document.querySelector(`.tab-groups button[data-group="${group}"]`);if(g&&!g.classList.contains("active"))g.click();document.querySelector(`.tabs button[data-tab="${id}"]`)?.click()},{id,group:TAB_GROUP[id]});
 
 
+const {openView,openBlock}=require('./helpers/client-shell');
 const {startNewDynasty:sharedStartNewDynasty}=require('./helpers/start-new-dynasty');
 const startNewDynasty=page=>sharedStartNewDynasty(page);
 (async()=>{
@@ -16,11 +17,11 @@ const startNewDynasty=page=>sharedStartNewDynasty(page);
  for(const [label,viewport] of [['desktop',{width:1280,height:900}],['iphone',{width:390,height:844}]]){
   const page=await browser.newPage({viewport}),errors=[];page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});page.on('pageerror',e=>errors.push(String(e)));
   await page.goto('file://'+path.join(__dirname,'..','index.html'));await startNewDynasty(page);
-  await page.waitForSelector('#broadcastFeature .broadcast-feature-main');
-  await page.waitForSelector('#dashboard .masthead-identity #teamName');
+  await openView(page,'dashboard','game');await page.waitForSelector('#broadcastFeature .broadcast-feature-main');
+  check(`[${label}] dashboard broadcast desk renders`,(await page.locator('#broadcastFeature').innerText()).length>30);
+  await openBlock(page,'#dashboard .masthead-identity #teamName');
   await page.waitForSelector('#clientStatus [data-client-week]');
   check(`[${label}] dashboard names the program once`,!(await page.locator('#clientStatus [data-client-program]').isVisible()));
-  check(`[${label}] dashboard broadcast desk renders`,(await page.locator('#broadcastFeature').innerText()).length>30);
   const shellProgram=await page.locator('#clientStatus [data-client-program]').textContent();
   const dashboardProgram=await page.locator('#teamName').innerText();
   check(`[${label}] premium shell carries selected program identity`,shellProgram.trim()===dashboardProgram.trim(),`${shellProgram} / ${dashboardProgram}`);
@@ -34,7 +35,7 @@ const startNewDynasty=page=>sharedStartNewDynasty(page);
   const markText=await page.locator('#nextGameCard .matchup-team .sports-mark').allTextContents();
   check(`[${label}] Game Lab no longer exposes CH/PH-style initials`,markText.every(x=>x.trim()===''),markText.join(' | '));
   if(label==='iphone'){const gameLabOverflow=await page.$eval('#nextGameCard',el=>el.scrollWidth-el.clientWidth);check(`[${label}] game-day card has no horizontal overflow`,gameLabOverflow<=1,`${gameLabOverflow}px`)}
-  await goTab(page, 'season');await page.waitForSelector('#season .conference-banner');
+  await openView(page, 'season', 'standings');await page.waitForSelector('#season .conference-banner');
   check(`[${label}] Season standings have the selected conference identity`,await page.locator('#season .conference-banner[data-conference-brand="Great Lakes"] .conference-crest').count()===1);
   await goTab(page, 'roster');if(await page.locator('#roster .table-wrap.rd-table-collapsed').count())await page.click('[data-rd-table-toggle]');await page.click('#rosterBody .player-button');await page.waitForSelector('#playerDialog[open] #playerIdentityHero .pi-evaluation');
   const ratings=page.locator('#playerDialog #playerIdentityHero .pi-evaluation .pi-stat:visible');

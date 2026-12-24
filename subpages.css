@@ -1,0 +1,53 @@
+/* The frame around every page: sidebar, the row of pages, and the page title. One definition each. */
+.client-rail{position:fixed;inset:0 auto 0 0;z-index:30;display:flex;flex-direction:column;width:var(--client-rail-w);background:var(--cs-panel);border-right:1px solid var(--cs-line);color:var(--cs-text)}
+.client-rail-brand{display:flex;align-items:center;gap:10px;padding:12px 16px}
+.client-rail-logo{width:52px;height:52px;border-radius:8px;flex:none}
+.client-rail-brand span{font:800 var(--fs-4)/1.1 var(--sport);color:var(--cs-text)}
+.client-rail-nav{display:grid;align-content:start;gap:1px;flex:1;min-height:0;overflow:auto;padding:0 8px 8px;scrollbar-width:thin}
+.client-nav-label{padding:9px 10px 3px;font:600 var(--fs-1)/1.2 var(--font-body);color:var(--cs-mute)}
+.client-nav-icon{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html.bi-brand #app .client-nav-item{display:flex;align-items:center;gap:11px;width:100%;min-height:34px;padding:5px 10px;border:0;border-radius:6px;background:none;box-shadow:none;color:var(--cs-soft);font:600 var(--fs-2)/1.2 var(--font-body);text-align:left}
+html.bi-brand #app .client-nav-item:hover{background:var(--cs-raised);color:var(--cs-text);transform:none}
+html.bi-brand #app .client-nav-item.active{background:var(--cs-raised);color:var(--cs-text)}
+html.bi-brand #app .client-nav-item.active .client-nav-icon{color:var(--cs-gold)}
+.client-rail-footer{display:grid;gap:7px;padding:10px 12px;border-top:1px solid var(--cs-line)}
+.client-rail-footer>span{text-align:center;font-size:var(--fs-1);color:var(--cs-mute)}
+.client-utilities summary{min-height:36px;padding:10px;border-radius:6px;cursor:pointer;list-style:none;font:600 var(--fs-2)/1.2 var(--font-body);color:var(--cs-soft)}
+.client-utilities summary::-webkit-details-marker{display:none}
+.client-utilities summary:hover{background:var(--cs-raised);color:var(--cs-text)}
+.client-utility-host{max-height:48vh;overflow:auto;padding:8px 2px}
+
+/* The pages of the current sidebar item. */
+.client-hub-subnav{position:sticky;top:var(--client-top-h);z-index:19;display:flex;gap:4px;padding:0 max(20px,calc((100% - 1492px)/2));overflow-x:auto;scrollbar-width:none;background:var(--cs-page);border-bottom:1px solid var(--cs-line)}
+.client-hub-subnav[hidden]{display:none}
+.client-hub-subnav::-webkit-scrollbar{display:none}
+html.bi-brand #app .client-hub-tab{flex:none;min-height:44px;padding:0 12px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--cs-mute);font:600 var(--fs-2)/1.2 var(--font-body);white-space:nowrap}
+html.bi-brand #app .client-hub-tab:hover{color:var(--cs-text);transform:none}
+html.bi-brand #app .client-hub-tab.active{color:var(--cs-text);box-shadow:inset 0 -3px var(--cs-gold)}
+html.bi-brand #app :is(.client-hub-tab,.client-nav-item,.client-mobile-item):focus-visible{outline:2px solid var(--cs-gold);outline-offset:-3px}
+
+/* Page title: the name, then what you can do here. */
+html.bi-brand #app .tab>.section-head{display:flex;flex-flow:row wrap;align-items:center;gap:8px 14px;min-height:44px;margin:0 0 14px;padding:0;border:0}
+html.bi-brand #app .tab>.section-head>div:first-of-type{flex:1 1 220px;min-width:0;margin:0}
+html.bi-brand #app .tab>.section-head h2{margin:0;padding:0;font:800 var(--fs-5)/1.1 var(--sport);letter-spacing:0;color:var(--cs-text)}
+html.bi-brand #app .tab>.section-head .muted{margin:3px 0 0;font:var(--fs-2)/1.4 var(--font-body);color:var(--cs-mute)}
+html.bi-brand #app .tab>.section-head .button-row{margin:0}
+#app :is(#development,#season)>.section-head .button-row:not(:has(button:enabled)),#app #season>.section-head button:disabled{display:none}
+
+.client-mobile-nav{display:none}
+@media(max-width:860px){
+ .client-rail{width:min(84vw,300px);transform:translateX(-103%);transition:transform .18s ease}
+ .client-shell-ready.client-rail-open .client-rail{transform:none}
+ .client-shell-ready.client-rail-open::after{content:"";position:fixed;inset:0;z-index:25;background:rgba(2,6,10,.64)}
+ html.bi-brand #app .client-nav-item{min-height:44px}
+ .client-utilities summary{min-height:44px;padding-block:14px}
+ .client-hub-subnav{padding:0 6px;gap:0;scroll-padding-inline:40px}
+ html.bi-brand #app .tab>.section-head{margin-bottom:10px}
+ html.bi-brand #app .tab>.section-head>div:first-of-type{flex-basis:120px}
+ html.bi-brand #app .tab>.section-head h2{font-size:var(--fs-4)}
+ html.bi-brand #app .tab>.section-head :is(button,select){min-height:44px}
+ .client-mobile-nav{position:fixed;inset:auto 0 0;z-index:24;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));height:var(--client-mobile-nav-h);padding:4px max(4px,env(safe-area-inset-left)) max(4px,env(safe-area-inset-bottom));background:var(--cs-panel);border-top:1px solid var(--cs-line)}
+ html.bi-brand #app .client-mobile-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:44px;padding:4px 2px;border-radius:6px;text-align:center;font-size:var(--fs-1);color:var(--cs-mute)}
+ html.bi-brand #app .client-mobile-item.active{color:var(--cs-text)}
+}
+@media(prefers-reduced-motion:reduce){.client-rail{transition:none}}

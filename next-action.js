@@ -55,7 +55,7 @@
    const state=readState(doc),next=state.next,action=next.kind==='plan'?actionSelector(next.label):null;
    button.textContent=next.kind==='clear'?'All caught up':`Next: ${next.label}`;
    button.disabled=next.kind==='clear';
-   button.title=next.kind==='decision'?'Resolve the Coach’s Desk item before advancing.'
+   button.title=next.kind==='decision'?'Make this week’s decision before advancing.'
     :action?'Advance this postseason round now.':'Open the next unfinished item from the weekly plan.';
    return state;
   };
@@ -66,7 +66,7 @@
    const state=refresh();
    e.preventDefault();e.stopImmediatePropagation();
    if(state.guidance){
-    if(state.blockers.length){const item=state.blockers[0];if(typeof root.openGuidanceItem==='function')root.openGuidanceItem(item.id);else decisions?.scrollIntoView?.({block:'center'});return}
+    if(state.blockers.length){const item=state.blockers[0];if(typeof root.openGuidanceItem==='function')root.openGuidanceItem(item.id);else{root.DynastySubpages?.reveal(decisions);decisions?.scrollIntoView?.({block:'center'})}return}
     // v0.20: three offseason stages stop once here to say what is at stake before they are processed.
     if(typeof root.DynastyOffseasonStop==='function'&&root.DynastyOffseasonStop())return;
     const key=state.guidance.forecast?.key,selector=GUIDANCE_ACTIONS[key],action=selector?doc.querySelector(selector):null;
@@ -76,7 +76,7 @@
    }
    if(state.next.kind==='decision'){
     const target=state.decisions[0]?.querySelector?.('.decision-option')||state.decisions[0];
-    target?.scrollIntoView?.({block:'center'});target?.focus?.();return;
+    root.DynastySubpages?.reveal(target);target?.scrollIntoView?.({block:'center'});target?.focus?.();return;
    }
    if(state.next.kind==='plan'){
     const selector=actionSelector(state.next.label),action=selector?doc.querySelector(selector):null;

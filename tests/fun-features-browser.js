@@ -2,6 +2,7 @@
 // Cohesion and fun pass: one navigation map, face chips, in-place number keys, Rival Watch, live Game Day
 // win chance and ceremonies for real milestones. None of it may advance time or touch gameplay randomness.
 const assert=require('node:assert/strict'),path=require('node:path');
+const {openView}=require('./helpers/client-shell');
 const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/chromium-path'),{startNewDynasty}=require('./helpers/start-new-dynasty');
 (async()=>{
  const browser=await chromium.launch({executablePath:chromiumPath(),args:['--no-sandbox']});
@@ -12,9 +13,10 @@ const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/ch
    page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
    await page.goto('file://'+path.join(__dirname,'..','index.html'));await startNewDynasty(page);
 
-   // The rail is consolidated into 7 clean hubs; multi-page hubs expose sub-tabs in #clientHubSubnav.
-   const hubs=await page.$$eval('#clientRail [data-client-tab]',els=>els.map(e=>e.dataset.clientTab));
-   assert.deepEqual(hubs,['dashboard','gamelab','deckroom','roster','recruiting','program','season'],`[${label}] 7 clean hubs in order`);
+   // Every destination has its own sidebar item; the pages inside it are the row under the header.
+   const items=await page.$$eval('#clientRail [data-client-item]',els=>els.map(e=>e.innerText.trim()));
+   assert.deepEqual(items,['This Week','Game Prep','Playbook','Roster','Lineup','Training','Staff','Recruiting','Offseason','Program','Career','League','News','History'],`[${label}] sidebar items in order`);
+   const hubs=await page.$$eval('#clientRail [data-client-tab]:not([data-client-view])',els=>els.map(e=>e.dataset.clientTab));
    for(const tab of hubs){
     await page.evaluate(t=>document.querySelector(`.tabs button[data-tab="${t}"]`).click(),tab);
     await page.waitForSelector(`#clientRail [data-client-tab="${tab}"][aria-current="page"]`,{state:'attached'});
@@ -36,7 +38,7 @@ const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/ch
 
    // Detailed coverage is optional; opening it still exposes the real rival and head coach.
    await page.evaluate(()=>document.querySelector('.tabs button[data-tab="dashboard"]').click());
-   await page.locator('#weeklyDeskDetails > summary').click();
+   await openView(page,'dashboard','people');
    const rival=await page.evaluate(()=>window.DynastyRivalSnapshot.read()?.rival);
    if(rival){
     await page.waitForSelector('#rivalWatch');
@@ -47,8 +49,10 @@ const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/ch
    }
 
    // Coach It Live: win chance renders and the dynasty does not change until the result is official.
+   await openView(page,'dashboard','desk');
    while(await page.locator('#weeklyDecisions [data-decision]').count())await page.locator('#weeklyDecisions [data-decision]').first().click();
    const before=await page.evaluate(()=>window.__DL_TEST__.preseasonDebug());
+   await openView(page,'dashboard','game');
    await page.locator('#broadcastFeature [data-coach-live]').click();
    await page.waitForSelector('#v2InteractiveGameDay .gm-panel .gm-graph',{timeout:20000});
    // v0.19: a fully coached game can open on a drive call; hand it to the staff, then advance.

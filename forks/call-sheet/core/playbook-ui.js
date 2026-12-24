@@ -663,7 +663,7 @@ const EDITOR_CSS=`
 #deckEditor #de-hand-report small{display:block;margin-top:3px;color:var(--cs-soft)}#deckEditor [data-hand-test]{margin-top:10px}
 #deckEditor .de-sub{margin:4px 0 13px;font-size:var(--fs-2);color:var(--cs-soft)}#deckEditor .de-grid,#deckEditor .de-cards,#deckEditor .de-base{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #deckEditor .de-card{border:1px solid var(--cs-line);border-radius:10px;background:var(--cs-raised);padding:12px 14px;display:flex;flex-direction:column;gap:7px;min-width:0}
-#deckEditor .de-card[data-selected=true]{border-left:3px solid #80bfae;padding-left:12px}
+#deckEditor .de-card[data-selected=true]{outline:2px solid var(--cs-gold);outline-offset:-2px}
 #deckEditor .de-card-title{display:flex;align-items:baseline;justify-content:space-between;gap:6px}#deckEditor .de-card-title h4{min-width:0;overflow-wrap:anywhere}#deckEditor .de-card small{font-size:var(--fs-1);color:var(--cs-soft)}
 #deckEditor [data-copy-count]{font-size:var(--fs-1);font-weight:600;color:var(--cs-good);white-space:nowrap}#deckEditor [data-selected=false] [data-copy-count]{color:var(--cs-soft)}
 #deckEditor .de-card .de-text{color:var(--cs-soft);font-size:var(--fs-2);flex:1}
@@ -671,7 +671,7 @@ const EDITOR_CSS=`
 #deckEditor .de-card-actions button{font-size:var(--fs-2)}#deckEditor [data-move=add]:not(:disabled),#deckEditor [data-sig-equip]:not(:disabled){color:var(--cs-good);border-color:#588e7e;background:#203c35}
 #deckEditor .de-card .de-edition{color:var(--cs-gold);font-weight:600}#deckEditor .de-base label{padding:12px;border:1px solid var(--cs-line);border-radius:9px;background:var(--cs-raised)}
 #deckEditor label{display:grid;gap:5px;color:var(--cs-soft);font:600 var(--fs-2)/1.3 var(--font-body);text-transform:none;letter-spacing:normal}#deckEditor select,#deckEditor input{width:100%}
-#deckEditor .de-banner{padding:8px 10px;margin:0 0 11px;border-left:3px solid #e1bd63;background:var(--cs-raised);color:var(--cs-gold);font-size:var(--fs-2)}
+#deckEditor .de-banner{padding:8px 10px;margin:0 0 11px;background:var(--cs-raised);color:var(--cs-gold);font-size:var(--fs-2)}
 #deckEditor details{margin:12px 0;background:transparent}#deckEditor summary{cursor:pointer;color:var(--cs-gold);font-weight:600}
 #deckEditor [data-swap-coach]{margin:0 0 12px;border-block:1px solid var(--cs-line)}
 #deckEditor [data-swap-coach] summary{padding:8px 0;font-size:var(--fs-2);color:var(--cs-gold)}

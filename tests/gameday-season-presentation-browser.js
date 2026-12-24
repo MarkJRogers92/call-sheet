@@ -1,3 +1,4 @@
+const {openView}=require('./helpers/client-shell');
 const {chromium}=require('playwright-core');
 const {chromiumPath}=require('./helpers/chromium-path');
 const path=require('path');
@@ -10,7 +11,7 @@ const start=page=>sharedStartNewDynasty(page);
   const page=await browser.newPage({viewport}),errors=[];page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});page.on('pageerror',e=>errors.push(String(e)));const check=(name,ok,detail='')=>{ok?pass++:fail++;console.log(`${ok?'PASS':'FAIL'} [${label}] ${name}${detail?` — ${detail}`:''}`)};
   await page.goto('file://'+path.join(__dirname,'..','index.html'));await start(page);
   const ready=await page.evaluate(()=>window.__DL_TEST__?.v2PrepareDetailedGame?.());check('canonical weekly setup resolves a real Game Day matchup',!!ready?.ready,JSON.stringify(ready));
-  await goTab(page,'gamelab');await page.waitForSelector('#v2MatchupIntelligence',{state:'visible',timeout:15000});await page.waitForFunction(()=>!!globalThis.DynastyLabGameDayPresentation?.snapshot?.(),{timeout:10000});await page.waitForSelector('#gamedayEventHero:not([hidden])',{timeout:10000});
+  await goTab(page,'gamelab');await openView(page,'gamelab','matchup');await page.waitForSelector('#v2MatchupIntelligence',{state:'visible',timeout:15000});await page.waitForFunction(()=>!!globalThis.DynastyLabGameDayPresentation?.snapshot?.(),{timeout:10000});await page.waitForSelector('#gamedayEventHero:not([hidden])',{timeout:10000});
   const snapshot=await page.evaluate(()=>globalThis.DynastyLabGameDayPresentation?.snapshot?.());const event=(await page.locator('#gamedayEventHero').innerText()).toLowerCase();
   check('read-only Game Day snapshot resolves supported matchup facts',!!snapshot?.user?.id&&!!snapshot?.opponent?.id&&!!snapshot?.venue&&!!snapshot?.stakes,JSON.stringify({week:snapshot?.week,user:snapshot?.user?.name,opponent:snapshot?.opponent?.name,venue:snapshot?.venue}));
   check('game day event hero is visible',await page.locator('#gamedayEventHero').isVisible());

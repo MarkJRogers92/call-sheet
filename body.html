@@ -231,8 +231,7 @@
         <div id="weeklyDecisions"></div>
         <section id="weeklyWorldBriefing" class="lw-world" aria-label="Around your program"></section>
         <div id="saturdayDeskLink" class="air-preview"></div>
-        <details id="weeklyDeskDetails" class="desk-details weekly-desk-details">
-          <summary>Scouting, staff advice &amp; league news</summary>
+        <section id="weeklyDeskDetails" class="weekly-desk-details" aria-label="Staff report">
           <div class="command-grid">
             <div class="plan-card">
               <section id="coachingAgenda" class="coaching-agenda" aria-label="Coaching agenda"></section>
@@ -245,12 +244,7 @@
               <div id="weeklyHub" class="hub-grid"></div>
             </div>
           </div>
-        </details>
-      </div>
-      <div class="card"><div class="section-head"><div><div class="eyebrow">ADMINISTRATION</div><h3><img class="dl-art dl-art-h3" src="assets/awards/program-key.webp" alt="" aria-hidden="true" width="256" height="256">Season Goals</h3></div></div><div id="seasonGoalsDashboard"></div></div>
-      <div class="two-col">
-        <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/gold-star.webp" alt="" aria-hidden="true" width="256" height="256">Top 15</h3><div id="top15"></div></div>
-        <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/campus-gate.webp" alt="" aria-hidden="true" width="256" height="256">Program Snapshot</h3><div id="snapshot"></div></div>
+        </section>
       </div>
     </section>
 
@@ -258,8 +252,7 @@
     <section id="collection" class="panel tab" aria-label="Card Collection"></section>
 
     <section id="roster" class="panel tab stacked-table">
-      <div class="section-head has-art"><img class="dl-art dl-art-head" src="assets/awards/roster-jersey.webp" alt="" aria-hidden="true" width="256" height="256">
-        <div><h2>Roster</h2><div class="muted"><span class="roster-classic-note">Grades are your staff&#39;s estimates. The bar shows how sure they are.</span><span class="roster-cards-note">Open a player to review their ratings or pin them to your notebook.</span></div></div>
+      <div class="section-head"><div><h2>Roster</h2><div class="muted"><span class="roster-classic-note">Grades are your staff&#39;s estimates. The bar shows how sure they are.</span><span class="roster-cards-note">Open a player to review their ratings or pin them to your notebook.</span></div></div>
         <select id="positionFilter" aria-label="Filter roster by position"><option value="ALL">All positions</option></select>
       </div>
       <div class="table-wrap"><table><thead><tr>
@@ -269,31 +262,30 @@
 
 
     <section id="depth" class="panel tab">
-      <div class="section-head has-art"><img class="dl-art dl-art-head" src="assets/awards/playbook-clipboard.webp" alt="" aria-hidden="true" width="256" height="256">
-        <div><h2>Roles &amp; Packages</h2><div class="muted">Pick who plays each role. Injured or redshirting players drop to the next option automatically.</div></div>
+      <div class="section-head"><div><h2>Lineup</h2><div class="muted">Pick who plays each role. Injured or redshirting players drop to the next option automatically.</div></div>
         <button id="autoDepth">Auto-Set Role Fits</button>
       </div>
       <div class="two-col">
-        <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/chalkboard.webp" alt="" aria-hidden="true" width="256" height="256">Offensive Identity</h3><div id="offPackages"></div></div>
-        <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/rivalry-shield.webp" alt="" aria-hidden="true" width="256" height="256">Defensive Identity</h3><div id="defPackages"></div></div>
+        <div class="card"><h3>Offensive Identity</h3><div id="offPackages"></div></div>
+        <div class="card"><h3>Defensive Identity</h3><div id="defPackages"></div></div>
       </div>
       <div id="depthGrid" class="depth-grid role-depth-grid"></div>
     </section>
 
     <section id="staff" class="panel tab">
-      <div class="section-head has-art"><img class="dl-art dl-art-head" src="assets/awards/coach-headset.webp" alt="" aria-hidden="true" width="256" height="256"><div><h2>Staff & Schemes</h2><div class="muted">Your coaches shape scouting, recruiting, development and game calling.</div></div></div>
+      <div class="section-head"><div><h2>Staff</h2><div class="muted">Your coaches shape scouting, recruiting, development and game calling.</div></div></div>
       <div class="two-col">
-        <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/headset.webp" alt="" aria-hidden="true" width="256" height="256">Coaching Staff</h3><div id="staffList"></div></div>
-        <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/chalkboard.webp" alt="" aria-hidden="true" width="256" height="256">Scheme Identity</h3><div id="schemeCard"></div></div>
+        <div class="card"><h3>Coaching Staff</h3><div id="staffList"></div></div>
+        <div class="card"><h3>Scheme Identity</h3><div id="schemeCard"></div></div>
       </div>
       <div id="coachMarket"></div>
-      <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/coaching-tree.webp" alt="" aria-hidden="true" width="256" height="256">Coaching Tree</h3><div id="coachingTree"></div></div>
+      <div class="card"><h3>Coaching Tree</h3><div id="coachingTree"></div></div>
       <div class="card"><h3>Scheme-Fit Leaders</h3><div id="schemeFitLeaders"></div></div>
-      <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/coach-legacy.webp" alt="" aria-hidden="true" width="256" height="256">Former Coaches & Career History</h3><div class="muted" style="margin-bottom:8px">Coaches remain part of the dynasty after they leave. Open a name to see the same career across jobs.</div><div id="coachHistoryList"></div></div>
+      <div class="card"><h3>Former Coaches & Career History</h3><div class="muted" style="margin-bottom:8px">Coaches remain part of the dynasty after they leave. Open a name to see the same career across jobs.</div><div id="coachHistoryList"></div></div>
     </section>
 
     <section id="newsletter" class="panel tab">
-      <div class="section-head has-art"><img class="dl-art dl-art-head" src="assets/awards/newspaper.webp" alt="" aria-hidden="true" width="256" height="256"><div><h2>Weekly Newsletter</h2><div class="muted">This week&#39;s stories, written from the real box scores.</div></div></div>
+      <div class="section-head"><div><h2>News</h2><div class="muted">This week&#39;s stories, written from the real box scores.</div></div></div>
       <div class="card">
         <div class="editor-grid">
           <label>Week<select id="newsWeek"></select></label>
@@ -309,22 +301,20 @@
     </section>
 
     <section id="gamelab" class="panel tab">
-      <div class="section-head has-art"><img class="dl-art dl-art-head" src="assets/awards/kickoff-tee.webp" alt="" aria-hidden="true" width="256" height="256">
-        <div><h2>Game Day</h2><div class="muted">Coach your next game live below, or watch or sim it.</div></div>
+      <div class="section-head"><div><h2>Game Prep</h2><div class="muted">Coach your next game live below, or watch or sim it.</div></div>
         <div class="button-row"><button id="watchDetailedGame">Watch</button><button id="simDetailedGame">Sim Instantly</button></div>
       </div>
       <p id="detailedGateNote" class="gate-note" role="status" hidden></p>
       <div class="card" id="nextGameCard"></div>
       <div class="two-col">
-        <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/clipboard-blank.webp" alt="" aria-hidden="true" width="256" height="256">Detailed Box</h3><div id="detailedBox" class="muted">No detailed game simulated yet.</div></div>
-        <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/film-reel.webp" alt="" aria-hidden="true" width="256" height="256">Key Matchups</h3><div id="keyMatchups" class="muted">Select a program with an upcoming game.</div></div>
+        <div class="card"><h3>Detailed Box</h3><div id="detailedBox" class="muted">No detailed game simulated yet.</div></div>
+        <div class="card"><h3>Key Matchups</h3><div id="keyMatchups" class="muted">Select a program with an upcoming game.</div></div>
       </div>
-      <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/endzone-pylon.webp" alt="" aria-hidden="true" width="256" height="256">Drive / Play Log</h3><div id="detailedLog" class="playlog muted">No detailed game simulated yet.</div></div>
+      <div class="card"><h3>Drive / Play Log</h3><div id="detailedLog" class="playlog muted">No detailed game simulated yet.</div></div>
     </section>
 
     <section id="season" class="panel tab">
-      <div class="section-head has-art"><img class="dl-art dl-art-head" src="assets/awards/scoreboard.webp" alt="" aria-hidden="true" width="256" height="256">
-        <div><h2>Season</h2><div id="seasonPhase" class="muted">2027 Regular Season</div></div>
+      <div class="section-head"><div><h2>League</h2><div id="seasonPhase" class="muted">2027 Regular Season</div></div>
         <div class="button-row">
           <button id="seasonWeek">Sim Week</button>
           <button id="simConf" disabled>Conference Championships</button>
@@ -333,15 +323,16 @@
         </div>
       </div>
       <div class="two-col">
-        <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/pennant.webp" alt="" aria-hidden="true" width="256" height="256">Conference Standings</h3><div id="confStandings"></div></div>
-        <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/game-ball.webp" alt="" aria-hidden="true" width="256" height="256">Latest Results</h3><div id="latestResults"></div></div>
+        <div class="card"><h3>Conference Standings</h3><div id="confStandings"></div></div>
+        <div class="card"><h3>Latest Results</h3><div id="latestResults"></div></div>
       </div>
-      <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/wall-calendar.webp" alt="" aria-hidden="true" width="256" height="256">Team Schedule</h3><div id="teamSchedule"></div></div>
+      <div class="card"><h3>Team Schedule</h3><div id="teamSchedule"></div></div>
+      <div class="card"><h3>Top 15</h3><div id="top15"></div></div>
     </section>
 
 
     <section id="stats" class="panel tab">
-      <div class="section-head has-art"><img class="dl-art dl-art-head" src="assets/awards/stopwatch.webp" alt="" aria-hidden="true" width="256" height="256"><div><h2>Statistics Center</h2><div class="muted">National and team leaders this season.</div></div><select id="statsScope" aria-label="Statistics scope"><option value="national">National</option><option value="team">My Program</option></select></div>
+      <div class="section-head"><div><h2>League</h2><div class="muted">National and team leaders this season.</div></div><select id="statsScope" aria-label="Statistics scope"><option value="national">National</option><option value="team">My Program</option></select></div>
       <div class="stats-grid">
         <div class="card"><h3>Passing Leaders</h3><div id="passingLeaders"></div></div>
         <div class="card"><h3>Rushing Leaders</h3><div id="rushingLeaders"></div></div>
@@ -352,21 +343,23 @@
     </section>
 
     <section id="recruiting" class="panel tab stacked-table">
-      <div class="section-head has-art">
-        <img class="dl-art dl-art-head" src="assets/awards/scouting-folio.webp" alt="" aria-hidden="true" width="256" height="256"><div><h2>Recruiting Board</h2><div class="muted">Find, scout and win the players who fit your program.</div></div>
+      <div class="section-head">
+        <div><h2>Recruiting</h2><div class="muted">Find, scout and win the players who fit your program.</div></div>
         <button id="autoTarget">Auto-Target 20</button>
       </div>
       <div id="signingDay"></div>
       <div class="card card--compact" id="classSummary"></div>
-      <section class="card" id="recruitingHistory"><h3><img class="dl-art dl-art-h3" src="assets/awards/envelope-letter.webp" alt="" aria-hidden="true" width="256" height="256">Recruiting history</h3><p class="muted">No signing-day scouting records yet. Signed classes will appear here as evidence is recorded.</p></section>
-      <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/contract-pen.webp" alt="" aria-hidden="true" width="256" height="256">Active Recruiting Battles</h3><div id="recruitBattleBoard"></div></div>
+      <section class="card" id="recruitingHistory"><h3>Recruiting history</h3><p class="muted">No signing-day scouting records yet. Signed classes will appear here as evidence is recorded.</p></section>
+      <div class="card"><h3>Active Recruiting Battles</h3><div id="recruitBattleBoard"></div></div>
       <div class="table-wrap"><table><thead><tr>
         <th class="sortable" data-sort="name">Recruit</th><th class="sortable" data-sort="pos">Pos</th><th class="sortable" data-sort="rank">Rank</th><th class="sortable" data-sort="stars">Stars</th><th class="sortable" data-sort="home">Hometown / HS</th><th class="sortable" data-sort="miles">Miles</th><th class="sortable" data-sort="priority">Priority</th><th class="sortable" data-sort="scout">Scout</th><th class="sortable" data-sort="interest">Interest</th><th class="sortable" data-sort="trend">Trend</th><th class="sortable" data-sort="leader">Leader</th><th>Visit</th><th>Promise</th><th></th>
       </tr></thead><tbody id="recruitBody"></tbody></table></div>
     </section>
 
     <section id="program" class="panel tab">
-      <div class="section-head has-art"><img class="dl-art dl-art-head" src="assets/awards/campus-gate.webp" alt="" aria-hidden="true" width="256" height="256"><div><h2>Your Program</h2><div class="muted">Your job security, season goals and program profile.</div></div></div><div class="card"><div class="eyebrow">PROGRAM OVERVIEW</div><div id="programOverview"></div></div>
+      <div class="section-head"><div><h2>Your Program</h2><div class="muted">Your job security, season goals and program profile.</div></div></div><div class="card"><h3>Overview</h3><div id="programOverview"></div></div>
+      <div class="card"><h3>Season Goals</h3><div id="seasonGoalsDashboard"></div></div>
+      <div class="card"><h3>Program Snapshot</h3><div id="snapshot"></div></div>
       <section class="card" id="programHeritage" aria-label="Home field and uniforms"></section>
       <div id="careerPost"></div>
       <div class="card" id="careerContract" hidden></div>
@@ -387,30 +380,29 @@
       </div>
       <div class="card" id="careerMilestones"></div>
       <div class="card" id="gameSettings"></div>
-      <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/program-key.webp" alt="" aria-hidden="true" width="256" height="256">Season Goals</h3><div class="muted" style="margin-bottom:8px">What your administration expects this season.</div><div id="programGoals"></div></div>
-      <div class="two-col"><div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/plaque.webp" alt="" aria-hidden="true" width="256" height="256">Coaching Career</h3><div id="careerHistory"></div></div><div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/ribbon-rosette.webp" alt="" aria-hidden="true" width="256" height="256">Program History</h3><div id="programHistory"></div></div></div>
-      <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/pennant.webp" alt="" aria-hidden="true" width="256" height="256">Program Identity</h3><div id="programDNA"></div></div>
+      <div class="card"><h3>Season Goals</h3><div class="muted" style="margin-bottom:8px">What your administration expects this season.</div><div id="programGoals"></div></div>
+      <div class="two-col"><div class="card"><h3>Coaching Career</h3><div id="careerHistory"></div></div><div class="card"><h3>Program History</h3><div id="programHistory"></div></div></div>
+      <div class="card"><h3>Program Identity</h3><div id="programDNA"></div></div>
     </section>
 
     <section id="development" class="panel tab stacked-table">
-      <div class="section-head has-art"><img class="dl-art dl-art-head" src="assets/awards/training-cones.webp" alt="" aria-hidden="true" width="256" height="256">
-        <div><h2>Player Development</h2><div class="muted">Choose individual training now. Compare gains after camp.</div></div>
+      <div class="section-head"><div><h2>Training</h2><div class="muted">Choose individual training now. Compare gains after camp.</div></div>
         <div class="button-row"><button id="runSpringCamp">Run Spring Development</button><button id="runFallCamp">Run Fall Camp</button><button id="applyCampWinners">Use Staff Recommendations</button></div>
       </div>
       <div class="two-col">
         <div class="card">
-          <h3><img class="dl-art dl-art-h3" src="assets/awards/weight-room.webp" alt="" aria-hidden="true" width="256" height="256">Program Training Plan</h3>
+          <h3>Program Training Plan</h3>
           <label class="stack-label">Team emphasis<select id="teamTrainingFocus"></select></label>
           <div id="trainingImpact" class="compact muted"></div>
           <div id="campPhaseCard" class="camp-phase"></div>
         </div>
         <div class="card">
-          <h3><img class="dl-art dl-art-h3" src="assets/awards/scouting-folio.webp" alt="" aria-hidden="true" width="256" height="256">Scouting & Development Read</h3>
+          <h3>Scouting & Development Read</h3>
           <div id="developmentSummary"></div>
         </div>
       </div>
       <div class="card">
-        <div class="section-head"><div><h3><img class="dl-art dl-art-h3" src="assets/awards/clipboard-blank.webp" alt="" aria-hidden="true" width="256" height="256">Position Change Planner</h3><div class="muted">A position change can unlock a better role, but unfamiliarity temporarily suppresses role fit.</div></div></div>
+        <div class="section-head"><div><h3>Position Change Planner</h3><div class="muted">A position change can unlock a better role, but unfamiliarity temporarily suppresses role fit.</div></div></div>
         <div class="position-change-grid">
           <select id="positionChangePlayer" aria-label="Player to move"></select>
           <select id="positionChangeTarget" aria-label="New position"></select>
@@ -419,33 +411,31 @@
         <div id="positionChangePreview" class="compact muted"></div>
       </div>
       <div class="card">
-        <div class="section-head"><div><h3><img class="dl-art dl-art-h3" src="assets/awards/stopwatch.webp" alt="" aria-hidden="true" width="256" height="256">Individual Training Plans</h3><div class="muted">Every focus has tradeoffs.</div></div></div>
+        <div class="section-head"><div><h3>Individual Training Plans</h3><div class="muted">Every focus has tradeoffs.</div></div></div>
         <div class="table-wrap"><table><thead><tr><th>Player</th><th>Elig</th><th>Staff Rating</th><th>Potential</th><th>Body</th><th>Focus</th><th>Staff Note</th></tr></thead><tbody id="trainingBody"></tbody></table></div>
       </div>
       <div class="card development-results-card">
-        <div class="section-head"><div><h3><img class="dl-art dl-art-h3" src="assets/awards/whistle.webp" alt="" aria-hidden="true" width="256" height="256">Camp Results</h3><div class="muted">How your players changed through camp.</div></div><div class="button-row development-phase-tabs"><button type="button" data-development-phase="SPRING">Spring</button><button type="button" data-development-phase="FALL">Fall</button></div></div>
+        <div class="section-head"><div><h3>Camp Results</h3><div class="muted">How your players changed through camp.</div></div><div class="button-row development-phase-tabs"><button type="button" data-development-phase="SPRING">Spring</button><button type="button" data-development-phase="FALL">Fall</button></div></div>
         <div id="developmentResults"></div>
       </div>
       <div class="two-col">
-        <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/seedling.webp" alt="" aria-hidden="true" width="256" height="256">Camp Risers & Fallers</h3><div id="campReport" class="muted">Complete the season to begin offseason development.</div></div>
-        <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/balance-scale.webp" alt="" aria-hidden="true" width="256" height="256">Position Battles</h3><div id="campBattles" class="muted">Fall camp will identify the closest battles.</div></div>
+        <div class="card"><h3>Camp Risers & Fallers</h3><div id="campReport" class="muted">Complete the season to begin offseason development.</div></div>
+        <div class="card"><h3>Position Battles</h3><div id="campBattles" class="muted">Fall camp will identify the closest battles.</div></div>
       </div>
     </section>
 
     <section id="offseason" class="panel tab">
-      <div class="section-head has-art"><img class="dl-art dl-art-head" src="assets/awards/wall-calendar.webp" alt="" aria-hidden="true" width="256" height="256">
-        <div><h2>Offseason Lab</h2><div class="muted">Graduation, transfers, the draft, staff moves and the incoming class.</div></div>
+      <div class="section-head"><div><h2>Offseason</h2><div class="muted">Graduation, transfers, the draft, staff moves and the incoming class.</div></div>
         <button id="runOffseason" disabled>Advance Offseason Phase</button>
       </div>
       <section id="offseasonCareerNotice" class="weekly-setup-nudges" aria-label="Coaching invitations" hidden></section>
       <div class="two-col">
-        <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/locker-room.webp" alt="" aria-hidden="true" width="256" height="256">Transfer Watch</h3><div id="transferWatch"></div></div>
-        <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/dumbbell.webp" alt="" aria-hidden="true" width="256" height="256">Development Candidates</h3><div id="developmentWatch"></div></div>
+        <div class="card"><h3>Transfer Watch</h3><div id="transferWatch"></div></div>
+        <div class="card"><h3>Development Candidates</h3><div id="developmentWatch"></div></div>
       </div>
-      <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/stadium-lights.webp" alt="" aria-hidden="true" width="256" height="256">Offseason Report</h3><div id="offseasonReport" class="muted">Complete the season first.</div></div>
+      <div class="card"><h3>Offseason Report</h3><div id="offseasonReport" class="muted">Complete the season first.</div></div>
       <div class="card portal-shell stacked-table">
-        <div class="section-head has-art"><img class="dl-art dl-art-head" src="assets/awards/transfer-duffel.webp" alt="" aria-hidden="true" width="256" height="256">
-          <div><h3>Transfer Portal</h3><div id="portalStatus" class="muted">The portal opens after departures and signing.</div></div>
+        <div class="section-head"><div><h3>Transfer Portal</h3><div id="portalStatus" class="muted">The portal opens after departures and signing.</div></div>
           <div class="portal-actions">
             <button id="portalOpen">Open Portal</button>
             <button id="portalAdvance" disabled>Advance Round</button>
@@ -469,34 +459,34 @@
         </tr></thead><tbody id="portalBoard"></tbody></table></div>
         <div id="portalLog" class="muted small">No portal activity yet.</div>
       </div>
-      <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/compass.webp" alt="" aria-hidden="true" width="256" height="256">Carousel / Transfer Log</h3><div id="movementLog" class="muted">No offseason movement yet.</div></div>
+      <div class="card"><h3>Carousel / Transfer Log</h3><div id="movementLog" class="muted">No offseason movement yet.</div></div>
     </section>
 
 
     <section id="records" class="panel tab">
-      <div class="section-head has-art"><img class="dl-art dl-art-head" src="assets/awards/player-of-year.webp" alt="" aria-hidden="true" width="256" height="256"><div><h2>Awards, Records & Draft</h2><div class="muted">Honors, record books and draft results.</div></div></div>
+      <div class="section-head"><div><h2>History</h2><div class="muted">Honors, record books and draft results.</div></div></div>
       <div class="two-col">
-        <div class="card"><h3 id="awardsHeading"><img class="dl-art dl-art-h3" src="assets/awards/gold-medal.webp" alt="" aria-hidden="true" width="256" height="256">Awards Watch</h3><div id="awardsBoard"></div></div>
-        <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/helmet-plain.webp" alt="" aria-hidden="true" width="256" height="256">Recent Draft Results</h3><div id="draftBoard"></div></div>
+        <div class="card"><h3 id="awardsHeading">Awards Watch</h3><div id="awardsBoard"></div></div>
+        <div class="card"><h3>Recent Draft Results</h3><div id="draftBoard"></div></div>
       </div>
       <div class="two-col">
-        <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/trophy-cup.webp" alt="" aria-hidden="true" width="256" height="256">National Record Book</h3><div id="nationalRecords"></div></div>
-        <div class="card"><h3 id="schoolRecordsHeading"><img class="dl-art dl-art-h3" src="assets/awards/podium.webp" alt="" aria-hidden="true" width="256" height="256">Program Records</h3><div id="schoolRecords"></div></div>
+        <div class="card"><h3>National Record Book</h3><div id="nationalRecords"></div></div>
+        <div class="card"><h3 id="schoolRecordsHeading">Program Records</h3><div id="schoolRecords"></div></div>
       </div>
     </section>
 
     <section id="legacy" class="panel tab">
-      <div class="section-head has-art"><img class="dl-art dl-art-head" src="assets/awards/coach-legacy.webp" alt="" aria-hidden="true" width="256" height="256"><div><h2>Legacy</h2><div class="muted">Achievements, records and a hall of fame that carry across every dynasty on this device.</div></div></div>
+      <div class="section-head"><div><h2>Career</h2><div class="muted">Achievements, records and a hall of fame that carry across every dynasty on this device.</div></div></div>
       <div id="legacyBoard"></div>
     </section>
     <section id="history" class="panel tab">
-      <div class="section-head has-art"><img class="dl-art dl-art-head" src="assets/awards/history-book.webp" alt="" aria-hidden="true" width="256" height="256"><div><h2>History</h2><div class="muted">Every season, champion and milestone of your dynasty.</div></div></div>
+      <div class="section-head"><div><h2>History</h2><div class="muted">Every season, champion and milestone of your dynasty.</div></div></div>
       <div class="card">
-        <div class="section-head"><div><h3><img class="dl-art dl-art-h3" src="assets/awards/file-cabinet.webp" alt="" aria-hidden="true" width="256" height="256">Player Archive</h3><div class="muted">Search active and retired players preserved by the dynasty database.</div></div></div>
+        <div class="section-head"><div><h3>Player Archive</h3><div class="muted">Search active and retired players preserved by the dynasty database.</div></div></div>
         <input id="archiveSearch" class="wide-input" type="search" placeholder="Search player name">
         <div id="archiveResults" class="archive-results muted">Type a name to search.</div>
       </div>
-      <div class="card"><h3><img class="dl-art dl-art-h3" src="assets/awards/film-reel.webp" alt="" aria-hidden="true" width="256" height="256">Game archive · selected school</h3><label>Season <select id="gameHistoryYear" aria-label="Game archive season"></select></label><div id="gameHistoryList"></div></div><div id="historyLog"></div>
+      <div class="card"><h3>Game archive · selected school</h3><label>Season <select id="gameHistoryYear" aria-label="Game archive season"></select></label><div id="gameHistoryList"></div></div><div id="historyLog"></div>
     </section>
   </main>
 </div>

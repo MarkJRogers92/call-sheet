@@ -5,7 +5,7 @@ const {chromium}=require('playwright-core');
 const {chromiumPath}=require('./helpers/chromium-path');
 const {startNewDynasty}=require('./helpers/start-new-dynasty');
 const {testPageURL}=require('./helpers/browser-url');
-const {openShellTab}=require('./helpers/client-shell');
+const {openShellTab,openView,openBlock}=require('./helpers/client-shell');
 async function check(width){
   const browser=await chromium.launch({executablePath:chromiumPath(),args:['--no-sandbox']});
   try{
@@ -62,6 +62,7 @@ async function check(width){
     await page.fill('[data-roster-search]','');
     assert.ok((await starters.count())>0);
     await go('deckroom');
+    await openView(page,'deckroom','practice');
     await page.click('[data-card-fold="study"] summary');
     const trap=page.locator('[data-study="guard_trap"]');
     await trap.click();
@@ -83,6 +84,7 @@ async function check(width){
       const h=window.__callSheetDynasty,launch=h.launch;
       h.launch=()=>{const c=launch();return {...c,seenHelp:true,settings:{...c.settings,mode:'snap',guidedDrivePending:false,fast:true,motion:'instant',sheetView:'quick'}}};
     });
+    await openBlock(page,'#broadcastFeature [data-coach-cards]');
     await page.click('#broadcastFeature [data-coach-cards]');
     const f=await(await page.waitForSelector('#cardGameDay iframe')).contentFrame();
     await f.waitForSelector('#gotIt, #skipWalkout, [data-snap-hint]');

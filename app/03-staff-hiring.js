@@ -191,6 +191,7 @@ function coordinatorRetentionHTML(t){
 }
 function showCoordinatorOffers(){
  goToTab('staff');
+ globalThis.DynastySubpages?.reveal($('#coordinatorRetention'));
  $('#coordinatorRetention')?.scrollIntoView?.({block:'center'});
  $('#coordinatorRetention input')?.focus?.({preventScroll:true});
 }

@@ -24,8 +24,6 @@
 .spring-reps-dialog .spring-note{color:var(--cs-soft);font-size:var(--fs-2);margin:10px 0 15px}
 .spring-reps-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
 .spring-reps-totals>div{background:var(--cs-panel);display:grid;gap:4px;align-content:start;overflow-wrap:anywhere}
-.spring-reps-totals>div:first-child{border-left:3px solid #e3b96d}
-.spring-reps-totals>div:last-child{border-left:3px solid #77bad7}
 .spring-reps-totals small,.spring-reps-totals span{color:var(--cs-soft);font-size:var(--fs-1)}
 .spring-reps-totals .spring-grade{font-size:var(--fs-4)}
 .spring-grade.won{color:var(--cs-good)}.spring-grade.lost{color:var(--cs-bad)}
