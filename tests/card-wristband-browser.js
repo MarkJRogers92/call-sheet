@@ -37,7 +37,7 @@ async function run(page){
  await page.click('[data-card-clinic="boot"]');
  assert.match(await page.locator('[data-card-fold="career"]').innerText(),/Sell the fake/);
  await page.evaluate(()=>window.__DL_TEST__.goToTab('collection'));
- await page.locator('.cpn-crafting > summary').click();
+ await openBlock(page,'.cpn-crafting > summary');await page.locator('.cpn-crafting > summary').click();
  const recipe=page.locator('.cpn-craft').filter({has:page.locator('[data-card-craft="pa_return"]')});
  await recipe.locator('summary').click();await shot(page,'390-recipe');await recipe.locator('[data-card-craft]').click();
  assert.equal(await page.evaluate(()=>window.__callSheetDynasty.committedPlaybook().reserve.off.wrinkles.filter(x=>x==='pa_return').length),1);

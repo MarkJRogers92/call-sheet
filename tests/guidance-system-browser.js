@@ -78,6 +78,7 @@ const startNewDynasty=page=>sharedStartNewDynasty(page,{beginSeason:false});
   assert.doesNotMatch(await page.locator('#coachingAgenda').innerText(),/Build a recruiting board/i,'agenda recomputes after ordinary recruiting work');
   assert.equal(await page.locator('#weekLine').innerText(),weekBefore,'navigation and return do not advance time');
 
+  await openView(page,'dashboard','desk');
   const advanceText=await page.locator('#hubAdvance').innerText();
   assert.match(advanceText,/Next: Advance Week|Resolve required decision/i);
   if(/Resolve required decision/i.test(advanceText)){

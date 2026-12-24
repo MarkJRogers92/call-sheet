@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
 const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/chromium-path');
 const {testPageURL}=require('./helpers/browser-url'),{startNewDynasty}=require('./helpers/start-new-dynasty');
-const {clickShellUtility}=require('./helpers/client-shell');
+const {clickShellUtility,openBlock}=require('./helpers/client-shell');
 
 (async()=>{
  const browser=await chromium.launch({executablePath:chromiumPath(),args:['--no-sandbox']});
@@ -34,7 +34,7 @@ const {clickShellUtility}=require('./helpers/client-shell');
   await page.route('**/index.html',r=>r.fulfill({contentType:'text/html',body:patched}));
   await page.goto(testPageURL());await startNewDynasty(page,{cardGame:true,staffRecruiting:true});
   await page.evaluate(()=>window.__DL_TEST__.setAutosave(false));
-  await go('program');await page.waitForSelector('.ph-kit');
+  await go('program');await openBlock(page,'.ph-kit');
   const original=await page.evaluate(()=>{
    const t=window.__campus.selected();return {id:t.id,colors:[t.primary,t.secondary],nil:window.__campus.nilRemaining(t),rng:window.__DL_TEST__.preseasonDebug().rng};
   });

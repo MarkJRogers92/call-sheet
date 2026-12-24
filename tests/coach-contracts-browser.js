@@ -39,6 +39,7 @@ const {clickShellUtility}=require('./helpers/client-shell');
    let assistant=null;
    if(action==='open')await page.tap('#careerContract [data-sign-contract=open]');
    else{
+    await openBlock(page,'#careerPost [data-post]');
     const choice=page.locator(`#careerPost [data-post-assistant="${fixture.next}"]`);
     assert.equal(await choice.count(),1,'the invitation offers an affordable coordinator');
     assert.equal(await choice.inputValue(),'','the new staff stays unless a carry is requested');

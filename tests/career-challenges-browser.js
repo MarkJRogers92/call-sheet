@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/chromium-path');
-const {testPageURL}=require('./helpers/browser-url'),{clickShellUtility}=require('./helpers/client-shell');
+const {testPageURL}=require('./helpers/browser-url'),{clickShellUtility,openBlock}=require('./helpers/client-shell');
 
 async function frame(page,name,selector){
  await page.locator(selector).first().evaluate(el=>el.scrollIntoView({block:'center'}));
@@ -101,7 +101,7 @@ async function workshop(page,custom){
     await page.waitForSelector('#dashboard.active');
    }else{
     await page.evaluate(()=>window.__DL_TEST__.goToTab('program'));
-    await page.locator('[data-fb-operate=support]').tap();
+    await openBlock(page,'[data-fb-operate=support]');await page.locator('[data-fb-operate=support]').tap();
     if(id==='underdog')await page.evaluate(()=>window.__career.autoTarget());
    }
    const result=await state();
