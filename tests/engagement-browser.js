@@ -4,9 +4,9 @@ const {chromium}=require('playwright-core');
 const {chromiumPath}=require('./helpers/chromium-path');
 const {testPageURL}=require('./helpers/browser-url');
 const {startNewDynasty}=require('./helpers/start-new-dynasty');
-const {clickShellUtility}=require('./helpers/client-shell');
-async function goTab(page,id,group){
- await page.locator(`#clientRail [data-client-tab="${id}"]`).click();
+const {clickShellUtility,openShellTab}=require('./helpers/client-shell');
+async function goTab(page,id){
+ await openShellTab(page,id);
 }
 async function saveOrLoad(page,selector,pattern){
  await clickShellUtility(page,selector);

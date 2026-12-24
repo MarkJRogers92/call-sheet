@@ -1531,12 +1531,45 @@ html.motion-reduced .quick-choice.dealt,html.motion-reduced #stage.stage-impact{
 .gauntlet-share-form .tbtn,.challenge-menu [data-join-code]{min-height:44px}
 .challenge-menu [data-join-code]{color:#ffda96;margin:0 0 10px}
 .gauntlet-shared strong{overflow-wrap:anywhere}
+/* ---- UX Upgrade Styles: Speed pill, Live Duel Ribbon, Read Zones, Milestones, Keycaps ---- */
+#speedToggle{min-width:34px;font-variant-numeric:tabular-nums;font-weight:800;letter-spacing:0!important;padding-inline:7px!important}
+#speedToggle[data-pace="fast"]{color:#ffd84d!important;border-color:#ffd84d66}
+#speedToggle[data-pace="instant"]{color:#72f08a!important;border-color:#72f08a66}
+#duelRibbon{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;max-width:calc(100% - 16px);padding:5px 10px;border-radius:999px;background:rgba(7,14,24,.92);border:1px solid rgba(255,216,77,.42);box-shadow:0 6px 20px rgba(0,0,0,.45);pointer-events:none;font:700 12px/1.2 var(--cond);letter-spacing:.03em;white-space:nowrap;overflow:hidden}
+#duelRibbon[hidden]{display:none!important}
+.dr-step{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.07);color:#d7e2ec}
+.dr-step.win{background:rgba(61,255,134,.16);color:#8affb4}
+.dr-step.lose{background:rgba(255,90,79,.18);color:#ff9f97}
+.dr-score{font-variant-numeric:tabular-nums;opacity:.88}
+.quick-key{position:absolute;top:6px;left:6px;z-index:3;display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 4px;border-radius:4px;background:rgba(9,16,26,.88);border:1px solid rgba(255,216,77,.45);color:#ffda80;font:800 11px/1 system-ui;pointer-events:none}
+@media(hover:none),(max-width:600px){.quick-key{display:none}}
+#field .read-zone{pointer-events:none}
+#field .read-zone rect{stroke-width:2.2;stroke-dasharray:6 5}
+#field .read-zone text{font:800 14px var(--cond);letter-spacing:.08em;text-anchor:middle;dominant-baseline:central}
+.read-zone-pill{opacity:.95}
+.gauntlet-beat-pill{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:rgba(255,216,77,.18);border:1px solid rgba(255,216,77,.5);color:#ffe494;font:800 11px/1.3 var(--cond);letter-spacing:.05em;vertical-align:middle}
+.gauntlet-verdict{margin:6px 0 8px;padding:8px 12px;border-radius:8px;font:800 15px/1.25 var(--cond);letter-spacing:.03em;border:1px solid}
+.gauntlet-verdict.win{background:rgba(61,255,134,.12);border-color:rgba(61,255,134,.5);color:#93ffbb}
+.gauntlet-verdict.tie{background:rgba(255,216,77,.12);border-color:rgba(255,216,77,.5);color:#ffe598}
+.gauntlet-verdict.lose{background:rgba(255,90,79,.12);border-color:rgba(255,90,79,.5);color:#ffa49c}
+.field-milestone{position:absolute;z-index:3;top:6px;right:6px;max-width:calc(100% - 12px);padding:2px 6px;border-radius:4px;background:rgba(15,24,38,.92);border:1px solid #ffd34d;color:#ffe28a;font:800 10px/1.2 var(--cond);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt-milestone{margin-top:6px;padding:4px 7px;border-radius:6px;background:rgba(255,211,77,.14);border:1px solid rgba(255,211,77,.45);color:#ffe494;font:700 11.5px/1.25 system-ui}
+.qb-gauntlet-hero{display:grid;gap:4px;margin:0 0 10px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,216,77,.42);background:linear-gradient(125deg,rgba(44,34,14,.9),rgba(16,25,38,.94))}
+.qb-gauntlet-hero strong{font:800 18px/1.1 var(--cond);letter-spacing:.03em;color:#ffe190}
+.qb-gauntlet-hero small{font:600 12px/1.3 system-ui;color:#d6dce6}
+.qb-gauntlet-streak{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(255,154,60,.22);border:1px solid rgba(255,154,60,.55);color:#ffd1a0;font:800 11px/1.2 var(--cond)}
+@media(max-width:360px){
+  #root #scorebar #speedToggle{min-width:30px;padding-inline:4px!important}
+  #duelRibbon{font-size:11px;padding:4px 7px;gap:4px}
+  .dr-step{padding:1px 5px}
+}
+@media(prefers-reduced-motion:reduce){#field .read-zone rect{animation:none!important}}
 </style>
 <link rel="stylesheet" href="../core/film.css">
 </head>
 <body>
 <div id="root">
-  <header id="scorebar"><div id="bug"></div><span id="driveHeat" class="heat-pill" hidden></span><button type="button" class="tbtn" id="coachDriveBtn" hidden>Coach this drive</button><button type="button" class="tbtn" id="matchHubBtn" aria-haspopup="dialog" hidden>Match Hub</button><button type="button" class="tbtn" id="sidelineBtn" aria-haspopup="dialog" hidden>Sideline</button><button id="sheetToggle" type="button" aria-expanded="false" aria-controls="side hand" hidden>Full call sheet</button><button type="button" id="battleSettings" class="tbtn" aria-haspopup="dialog" aria-label="Game settings" hidden><span>Game settings</span><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h5m4 0h9M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button>
+  <header id="scorebar"><div id="bug"></div><span id="driveHeat" class="heat-pill" hidden></span><button type="button" class="tbtn" id="speedToggle" title="Playback speed: Normal (1×), Fast (2×), or Instant (⚡)" aria-label="Playback speed: Normal">1×</button><button type="button" class="tbtn" id="coachDriveBtn" hidden>Coach this drive</button><button type="button" class="tbtn" id="matchHubBtn" aria-haspopup="dialog" hidden>Match Hub</button><button type="button" class="tbtn" id="sidelineBtn" aria-haspopup="dialog" hidden>Sideline</button><button id="sheetToggle" type="button" aria-expanded="false" aria-controls="side hand" hidden>Full call sheet</button><button type="button" id="battleSettings" class="tbtn" aria-haspopup="dialog" aria-label="Game settings" hidden><span>Game settings</span><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h5m4 0h9M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button>
     <div id="clockTools" hidden>
       <label>Tempo <b id="tempoName" aria-hidden="true"></b><select id="liveTempo" aria-label="Tempo for the last two minutes">
         <option value="normal">Normal</option><option value="preserve">Hurry · save up to 13s</option><option value="drain">Drain · use up to 10s</option>
@@ -1550,6 +1583,7 @@ html.motion-reduced .quick-choice.dealt,html.motion-reduced #stage.stage-impact{
     <div class="rays" id="rays"></div>
     <div id="fieldWrap"><svg id="field" viewBox="0 0 1200 533" role="group" aria-label="Field players. Use arrow keys to inspect the lineup."></svg><div id="fieldFocus" hidden aria-hidden="true"></div><div id="fieldLocator" role="img" aria-label="Field position. Blue marks the ball, gold marks the target and white shows the camera view." title="Field position · Blue is the ball, gold is the target, white is the camera view" hidden><span class="field-window"></span><i></i><b></b></div></div>
     <div id="look"></div>
+    <div id="duelRibbon" class="duel-ribbon" aria-live="polite" hidden></div>
     <div id="ticker" aria-live="polite"></div>
     <div id="drop">DROP TO CALL IT</div>
     <div id="clash"></div>

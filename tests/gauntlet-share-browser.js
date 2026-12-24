@@ -38,7 +38,15 @@ async function invited(browser){
   await p.waitForFunction(()=>window.__slice.b?.gauntlet?.stage===0);
   assert.equal(await p.evaluate(()=>window.__slice.b.gauntlet.seed),'FOLD21');
   await playToEnd(p);
-  assert.equal((await p.getAttribute('#modal.on [data-g-share-result]','data-g-share-result')).split('\n').at(-1),link);
+  assert.equal((await p.getAttribute('#modal.on [data-g-share-result]','data-g-share-result')).split('\n').at(-1),link+'&beat=3');
+  // Opening a link with &beat=N shows the friend target before play and a verdict at the end.
+  await p.goto(link+'&beat=2');
+  assert.match(await p.locator('.gauntlet-shared').innerText(),/Friend’s target: 2\/5 drives/);
+  await p.click('#gStartShared');
+  await p.waitForFunction(()=>window.__slice.b?.gauntlet?.stage===0);
+  assert.match(await p.locator('.gauntlet-beat-pill').innerText(),/Beat 2\/5/);
+  await playToEnd(p);
+  assert.match(await p.locator('#modal.on .gauntlet-verdict').innerText(),/Beat your friend! \(3\/5 vs 2\/5\)/);
   // 8 PM on December 23 in Los Angeles is already December 24 in UTC.
   await p.clock.setFixedTime(new Date('2026-12-24T04:00:00Z'));
   for(const code of ['nonsense','CS1-20260230-1']){

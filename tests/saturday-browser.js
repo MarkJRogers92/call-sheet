@@ -5,6 +5,7 @@ const {chromium}=require('playwright-core');
 const {chromiumPath}=require('./helpers/chromium-path');
 const {startNewDynasty}=require('./helpers/start-new-dynasty');
 const {testPageURL}=require('./helpers/browser-url');
+const {openShellTab}=require('./helpers/client-shell');
 async function check(width){
   const browser=await chromium.launch({executablePath:chromiumPath(),args:['--no-sandbox']});
   try{
@@ -17,17 +18,7 @@ async function check(width){
       assert.ok(extra<=1,`${key} overflows by ${extra}px at ${width}`);
     }
     async function go(key){
-      const shortcut=page.locator(`.client-mobile-nav [data-client-tab="${key}"]`);
-      if(await shortcut.isVisible())await shortcut.click();
-      else{
-        const more=page.locator('.client-mobile-nav [data-client-more]');
-        if(await more.isVisible())await more.click();
-        const item=page.locator(`#clientRail [data-client-tab="${key}"]`);
-        const group=page.locator('#clientRail details:not([open])').filter({has:page.locator(`[data-client-tab="${key}"]`)});
-        if(await group.count())await group.locator('summary').click();
-        await item.click();
-      }
-      await page.locator(`#${key}.active`).waitFor();
+      await openShellTab(page,key);
       await page.evaluate(()=>window.scrollTo(0,0));
     }
     await page.goto(testPageURL());

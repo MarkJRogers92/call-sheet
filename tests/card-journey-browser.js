@@ -7,11 +7,10 @@ const {chromiumPath}=require('./helpers/chromium-path');
 const {testPageURL}=require('./helpers/browser-url');
 const {startNewDynasty}=require('./helpers/start-new-dynasty');
 
+const {openShellTab}=require('./helpers/client-shell');
+
 async function go(page,tab){
-  const more=page.locator('.client-mobile-nav [data-client-more]');
-  if(await more.isVisible())await more.click();
-  await page.locator(`#clientRail [data-client-tab="${tab}"]`).click();
-  await page.locator(`#${tab}.active`).waitFor();
+  await openShellTab(page,tab);
 }
 
 async function fits(node,label){

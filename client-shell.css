@@ -45,3 +45,18 @@
 .client-nav-item.active .client-nav-icon,.client-nav-item:hover .client-nav-icon{opacity:1}
 .client-mobile-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .client-mobile-item .client-nav-icon{width:17px;height:17px}
+/* 7-hub sub-tab bar & topbar Notebook trigger */
+.client-hub-subnav{display:flex;align-items:center;gap:6px;padding:8px 24px 0;max-width:1540px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+.client-hub-subnav[hidden]{display:none!important}
+.client-hub-subnav::-webkit-scrollbar{display:none}
+.client-hub-tab{flex:none;min-height:38px;padding:7px 14px;border:1px solid #283a50;border-radius:999px;background:#0f1926;color:#a9bacb;font:650 12.5px/1.15 system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+.client-hub-tab:hover,.client-hub-tab:focus-visible{border-color:#ffbf59;color:#fff}
+.client-hub-tab.active{background:linear-gradient(125deg,rgba(var(--team-rgb),.28),rgba(255,191,89,.18));border-color:#ffbf59;color:#fff}
+.client-nb-trigger{display:inline-flex;align-items:center;gap:6px;margin-left:auto;min-height:36px;padding:6px 10px;border:1px solid #2b3e55;border-radius:8px;background:#101a28;color:#d6e1ec;font:650 12px/1 system-ui,sans-serif;white-space:nowrap;cursor:pointer;flex:none}
+.client-nb-trigger:hover,.client-nb-trigger:focus-visible{border-color:#ffbf59;color:#fff}
+@media(max-width:860px){
+  .client-hub-subnav{padding:8px 10px 0}
+  .client-hub-tab{min-height:44px;padding:9px 14px;font-size:13px}
+  .client-nb-trigger{min-width:44px;min-height:44px;padding:0;justify-content:center}
+  .client-nb-trigger span{display:none}
+}

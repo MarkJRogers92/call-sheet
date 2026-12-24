@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/chromium-path');
 const {testPageURL}=require('./helpers/browser-url'),{startNewDynasty}=require('./helpers/start-new-dynasty');
-const {clickShellUtility}=require('./helpers/client-shell');
+const {clickShellUtility,openShellTab}=require('./helpers/client-shell');
 
 (async()=>{
  const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),at=html.lastIndexOf('loadSchools().then(');
@@ -22,8 +22,8 @@ const {clickShellUtility}=require('./helpers/client-shell');
    assert.ok(extra<=1,key+' is wider than the screen by '+extra+'px at '+page.viewportSize().width);
   };
   const go=async id=>{
-   await page.evaluate(id=>document.querySelector('#clientRail [data-client-tab="'+id+'"]').click(),id);
-   await page.waitForSelector('#'+id+'.active');await page.evaluate(()=>window.scrollTo(0,0));
+   await openShellTab(page,id);
+   await page.evaluate(()=>window.scrollTo(0,0));
   };
   await page.goto(testPageURL());
   await startNewDynasty(page,{cardGame:true,staffRecruiting:true});

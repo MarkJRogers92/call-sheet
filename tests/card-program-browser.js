@@ -23,17 +23,17 @@ const shots=process.env.CARD_SHOTS||'';
       assert.equal(await page.evaluate(()=>window.DynastyCardGameDay.meta().playbook.off.openingScript||''),'','Cancel discards changes');
       await room.locator('[data-card-deck]').click();await page.click('#deckEditor [data-more-options] > summary');await page.selectOption('#openingScript','screen');await page.click('#deckEditor [data-save]');
       assert.match(await room.innerText(),/Opening script: RB Screen/);
-      if(view.name==='desktop')await page.click('#clientRail [data-client-tab="collection"]');
-      else {await page.click('.client-mobile-nav [data-client-more]');await page.click('#clientRail [data-client-tab="collection"]')}
+      if(view.name==='desktop')await page.click('#clientHubSubnav [data-client-tab="collection"]');
+      else {await page.click('.client-mobile-nav [data-client-tab="deckroom"]');await page.click('#clientHubSubnav [data-client-tab="collection"]')}
       const panel=page.locator('#collection.active #cardBinder');await panel.waitFor();
       assert.ok(await panel.locator('.cpn-pile [data-face]').count()>0,'the binder contains real owned cards');
       assert.equal(await panel.locator('.cpn-pile').count(),2,'one owned pool for each side');
-      assert.equal(await page.locator('#clientRail [data-client-tab="collection"]').getAttribute('aria-current'),'page');
+      assert.equal(await page.locator('#clientHubSubnav [data-client-tab="collection"]').getAttribute('aria-current'),'page');
       const open=panel.locator('[data-reward-pack]');assert.match(await open.innerText(),/Open Booster Pack/);
       assert.match(await panel.locator('.cpn-albums summary').innerText(),/Albums · \d+\/\d+ complete/);
       // The Ring of Honor binder shows graduated players' career cards.
       await page.evaluate(()=>{const g=window.DynastyCardGameDay;g.addRingForTest?.({playerId:'gr-1',name:'Test Legend',number:12,pos:'QB',archetype:'Field Architect',career:'3 seasons · 7,412 pass yds · 61 TD',exit:'graduated',year:2026});g.paint()});
-      if(await page.locator('#cardBinder .cpn-ring').count()){assert.match(await page.locator('#cardBinder .cpn-ring summary').innerText(),/Ring of Honor binder · 1/);await page.locator('#cardBinder .cpn-ring summary').click();assert.match(await page.locator('#cardBinder .cpn-ring .cs-ring').innerText(),/Test Legend[\s\S]*7,412 pass yds/)}
+      if(await page.locator('#cardBinder .cpn-ring').count()){assert.match(await page.locator('#cardBinder .cpn-ring > summary').innerText(),/Ring of Honor binder · 1/);await page.locator('#cardBinder .cpn-ring > summary').click();assert.match(await page.locator('#cardBinder .cpn-ring .cs-ring').innerText(),/Test Legend[\s\S]*7,412 pass yds/)}
       else assert.fail('the Ring of Honor binder did not render');
       if(shots)await panel.screenshot({path:`${shots}/program-${view.name}.png`});
       await open.click();

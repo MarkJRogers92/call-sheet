@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.5.0 — Snappier playcalling, 7-hub Dynasty shell and daily Gauntlet
+
+- **Live snap pacing & drama:** Added a compact scoreboard speed toggle (`1×` / `2×` / `⚡`), tightened clash timings, simplified live clash math to 1 decimal while keeping Film Room at full 2-decimal precision, added a non-blocking `GATE / KEY / FINISH` duel ribbon on routine snaps, and defaulted new Dynasty careers to `Key moments` replays.
+- **Pre-snap cleanup & visual reads:** Deduplicated repeated `"Unconfirmed look"` forecast text, added double-click and `1`/`2`/`3` + `Space` quick snapping, scoped automatic `Coach's pick` badges to guided drives, challenges, Gauntlet, Drive 1 and Hint requests, and added SVG field read-zone highlights on card hover/focus.
+- **7-hub Dynasty navigation:** Consolidated the 17-item sidebar into 7 hubs (`This Week`, `Game Day`, `Playbook`, `Team`, `Recruiting`, `Program`, `League`) with a sub-tab bar for multi-view hubs and moved Coach's Notebook into the top status bar.
+- **Unified front door & Dynasty bridge:** Promoted **Play One Drive** and **Today's Gauntlet** (`#N` with daily streak tracking) directly on the title screen, added **Take over in Dynasty →** after One Drive wins and Gauntlet finishes, and added `&beat=N` friend target links and verdicts to shared Saturday Gauntlets.
+- **Mid-game player milestones & League Workshop import:** Surfaced real season milestone and top-5 Heisman Watch badges on field spotlights, tooltips and live callouts, and added prominent custom league JSON import controls in New Dynasty Setup Step 1 and Step 5.
+- **Accessibility:** Fixed Hall of Fame empty-state list markup on the Legacy page (`ul.lg-hof`).
+
 ## v1.4.1 — Matchup and dynasty fixes
 
 - See Training Center recoveries in The Wire the week they happen. Spring and fall camp payoffs appear there too, including after a reload.

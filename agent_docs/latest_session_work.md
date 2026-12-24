@@ -1,5 +1,9 @@
 # Latest session work
 
+## v1.5.0 · Snappier playcalling, 7-hub Dynasty shell and daily Gauntlet
+
+Prepared December 23, 2026 on `main` for [GitHub Pages](https://markjrogers92.github.io/call-sheet/). Adds live snap speed toggle (`1×`/`2×`/`⚡`), tighter clash timing, non-blocking `#duelRibbon`, 1-decimal live clash math (2-decimal Film Room), quick-snap hotkeys (`1`/`2`/`3` + `Space`) and double-click, on-demand `Coach's pick`, SVG field read-zone highlights, 7-hub sidebar with `#clientHubSubnav`, title-screen One Drive and daily Gauntlet hero buttons with streaks, `&beat=N` friend target links and verdicts, **Take over in Dynasty →** scheme bridge, read-only mid-game player milestones/Heisman Watch chips, prominent Step 1/Step 5 League Workshop JSON import, and fixes the Legacy Hall of Fame empty-state `<ul>` accessibility violation.
+
 ## v1.4.1 · Matchup and dynasty fixes
 
 Released December 23, 2026 on [GitHub Pages](https://markjrogers92.github.io/call-sheet/) from `work/call-sheet-1.4.1-fixes`. The [release tracker](../docs/roadmap/STATUS.md) links the validation runs. The ChatGPT Site and the installed Mac app were not updated. Corrects the 1.4.0 features: Training Center recovery and camp news, pregame recovery parity, Recruiting H2H after a flip, the Pressure the QB staff pick, the third-down crowd cue, Saturday Gauntlet challenge links and the local daily date. `DynastyFacilities.healRoster` holds the recovery rule for both the real week and the pregame view. `runSpringCamp` and `runFallCamp` call `DynastyFacilityCampPayoff` before the camp result is saved.

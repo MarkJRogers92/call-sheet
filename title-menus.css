@@ -131,7 +131,12 @@
 }
 
 .title-menu-shell { width: min(100%, 628px); }
-.title-menu, .title-career, .title-play { display: grid; gap: 10px; }
+.title-menu, .title-career, .title-play, .title-instant { display: grid; gap: 10px; }
+.title-instant { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.title-screen .title-action--instant { min-height: 68px; border-color: #72f08a66; background: linear-gradient(125deg, #102a22f2, #0d1d29f2); }
+.title-screen .title-action--gauntlet { min-height: 68px; border-color: #ffbf5980; background: linear-gradient(125deg, #2b210ff2, #111f30f2); }
+.title-gauntlet-streak { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: #ff9a3c33; border: 1px solid #ff9a3c88; color: #ffd6a6; font-size: 11px; font-weight: 800; vertical-align: middle; }
+@media (max-width: 560px) { .title-instant { grid-template-columns: 1fr; } }
 .title-career:has(#titleContinue:not([hidden])) { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
 .title-play { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 

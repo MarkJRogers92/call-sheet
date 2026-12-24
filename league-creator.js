@@ -372,7 +372,7 @@ function download(value){
  return text;
 }
 function renderDisabled(){
- return `<section class="league-creator league-creator--discover"><div><span>LEAGUE WORKSHOP</span><h2>Roll a new football world</h2><p>Shuffle all 120 schools, their talent, resources and conferences. Share the seed or customize the result.</p></div><button type="button" data-league-enable>Randomize &amp; Customize League</button></section>`;
+ return `<section class="league-creator league-creator--discover"><div><span>LEAGUE WORKSHOP</span><h2>Roll a new football world</h2><p>Shuffle all 120 schools, their talent, resources and conferences. Share the seed, or import a community template.</p></div><div class="league-discover-actions"><button type="button" data-league-enable>Randomize &amp; Customize League</button><button type="button" class="league-quiet" data-league-quick-file>Import League (.json)</button><input hidden type="file" accept="application/json,.json" id="leagueQuickImportFile"></div></section>`;
 }
 function renderEditor(template){
  const check=validate(template),current=check.template||{},settings=current.settings||SETTINGS;

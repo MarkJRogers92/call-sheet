@@ -12,14 +12,10 @@ const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/ch
    page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
    await page.goto('file://'+path.join(__dirname,'..','index.html'));await startNewDynasty(page);
 
-   // The rail groups weekly work first. The page strip still groups related tabs.
-   const rail=await page.$$eval('#clientRail .client-rail-nav > *',gs=>gs.map(g=>[...g.querySelectorAll('[data-client-tab]')].map(b=>b.dataset.clientTab)));
-   const tabs=await page.$$eval('.tabs button[data-tab]',els=>els.map(e=>e.dataset.tab));
-   assert.deepEqual(rail[0],['dashboard','gamelab','deckroom','recruiting'],`[${label}] game week actions come first`);
-   assert.deepEqual(rail.flat().sort(),tabs.sort(),`[${label}] every page has exactly one sidebar entry`);
-   assert.equal(await page.locator('#clientRail .rail-fold:not([open])').count(),2,`[${label}] season and history start collapsed`);
-   for(const section of rail){
-    const tab=section[0];
+   // The rail is consolidated into 7 clean hubs; multi-page hubs expose sub-tabs in #clientHubSubnav.
+   const hubs=await page.$$eval('#clientRail [data-client-tab]',els=>els.map(e=>e.dataset.clientTab));
+   assert.deepEqual(hubs,['dashboard','gamelab','deckroom','roster','recruiting','program','season'],`[${label}] 7 clean hubs in order`);
+   for(const tab of hubs){
     await page.evaluate(t=>document.querySelector(`.tabs button[data-tab="${t}"]`).click(),tab);
     await page.waitForSelector(`#clientRail [data-client-tab="${tab}"][aria-current="page"]`,{state:'attached'});
     assert.ok(await page.locator(`#${tab}.active`).isVisible(),`[${label}] ${tab} opens and updates the sidebar`);

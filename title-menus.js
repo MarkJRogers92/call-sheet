@@ -4,6 +4,25 @@
   const motion = document.querySelector('#titleMotion');
   const pace = document.querySelector('#titleWatchSpeed');
   const titleStatus = document.querySelector('#titleStatus');
+  // Populate Today's Saturday Gauntlet hero button with local daily number and streak.
+  const gLabel = document.querySelector('#titleGauntletLabel');
+  const gMeta = document.querySelector('#titleGauntletMeta');
+  if (gLabel && gMeta) {
+    const now = new Date();
+    const seed = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const num = globalThis.CallSheet?.battle?.gauntletDailyNumber?.(seed);
+    gLabel.textContent = num ? `Gauntlet #${num}` : 'Today’s Gauntlet';
+    let streak = 0;
+    try {
+      const raw = JSON.parse(localStorage.getItem('callSheetGauntletStreakV1') || '{}');
+      const dates = new Set((Array.isArray(raw.dates) ? raw.dates : []).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)));
+      const cur = new Date(seed + 'T12:00:00');
+      const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      if (!dates.has(seed)) cur.setDate(cur.getDate() - 1);
+      while (dates.has(fmt(cur))) { streak++; cur.setDate(cur.getDate() - 1); }
+    } catch {}
+    gMeta.innerHTML = '5 drives · Daily challenge' + (streak > 0 ? ` <span class="title-gauntlet-streak">${streak}d streak</span>` : '');
+  }
   document.querySelector('#titleResetOptions').addEventListener('click', () => {
     motion.checked = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     pace.value = '850';

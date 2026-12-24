@@ -6,15 +6,9 @@ const assert=require('node:assert/strict'),path=require('node:path');
 const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/chromium-path'),{startNewDynasty}=require('./helpers/start-new-dynasty');
 const {finishPackChoice,playCardBattle}=require('./helpers/play-card-battle');
 const shots=process.env.CARD_SHOTS||'';
+const {openShellTab}=require('./helpers/client-shell');
 async function go(page,tab){
-  const shortcut=page.locator(`.client-mobile-nav [data-client-tab="${tab}"]`);
-  if(await shortcut.isVisible())await shortcut.click();
-  else{
-    const more=page.locator('.client-mobile-nav [data-client-more]');
-    if(await more.isVisible())await more.click();
-    await page.locator(`#clientRail [data-client-tab="${tab}"]`).click();
-  }
-  await page.locator(`#${tab}.active`).waitFor();
+  await openShellTab(page,tab);
 }
 
 async function playWeek(page){

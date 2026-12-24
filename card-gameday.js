@@ -281,7 +281,7 @@ function normalizeCallSheet(u){
 
 (function(){
   const CS=globalThis.CallSheet||{};
-  const DEFAULT_SETTINGS={mode:'key',control:'offense',fast:false,sound:true,integrations:{}};
+  const DEFAULT_SETTINGS={mode:'key',control:'offense',replays:'moments',fast:false,sound:true,integrations:{}};
   function cardMeta(){
     universe.callSheet??={version:CALL_SHEET_SAVE_VERSION,playbook:null,combos:[],settings:{...DEFAULT_SETTINGS,integrations:{}},games:0,seenHelp:false,ai:{}};
     universe.callSheet.schoolId??=selected()?.id;
@@ -770,6 +770,37 @@ function normalizeCallSheet(u){
   }
   // Everything a battle needs for this week's game, from the dynasty, after every integration has had its say.
   function filmMemoryFor(side,year,week){return{history:cardMeta().opponentStudy,side,year,week}}
+  function playerMilestonesFor(me){
+    if(!me||!Array.isArray(me.roster)||typeof seasonScore!=='function')return{};
+    const out={};
+    const heisman=new Map();
+    if((universe?.week||0)>=4&&typeof allActivePlayers==='function'){
+      const top=allActivePlayers().filter(x=>x.p?.stats?.games>0).sort((a,b)=>seasonScore(b.p,b.t)-seasonScore(a.p,a.t)).slice(0,5);
+      top.forEach((x,i)=>{if(x.t?.id===me.id)heisman.set(String(x.p.id),i+1)});
+    }
+    const rules={
+      QB:[['passYds',[1000,2000,3000,4000],180,'yds','passing']],
+      RB:[['rushYds',[500,1000,1500],120,'yds','rushing']],
+      WR:[['recYds',[500,1000,1500],120,'yds','receiving']],
+      TE:[['recYds',[500,1000,1500],120,'yds','receiving']],
+      EDGE:[['sacks',[5,10,15],2,'sacks','sacks']],
+      DT:[['sacks',[5,10,15],2,'sacks','sacks']],
+      LB:[['sacks',[5,10,15],2,'sacks','sacks']]
+    };
+    for(const p of me.roster){
+      const id=String(p.id),s=p.stats||{},rank=heisman.get(id)||null;
+      let hit=null;
+      for(const [stat,tiers,window,unit,kind] of rules[p.pos]||[]){
+        const val=Number(s[stat])||0;
+        const next=tiers.find(t=>val<t);
+        if(next&&next-val<=window){hit={stat,value:val,target:next,unit,label:`${next.toLocaleString()} ${kind}`,heismanRank:rank};break}
+        if(!next&&val>=tiers.at(-1)){hit={stat,value:val,target:0,unit,label:`${tiers.at(-1).toLocaleString()}+ ${kind}`,heismanRank:rank};break}
+      }
+      if(!hit&&rank)hit={stat:'passYds',value:0,target:0,unit:'',label:`Heisman #${rank}`,heismanRank:rank};
+      if(hit)out[id]=hit;
+    }
+    return out;
+  }
   function buildLaunch(){
     const g=currentCardGame(),home=T(g.home),away=T(g.away),me=selected(),meta=cardMeta(),seed=battleSeed(g);
     if(meta.activeBattle&&meta.activeBattle.seed!==seed)meta.activeBattle=null;
@@ -781,6 +812,7 @@ function normalizeCallSheet(u){
     const stakes=CS.packs.packStakes({rivalry:(me.protectedRivalIds||[]).includes(opp.id),stage:g.stage||null});
     const cfg={home,away,userSide,week:g.week,season:universe.year,neutral:!!g.neutral,stage:g.stage||null,homeOpener,seasonOpener,
       visitors:visitingRecruitsForGame(me,g),roleStakes:roleStakesFor(me),targetPlays:targetPlaysFor(me),
+      playerMilestones:playerMilestonesFor(me),
       walkoutStakes:stakes.elevated?stakes.text:'',
       label:g.postseason?g.label:`Week ${g.week} · ${g.conf?'Conference':'Non-conference'}`,record:{w:me.w||0,l:me.l||0},
       weather:battleWeather(conditions),conditions,rivalry:(me.protectedRivalIds||[]).includes(opp.id),
@@ -3347,12 +3379,22 @@ function normalizeCallSheet(u){
     dialog.addEventListener('close',()=>{delete globalThis.__callSheetClassic},{once:true});
     showDriveDialog(dialog,frame);
   }
-  function openDriveChallenges(trigger){
+  function wireDynastyBridge(dialog,frame){
+    frame.addEventListener('startdynasty',ev=>{
+      dialog.close();
+      const offScheme=ev?.detail?.offScheme;
+      setTimeout(()=>globalThis.DynastyLabNewDynastySetup?.open?.({offScheme}),0);
+    },{once:true});
+  }
+  function openDriveChallenges(trigger,launchMode=null){
     if(!globalThis.CallSheetBundle||document.getElementById('driveChallengeHost'))return;
     const backLabel=trigger.closest('#titleScreen')?'Back to Title':'Return to Dynasty';
-    const {dialog,back,frame}=driveDialog(trigger,'driveChallengeHost','Drive Challenges',backLabel,'driveChallenges');
+    const label=launchMode==='drive'?'Play One Drive':launchMode==='gauntlet'?'Saturday Gauntlet':'Drive Challenges';
+    const {dialog,back,frame}=driveDialog(trigger,'driveChallengeHost',label,backLabel,'driveChallenges');
+    if(launchMode)frame.dataset.launchMode=launchMode;
     back.id='driveChallengeBack';
     frame.addEventListener('closechallenge',()=>dialog.close(),{once:true});
+    wireDynastyBridge(dialog,frame);
     showDriveDialog(dialog,frame);
   }
   function openQuickBattle(trigger){
@@ -3360,9 +3402,14 @@ function normalizeCallSheet(u){
     const practice=trigger.hasAttribute('data-practice');
     const {dialog,frame}=driveDialog(trigger,'quickBattleHost',practice?'Practice Field':'Quick Battle',trigger.closest('#titleScreen')?'Back to Title':'Return to Dynasty','quickBattle');
     if(practice)frame.dataset.practice='true';
+    wireDynastyBridge(dialog,frame);
     showDriveDialog(dialog,frame);
   }
   document.addEventListener('click',event=>{
+    const oneDrive=event.target.closest?.('[data-one-drive]');
+    if(oneDrive){openDriveChallenges(oneDrive,'drive');return}
+    const gauntlet=event.target.closest?.('[data-gauntlet]');
+    if(gauntlet){openDriveChallenges(gauntlet,'gauntlet');return}
     const quickBattle=event.target.closest?.('[data-quick-battle]');
     if(quickBattle){openQuickBattle(quickBattle);return}
     const challenge=event.target.closest?.('[data-drive-challenges]');

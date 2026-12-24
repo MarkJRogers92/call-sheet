@@ -116,3 +116,14 @@ test('gauntletResultSummary formats Wordle-style result grids, stars and plurali
   assert.match(perfect,/1 snap · 2 combos/);
   assert.equal(B.gauntletResultSummary({seed:'FOLD21',playbook:'air_raid',results:[]}),null);
 });
+
+test('gauntletDailyNumber and parseGauntletBeat handle valid and invalid inputs safely',()=>{
+  assert.equal(B.gauntletDailyNumber('2026-11-01'),1);
+  assert.equal(B.gauntletDailyNumber('2026-11-10'),10);
+  assert.equal(B.gauntletDailyNumber('ABC123'),null);
+  assert.equal(B.parseGauntletBeat('0'),0);
+  assert.equal(B.parseGauntletBeat('4'),4);
+  assert.equal(B.parseGauntletBeat('5'),5);
+  for(const bad of [null,undefined,'','-1','6','abc','4/5','3.5'])
+    assert.equal(B.parseGauntletBeat(bad),null,String(bad));
+});

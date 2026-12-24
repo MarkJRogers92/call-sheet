@@ -83,6 +83,7 @@ function newDynastySetupWelcome(){
  <div class="setup-welcome-grid">
   <section class="setup-feature"><span>FULL SETUP</span><h2>Choose your school</h2><p>Name your coach, pick a program and set your schemes. Start with a healthy roster or take on a challenge.</p><button type="button" data-setup-full>Full Setup</button></section>
   <section class="setup-feature"><span>QUICK START</span><h2>Chicago Metropolitan</h2><p>Take over as Alex Morgan with a balanced training plan. Your staff can handle recruiting.</p><button type="button" data-setup-quick>Quick Start</button></section>
+  <section class="setup-feature"><span>LEAGUE WORKSHOP</span><h2>Import custom league</h2><p>Load a community or shared 120-school template (.json) before choosing your school and schemes.</p><button type="button" data-setup-import-league>Import Template (.json)</button><input hidden type="file" accept="application/json,.json" id="setupWelcomeLeagueFile"></section>
  </div>
  <div class="setup-ledger">${newDynastySetupMetric('Starting season','2027 Preseason','Review your team before opening Week 1')}${newDynastySetupMetric('League','120 programs','Choose a contender or build a program from the ground up')}${newDynastySetupMetric('Existing saves',String(saves),'Continue and Load remain on the title screen')}</div>`;
 }
@@ -233,13 +234,16 @@ function restoreWorkshopView(view){
  $('#leagueSeed').value=view.seed;$('#leagueFind').value=view.query;
  filterLeagueSchools();updateNewDynastySetupControls();
 }
-async function importNewLeagueFile(file){
+async function importNewLeagueFile(file,{allowFromAnywhere=false,advance=false}={}){
  const draft=newDynastySetupDraft,previous=draft?.leagueTemplate;
- if(!file||!draft?.leagueEnabled)return;
+ if(!file||(!allowFromAnywhere&&!draft?.leagueEnabled))return;
  try{
   if(file.size>DynastyLeagueCreator.MAX_TEXT_LENGTH)throw new Error('Choose a league template under 512 KB.');
   const incoming=DynastyLeagueCreator.importTemplate(await file.text());
-  if(draft!==newDynastySetupDraft||!draft.active||draft.step!==4||draft.leagueTemplate!==previous)return;
+  if(draft!==newDynastySetupDraft||!draft.active||(!allowFromAnywhere&&draft.step!==4)||draft.leagueTemplate!==previous)return;
+  if(advance&&draft.step===0){
+   draft.step=1;
+  }
   setNewDynastySetupLeagueTemplate(incoming,`Imported ${incoming.name}.`,{replace:true});
  }catch(error){if(draft===newDynastySetupDraft)$('#setupStatus').textContent=error.message||'Could not read that template. Your draft is unchanged.'}
 }
@@ -401,11 +405,12 @@ function renderNewDynastySetup({workshop,keepScroll=false}={}){
   newDynastySetupGenerating=true;setTimeout(()=>{if(draft!==newDynastySetupDraft||!draft.active||draft.step!==5){newDynastySetupGenerating=false;return}try{buildNewDynastySetupCandidate();newDynastySetupGenerating=false;renderNewDynastySetup()}catch(e){newDynastySetupGenerating=false;$('#setupStatus').textContent=e.message||'The program briefing could not be generated.'}},0);
  }
 }
-async function openNewDynastySetup(){
+async function openNewDynastySetup(options={}){
  if(ironmanActive()||activeSaveSlot===IRONMAN_SLOT)return;
  if(universe&&!await finishSessionCheckpoints())return;
  if(universe&&!newDynastySetupCandidate&&!confirm('Start a new dynasty setup? Your current session stays intact unless you accept a new job.'))return;
  if(!newDynastySetupDraft)newDynastySetupDraft=readNewDynastySetupDraft()||defaultNewDynastySetupDraft();
+ if(options?.offScheme&&OFF_SCHEMES[options.offScheme]){newDynastySetupDraft.offScheme=options.offScheme;newDynastySetupDraft.quickStart=false;invalidateNewDynastySetupCandidate()}
  if(newDynastySetupDraft.scenario==='midseason-takeover'&&newDynastySetupDraft.step===6&&!newDynastySetupCandidate)newDynastySetupDraft.step=5;
  newDynastySetupDraft.active=true;newDynastySetupPreviousUniverse=universe;newDynastySetupPreviousTeam=$('#userTeam').value;writeNewDynastySetupDraft();
  $('#titleScreen').hidden=true;$('#app').hidden=true;$('#dynastySetup').hidden=false;document.body.classList.remove('dynasty-open');document.body.classList.add('setup-open');renderNewDynastySetup();
@@ -414,6 +419,17 @@ function exitNewDynastySetup(){
  if(newDynastySetupSubmitting)return;newDynastySetupDraft.active=false;writeNewDynastySetupDraft();invalidateNewDynastySetupCandidate();newDynastySetupPreviousUniverse=null;newDynastySetupPreviousTeam=null;showTitleScreen();setTitleStatus('Setup saved as a local draft. Choose New Dynasty to resume.');
 }
 function restoreNewDynastySetupDraft(){
+ try{
+  const params=new URLSearchParams(window.location?.search||'');
+  if(params.get('newDynasty')==='1'){
+   const offScheme=params.get('offScheme');
+   params.delete('newDynasty');params.delete('offScheme');
+   const qs=params.toString();
+   window.history?.replaceState?.(null,'',window.location.pathname+(qs?'?'+qs:'')+window.location.hash);
+   openNewDynastySetup(offScheme?{offScheme}:{});
+   return;
+  }
+ }catch{}
  const d=readNewDynastySetupDraft();if(!d?.active)return;newDynastySetupDraft=d;newDynastySetupPreviousUniverse=universe;openNewDynastySetup();
 }
 function setNewDynastySetupField(field,value){
@@ -471,7 +487,7 @@ function quickStartNewDynastySetup(){
 }
 function bindNewDynastySetup(){
  $('#setupExit').onclick=exitNewDynastySetup;$('#setupBack').onclick=backNewDynastySetup;$('#setupContinue').onclick=continueNewDynastySetup;
- $('#setupContent').addEventListener('click',e=>{const quick=e.target.closest('[data-setup-quick]');if(quick){quickStartNewDynastySetup();return}if(e.target.closest('[data-setup-full]')){continueNewDynastySetup();return}if(e.target.closest('[data-league-enable]')){enableNewDynastySetupLeague();return}if(e.target.closest('[data-league-skip]')){skipNewDynastySetupLeague();return}if(e.target.closest('[data-league-generate]')){regenerateNewDynastySetupLeague();return}if(e.target.closest('[data-league-export]')){exportNewDynastySetupLeague();return}if(e.target.closest('[data-league-file]')){$('#leagueImportFile').click();return}if(e.target.closest('[data-league-import]')){importNewDynastySetupLeague();return}const program=e.target.closest('[data-setup-program]');if(program){const name=program.dataset.setupProgram,school=newDynastySetupCatalog().find(s=>s.name===name),preset=newDynastyScenario(newDynastySetupDraft.scenario).program;if(preset&&name!==preset)newDynastySetupDraft.scenario='standard';newDynastySetupDraft.programId=school?.id||newDynastySetupDraft.programId;newDynastySetupDraft.program=name;newDynastySetupDraft.quickStart=false;invalidateNewDynastySetupCandidate();writeNewDynastySetupDraft();renderNewDynastySetup()}});
+ $('#setupContent').addEventListener('click',e=>{const quick=e.target.closest('[data-setup-quick]');if(quick){quickStartNewDynastySetup();return}if(e.target.closest('[data-setup-full]')){continueNewDynastySetup();return}if(e.target.closest('[data-setup-import-league]')){$('#setupWelcomeLeagueFile')?.click();return}if(e.target.closest('[data-league-quick-file]')){$('#leagueQuickImportFile')?.click();return}if(e.target.closest('[data-league-enable]')){enableNewDynastySetupLeague();return}if(e.target.closest('[data-league-skip]')){skipNewDynastySetupLeague();return}if(e.target.closest('[data-league-generate]')){regenerateNewDynastySetupLeague();return}if(e.target.closest('[data-league-export]')){exportNewDynastySetupLeague();return}if(e.target.closest('[data-league-file]')){$('#leagueImportFile').click();return}if(e.target.closest('[data-league-import]')){importNewDynastySetupLeague();return}const program=e.target.closest('[data-setup-program]');if(program){const name=program.dataset.setupProgram,school=newDynastySetupCatalog().find(s=>s.name===name),preset=newDynastyScenario(newDynastySetupDraft.scenario).program;if(preset&&name!==preset)newDynastySetupDraft.scenario='standard';newDynastySetupDraft.programId=school?.id||newDynastySetupDraft.programId;newDynastySetupDraft.program=name;newDynastySetupDraft.quickStart=false;invalidateNewDynastySetupCandidate();writeNewDynastySetupDraft();renderNewDynastySetup()}});
  $('#setupContent').addEventListener('input',e=>{if(e.target.id==='confirmIronman'){updateNewDynastySetupControls();return}
  if(e.target.id==='leagueFind'){filterLeagueSchools();return}
  if(e.target.id==='leagueSeed'){updateNewDynastySetupControls();$('#setupStatus').textContent=e.target.value===newDynastySetupDraft.leagueTemplate.seed?'Seed unchanged.':'Regenerate to use the new seed, or restore the previous seed to keep your edits.';return}
@@ -482,6 +498,8 @@ function bindNewDynastySetup(){
   newDynastySetupDraft.quickStart=false;invalidateNewDynastySetupCandidate();writeNewDynastySetupDraft();
   renderNewDynastySetup({keepScroll:true});$('#setupIronman').focus({preventScroll:true});return;
  }
+ if(e.target.id==='setupWelcomeLeagueFile'){const file=e.target.files?.[0];e.target.value='';importNewLeagueFile(file,{allowFromAnywhere:true,advance:true});return}
+ if(e.target.id==='leagueQuickImportFile'){const file=e.target.files?.[0];e.target.value='';importNewLeagueFile(file,{allowFromAnywhere:true});return}
  if(e.target.id==='leagueImportFile'){const file=e.target.files?.[0];e.target.value='';importNewLeagueFile(file);return}const schoolId=e.target.dataset.leagueSchool,schoolField=e.target.dataset.leagueField,setting=e.target.dataset.leagueSetting,conference=e.target.dataset.leagueConference;if(schoolId&&schoolField){updateNewDynastySetupLeagueSchool(schoolId,schoolField,e.target.value);return}if(setting){updateNewDynastySetupLeagueSetting(setting,e.target.value);return}if(conference!=null&&e.target.value!==conference){renameNewDynastySetupLeagueConference(conference,e.target.value);return}if(e.target.dataset.setupField)setNewDynastySetupField(e.target.dataset.setupField,e.target.value);else if(e.target.id==='setupProgramConference'){newDynastySetupProgramView.conference=e.target.value;filterNewDynastySetupPrograms()}else if(e.target.id==='setupProgramSort'){newDynastySetupProgramView.sort=e.target.value;filterNewDynastySetupPrograms()}});
  $('#dynastySetup').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[data-league-editor]')&&e.target.tagName!=='BUTTON'){
  if(e.target.tagName==='INPUT'&&e.target.type!=='file'){e.preventDefault();if(e.target.id==='leagueSeed')regenerateNewDynastySetupLeague();else e.target.blur()}

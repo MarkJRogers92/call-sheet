@@ -2,16 +2,21 @@
   'use strict';
 
   const NAV=[
-    {label:'Game week',items:[['dashboard','This Week'],['gamelab','Game Day'],['deckroom','Deck Room'],['recruiting','Recruiting Board']]},
-    {label:'My team',items:[['program','Program'],['roster','Roster'],['depth','Roles & Depth'],['development','Development'],['staff','Staff'],['collection','Collection']]},
-    {label:'Season & news',fold:true,items:[['season','Schedule'],['stats','Stats'],['newsletter','News'],['offseason','Offseason']]},
-    {label:'History & awards',fold:true,items:[['history','History'],['records','Awards & Records'],['legacy','Legacy']]}
+    {tab:'dashboard',label:'This Week'},
+    {tab:'gamelab',label:'Game Day'},
+    {tab:'deckroom',label:'Playbook',children:[['deckroom','Deck Room'],['collection','Collection']]},
+    {tab:'roster',label:'Team',children:[['roster','Roster'],['depth','Roles & Depth'],['development','Development']]},
+    {tab:'recruiting',label:'Recruiting'},
+    {tab:'program',label:'Program',children:[['program','Program'],['staff','Staff'],['offseason','Offseason']]},
+    {tab:'season',label:'League',children:[['season','Schedule'],['stats','Stats'],['newsletter','News'],['history','History'],['records','Awards & Records'],['legacy','Legacy']]}
   ];
-  function navGroup(group){
-    const buttons=group.items.map(([tab,label])=>navButton(tab,label)).join('');
-    return group.fold
-      ? `<details class="rail-fold"><summary>${group.label}</summary>${buttons}</details>`
-      : `<section class="client-nav-group"><div class="client-nav-label">${group.label}</div>${buttons}</section>`;
+  const HUB_FOR_TAB=new Map();
+  for(const hub of NAV){
+    if(hub.children)for(const [child] of hub.children)HUB_FOR_TAB.set(child,hub);
+    else HUB_FOR_TAB.set(hub.tab,hub);
+  }
+  function navHubButton(hub){
+    return navButton(hub.tab,hub.label);
   }
 
   // Outline icons (16x16, stroke = currentColor) so the nav can be scanned, not just read.
@@ -52,7 +57,7 @@
   rail.setAttribute('aria-label','Call Sheet · Front Office navigation');
   rail.innerHTML=`
     <div class="client-rail-brand"><img class="dynasty-logo client-rail-logo" src="assets/call-sheet-icon-192.png" alt="Call Sheet" width="192" height="192"><span class="rail-sub-brand" aria-hidden="true">Call Sheet</span></div>
-    <nav class="client-rail-nav">${NAV.map(navGroup).join('')}</nav>
+    <nav class="client-rail-nav">${NAV.map(navHubButton).join('')}</nav>
     <div class="client-rail-footer">
       <details class="client-utilities">
         <summary>Dynasty &amp; Saves</summary>
@@ -71,9 +76,10 @@
   topbar.insertAdjacentElement('afterbegin',navToggle);
 
   const book=document.createElement('button');
-  book.type='button';book.className='client-nav-item nb-link';book.setAttribute('aria-haspopup','dialog');
-  book.innerHTML='<svg class="client-nav-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="1.5" width="10.5" height="13" rx="1.5"/><path d="M1.5 5H5M1.5 8H5M1.5 11H5M7 5h4M7 8h2.5"/></svg><span>Coach’s Notebook</span>';
-  rail.querySelector('.client-nav-group')?.appendChild(book);
+  book.type='button';book.className='client-nb-trigger';book.setAttribute('aria-haspopup','dialog');
+  book.setAttribute('aria-label','Coach’s Notebook');
+  book.title='Coach’s Notebook';
+  book.innerHTML='<svg class="client-nav-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="1.5" width="10.5" height="13" rx="1.5"/><path d="M1.5 5H5M1.5 8H5M1.5 11H5M7 5h4M7 8h2.5"/></svg><span>Notebook</span>';
   book.onclick=()=>{closeRail();window.DynastyNotebook?.open()};
 
   const actions=topbar.querySelector('.header-actions');
@@ -86,7 +92,15 @@
   status.id='clientStatus';
   status.className='client-status';
   status.innerHTML=`<div class="client-status-program"><strong data-client-program>Program</strong><span data-client-context>Dynasty</span></div><div class="client-status-facts"><span data-client-record>0–0</span><span data-client-rank>Preseason</span><span data-client-week>Week 0</span></div>`;
+  status.append(book);
   topbar.append(status);
+
+  const hubSubnav=document.createElement('nav');
+  hubSubnav.id='clientHubSubnav';
+  hubSubnav.className='client-hub-subnav';
+  hubSubnav.setAttribute('aria-label','Section views');
+  hubSubnav.hidden=true;
+  tabsShell.insertAdjacentElement('afterend',hubSubnav);
 
   const mobile=document.createElement('nav');
   mobile.className='client-mobile-nav';
@@ -124,10 +138,32 @@
   }
 
   function sync(){
-    const tab=currentTab();
-    app.querySelectorAll('[data-client-tab]').forEach(button=>{const active=button.dataset.clientTab===tab||(button.matches('.client-mobile-item[data-client-tab="deckroom"]')&&tab==='collection');button.classList.toggle('active',active);button.setAttribute('aria-current',active?'page':'false')});
-    const activeGroup=rail.querySelector('[aria-current="page"]')?.closest('details');
-    if(activeGroup)activeGroup.open=true;
+    const tab=currentTab(),hub=HUB_FOR_TAB.get(tab)||NAV[0];
+    if(hub?.children){
+      const sig=hub.tab+':'+hub.children.map(([t])=>t).join(',');
+      if(hubSubnav.dataset.hub!==sig){
+        hubSubnav.dataset.hub=sig;
+        hubSubnav.innerHTML=hub.children.map(([t,label])=>`<button type="button" class="client-hub-tab" data-client-tab="${t}">${label}</button>`).join('');
+      }
+      hubSubnav.hidden=false;
+    }else{
+      hubSubnav.hidden=true;
+    }
+    rail.querySelectorAll('[data-client-tab]').forEach(button=>{
+      const active=button.dataset.clientTab===hub?.tab;
+      button.classList.toggle('active',active);
+      button.setAttribute('aria-current',active?'page':'false');
+    });
+    hubSubnav.querySelectorAll('[data-client-tab]').forEach(button=>{
+      const active=button.dataset.clientTab===tab;
+      button.classList.toggle('active',active);
+      button.setAttribute('aria-current',active?'page':'false');
+    });
+    mobile.querySelectorAll('[data-client-tab]').forEach(button=>{
+      const active=button.dataset.clientTab===hub?.tab||(button.dataset.clientTab===tab);
+      button.classList.toggle('active',active);
+      button.setAttribute('aria-current',active?'page':'false');
+    });
     syncStatus();
   }
 
