@@ -84,7 +84,7 @@
 /* Last game: the box score above has the score and the drives. */
 #gamelab:has(#v2GameDayRecap .v2-release-score) .event-recent :is(.event-recent-score,.event-drive-strip){display:none}
 /* Nothing to work on until the portal opens. */
-.portal-shell:has(#portalOpen:disabled):has(#portalBoard [colspan]) :is(.portal-actions,.portal-filters,.table-wrap,#portalPanels,#portalLog,#portalDesk){display:none}
+.portal-shell[data-portal-waiting] :is(.portal-actions,.portal-filters,.table-wrap,#portalPanels,#portalLog,#portalDesk){display:none}
 #dashboard[data-view="staff"] #weeklyDeskDetails{margin-top:0}
 #top15 .lineitem>:last-child{white-space:nowrap}
 /* Last game and Play-by-play look back: the next game's buttons and gate stay on the pages that prepare it. */

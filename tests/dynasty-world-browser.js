@@ -27,7 +27,7 @@ const shots=process.env.DW_SHOTS;
    await open(page,'program','program');
    await openBlock(page,'#conferenceOutlook .fb-summary');
    const conf=await page.locator('#conferenceOutlook').textContent();
-   assert.match(conf,/CONFERENCE & REALIGNMENT/,`[${label}] the conference card is on the Program page`);
+   assert.ok(conf.includes(await page.evaluate(()=>window.__DL_TEST__.selected().conference)),`[${label}] the card names your conference`);
    assert.match(conf,/Media rank[\s\S]*Payout[\s\S]*Your brand[\s\S]*Next window/);
    assert.equal(await page.locator('#conferenceOutlook [data-ra-status]').count(),1,`[${label}] a realignment outlook is stated`);
    assert.ok(await overflow(page)<=1,`[${label}] program page fits`);

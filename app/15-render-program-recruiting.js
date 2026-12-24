@@ -129,6 +129,7 @@ function renderPortal(){
  if(challengeClassLimit(u)!=null)$('#portalStatus').textContent+=' · Sanctions bar incoming transfers until year 4.';
  else if(underdogSchool(u))$('#portalStatus').textContent+=' · Incoming transfers must have signed as 1–3 star recruits. Ineligible players are hidden.';
  $('#portalOpen').disabled=c.status!=='idle'||!entries.length;
+ $('.portal-shell')?.toggleAttribute('data-portal-waiting',c.status==='idle'&&!entries.length);
  $('#portalAdvance').disabled=!open;
  $('#portalFinalize').disabled=!entries.some(x=>x.decision);
  $('#portalPanels').innerHTML=[

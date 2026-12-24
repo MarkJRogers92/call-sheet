@@ -2531,7 +2531,7 @@ td .small.muted,.lineitem .small.muted,.battle-card .small.muted,#classSummary .
 /* Last game: the box score above has the score and the drives. */
 #gamelab:has(#v2GameDayRecap .v2-release-score) .event-recent :is(.event-recent-score,.event-drive-strip){display:none}
 /* Nothing to work on until the portal opens. */
-.portal-shell:has(#portalOpen:disabled):has(#portalBoard [colspan]) :is(.portal-actions,.portal-filters,.table-wrap,#portalPanels,#portalLog,#portalDesk){display:none}
+.portal-shell[data-portal-waiting] :is(.portal-actions,.portal-filters,.table-wrap,#portalPanels,#portalLog,#portalDesk){display:none}
 #dashboard[data-view="staff"] #weeklyDeskDetails{margin-top:0}
 #top15 .lineitem>:last-child{white-space:nowrap}
 /* Last game and Play-by-play look back: the next game's buttons and gate stay on the pages that prepare it. */
@@ -23460,6 +23460,7 @@ function renderPortal(){
  if(challengeClassLimit(u)!=null)$('#portalStatus').textContent+=' · Sanctions bar incoming transfers until year 4.';
  else if(underdogSchool(u))$('#portalStatus').textContent+=' · Incoming transfers must have signed as 1–3 star recruits. Ineligible players are hidden.';
  $('#portalOpen').disabled=c.status!=='idle'||!entries.length;
+ $('.portal-shell')?.toggleAttribute('data-portal-waiting',c.status==='idle'&&!entries.length);
  $('#portalAdvance').disabled=!open;
  $('#portalFinalize').disabled=!entries.some(x=>x.decision);
  $('#portalPanels').innerHTML=[
