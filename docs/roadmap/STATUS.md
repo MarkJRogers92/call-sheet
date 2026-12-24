@@ -1,6 +1,6 @@
 # Call Sheet 1.6.2 · One Drive comeback
 
-Prepared December 24, 2026 for [GitHub Pages](https://markjrogers92.github.io/call-sheet/).
+Last reconciled: 2026-12-24, source `6fb4e0c` (`v1.6.2`).
 
 The featured comeback opens in hurry-up and explains the clock. The challenge list keeps its normal start. Play descriptions leave room for keyboard shortcuts. The README links to the published game, One Drive and Saturday Gauntlet.
 
