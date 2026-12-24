@@ -104,9 +104,9 @@ function renderBriefing(state){
 
 function groupHeading(key,count){
   const meta={
-    required:['Required','Must be resolved before the relevant boundary.'],
-    recommended:['Recommended','Decisions and staff advice worth handling this week.'],
-    optional:['Optional','Useful context that can safely wait.']
+    required:['Required','Decide these before you advance.'],
+    recommended:['Recommended','Worth doing this week.'],
+    optional:['Optional','These can wait.']
   }[key];
   return`<div class="guidance-flow-group-head"><div><strong>${meta[0]}</strong><small>${meta[1]}</small></div><span>${count}</span></div>`
 }

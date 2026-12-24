@@ -67,10 +67,12 @@
  function renderAgenda(model){
   const host=target('#coachingAgenda');if(!host)return;
   const visible=model.visible||model,leading=visible.leading||model.leading||[],remaining=visible.remaining||model.remaining||[],snoozed=model.snoozed||[];
-  const required=(model.items||[]).filter(x=>x.meaning==='must_resolve').length,blockers=model.forecast?.eligibility?.blockers?.length||0,deferred=Math.max(0,required-blockers);
+  const required=(model.items||[]).filter(x=>x.meaning==='must_resolve').length,gates=model.forecast?.eligibility?.blockers?.length||0,
+   // One gate can hold several decisions, so count the decisions.
+   blockers=gates&&Math.max(gates,window.DynastyNextAction?.blockingItems(model).length||0),deferred=Math.max(0,required-blockers);
   const quiet=model.quiet?'<p class="guidance-quiet">No required decisions remain. Optional staff recommendations can stay unchanged, or you can advance now.</p>':'';
-  const heading=blockers?`${blockers} required before you advance`:deferred?`${deferred} required after this boundary`:model.quiet?'Clear to advance':'What deserves your attention';
-  const pill=blockers?`<span class="pill guidance-blocker">${blockers} blocking</span>`:deferred?'<span class="pill guidance-ready">Current advance ready</span>':model.quiet?'<span class="pill guidance-ready">No required decisions</span>':'<span class="pill">Staff view</span>';
+  const heading=blockers?`${blockers} required before you advance`:deferred?`${deferred} required later`:model.quiet?'Clear to advance':'What deserves your attention';
+  const pill=blockers?`<span class="pill guidance-blocker">${blockers} blocking</span>`:deferred?'<span class="pill guidance-ready">Ready to advance</span>':model.quiet?'<span class="pill guidance-ready">No required decisions</span>':'<span class="pill">Staff view</span>';
   host.innerHTML=`<div class="guidance-head"><div><div class="eyebrow">COACHING AGENDA</div><h3>${heading}</h3></div>${pill}</div>${quiet}${leading.length?`<div class="guidance-list">${leading.map(itemHTML).join('')}</div>`:''}${remaining.length?`<details class="guidance-more"><summary>More to consider <span>${remaining.length}</span></summary><div class="guidance-list">${remaining.map(itemHTML).join('')}</div></details>`:''}${snoozedHTML(snoozed)}`;
  }
  function renderForecast(model){
