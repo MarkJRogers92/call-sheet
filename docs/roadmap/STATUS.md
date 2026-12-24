@@ -1,4 +1,11 @@
-# Call Sheet 1.6.0 · One job per page, one inked look
+# Call Sheet 1.6.1 · Desk fixes
+
+Last reconciled: 2026-12-24, source `64a4043` (`v1.6.1`).
+
+- **Desk:** A lone weekly decision shows its title, and a finished game returns to Desk, where the next-week button is.
+- **Checks:** Ten browser tests that no suite ran are now part of `test:browser-extended`, which every publish runs.
+
+## Previous release · 1.6.0 · One job per page, one inked look
 
 Last reconciled: 2026-12-24, source `c471a3e` (`v1.6.0`).
 

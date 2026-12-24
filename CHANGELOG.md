@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.6.1 — Desk fixes
+
+- When only one weekly decision is waiting, its card says what the decision is again.
+- After a game you started from the **Game** page, you return to **Desk**, where the button for the next week is.
+
 ## v1.6.0 — One job per page, one inked look
 
 - **Shorter pages:** The seven hubs are now 14 sidebar items in five groups (Week, Team, Build, Program, League). Each opens to a short row of pages with one job each, instead of one long scrolling page. A page with nothing on it yet stays out of the row.

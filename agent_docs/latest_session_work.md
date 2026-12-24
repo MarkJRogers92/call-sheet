@@ -1,5 +1,9 @@
 # Latest session work
 
+## v1.6.1 · Desk fixes
+
+Prepared December 24, 2026 on `work/call-sheet-1.6-poster` for [GitHub Pages](https://markjrogers92.github.io/call-sheet/). Shows the title of a lone weekly decision, returns to Desk after a game started from the Game page (`close()` in `card-gameday.js`), and adds ten browser tests to `test:browser-extended`.
+
 ## v1.6.0 · One job per page, one inked look
 
 Prepared December 24, 2026 on `work/call-sheet-1.6-poster` for [GitHub Pages](https://markjrogers92.github.io/call-sheet/). `subpages.js` splits each tab into short pages (`NAV`, `BLOCKS`) and `client-shell.js` draws the 14-item sidebar and the page row. `tests/helpers/client-shell.js` has `openView` and `openBlock` for tests that need a certain page. Text sizes and colours come from the tokens in `forks/call-sheet/core/film.css`, checked by `tests/design-tokens.js`. All art, helmets and the 120 team logos were redrawn in one inked style; the rotating trophy strips from v0.27.0 are gone. See `VISUAL_IDENTITY.md`. No simulation, balance or save changes.
