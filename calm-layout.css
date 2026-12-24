@@ -13,7 +13,7 @@
 .v0102-prep-focus.active small,.v0102-prep-focus[aria-pressed="true"] small{display:block}
 
 /* A single required decision reads as the body of the weekly focus, not a second headline. */
-#weeklyDecisions .decision-card:only-child .decision-kicker,#weeklyDecisions .decision-card:only-child .decision-title{display:none}
+#weeklyDecisions .decision-card:only-child .decision-kicker{display:none}
 #weeklyDecisions .decision-card:only-child{margin-top:6px}
 
 /* Game Day hero without data grids: the matchup is the picture. */

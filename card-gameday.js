@@ -3451,6 +3451,10 @@ function normalizeCallSheet(u){
       try{
         render();if(typeof message==='string')setStatus(message);
         if(reviewFilm)openTurningFilm();
+        else if(globalThis.DynastySubpages?.view('dashboard')==='game'&&(currentCardGame()?.played??true)){
+          // The Game page has nothing left to start. Desk holds the result and the button for the next week.
+          globalThis.DynastySubpages.show('dashboard','desk');document.querySelector('#hubAdvance')?.focus?.();
+        }
         else{(battleInvoker?.isConnected?battleInvoker:document.querySelector('[data-coach-cards]'))?.focus?.()}
       }catch(err){console.error(err)}
       battleInvoker=null;

@@ -1,6 +1,7 @@
 'use strict';
 // In the Call Sheet fork the card game is the game: a new dynasty has a deck shortcut at the top of This Week, and
 // Next and Game Day coach this week's game as a card battle, and the classic versions are hidden until card mode is off.
+const {openBlock,openView}=require('./helpers/client-shell');
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/chromium-path'),{startNewDynasty}=require('./helpers/start-new-dynasty');
 const {playCardBattle}=require('./helpers/play-card-battle');
@@ -30,6 +31,7 @@ const shots=process.env.CARD_SHOTS||'';
     const coach=page.locator('#broadcastFeature [data-coach-cards]');
     const matchup=page.locator('#broadcastFeature .broadcast-kicker');
     await page.waitForFunction(()=>/^Play game$/.test(document.querySelector('#hubAdvance')?.textContent||''),null,{timeout:10000});
+    await openBlock(page,'#broadcastFeature [data-coach-cards]');
     assert.equal(await coach.isVisible(),true,'the unplayed game can be coached');
     assert.match(await matchup.innerText(),/NEXT MATCHUP/);
     if(shots)await page.screenshot({path:`${shots}/default-week.png`});
@@ -70,19 +72,22 @@ const shots=process.env.CARD_SHOTS||'';
     assert.equal(game.film.length,1,'only one opponent has recorded film');
     assert.ok(game.film[0][0].def.total>0&&game.film[0][0].off.total>0,'both sides contributed to the opponent film');
     const decider=page.locator('#highlightsCard #hlDecider');
-    await decider.waitFor({timeout:10000});
+    await openView(page,'dashboard','game');await decider.waitFor({timeout:10000}); // Desk keeps the result short; the deciding snap is on Game.
     assert.match(await decider.innerText(),/Deciding snap[\s\S]+ beat [\s\S]+ on /i);
-    await next.click();
+    await openView(page,'dashboard','desk');await next.click();
     await page.waitForFunction(w=>window.__DL_TEST__.preseasonDebug().week>w,played.week,{timeout:60000});
     await page.waitForFunction(()=>/WEEK 2 · NEXT MATCHUP/.test(document.querySelector('#broadcastFeature .broadcast-kicker')?.textContent||''),null,{timeout:30000});
     assert.equal(await page.locator('#csPlayedNote').count(),0);
+    await openBlock(page,'#broadcastFeature [data-coach-cards]');
     assert.equal(await coach.isVisible(),true,'the next matchup can be coached after advancing');
     assert.equal(await page.evaluate(()=>window.DynastyCardGameDay.meta().games),1,'advancing did not record a second game');
     // Turning card mode off returns Next to simulating and brings the classic versions back.
     await page.evaluate(()=>{window.DynastyCardGameDay.setIntegration('cards-default',false);window.DynastyCardGameDay.paint()});
+    await openView(page,'dashboard','desk');
     while(await page.locator('#weeklyDecisions [data-decision]').count())await page.locator('#weeklyDecisions [data-decision]').first().click();
     assert.doesNotMatch(await next.innerText(),/Coach/);
     assert.equal(await page.locator('#broadcastFeature [data-coach-cards]').count(),1);
+    await openBlock(page,'#broadcastFeature [data-coach-live]');
     assert.equal(await page.locator('#broadcastFeature [data-coach-live]').isVisible(),true,'with card mode off, Classic Game Day is back');
     await page.evaluate(()=>window.__DL_TEST__.goToTab('gamelab'));await page.waitForTimeout(300);
     assert.equal(await page.locator('#watchDetailedGame').isVisible(),true);assert.equal(await page.locator('#gamelabCoachCards').count(),0);

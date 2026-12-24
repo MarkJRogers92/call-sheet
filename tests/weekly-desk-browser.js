@@ -43,6 +43,7 @@ const {startNewDynasty}=require('./helpers/start-new-dynasty');
   while(await page.evaluate(()=>window.DynastyNextAction.blockingItems(window.getDynastyGuidance()).length)){
    const id=await page.evaluate(()=>window.DynastyNextAction.blockingItems(window.getDynastyGuidance())[0].destination.decisionId);
    assert.ok(id,'this fixture only has weekly blockers');
+   assert.equal(await page.locator(`#weeklyDecisions .decision-card:has([data-decision="${id}"]) .decision-title`).isVisible(),true,'every waiting decision is named, the last one too');
    await page.locator(`[data-decision="${id}"]`).first().click();
   }
   assert.doesNotMatch(await page.locator('#weeklyDeskFocus').innerText(),/Decision required/);

@@ -15,9 +15,11 @@ async function playWeek(page){
   await go(page,'dashboard');
   const week=await page.evaluate(()=>window.__DL_TEST__.preseasonDebug().week);
   const rundown=page.locator('#cardDeskLink');
+  // The Saturday rundown waits until the week's decisions are made.
+  while(await page.locator('#weeklyDecisions [data-decision]').count())await page.locator('#weeklyDecisions [data-decision]').first().click();
   await rundown.locator('[data-card-dynasty-tab="recruiting"]').click();
   const prospects=page.locator('#prospectCards [data-card-recruit]');
-  await page.locator('#prospectCards summary').waitFor();if(await page.locator('#prospectCards details[open]').count()===0)await page.locator('#prospectCards summary').click();
+  await openBlock(page,'#prospectCards summary');if(await page.locator('#prospectCards details[open]').count()===0)await page.locator('#prospectCards summary').click();
   await prospects.first().waitFor();
   const guest=await prospects.evaluateAll(cards=>{
     const actions=window.DynastyRecruitingActions,desk=window.DynastyRecruitingDesk,team=desk.team();
@@ -153,10 +155,10 @@ async function playWeek(page){
       await page.evaluate(()=>{window.DynastyCardGameDay.setIntegration('cards-default',true);window.__DL_TEST__.goToTab('roster')});await page.waitForTimeout(300);
       assert.equal(await page.locator('#rosterCards').isVisible(),true,'card mode always shows the cards');
       // Roles & Depth: the 22-man card lineup.
-      await go(page,'depth');await page.locator('#depthCards .cs-mini').first().waitFor();
+      await go(page,'depth');await openBlock(page,'#depthCards .cs-mini');
       assert.equal(await page.locator('#depthCards .cs-mini').count(),22);
       // Recruiting: prospect cards show a range from scouting, never a single hidden number unless fully scouted.
-      await go(page,'recruiting');await page.locator('#prospectCards summary').waitFor();if(await page.locator('#prospectCards details[open]').count()===0)await page.locator('#prospectCards summary').click();await page.locator('#prospectCards .cs-mini').first().waitFor();
+      await go(page,'recruiting');await openBlock(page,'#prospectCards summary');if(await page.locator('#prospectCards details[open]').count()===0)await page.locator('#prospectCards summary').click();await page.locator('#prospectCards .cs-mini').first().waitFor();
       const ranges=await page.locator('#prospectCards .cs-mini-ovr').allInnerTexts();
       assert.ok(ranges.length>0&&ranges.some(t=>t.includes('–')),'prospect cards show scouting ranges');
       if(shots)await page.screenshot({path:`${shots}/pages-recruiting-${view.name}.png`});
@@ -166,7 +168,7 @@ async function playWeek(page){
       assert.ok((await jobs.allTextContents()).every(t=>/Projected \d+–\d+\/99/.test(t)),'each assignment carries its scouting range');
       await page.keyboard.press('Escape');
       // Staff: coach cards explain their battle effects.
-      await go(page,'staff');await page.locator('#staffCards .cs-coach article').first().waitFor();
+      await go(page,'staff');await openBlock(page,'#staffCards .cs-coach article');
       assert.match(await page.locator('#staffCards').innerText(),/Command/);
       await playWeek(page);
       console.log(`ok  Dynasty week (${view.name}): booked recruit, saved deck, recorded game, opened pack and applied film-driven mastery`);

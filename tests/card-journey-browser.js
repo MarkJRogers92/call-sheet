@@ -7,7 +7,7 @@ const {chromiumPath}=require('./helpers/chromium-path');
 const {testPageURL}=require('./helpers/browser-url');
 const {startNewDynasty}=require('./helpers/start-new-dynasty');
 
-const {openShellTab}=require('./helpers/client-shell');
+const {openShellTab,openBlock}=require('./helpers/client-shell');
 
 async function go(page,tab){
   await openShellTab(page,tab);
@@ -42,7 +42,8 @@ async function exercise(browser,width,height){
       return {school:team.name,players:[active,stored].map(s=>({id:s.playerId,name:cs.signatures.buildAny(s).def.name+(s.tier?' '+'★'.repeat(s.tier):''),earned:s.earned}))};
     });
     await go(page,'recruiting');
-    await page.locator('#prospectCards summary').click();
+    await openBlock(page,'#prospectCards summary');
+    if(await page.locator('#prospectCards details[open]').count()===0)await page.locator('#prospectCards summary').click();
     const recruit=page.locator('#prospectCards [data-card-recruit]').first();
     const surname=(await recruit.locator('b').innerText()).trim().split(/\s+/).pop();
     const ownership=()=>page.evaluate(()=>{const p=window.__callSheetDynasty.committedPlaybook();return [...p.signatures,...p.reserveSignatures].map(s=>s.id)});
@@ -70,7 +71,7 @@ async function exercise(browser,width,height){
 
     await go(page,'collection');
     const binder=page.locator('#cardBinder');
-    await binder.locator('.cpn-ring > summary').click();
+    await openBlock(page,'#cardBinder .cpn-ring > summary');await binder.locator('.cpn-ring > summary').click();
     const open=binder.locator('[data-card-alumnus="RNFIX"]');await open.click();
     const alumni=page.locator('#alumniBattleCard');await alumni.waitFor();
     const record=await alumni.innerText();assert.ok(record.includes('Legend Fixture'));

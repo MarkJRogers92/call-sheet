@@ -4,7 +4,7 @@ const {chromium}=require('playwright-core');
 const {chromiumPath}=require('./helpers/chromium-path');
 const {testPageURL}=require('./helpers/browser-url');
 const {startNewDynasty}=require('./helpers/start-new-dynasty');
-const {clickShellUtility,openShellTab}=require('./helpers/client-shell');
+const {clickShellUtility,openShellTab,openBlock}=require('./helpers/client-shell');
 async function goTab(page,id){
  await openShellTab(page,id);
 }
@@ -18,7 +18,7 @@ async function saveOrLoad(page,selector,pattern){
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});page.on('pageerror',e=>errors.push(String(e)));
  try{
   await page.goto(testPageURL());await startNewDynasty(page);
-  await goTab(page,'staff','program');
+  await goTab(page,'staff','program');await openBlock(page,'[data-sa-medical]');
   assert.equal(await page.locator('[data-sa-medical]').inputValue(),'limited');
   await page.locator('[data-sa-medical]').selectOption('sit');
   await saveOrLoad(page,'#saveBrowser','^Saved');
