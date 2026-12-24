@@ -17,6 +17,11 @@ test('reading sizes come from the shared scale',()=>{
  const raw=find(/(?:^|[;{\s])font(?:-size)?:([^;}]*)/g,m=>/(?<![\w.(-])(?:\d|1\d)(?:\.\d+)?px(?=[/\s!]|$)/.test(m[1].trim()));
  assert.deepEqual(raw,[],'use var(--fs-1) to var(--fs-6)');
 });
+test('no second set of size names hides raw sizes from the check above',()=>{
+ const used=new Set(sheets.flatMap(sheet=>[...sheet.css.matchAll(/(?:^|[;{\s])font(?:-size)?:[^;}]*?var\((--[\w-]+)/g)].map(m=>m[1])));
+ const raw=find(/(--[\w-]+):\s*\d+(?:\.\d+)?px\s*(?=[;}])/g,m=>used.has(m[1])&&!/^--fs-[1-6]$/.test(m[1]));
+ assert.deepEqual(raw,[],'point the name at a --fs token');
+});
 test('text uses the body font or the display font, never a third',()=>{
  assert.deepEqual(find(/(?:^|[;{\s])font-family:([^;}]*)/g,m=>!/^\s*(?:var\(|inherit)/.test(m[1])),[]);
  assert.deepEqual(find(/(?:^|[;{\s])font:([^;}]*)/g,m=>!/var\(--|inherit/.test(m[1])),[]);
@@ -28,4 +33,7 @@ test('cards do not carry a coloured stripe down one side',()=>{
   return Number(m[1])>2&&!/league-school-row/.test(selector)&&!/solid transparent/.test(sheet.css.slice(sheet.css.lastIndexOf('{',m.index),sheet.css.indexOf('}',m.index)));
  });
  assert.deepEqual(stripes,[]);
+ // The same stripe drawn with a pseudo-element.
+ const drawn=find(/::(?:before|after)\s*\{([^}]*)\}/g,m=>/position:\s*absolute/.test(m[1])&&/(?:^|;)\s*(?:left|right):\s*0/.test(m[1])&&/top:/.test(m[1])&&/bottom:/.test(m[1])&&/(?:^|;)\s*width:\s*[2-6]px/.test(m[1]));
+ assert.deepEqual(drawn,[]);
 });

@@ -51,6 +51,7 @@ const startNewDynasty=page=>sharedStartNewDynasty(page,{beginSeason:false});
   const recruitingItem=await page.evaluate(()=>window.getDynastyGuidance().items.find(x=>x.category==='recruiting')?.id||null);
   assert.ok(recruitingItem,'an empty opening board should have a staff recommendation');
 
+  await openView(page,'dashboard','staff');
   await page.locator(`[data-guidance-defer="${recruitingItem}"]`).click();
   assert.equal(await page.evaluate(id=>window.getDynastyGuidance().items.some(x=>x.id===id),recruitingItem),false);
   assert.equal(await page.evaluate(id=>window.getDynastyGuidance().snoozed.some(x=>x.id===id),recruitingItem),true);

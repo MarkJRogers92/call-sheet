@@ -8,6 +8,7 @@
 }
 /* Tap-to-open "?" tips: a 20px round button with a 44px touch area; the text opens in normal flow. */
 details.cs-tip{display:inline-block;max-width:100%;min-width:0;margin:0 4px;padding:0;border:0;background:none;vertical-align:middle;text-align:left}
+:is(h2,h3,h4,small,strong):has(+details.cs-tip){display:inline-block;vertical-align:middle;margin-bottom:0}
 details.cs-tip[open]{display:block;margin:4px 0}
 details.cs-tip>summary{position:relative;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:44px;min-width:0;margin:-12px -8px;padding:0;list-style:none;cursor:pointer;border:0;background:none;color:var(--cs-gold);font:700 var(--fs-1)/1 var(--font-body);letter-spacing:0;text-transform:none}
 details.cs-tip>summary::-webkit-details-marker{display:none}
@@ -41,7 +42,7 @@ details.cs-tip>p{box-sizing:border-box;max-width:min(34em,100%);margin:16px 0 0;
 #deckEditor .de-grid .de-card [data-copy-count]{background:none;border:none;color:var(--cs-soft);text-align:right;padding:0}
 #deckEditor .de-grid .de-card .de-card-actions button{border-radius:5px}
 article.cs-face .cs-face-cost{top:9px;right:9px;height:24px;width:24px;border-radius:4px;background:#edc882;color:var(--cs-dark);font:800 var(--fs-2)/1 var(--font-body)}
-article.cs-face .cs-face-name{font:800 21px/1.05 var(--cond,var(--sport,system-ui));color:var(--cs-text);padding-right:26px}
+article.cs-face .cs-face-name{font:800 var(--fs-4)/1.05 var(--cond,var(--sport,system-ui));color:var(--cs-text);padding-right:26px}
 article.cs-face{border-radius:8px;gap:7px}
 article.cs-face .cs-face-text{font:400 var(--fs-2)/1.42 var(--font-body)}
 article.cs-face .cs-face-type{letter-spacing:.06em;text-transform:uppercase;font:600 var(--fs-1)/1.2 var(--font-body);color:var(--fam-accent,#d1def1)}

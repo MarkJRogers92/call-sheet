@@ -78,6 +78,7 @@ const num = text => Number(String(text).match(/-?\d+/)?.[0]);
       // --- Fund a project outright and see it under construction.
       await page.evaluate(() => { const t = window.__DL_TEST__.selected(); window.DynastyFacilities.state(t).fund = 12; });
       await openProgram(page);
+      await openBlock(page, '#facilitiesBoosters .fb-track');
       await page.click('[data-fb-start="football_ops"]');
       await page.click('#facilitiesBoosters [data-fb-track="football_ops"] [data-fb-fund]:not([data-fb-units])');
       await page.waitForSelector('#facilitiesBoosters [data-fb-track="football_ops"] .is-built');

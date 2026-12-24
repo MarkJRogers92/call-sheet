@@ -143,6 +143,7 @@ const startNewDynasty=page=>sharedStartNewDynasty(page);
     await page.waitForTimeout(60);
     check(`[${label}] Staff tab shows the coaching search panel`,
       await page.$eval('#coachMarket', el => el.textContent.includes('Coaching Search')));
+    await openView(page,'staff','coaches');
     await page.click('#coachMarket [data-interview]');
     await page.waitForTimeout(60);
     check(`[${label}] interviewing a candidate enables Make Offer`,

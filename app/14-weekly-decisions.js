@@ -346,9 +346,11 @@ function renderWeeklyPlan(){
  });
 }
 function renderWeeklyHub(){renderCareerNotices();renderDeskLink();if(!(universe.weeklyHub||[]).length)buildPreseasonHub();const world=globalThis.DynastyWorldNews?.wireItems(universe,selected())||[];const hub=[...(hasPendingCareerChoice()?careerHubItems(selected()):[]),...world,...familiarFaceItems(selected()),...(universe.weeklyHub||[]).filter(x=>!['FAMILIAR FACE','CAREER'].includes(x.kicker)&&!x.worldEventId)].slice(0,9);$('#hubTitle').textContent=openingPreseason()?'Preseason Briefing':({confReady:'Championship Week Briefing',bowlReady:'Bowl Season Briefing',playoffReady:'Playoff Briefing',complete:'Season Complete'})[universe.phase]||`Week ${Math.min(universe.week+1,12)} Briefing`;$('#weeklyHub').innerHTML=hub.map((x,i)=>`<div class="hub-item ${x.type||''}${x.tab?' hub-link':''}"${x.tab?` data-hub="${i}" data-tab="${x.tab}"${x.gameId?` data-game-id="${gameEscape(x.gameId)}"`:''} role="button" tabindex="0"`:''}><div class="hub-kicker">${globalThis.DynastyArt?.img(globalThis.DynastyArt.kickerKey(x.kicker),'dl-art dl-art-kicker')||''}${x.kicker}</div><div class="hub-main">${x.main}</div><div class="hub-sub">${x.sub||''}</div></div>`).join('');$$('[data-hub]').forEach(el=>{const go=()=>openHubItem(hub[+el.dataset.hub]);el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}
+// The page of the tab that a kind of news is about, when it is not the tab's first page.
+const HUB_VIEWS={'LOCKER ROOM':'locker','PRO ALUMNI':'pros',TRADITION:'identity','RETIRED NUMBER':'identity',FACILITIES:'boosters',BOOSTERS:'boosters','BOOSTER COUNCIL':'boosters',MILESTONE:'career',RANKINGS:'rankings','BOWL WATCH':'rankings','SIGNING DAY':'class',STAFF:'assignments','COACHING TREE':'tree'};
 function openHubItem(x){
  if(!x?.tab)return;
- goToTab(x.tab);
+ goToTab(x.tab,HUB_VIEWS[x.kicker]);
  if(x.kicker==='CAREER'){
   $('#careerPost .decision-option')?.focus();
   return;

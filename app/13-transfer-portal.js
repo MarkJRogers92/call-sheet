@@ -467,7 +467,7 @@ function renderControlMode(){
  for(const id of ['editName','editConference','editPrestige','editResources','editNil','editDevelopment','editFacilities','editAcademics','applyProgramEdit'])if($('#'+id))$('#'+id).disabled=!commissioner;
  if($('#programEditor'))$('#programEditor').hidden=!commissioner;
  if($('#programAttributes'))$('#programAttributes').hidden=commissioner;
- const note=$('#programEditNotice');if(note)note.textContent=commissioner?'Commissioner controls are active. Changes alter the live universe.':'Dynasty Mode locks editing.';
+ const note=$('#programEditNotice');if(note){note.textContent=commissioner?'Commissioner controls are active. Changes alter the live universe.':'Dynasty Mode locks editing.';note.hidden=!commissioner}
 }
 function teamLogoHTML(teamId,size=24,extraClass=''){
  const id=Number(teamId);

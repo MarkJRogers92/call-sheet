@@ -29,7 +29,7 @@ html.bi-brand ::selection{background:rgba(var(--bi-gold-rgb),.35);color:var(--cs
 html.bi-brand :focus-visible{outline:2px solid var(--bi-gold);outline-offset:2px}
 
 /* ---------- Type: condensed display for headlines, numbers and labels ---------- */
-html.bi-brand main h2,html.bi-brand .rd-roster-head h2,html.bi-brand .rd-depth-head h2,html.bi-brand #hubTitle,html.bi-brand #teamName{
+html.bi-brand main h2,html.bi-brand .rd-roster-head h2,html.bi-brand #hubTitle,html.bi-brand #teamName{
  font-family:var(--bi-display);font-weight:800;letter-spacing:.01em;line-height:.98
 }
 html.bi-brand main h3{font-family:var(--bi-display);font-weight:800;letter-spacing:.01em;font-size:var(--fs-4)}
@@ -195,8 +195,8 @@ html.bi-brand .program-attr strong{font-size:var(--fs-5)}
 
 /* ---------- Stats: leader rows draw their share of the category leader ---------- */
 html.bi-brand .leader-row{position:relative;isolation:isolate;border-bottom-color:var(--bi-line);border-left:0!important}
-html.bi-brand .leader-row::before{content:"";position:absolute;z-index:-1;left:0;top:5px;bottom:5px;width:var(--lead,0%);border-radius:0 8px 8px 0;background:linear-gradient(90deg,rgba(var(--bi-gold-rgb),.04),rgba(var(--bi-gold-rgb),.17));box-shadow:inset -2px 0 rgba(var(--bi-gold-rgb),.65)}
-html.bi-brand .leader-row:first-child::before{background:linear-gradient(90deg,rgba(var(--bi-gold-rgb),.08),rgba(var(--bi-gold-rgb),.3))}
+html.bi-brand .leader-row::before{content:"";position:absolute;z-index:-1;left:0;top:5px;bottom:5px;width:var(--lead,0%);border-radius:0 8px 8px 0;background:rgba(var(--bi-gold-rgb),.1)}
+html.bi-brand .leader-row:first-child::before{background:rgba(var(--bi-gold-rgb),.2)}
 html.bi-brand .leader-row>span:first-child{font:800 var(--fs-4)/1 var(--bi-display);color:var(--cs-mute);text-align:center}
 html.bi-brand .leader-row:first-child>span:first-child{color:var(--bi-gold-hi)}
 html.bi-brand .leader-val{font-size:var(--fs-4)}
@@ -303,7 +303,7 @@ html.bi-brand .client-shell-ready #saveStatus.save-status{display:none}
 html.bi-brand :is(.broadcast-team strong,.event-team-copy>strong,.matchup-team strong,.season-next strong){font-family:var(--bi-display);font-weight:800;letter-spacing:.01em;line-height:1.02}
 html.bi-brand :is(.event-team-copy>strong,.broadcast-team strong){font-size:var(--fs-5)}
 html.bi-brand .matchup-team strong{font-size:var(--fs-4)}
-html.bi-brand :is(.broadcast-team span:not(.broadcast-team-role),.event-team-copy>span,.matchup-team>span,.season-next small){font-size:var(--fs-1);letter-spacing:.04em;color:var(--cs-mute)}
+html.bi-brand :is(.broadcast-team span:not(.broadcast-team-role),.event-team-copy>span,.matchup-team>span,.season-next small){font-size:var(--fs-1);letter-spacing:0;color:var(--cs-mute)}
 html.bi-brand :is(.broadcast-versus b,.event-center b,.matchup-center b,.matchup-center strong){font-family:var(--bi-display);font-weight:800;color:var(--bi-gold-hi);text-shadow:none}
 html.bi-brand :is(.broadcast-feature-main,.gameday-event-hero,#nextGameCard .matchup-shell,.season-next){border-color:var(--bi-line);border-radius:var(--bi-radius)}
 @media(max-width:720px){html.bi-brand :is(.event-team-copy>strong,.broadcast-team strong){font-size:var(--fs-4)}}
@@ -405,8 +405,7 @@ body.motion-reduced .ceremony,body.motion-reduced .ceremony *{animation:none!imp
 .storylines .sl-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .storylines .sl-head small{color:var(--bi-mute);font-size:var(--fs-1);max-width:52ch}
 .sl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:12px}
-.sl-card{position:relative;display:grid;gap:6px;align-content:start;padding:12px 14px;border:1px solid var(--bi-line);border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),rgba(5,8,12,.5)}
-.sl-card::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--sl,var(--bi-gold))}
+.sl-card{position:relative;display:grid;gap:6px;align-content:start;padding:12px 14px;border:1px solid var(--bi-line);border-radius:12px;background:var(--cs-raised)}
 .sl-card.is-record_chase,.sl-card.is-award{--sl:var(--bi-gold-hi)}.sl-card.is-underdog,.sl-card.is-redshirt_payoff,.sl-card.is-climber{--sl:var(--bi-win)}.sl-card.is-breakout,.sl-card.is-national_leader{--sl:#5fb6e8}.sl-card.is-freshman{--sl:var(--bi-win)}.sl-card.is-comeback,.sl-card.is-fresh_start{--sl:#c49cff}.sl-card.is-last_ride{--sl:#e58a92}
 .sl-who{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
 .sl-who canvas.portrait{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 50% 30%,rgba(var(--team-secondary-rgb,115,168,255),.3),#0d141d 70%)}

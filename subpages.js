@@ -12,7 +12,7 @@
     {key:'roster',group:'Team',label:'Roster',icon:'roster',pages:[['roster','offense','Offense'],['roster','defense','Defense & kicking'],['roster','locker','Locker room']]},
     {key:'lineup',group:'Team',label:'Lineup',icon:'depth',pages:[['depth','offense','Offense'],['depth','defense','Defense'],['depth','roles','All roles'],['depth','cards','Card lineup']]},
     {key:'training',group:'Team',label:'Training',icon:'development',pages:[['development','plans','Plans'],['development','files','Player files'],['development','camp','Camp']]},
-    {key:'staff',group:'Team',label:'Staff',icon:'staff',pages:[['staff','coaches','Coaches'],['staff','contracts','Contracts & schemes'],['staff','assignments','Assignments'],['staff','tree','Coaching tree']]},
+    {key:'staff',group:'Team',label:'Staff',icon:'staff',pages:[['staff','coaches','Coaches'],['staff','impact','Game impact'],['staff','contracts','Contracts & schemes'],['staff','assignments','Assignments'],['staff','tree','Coaching tree']]},
     {key:'recruiting',group:'Build',label:'Recruiting',icon:'recruiting',pages:[['recruiting','board','Board'],['recruiting','targets','Targets'],['recruiting','needs','Needs'],['recruiting','class','Class'],['recruiting','rising','Next class'],['recruiting','map','Map']]},
     {key:'offseason',group:'Build',label:'Offseason',icon:'offseason',pages:[['offseason','watch','Watch list'],['offseason','portal','Portal'],['offseason','report','Report']]},
     {key:'program',group:'Program',label:'Program',icon:'program',pages:[['program','overview','Overview'],['program','boosters','Campus & boosters'],['program','conference','Conference'],['program','identity','Identity'],['program','settings','Settings']]},
@@ -30,7 +30,7 @@
       stories:['#playersOfWeek','#weeklyWorldBriefing','#saturdayDeskLink','#storylinesCard'],
       people:['#v0102PlayerStories','#seasonStoryRail','#rivalWatch'],
       staff:['#weeklyDeskDetails','#seasonGoalsDashboard']}},
-    gamelab:{inside:['#gamedayEventHero'],both:{'#v2InteractiveGameDay':['prep','matchup']},views:{
+    gamelab:{inside:['#gamedayEventHero'],views:{
       matchup:['.event-kicker','.event-matchup','#v2MatchupIntelligence','#nextGameCard'],
       situations:['#situationalPlaybook'],
       last:['.event-recent','#v2PlanReceipt','#v2GameDayRecap','#detailedBox','#keyMatchups'],
@@ -43,11 +43,11 @@
       albums:['.cpn-crafting','.cpn-albums','.cpn-pursuit','.cpn-league']}},
     roster:{inside:['#rosterCards'],both:{'.cs-roster-tools,#rosterPositionBoard,.table-wrap,.fold-toggle':['offense','defense']},views:{
       defense:['[data-pos="EDGE"]','[data-pos="DT"]','[data-pos="LB"]','[data-pos="CB"]','[data-pos="S"]','[data-pos="K"]','[data-pos="P"]'],locker:['#lockerRoom']}},
-    depth:{inside:['#depthFormationBoard','#depthFormationBoard .rd-formations'],both:{'.rd-depth-head,.rd-depth-note':['offense','defense']},views:{
+    depth:{inside:['#depthFormationBoard','#depthFormationBoard .rd-formations'],both:{'.rd-depth-note':['offense','defense']},views:{
       offense:['.rd-offense'],defense:['.rd-defense'],cards:['#depthCards'],
       roles:['#depthGrid','#offPackages','[data-fold-toggle="#depthGrid"]']}},
     development:{views:{files:['#developmentVisualLab','#positionChangePlayer'],camp:['#growthCards','#developmentResults','#campReport']}},
-    staff:{views:{contracts:['#staffList'],assignments:['#staffAssignments','#schemeFitLeaders'],tree:['#coachingTree','#coachHistoryList']}},
+    staff:{views:{impact:['#staffCards'],contracts:['#staffList'],assignments:['#staffAssignments','#schemeFitLeaders'],tree:['#coachingTree','#coachHistoryList']}},
     recruiting:{views:{
       targets:['#prospectCards','#staffRecruitShortlist'],needs:['#recruitingNeeds'],
       class:['#signingClassFeature','#signingDay','#classSummary','#recruitingHistory'],rising:['#risingClass'],map:['#recruitMap']}},

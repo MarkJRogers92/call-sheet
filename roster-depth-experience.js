@@ -40,7 +40,7 @@ function renderDepth(){
  const api=globalThis.DynastyLabRosterDepthView,snap=api?.snapshot?.(),host=document.querySelector('#depth');if(!snap||!host||!snap.roles.length)return;
  let root=document.querySelector('#depthFormationBoard');if(!root){root=document.createElement('section');root.id='depthFormationBoard';root.className='depth-formation-board';const grid=host.querySelector('#depthGrid');grid?.insertAdjacentElement('beforebegin',root);if(!grid)host.append(root)}
  const sig=[snap.team.id,snap.team.offScheme,snap.team.defScheme,changedRole,...snap.roles.map(r=>`${r.id}:${r.active?.id||''}:${r.candidates.map(p=>p.id).join(',')}`)].join('|');if(sig===lastDepthSig&&root.childElementCount){syncSelection();return}lastDepthSig=sig;
- root.innerHTML=`<div class="rd-depth-head"><div><h2>Roles on the field</h2></div><div class="rd-depth-key"><span><i></i> Active role</span></div></div><div class="rd-formations">${formation('Offense',snap.offense,snap.team.offScheme)}${formation('Defense',snap.defense,snap.team.defScheme)}</div><div class="rd-depth-note">Special packages and backups are on All roles.</div>`;bindPlayerLinks(root);bindAssignments(root);syncSelection();
+ root.innerHTML=`<div class="rd-formations">${formation('Offense',snap.offense,snap.team.offScheme)}${formation('Defense',snap.defense,snap.team.defScheme)}</div><div class="rd-depth-note">Special packages and backups are on All roles.</div>`;bindPlayerLinks(root);bindAssignments(root);syncSelection();
 }
 function render(){queued=false;renderRoster();renderDepth()}
 function queue(){if(queued)return;queued=true;(window.requestAnimationFrame||setTimeout)(render,0)}

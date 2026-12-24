@@ -132,7 +132,7 @@
    rules pull them onto one scale. New variant classes are available for later screens. */
 :root{
   /* type scale */
-  --t-page:22px;--t-section:15px;--t-eyebrow:10px;--t-body:14px;--t-meta:12px;--t-table:13px;--t-stat:22px;--t-stat-lg:30px;
+  --t-page:var(--fs-4);--t-section:var(--fs-3);--t-eyebrow:var(--fs-1);--t-body:var(--fs-2);--t-meta:var(--fs-1);--t-table:var(--fs-2);--t-stat:var(--fs-4);
   /* spacing scale */
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
   /* surfaces */
@@ -183,7 +183,7 @@ body::before{opacity:.12}
 /* ---- Typography ------------------------------------------------------------------- */
 .section-head h2{font-size:var(--t-page)}
 .card h3,.card>h3,.section-head h3{font-size:var(--t-section);font-weight:600;color:var(--ink-1)}
-.eyebrow,.small.muted,.hub-kicker,.broadcast-kicker,.matchup-label,.signing-kicker,.record-group h4,.role-card .role-side{font-size:var(--t-eyebrow);letter-spacing:.06em;font-weight:800}
+.eyebrow,.hub-kicker,.broadcast-kicker,.matchup-label,.signing-kicker,.record-group h4,.role-card .role-side{font-size:var(--t-eyebrow);letter-spacing:.06em;font-weight:800}
 .metric .small,.profile-stat .small{font-size:var(--t-eyebrow);letter-spacing:.06em}
 .player-hero-rating span,.recruit-hero-rail span,.broadcast-versus span,.matchup-center span,.commitment-copy>span,.signing-class-count span,.commitment-stamp,.signing-card em{font-size:var(--fs-1)}
 .broadcast-team-role{font-size:var(--fs-1)!important}

@@ -2534,7 +2534,7 @@ function normalizeCallSheet(u){
         latest=`<div id="latestPackPick" class="cpn-actions"><p class="cpn-last-card"><span>Latest pack pick</span> · <b>${name}</b> · ${location}</p><button type="button" class="cpn-link" data-card-deck data-deck-focus="${escH(recentId)}" aria-label="Review ${name} in Playbook"${locked?' disabled':''}>Review in Playbook</button></div>`;
       }
       const faces=[...copies].map(([id,c])=>ui.faceHTML(id,{printFinishes:pb.finishes||{},teamColors,footer:`<small>${c.owned} owned · ${c.selected} in deck${c.selected?' <span class="cpn-badge">Equipped</span>':''}</small>${provenanceHTML(CS.packs.cardDef(id)?.signature)}`})).join('');
-      return `<details class="cpn-pile" data-card-fold="cards-${side}" ${side==='off'?'open':''}><summary>${side==='off'?'Offense':'Defense'} · ${inDeck.length+unselected.length} owned</summary>${faces?`<div class="cpn-faces">${faces}</div>`:'<p class="cpn-foot">No cards yet.</p>'}</details>`;
+      return `<details class="cpn-pile" data-card-fold="cards-${side}" open><summary>${side==='off'?'Offense':'Defense'} · ${inDeck.length+unselected.length} owned</summary>${faces?`<div class="cpn-faces">${faces}</div>`:'<p class="cpn-foot">No cards yet.</p>'}</details>`;
     }).join('');
     const log=(cs.newsLog||[]).slice().reverse().slice(0,8),packs=cs.rewardPacks||[],banked=pb.gamePacks||[];
     return `<div id="cardBinder" class="card cpn"><h2>Playbook</h2>

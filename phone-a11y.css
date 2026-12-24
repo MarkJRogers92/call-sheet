@@ -25,7 +25,7 @@ select{min-width:44px}
 .v0102-prep-focus,.legacy-program{min-height:44px!important}
 .portal-toggle,.portal-filters label,.history-controls label{display:inline-flex;align-items:center;gap:8px;min-height:44px}
 /* Second pass: the remaining labels under 12px. */
-.rd-depth-key span,.rd-depth-note,.rd-group-head span,.rd-group-head strong,.rd-player-line span,.rd-player-line strong,
+.rd-depth-note,.rd-group-head span,.rd-group-head strong,.rd-player-line span,.rd-player-line strong,
 .development-feature-btn *,.dev-viz-head span,.dev-viz-head strong,.dev-story-card span,.dev-viz-guardrail,.development-plan-head span,.development-plan-attribution,
 .portal-filters label,.portal-toggle,.history-controls label,.decision-kicker,.guidance-text-action,.broadcast-team-role,.broadcast-kicker,.broadcast-versus span,.broadcast-actions span,
 .rw-filter-stack button,.rw-filter-stack b,.v2-matchup-section-head span,.v2-matchup-availability span,.v0102-weekly-head span,.legacy-kicker,.record-group h4,

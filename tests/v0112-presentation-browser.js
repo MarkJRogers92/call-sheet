@@ -1,4 +1,5 @@
 const path=require('path');
+const {openView}=require('./helpers/client-shell');
 const {chromium}=require('playwright-core');
 const {chromiumPath}=require('./helpers/chromium-path');
 const TAB_GROUP={dashboard:'home',program:'program',history:'world',roster:'program',depth:'program',development:'program',recruiting:'recruiting',gamelab:'season',season:'season',stats:'season',newsletter:'home',staff:'program',offseason:'program',records:'world'};
@@ -11,11 +12,11 @@ async function run(browser,label,viewport){
  const page=await browser.newPage({viewport}),errors=[];page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});page.on('pageerror',e=>errors.push(String(e)));
  try{
   await startNewDynasty(page);
-  await page.evaluate(()=>window.__DL_TEST__?.v2PrepareDetailedGame?.());await goTab(page,'gamelab');await page.waitForSelector('#gamedayEventHero:not([hidden])',{timeout:10000});
+  await page.evaluate(()=>window.__DL_TEST__?.v2PrepareDetailedGame?.());await goTab(page,'gamelab');await openView(page,'gamelab','matchup');await page.waitForSelector('#gamedayEventHero:not([hidden])',{timeout:10000});
   check(`[${label}] Game Day hero is a clean matchup (no repeated data grids)`,await page.locator('#gamedayEventHero .event-showcase-band, #gamedayEventHero .event-prep').count()===0);
   check(`[${label}] Game Day retains real matchup teams`,await page.locator('#gamedayEventHero [data-event-team]').count()===2);
   const prep=(await page.locator('#v2MatchupIntelligence').innerText()).toUpperCase();check(`[${label}] Game Day carries prep context once, in the matchup breakdown`,/ACTIVE PLAN/.test(prep)&&/STAFF RECOMMENDATION/.test(prep));
-  await page.evaluate(()=>window.DynastyGameEngineV2LabBridge.recordCurrent());await page.waitForFunction(()=>window.DynastyGameEngineV2LabBridge.debug().lastArchive?.engine==='v2',{timeout:30000});await goTab(page,'gamelab');await page.waitForSelector('#gamedayEventHero .event-recent',{timeout:10000});
+  await page.evaluate(()=>window.DynastyGameEngineV2LabBridge.recordCurrent());await page.waitForFunction(()=>window.DynastyGameEngineV2LabBridge.debug().lastArchive?.engine==='v2',{timeout:30000});await goTab(page,'gamelab');await openView(page,'gamelab','last');await page.waitForSelector('#gamedayEventHero .event-recent',{timeout:10000});
   check(`[${label}] last-game FINAL treatment renders`,/FINAL/.test(await page.locator('#gamedayEventHero .event-recent').innerText()));
   check(`[${label}] archived drive strip renders`,await page.locator('#gamedayEventHero .event-drive-strip i').count()>0);
   check(`[${label}] actual key performers render`,await page.locator('#gamedayEventHero .event-performers button').count()>0);

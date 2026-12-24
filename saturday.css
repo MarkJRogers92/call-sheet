@@ -48,7 +48,7 @@ html.bi-brand #app #cardDeskLink{gap:8px;background:var(--cs-panel);border:1px s
 #cardDeskLink .cpn-quick-ok{color:var(--cs-good)}
 #cardDeskLink .cpn-quick-go{margin-left:0}
 #app #cardProgram,#app #cardBinder{background:var(--cs-panel);border:1px solid var(--steel);border-radius:4px;box-shadow:none}
-#app #cardProgram{background:linear-gradient(90deg,#101c2a 36%,transparent),linear-gradient(0deg,#101c2a 0%,transparent 82%) top right/100% 210px no-repeat,url('assets/saturday.webp') top right/auto 290px no-repeat,#101c2a}
+#app #cardProgram{background:linear-gradient(90deg,#101c2a 36%,transparent),linear-gradient(0deg,#101c2a 0%,transparent 82%) top right/100% 290px no-repeat,url('assets/saturday.webp') top right/auto 290px no-repeat,#101c2a}
 #app #cardProgram .cpn-intro{max-width:min(36em,66%);line-height:1.45}
 #app #cardProgram .cpn-link{color:var(--cs-gold)}
 #cardProgram .cs-study{background:var(--cs-panel);border:1px solid var(--cs-line-strong);padding:0 12px;margin:10px 0;border-radius:4px}

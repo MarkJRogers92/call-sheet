@@ -147,7 +147,7 @@
     // Everything without its own phone button lives behind More, so More is where you are.
     mark(mobile.querySelector('[data-client-more]'),!direct);
     const heading=tab==='program'&&document.querySelector('#program > .section-head h2');
-    if(heading){const title=item.key==='career'?'Your Career':'Your Program';if(heading.textContent!==title)heading.textContent=title}
+    if(heading){const title=item.key==='career'?'Career':'Program';if(heading.textContent!==title)heading.textContent=title}
     if(shownPage!==tab+'/'+view){
       shownPage=tab+'/'+view;
       hubSubnav.querySelector('.active')?.scrollIntoView?.({block:'nearest',inline:'center',behavior:'instant'});

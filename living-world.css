@@ -4,7 +4,7 @@
 .lw-heading>small{font-size:var(--fs-1);color:var(--muted)}
 .lw-brief{list-style:none;padding:0;margin:10px 0;display:grid;gap:10px}
 .lw-brief>li{display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;align-items:start}
-.lw-tag{font-size:var(--fs-1);letter-spacing:.04em;color:var(--muted);padding-top:3px}
+.lw-tag{font-size:var(--fs-1);color:var(--muted);padding-top:3px}
 .lw-brief strong,.lw-person{font-size:var(--fs-2);font-weight:600;line-height:1.4;overflow-wrap:anywhere}
 .lw-brief p{margin:3px 0 0;font-size:var(--fs-1);line-height:1.4;color:var(--muted)}
 .lw-world .lw-person{display:inline;text-align:left;padding:0;border:0;background:none;color:var(--text);box-shadow:none;min-height:0;text-transform:none}

@@ -103,7 +103,7 @@ async function reopenAfterSave(page){
     await expand.click();
     assert.equal(await expand.getAttribute('aria-expanded'),'false');
    }
-   await page.locator('[data-pd-pursue]:enabled').first().click();
+   await openBlock(page,'[data-pd-pursue]:enabled');await page.locator('[data-pd-pursue]:enabled').first().click();
    await page.locator('[data-pd-delegate]').click();
    assert.ok(await page.locator('[data-pd-auto]').isChecked());
    await waitForSaved(page);
