@@ -39,6 +39,7 @@ const root=path.join(__dirname,'..');
   await battle.goto(base+'battle/?mode=drive&offline=1');
   await battle.waitForSelector('#challengeExit');
   assert.equal(await battle.evaluate(()=>window.__slice.b.challenge),'need_six','the featured drive loads on a shared offline link');
+  assert.equal(await battle.inputValue('#liveTempo'),'preserve','the offline drive uses the same hurry-up start');
   await battle.click('#challengeExit');await battle.click('#challengeBack');
   assert.equal(battle.url(),base+'battle/?offline=1');
   await battle.reload();

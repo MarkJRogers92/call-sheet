@@ -58,10 +58,10 @@ async function checkCalls(browser,width){
  }catch(e){await capture(p,width+'-failed').catch(()=>{});console.log(errors.slice(0,4));throw e}
  finally{await p.close()}
 }
-async function checkComeback(browser){
+async function checkComeback(browser,featured){
  const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(12000);
- // Play the same seeded comeback twice, changing only the sideline tempo.
+ // Compare the featured opener with the normal-tempo challenge and its hurry-up rematch.
  const play=async()=>{
   for(let i=0;i<15;i++){
    await p.waitForFunction(()=>!window.__slice.busy);
@@ -74,26 +74,68 @@ async function checkComeback(browser){
   assert.fail('the one-drive scenario did not end');
  };
  try{
-  await p.setContent(bundle({document:true}));await p.click('#playOneDrive');
+  await p.setContent(bundle({document:true}));
+  if(featured)await p.click('#playOneDrive');
+  else{await p.click('#driveChallenges');await p.click('[data-challenge="need_six"]')}
+  assert.equal(await p.evaluate(()=>window.__slice.b.challenge),'need_six');
+  assert.equal(await p.inputValue('#liveTempo'),featured?'preserve':'normal');
+  if(featured){
+   assert.match(await p.locator('.quick-board .challenge-objective').innerText(),/Hurry-up.*clock/i);
+  }
   await p.evaluate(()=>window.SliceFX.setMotion('instant'));
   const seed=await p.evaluate(()=>window.__slice.b.seed);
-  await play();await capture(p,'comeback-first');
-  assert.match(await p.innerText('.challenge-result'),/Time expired/);
-  assert.equal(await p.locator('#challengeNext').count(),0);
-  assert((await p.locator('#challengeHurry').boundingBox()).y<600,'the rematch is in reach before film review');
-  await p.click('#challengeHurry');
+  if(!featured){
+   await play();await capture(p,'comeback-first');
+   assert.match(await p.innerText('.challenge-result'),/Time expired/);
+   assert.equal(await p.locator('#challengeNext').count(),0);
+   assert((await p.locator('#challengeHurry').boundingBox()).y<600,'the rematch is in reach before film review');
+   await p.click('#challengeHurry');
+  }
   assert.deepEqual(await p.evaluate(()=>[window.__slice.b.seed,window.__slice.b.clockIntent,window.__slice.b.game.clock]),[seed,'preserve',72]);
   await p.click('#sidelineBtn');assert.equal(await p.inputValue('#clockIntent'),'preserve');await p.click('#sidelineCancel');
-  await play();await capture(p,'comeback-win');
+  await play();await capture(p,featured?'featured-win':'comeback-win');
+  assert.match(await p.innerText('.challenge-result'),/Touchdown on the final drive/);
   assert.match(await p.innerText('.challenge-result'),/Helmet sticker earned/);
   assert.equal(await p.locator('#challengeHurry').count(),0);
-  assert.deepEqual(await p.evaluate(()=>{const r=window.ChallengeAwards.progress('need_six');return [r.attempts,r.clears]}),[2,1]);
-  await p.click('#challengeNext');
-  assert.equal(await p.evaluate(()=>window.__slice.b.challenge),'goal_line_stand');
-  assert.equal(await p.evaluate(()=>window.__slice.b.clockIntent||'normal'),'normal');
-  assert.deepEqual(errors,[]);console.log('A hurry-up rematch keeps the same drive, earns one sticker and opens the next situation');
+  assert.deepEqual(await p.evaluate(()=>{const r=window.ChallengeAwards.progress('need_six');return [r.attempts,r.clears]}),[featured?1:2,1]);
+  if(featured){
+   await p.click('#challengeRetry');
+   assert.deepEqual(await p.evaluate(()=>[window.__slice.b.challenge,window.__slice.b.seed,window.__slice.b.clockIntent]),['need_six',seed,'preserve']);
+   assert.equal(await p.inputValue('#liveTempo'),'preserve');
+  }else{
+   await p.click('#challengeNext');
+   assert.equal(await p.evaluate(()=>window.__slice.b.challenge),'goal_line_stand');
+   assert.equal(await p.evaluate(()=>window.__slice.b.clockIntent||'normal'),'normal');
+  }
+  assert.deepEqual(errors,[]);console.log(featured?'First One Drive scores with the coach and earns one sticker':'A hurry-up rematch keeps the same drive, earns one sticker and opens the next situation');
  }catch(e){await capture(p,'comeback-failed').catch(()=>{});console.log(errors.slice(0,4));throw e}
  finally{await p.close()}
+}
+async function checkShortcutLayout(browser){
+ const p=await browser.newPage({reducedMotion:'reduce'});
+ try{
+  await p.setContent(bundle({document:true}));await p.click('#playOneDrive');
+  for(const [width,height] of [[1280,800],[1440,900],[1920,1080],[390,844]]){
+   await p.setViewportSize({width,height});
+   await p.evaluate(()=>document.fonts.ready);
+   const conflicts=await p.locator('.quick-choice').evaluateAll(cards=>cards.flatMap(card=>{
+    const key=card.querySelector('.quick-key'),rect=key.getBoundingClientRect();
+    if(!rect.width)return [];
+    const text=document.createTreeWalker(card,NodeFilter.SHOW_TEXT),range=document.createRange();
+    const hits=[];
+    while(text.nextNode()){
+     const node=text.currentNode;
+     if(key.contains(node)||!node.textContent.trim())continue;
+     range.selectNodeContents(node);
+     if([...range.getClientRects()].some(r=>r.width&&r.height&&r.left<rect.right&&r.right>rect.left&&r.top<rect.bottom&&r.bottom>rect.top))hits.push(node.textContent);
+    }
+    return hits;
+   }));
+   assert.deepEqual(conflicts,[],width+'px shortcut overlaps a play description');
+   assert.equal(await p.locator('.quick-key:visible').count(),width>600?3:0);
+  }
+  console.log('Play shortcuts stay clear of card text at three desktop sizes and hide on phones');
+ }finally{await p.close()}
 }
 async function checkEntry(browser){
  const p=await browser.newPage({viewport:{width:320,height:700},reducedMotion:'reduce'});
@@ -106,6 +148,19 @@ async function checkEntry(browser){
   await p.locator('#playOneDrive').press('Enter');
   await p.waitForSelector('#challengeExit');
   assert.equal(await p.evaluate(()=>window.__slice.b.challenge),id);
+  assert.equal(await p.evaluate(()=>window.__slice.b.clockIntent||'normal'),id==='need_six'?'preserve':'normal');
+  const objective=p.locator('.quick-board .challenge-objective');
+  assert.ok(await objective.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1),'objective fits at 320px');
+  if(id==='need_six'){
+   assert.equal(await p.inputValue('#liveTempo'),'preserve');
+   await p.selectOption('#liveTempo','normal');
+   assert.doesNotMatch(await p.locator('.quick-board .challenge-objective').innerText(),/Hurry-up/);
+   await p.selectOption('#liveTempo','preserve');
+   assert.match(await objective.innerText(),/Hurry-up/);
+  }else{
+   assert.doesNotMatch(await objective.innerText(),/Hurry-up/);
+   if(await p.isVisible('#liveTempo'))assert.equal(await p.inputValue('#liveTempo'),'normal');
+  }
   assert.equal(await p.locator('[data-pace-mode]').count(),0);
   assert.equal(await p.locator('#scorebar').evaluate(el=>el.scrollWidth<=el.clientWidth+2),true);
   const rows=await p.locator('#scorebar button:visible').evaluateAll(els=>new Set(els.map(e=>Math.round(e.getBoundingClientRect().top))).size);
@@ -141,6 +196,8 @@ async function checkEntry(browser){
   assert.equal(await p.locator('#directKick').count(),0);
   await drive('goal_line_stand');
   assert.equal(await snapshot(),saved,'a challenge cannot replace or edit the season or the game in progress');
+  await p.evaluate(()=>{window.ChallengeAwards.earn('goal_line_stand');window.__slice.title()});
+  await drive('four_minute_offense');
   await p.click('#play');await p.waitForSelector('[data-quick-call]');
   assert.equal(await p.evaluate(()=>window.__slice.b.seed),JSON.parse(saved).activeBattle.seed);
   assert.deepEqual(errors,[]);console.log('One drive, featured rotation, keyboard scouting, direct kickoff and a safe return to a saved game passed');
@@ -219,7 +276,9 @@ async function checkPack(browser,method){
 (async()=>{
  const browser=await chromium.launch({executablePath:chromiumPath(),args:['--no-sandbox']});
  try{
-  await checkComeback(browser);
+  await checkComeback(browser,true);
+  await checkComeback(browser,false);
+  await checkShortcutLayout(browser);
   await checkEntry(browser);
   await checkHandoff(browser);
   for(const method of ['before','during'])await checkPack(browser,method);

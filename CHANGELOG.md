@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.6.2 — One Drive comeback
+
+- **Play one drive** opens the 72-second comeback in hurry-up. The hint follows your tempo changes, and you can keep hurry-up on a retry.
+- Keyboard shortcuts have their own space beside each play, so the numbers no longer cover the play descriptions.
+
 ## v1.6.1 — Desk fixes
 
 - When only one weekly decision is waiting, its card says what the decision is again.

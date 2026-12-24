@@ -775,6 +775,7 @@ function renderBug(st=sitNow(),score=b.game.score){
     const tempo=$('#liveTempo'),timeout=$('#liveTimeout');
     tempo.parentElement.hidden=!options.offense;
     tempo.value=options.intent;
+    if(b.challenge)for(const note of document.querySelectorAll('.challenge-tempo'))note.textContent=challengeTempoNote();
     $('#tempoName').textContent={normal:'Normal',preserve:'Hurry',drain:'Drain'}[options.intent];
     timeout.disabled=!options.timeouts;
     timeout.setAttribute('aria-pressed',String(options.timeoutNext));
@@ -1454,7 +1455,7 @@ function renderSide(){
   if(req?.kind==='snap'&&!fullSheet){$('#side').replaceChildren();return}
   const pb=save.playbook;
   const ur=DYN?DYN.record:(save.world?.userRecord||pb.record),opponent=teamOf(b.user==='away'?'home':'away');
-  const goal=activeChallenge?`<section class="box"><h3>${esc(challengeLabel())}</h3><p class="challenge-objective">${esc(activeChallenge.objective)}${b.clockIntent==='preserve'?' · Hurry-up':''}</p>${challengeRunNote()}${b?.challengeLook&&activeChallenge.alternate?`<p class="mini">${esc(activeChallenge.alternate.name)}: ${esc(activeChallenge.alternate.change)}</p>`:''}</section>`:'';
+  const goal=activeChallenge?`<section class="box"><h3>${esc(challengeLabel())}</h3><p class="challenge-objective">${esc(activeChallenge.objective)}<span class="challenge-tempo">${challengeTempoNote()}</span></p>${challengeRunNote()}${b?.challengeLook&&activeChallenge.alternate?`<p class="mini">${esc(activeChallenge.alternate.name)}: ${esc(activeChallenge.alternate.change)}</p>`:''}</section>`:'';
   const gameContext=(activeChallenge||gauntletRun||(!DYN&&!save.world))?'':`<h3>${DYN?esc(DYN.label):`Season ${save.world.season}`}</h3><div class="statline">${DYN?.classicDrive?'RECORDED FINAL · '+esc(DYN.finalScore):`RECORD <b>${ur.w}-${ur.l}</b>`}${DYN?'':` · WEEK <b>${save.world.week%save.world.order.length+1}</b> of ${save.world.order.length}`}</div>`;
   $('#side').innerHTML=goal+(req?.kind==='snap'&&staffRecaps.length?`<div class="box">${staffRecapHTML()}</div>`:'')+(req?.kind==='snap'&&req.setupCue?`<div class="box">${setupCueHTML()}</div>`:'')+guidedDriveHTML()+adaptationHTML()+backfieldHTML()+personnelHTML()+coachingHTML()+readHTML()+lastSnapHTML()+hotHTML()+comboHTML()+`<div class="box">${gameContext}
    <div class="mini">vs ${esc(opponent.name)} · ${esc(opponent.coach.name)}</div>
@@ -1742,7 +1743,7 @@ function quickSheetHTML(view,detailsOpen){
     const recommendation=c.recommended?'<span class="play-pick" data-coach-pick>Coach’s pick</span>':'';
     const keycap=idx<3?`<span class="quick-key" aria-hidden="true">${idx+1}</span>`:'';
     const context=actor||pips||reason?`<span class="call-context">${reason}${actor}${recommendation}${pips}</span>`:'';
-    return `<button type="button" class="quick-choice" data-quick-call="${esc(c.id)}" data-fam="${esc(fam)}" aria-pressed="${c.id===sel.play}"${tip}>${keycap}<span class="call-scene">${art}<span class="quick-choice-title"><span class="quick-aim">${esc(aim)}</span><small>${p.cost} CMD</small><b>${esc(c.label)}</b></span></span>${context}${stats}${mBar}</button>`;
+    return `<button type="button" class="quick-choice" data-quick-call="${esc(c.id)}" data-fam="${esc(fam)}" aria-pressed="${c.id===sel.play}"${tip}><span class="call-scene">${art}<span class="quick-choice-title"><span class="quick-aim">${keycap}${esc(aim)}</span><small>${p.cost} CMD</small><b>${esc(c.label)}</b></span></span>${context}${stats}${mBar}</button>`;
   }).join('');
   const opener=opt.plays.find(p=>p.id===opt.openingScript);
   const tactics=selectedTactics().map(id=>typeof D!=='undefined'?D.TACTICS[id]?.name:null).filter(Boolean);
@@ -1786,7 +1787,7 @@ function quickSheetHTML(view,detailsOpen){
     ${req.role==='off'&&req.situation?.down===3&&req.situation.period<=4&&typeof twoDownButton==='function'?twoDownButton():''}
     ${typeof DYN!=='undefined'&&DYN?.stage?`<p class="challenge-objective" data-round-label>${esc(DYN.label)}</p>`:''}
     ${b?.gauntlet?`<p class="challenge-objective">${esc(B.SATURDAY_GAUNTLET.stages[b.gauntlet.stage].name)} · ${b.gauntlet.goal==='stop'?'Keep them out of the end zone.':'Score a touchdown.'}${gauntletRun?.targetBeat!=null?` <span class="gauntlet-beat-pill">Beat ${gauntletRun.targetBeat}/5</span>`:''}</p>`:''}
-    ${b?.challenge?`<p class="challenge-objective">${esc(challengeLabel())}${b.challengeLook?' · '+esc(activeChallenge.alternate?.name||''):''} · ${esc(activeChallenge.objective)}${b.clockIntent==='preserve'?' · Hurry-up':''}</p>${challengeRunNote()}`:''}
+    ${b?.challenge?`<p class="challenge-objective">${esc(challengeLabel())}${b.challengeLook?' · '+esc(activeChallenge.alternate?.name||''):''} · ${esc(activeChallenge.objective)}<span class="challenge-tempo">${challengeTempoNote()}</span></p>${challengeRunNote()}`:''}
     <div class="quick-read-strip">${view.moment||''}<p id="quickClue">${esc(view.clue)}</p>${chipsHTML}</div>
     ${view.lesson?'<div class="drive-lesson"><span>'+esc(view.lesson)+'</span><button class="tbtn" type="button" id="finishGuide">End guide</button></div>':''}
     ${opponentFilmHTML()}
@@ -3301,6 +3302,10 @@ function challengeProgressHTML(progress,includeLast=false,lastLabel='Last drive'
   const {attempts,clears,best,last}=progress;
   return `<small class="challenge-progress">${clears} ${clears===1?'clear':'clears'} in ${attempts} ${attempts===1?'try':'tries'}${best===null?'':` · Best clear in ${challengeSnapCount(best)}`}${includeLast?`<br>${lastLabel} ${last.won?'cleared':'ended'} in ${challengeSnapCount(last.snaps)}`:''}</small>`;
 }
+function challengeTempoNote(){
+  if(b.clockIntent!=='preserve')return '';
+  return b.challenge==='need_six'&&!b.log.length?' · Hurry-up saves time on the clock.':' · Hurry-up';
+}
 function challengeLabel(){
   return challengeRun?`Drive ${challengeRun.stage+1} of ${B.THREE_DRIVE_CHALLENGE.routes.length} · ${challengeRun.route.name}`:activeChallenge.name;
 }
@@ -3379,7 +3384,7 @@ function startChallengeRun(playbook=null){
 }
 function startChallenge(id,look=null,run=null,{hurry=false}={}){
   const next=B.createChallenge(id,run?{runStage:run.stage,route:run.route.id,playbook:run.playbook.id,loans:run.loans}:look?{look}:{});
-  // A rematch only changes the same clock setting available from the sideline.
+  // Use the same clock setting available from the sideline.
   if(hurry)B.setSideline(next,{intent:'preserve'});
   challengeRun=run;
   activeChallenge=B.DRIVE_CHALLENGES.find(c=>c.id===id);
@@ -3486,7 +3491,7 @@ function challengeFinish(result){
   if(next)$('#challengeNext').onclick=()=>startChallenge(next.id);
   if(hurry)$('#challengeHurry').onclick=()=>startChallenge(c.id,look,null,{hurry:true});
   if($('#takeOverDynasty'))$('#takeOverDynasty').onclick=()=>bridgeToDynasty(c.role==='off'?'Multiple':'Multiple');
-  $('#challengeRetry').onclick=()=>startChallenge(c.id,look);$('#challengeMenu').onclick=challengeMenu;
+  $('#challengeRetry').onclick=()=>startChallenge(c.id,look,null,{hurry:c.id==='need_six'&&b.clockIntent==='preserve'});$('#challengeMenu').onclick=challengeMenu;
   if($('#challengeAlt'))$('#challengeAlt').onclick=()=>startChallenge(c.id,alt.id);
   if($('#challengeOriginal'))$('#challengeOriginal').onclick=()=>startChallenge(c.id);
 }
@@ -3685,7 +3690,8 @@ function featuredDrive(){
 function playOneDrive(){
   if(busy||campaignSave||DYN)return;
   enterChallengeSession();
-  startChallenge(featuredDrive().id);
+  const drive=featuredDrive();
+  startChallenge(drive.id,null,null,{hurry:drive.id==='need_six'});
 }
 function kickoffQuickBattle(event){
   const m=$('#modal');

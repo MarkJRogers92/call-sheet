@@ -1,5 +1,9 @@
 # Latest session work
 
+## v1.6.2 · One Drive comeback
+
+Prepared December 24, 2026 for [GitHub Pages](https://markjrogers92.github.io/call-sheet/). The featured 72-second comeback now starts in hurry-up. The hint follows tempo changes and play descriptions clear their shortcut badges. Browser checks cover the opening touchdown, manual challenge and retry, shortcut spacing, and offline entry.
+
 ## v1.6.1 · Desk fixes
 
 Prepared December 24, 2026 on `work/call-sheet-1.6-poster` for [GitHub Pages](https://markjrogers92.github.io/call-sheet/). Shows the title of a lone weekly decision, returns to Desk after a game started from the Game page (`close()` in `card-gameday.js`), and adds ten browser tests to `test:browser-extended`.

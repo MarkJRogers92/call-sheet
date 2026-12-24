@@ -21,6 +21,8 @@ async function check(browser,width){
   assert.equal(await p.evaluate(()=>window.__slice.save().settings.replays),'all');
   await p.locator('[data-quick-call]:has([data-coach-pick])').click();
   const pick=await p.getAttribute('[data-quick-call][aria-pressed=true]','data-quick-call');
+  await p.selectOption('#liveTempo','normal');
+  assert.equal(await p.evaluate(()=>window.__slice.b.clockIntent),'normal');
   await p.selectOption('#liveTempo','preserve');await p.click('#liveTimeout');
   assert.equal(await p.getAttribute('#liveTimeout','aria-pressed'),'true');
   await p.click('#sidelineBtn');

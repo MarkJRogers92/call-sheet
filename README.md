@@ -5,17 +5,17 @@ programs. Recruit players, develop a roster and follow your coaching rivals
 across seasons. The web game also runs offline after installation. The
 optional Electron desktop builds are alphas.
 
-Current version: **1.6.1** (see `VERSION.txt`). `CHANGELOG.md` has the
+Current version: **1.6.2** (see `VERSION.txt`). `CHANGELOG.md` has the
 version-by-version record.
 
-[Play Call Sheet](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/) · [One drive](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/battle/?mode=drive) · [Dynasty on GitHub Pages](https://markjrogers92.github.io/call-sheet/) · [Quick Battle on GitHub Pages](https://markjrogers92.github.io/call-sheet/battle/) · [Release results](docs/roadmap/RELEASE-EVIDENCE.md)
+[Play Call Sheet](https://markjrogers92.github.io/call-sheet/) · [One drive](https://markjrogers92.github.io/call-sheet/battle/?mode=drive) · [Quick Battle on GitHub Pages](https://markjrogers92.github.io/call-sheet/battle/) · [Release results](docs/roadmap/RELEASE-EVIDENCE.md)
 
-For offline play, open Dynasty or either GitHub Pages link while connected and let the first download finish. Keep using the same site, browser and profile for a career. Each site has separate storage. Choose **Reload to update** on the main menu when offered. If your version lacks the prompt, save your progress, close all Call Sheet tabs and reopen the game.
+For offline play, open the game while connected and let the first download finish. Keep using the same site, browser and profile for a career. Each site has separate storage. If you started a career on the [original site](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/), keep playing there or use Export Save there and Import Save on the new site. Ironman careers stay on the original site and cannot be exported. Choose **Reload to update** on the main menu when offered. If your version lacks the prompt, save your progress, close all Call Sheet tabs and reopen the game.
 
 ## What to try
 
 - On a coached snap, follow both card totals through Gate, Key and Finish. Use Match Hub → Film Room to try another call without replaying the real game.
-- Play the [Saturday Gauntlet](https://call-sheet-playtest-mark.markjrogers92.chatgpt.site/battle/?mode=gauntlet). Copy the code beside your playbook. A friend can paste it under Join a shared challenge to play the same five situations.
+- Play the [Saturday Gauntlet](https://markjrogers92.github.io/call-sheet/battle/?mode=gauntlet). Copy the code beside your playbook. A friend can paste it under Join a shared challenge to play the same five situations.
 - In Dynasty, look for visitors, playing time promises and halftime adjustments. Before departures, choose an NIL deal or promise four games. In spring, coach a position battle and name a starter or leave the decision for opening week.
 
 ## Play locally
@@ -28,7 +28,7 @@ each time to continue a career.
 
 ## Your first Saturday
 
-- **Play one drive** starts with 72 seconds to go. You’re down four at the other team’s 38. Pick a play and tap Snap. A touchdown earns a helmet sticker.
+- **Play one drive** starts with 72 seconds to go. You’re down four at the other team’s 38. Your offense starts in hurry-up to save time between snaps. You can change the tempo under Clock. Pick a play and tap Snap. A touchdown earns a helmet sticker.
 - **Quick Battle** puts you in an eight-team league. Kick off immediately or scout your opponent. In Key Moments, the staff handles routine plays. You can switch to Every Snap on your turn.
 - **New Dynasty** puts you in charge of a college program. On This Week, choose Play Caller to hand off weekly work or Total Control to handle it yourself. Head Coach splits the duties. Change any duty whenever you like.
 - **Practice Field** gives you a single snap with feedback. Watch who wins protection, whether the route opens and how the play finishes.
