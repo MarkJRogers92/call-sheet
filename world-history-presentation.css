@@ -1,50 +1,50 @@
-.dynasty-museum{display:grid;gap:8px;margin:0 0 16px}.legacy-hero{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end;padding:16px 18px;border:1px solid rgba(var(--legacy-secondary-rgb,115,168,255),.28);border-radius:14px;background:linear-gradient(110deg,rgba(var(--legacy-primary-rgb,35,72,117),.46),rgba(11,17,24,.97) 58%,rgba(var(--legacy-secondary-rgb,115,168,255),.07))}.legacy-identity{display:grid;gap:2px}.legacy-kicker,.legacy-metrics span,.legacy-award span,.legacy-season span{font-size:8px;letter-spacing:.09em;color:var(--muted,#8e9aa6)}.legacy-name{margin:0;font-size:22px}.legacy-meta{font-size:9px;color:#9dafc1}.legacy-record{display:grid;text-align:right}.legacy-record strong{font-size:31px}.legacy-record span{font-size:8px;color:#9dafc1}.legacy-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;border:1px solid #28384b;border-radius:10px;overflow:hidden;background:#28384b}.legacy-metrics>div{display:grid;gap:3px;padding:8px 10px;background:#101821}.legacy-metrics strong{font-size:14px}.legacy-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:8px}.legacy-panel{padding:12px 13px;border:1px solid #28384b;border-radius:11px;background:#111923}.legacy-panel h4{margin:2px 0 9px}.legacy-chips{display:flex;flex-wrap:wrap;gap:6px}.legacy-chip{padding:5px 7px;border:1px solid rgba(var(--legacy-secondary-rgb,115,168,255),.45);border-radius:999px;font-size:8px;font-weight:800;color:var(--legacy-secondary,#8cb8f2)}.legacy-awards-kicker{display:block;margin-top:14px}.legacy-awards,.legacy-seasons{display:grid;gap:5px}.legacy-award,.legacy-season{display:grid;gap:2px;padding:7px 8px;border:1px solid #253447;border-radius:8px;background:#0e151e}.legacy-award strong,.legacy-season strong{font-size:10px}.legacy-season small{font-size:9px;color:#9dafc1}.legacy-season.is-title{border-color:rgba(var(--legacy-secondary-rgb,115,168,255),.4);background:linear-gradient(100deg,rgba(var(--legacy-primary-rgb,35,72,117),.22),#0e151e 55%)}.legacy-empty{font-size:9px;line-height:1.4;color:var(--muted,#8e9aa6)}@media(max-width:760px){.legacy-grid{grid-template-columns:1fr}}@media(max-width:520px){.legacy-hero{grid-template-columns:1fr;padding:13px}.legacy-record{text-align:left}.legacy-record strong{font-size:26px}}
+.dynasty-museum{display:grid;gap:8px;margin:0 0 16px}.legacy-hero{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end;padding:16px 18px;border:1px solid rgba(var(--legacy-secondary-rgb,115,168,255),.28);border-radius:14px;background:linear-gradient(110deg,rgba(var(--legacy-primary-rgb,35,72,117),.46),rgba(11,17,24,.97) 58%,rgba(var(--legacy-secondary-rgb,115,168,255),.07))}.legacy-identity{display:grid;gap:2px}.legacy-kicker,.legacy-metrics span,.legacy-award span,.legacy-season span{font-size:var(--fs-1);letter-spacing:.06em;color:var(--cs-mute)}.legacy-name{margin:0;font-size:var(--fs-4)}.legacy-meta{font-size:var(--fs-1);color:var(--cs-mute)}.legacy-record{display:grid;text-align:right}.legacy-record strong{font-size:var(--fs-5)}.legacy-record span{font-size:var(--fs-1);color:var(--cs-mute)}.legacy-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;border:1px solid var(--cs-line);border-radius:10px;overflow:hidden;background:var(--cs-raised)}.legacy-metrics>div{display:grid;gap:3px;padding:8px 10px;background:var(--cs-panel)}.legacy-metrics strong{font-size:var(--fs-2)}.legacy-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:8px}.legacy-panel{padding:12px 13px;border:1px solid var(--cs-line);border-radius:11px;background:var(--cs-panel)}.legacy-panel h4{margin:2px 0 9px}.legacy-chips{display:flex;flex-wrap:wrap;gap:6px}.legacy-chip{padding:5px 7px;border:1px solid rgba(var(--legacy-secondary-rgb,115,168,255),.45);border-radius:999px;font-size:var(--fs-1);font-weight:800;color:var(--legacy-secondary,#8cb8f2)}.legacy-awards-kicker{display:block;margin-top:14px}.legacy-awards,.legacy-seasons{display:grid;gap:5px}.legacy-award,.legacy-season{display:grid;gap:2px;padding:7px 8px;border:1px solid var(--cs-line);border-radius:8px;background:var(--cs-panel)}.legacy-award strong,.legacy-season strong{font-size:var(--fs-1)}.legacy-season small{font-size:var(--fs-1);color:var(--cs-mute)}.legacy-season.is-title{border-color:rgba(var(--legacy-secondary-rgb,115,168,255),.4);background:linear-gradient(100deg,rgba(var(--legacy-primary-rgb,35,72,117),.22),#0e151e 55%)}.legacy-empty{font-size:var(--fs-1);line-height:1.4;color:var(--cs-mute)}@media(max-width:760px){.legacy-grid{grid-template-columns:1fr}}@media(max-width:520px){.legacy-hero{grid-template-columns:1fr;padding:13px}.legacy-record{text-align:left}.legacy-record strong{font-size:var(--fs-5)}}
 /* v0.12.13 — History index rows (coaches, champions). */
 .history-index{display:grid;gap:14px;margin-top:14px}
 .history-index .history-card{display:grid;gap:10px}
 .history-list{display:grid;gap:6px;max-height:420px;overflow:auto;padding-right:2px}
-.history-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;background:rgba(10,18,27,.55);border:1px solid #223142;border-radius:10px;padding:9px 12px;color:inherit;font:inherit;cursor:pointer}
-.history-row:hover,.history-row:focus-visible{border-color:#3f6285;background:rgba(18,32,46,.75)}
+.history-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;background:rgba(10,18,27,.55);border:1px solid var(--cs-line);border-radius:10px;padding:9px 12px;color:inherit;font:inherit;cursor:pointer}
+.history-row:hover,.history-row:focus-visible{border-color:var(--cs-line-strong);background:rgba(18,32,46,.75)}
 .history-who{display:grid;gap:1px;min-width:0}
-.history-who strong{font-size:13px}
-.history-who small,.history-record small{color:#93a5ba;font-size:11.5px}
+.history-who strong{font-size:var(--fs-2)}
+.history-who small,.history-record small{color:var(--cs-mute);font-size:var(--fs-1)}
 .history-record{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
 .history-record small{display:block;font-weight:400}
 @media(max-width:720px){.history-list{max-height:none}}
 
-.history-who .hof-why{color:#8fa3b8;font-size:11px;line-height:1.35}
+.history-who .hof-why{color:var(--cs-mute);font-size:var(--fs-1);line-height:1.35}
 
 .history-controls{display:flex;gap:12px;flex-wrap:wrap}
-.history-controls label{display:grid;gap:4px;font-size:11.5px;color:#93a5ba}
-.history-controls select{background:#0c141d;color:inherit;border:1px solid #223142;border-radius:8px;padding:6px 8px;font:inherit}
+.history-controls label{display:grid;gap:4px;font-size:var(--fs-1);color:var(--cs-mute)}
+.history-controls select{background:var(--cs-panel);color:inherit;border:1px solid var(--cs-line);border-radius:8px;padding:6px 8px;font:inherit}
 .history-row.is-head{background:transparent;border-color:transparent;cursor:default;pointer-events:none;padding-top:0;padding-bottom:0}
-.history-row.is-head .history-who strong{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#93a5ba}
+.history-row.is-head .history-who strong{font-size:var(--fs-1);letter-spacing:.06em;text-transform:uppercase;color:var(--cs-mute)}
 
 /* Personal history stays inside the existing almanac, behind one optional disclosure. */
-.dynasty-museum .legacy-program,.dynasty-museum .legacy-person{max-width:100%;height:auto;min-height:32px;padding:3px 0;white-space:normal;overflow-wrap:anywhere;text-align:left;color:inherit;background:transparent;border:0;border-radius:2px;font:inherit;font-weight:700;line-height:1.35}
+.dynasty-museum .legacy-program,.dynasty-museum .legacy-person{max-width:100%;height:auto;min-height:32px;padding:3px 0;white-space:normal;overflow-wrap:anywhere;text-align:left;color:inherit;background:transparent;border:0;border-radius:2px;font:inherit;font-weight:600;line-height:1.35}
 .dynasty-museum .legacy-name .legacy-program{font-size:inherit;line-height:1.15}
 .dynasty-museum .legacy-program:hover,.dynasty-museum .legacy-person:hover{text-decoration:underline;text-underline-offset:3px}
-.dynasty-museum button:focus-visible,.legacy-memory>summary:focus-visible{outline:2px solid var(--brass,#d5ae61);outline-offset:3px}
-.legacy-memory{border-top:1px solid var(--line,#28384b);border-bottom:1px solid var(--line,#28384b)}
-.legacy-memory-summary{cursor:pointer;padding:12px 3px;font-size:12px;line-height:1.5}
-.legacy-memory-summary strong{margin-right:12px}.legacy-memory-summary>span{font-size:10px;color:var(--muted,#9dafc1)}
+.dynasty-museum button:focus-visible,.legacy-memory>summary:focus-visible{outline:2px solid var(--cs-gold);outline-offset:3px}
+.legacy-memory{border-top:1px solid var(--cs-line);border-bottom:1px solid var(--cs-line)}
+.legacy-memory-summary{cursor:pointer;padding:12px 3px;font-size:var(--fs-1);line-height:1.5}
+.legacy-memory-summary strong{margin-right:12px}.legacy-memory-summary>span{font-size:var(--fs-1);color:var(--cs-mute)}
 .legacy-memory-grid{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:18px;padding:0 3px 14px}
-.legacy-memory-section{min-width:0}.legacy-memory-section h4{margin:3px 0 6px;font-size:13px}.legacy-memory-section h5{margin:0 0 3px;font-size:12px}
-.legacy-note{display:block;font-size:10px;line-height:1.5;color:var(--muted,#9dafc1);overflow-wrap:anywhere}.legacy-memory p{margin:4px 0 9px}
-.legacy-deferred{padding-left:8px;border-left:2px solid var(--brass,#d5ae61)}
-.legacy-class{padding:10px 0;border-top:1px solid var(--line,#28384b)}
+.legacy-memory-section{min-width:0}.legacy-memory-section h4{margin:3px 0 6px;font-size:var(--fs-2)}.legacy-memory-section h5{margin:0 0 3px;font-size:var(--fs-1)}
+.legacy-note{display:block;font-size:var(--fs-1);line-height:1.5;color:var(--cs-mute);overflow-wrap:anywhere}.legacy-memory p{margin:4px 0 9px}
+.legacy-deferred{padding-left:8px;border-left:2px solid var(--cs-gold)}
+.legacy-class{padding:10px 0;border-top:1px solid var(--cs-line)}
 .legacy-player-file{min-width:0;padding:7px 0}.legacy-player-file+.legacy-player-file{border-top:1px solid rgba(143,163,184,.13)}
-.legacy-player-file .legacy-person{font-size:11px}
-.legacy-progression{list-style:none;margin:4px 0 0;padding:0 0 0 9px;border-left:1px solid var(--line,#3b4c5f);font-size:10px;line-height:1.6;color:var(--muted,#9dafc1);font-variant-numeric:tabular-nums}
-.legacy-meetings{display:grid;gap:7px}.legacy-meeting{padding:6px 0;border-bottom:1px solid var(--line,#28384b)}
+.legacy-player-file .legacy-person{font-size:var(--fs-1)}
+.legacy-progression{list-style:none;margin:4px 0 0;padding:0 0 0 9px;border-left:1px solid var(--cs-line);font-size:var(--fs-1);line-height:1.6;color:var(--cs-mute);font-variant-numeric:tabular-nums}
+.legacy-meetings{display:grid;gap:7px}.legacy-meeting{padding:6px 0;border-bottom:1px solid var(--cs-line)}
 .legacy-meeting .game-link{max-width:100%;min-height:32px;height:auto;white-space:normal;overflow-wrap:anywhere;text-align:left;font-variant-numeric:tabular-nums}
 @media(max-width:1000px){.legacy-memory-grid{grid-template-columns:1fr 1fr}.legacy-memory-section:first-child{grid-column:1/-1}}
 @media(max-width:560px){.legacy-memory-grid{grid-template-columns:1fr;gap:12px}.legacy-memory-section:first-child{grid-column:auto}.legacy-memory-summary>span{display:block;margin-top:2px}.dynasty-museum .legacy-person,.dynasty-museum .legacy-program,.legacy-meeting .game-link{min-height:40px}}
 
 /* Dynasty arc: season-by-season win share. */
-.legacy-arc{display:grid;gap:10px;padding:12px 13px 10px;border:1px solid #28384b;border-radius:11px;background:linear-gradient(180deg,rgba(var(--legacy-primary-rgb,35,72,117),.16),#111923 70%)}
+.legacy-arc{display:grid;gap:10px;padding:12px 13px 10px;border:1px solid var(--cs-line);border-radius:11px;background:linear-gradient(180deg,rgba(var(--legacy-primary-rgb,35,72,117),.16),#111923 70%)}
 .legacy-arc-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}.legacy-arc-head h4{margin:2px 0 0}
-.legacy-arc-summary{font-size:12px;color:#9dafc1}
+.legacy-arc-summary{font-size:var(--fs-1);color:var(--cs-mute)}
 .legacy-arc-bars{display:flex;align-items:stretch;gap:4px;margin:0;padding:0 0 2px;list-style:none;overflow-x:auto;scrollbar-width:thin}
 .legacy-arc-bar{position:relative;flex:1 0 14px;max-width:56px;display:grid;grid-template-rows:96px auto;gap:4px}
 .legacy-arc-col{position:relative;display:flex;align-items:flex-end;border-radius:5px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 24px),rgba(255,255,255,.025)}
@@ -53,22 +53,22 @@
 .legacy-arc-bar.is-great .legacy-arc-col i{background:linear-gradient(180deg,#7fe0ad,#2f8f62)}
 .legacy-arc-bar.is-poor .legacy-arc-col i{background:linear-gradient(180deg,#f0959b,#9b3c45)}
 .legacy-arc-bar.is-title .legacy-arc-col i{background:linear-gradient(180deg,#ffe7a8,#c9962e);box-shadow:0 0 14px rgba(230,184,106,.35)}
-.legacy-arc-rank{position:absolute;left:0;right:0;top:3px;text-align:center;font-size:10px;font-weight:850;color:#e7edf3;text-shadow:0 1px 2px rgba(0,0,0,.7)}
-.legacy-arc-bar.is-title .legacy-arc-rank{top:-1px;font-size:13px;color:#ffd77a;text-shadow:0 0 8px rgba(230,184,106,.6)}
-.legacy-arc-year{min-height:12px;text-align:center;font-size:10px;letter-spacing:.04em;color:var(--muted,#8e9aa6)}
+.legacy-arc-rank{position:absolute;left:0;right:0;top:3px;text-align:center;font-size:var(--fs-1);font-weight:800;color:var(--cs-text);text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.legacy-arc-bar.is-title .legacy-arc-rank{top:-1px;font-size:var(--fs-2);color:var(--cs-gold);text-shadow:0 0 8px rgba(230,184,106,.6)}
+.legacy-arc-year{min-height:12px;text-align:center;font-size:var(--fs-1);letter-spacing:.04em;color:var(--cs-mute)}
 .legacy-arc-bar:hover .legacy-arc-col{outline:1px solid rgba(255,255,255,.18)}
 @media(max-width:520px){.legacy-arc-bar{grid-template-rows:72px auto;flex-basis:12px}.legacy-arc-head{display:grid;gap:2px}.legacy-arc-bar:not(.is-title) .legacy-arc-rank{display:none}}
 @media(prefers-reduced-motion:reduce){.legacy-arc-col i{transition:none}}
 /* v0.30 national timeline: one season per champion row, with its awards, upsets and standing records folded below. */
 .timeline-season{display:grid;gap:4px}
-.timeline-detail{border:1px solid #1d2a38;border-radius:10px;padding:0 12px;background:rgba(10,18,27,.3)}
-.timeline-detail>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:#93a5ba;font-size:12px}
+.timeline-detail{border:1px solid var(--cs-line);border-radius:10px;padding:0 12px;background:rgba(10,18,27,.3)}
+.timeline-detail>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--cs-mute);font-size:var(--fs-1)}
 .timeline-detail[open]{padding-bottom:10px}
 .timeline-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:4px 18px;align-items:start}
 .timeline-block{margin-top:8px;min-width:0}
 .timeline-block ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:2px}
-.timeline-link{display:grid;gap:1px;width:100%;min-height:44px;text-align:left;background:none;border:0;border-radius:8px;padding:6px 8px;color:inherit;font:inherit;font-size:12.5px;cursor:pointer;overflow-wrap:anywhere}
+.timeline-link{display:grid;gap:1px;width:100%;min-height:44px;text-align:left;background:none;border:0;border-radius:8px;padding:6px 8px;color:inherit;font:inherit;font-size:var(--fs-1);cursor:pointer;overflow-wrap:anywhere}
 .timeline-link b{font-weight:600}
-.timeline-link small{color:#93a5ba;font-size:11px}
+.timeline-link small{color:var(--cs-mute);font-size:var(--fs-1)}
 .timeline-link:is(:hover,:focus-visible):not([disabled]){background:rgba(18,32,46,.75)}
 .timeline-link[disabled]{cursor:default}

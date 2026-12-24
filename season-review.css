@@ -1,18 +1,18 @@
 /* Season and offseason summaries share the dashboard's existing card layout. */
 .recap-counts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .recap-counts>span{padding:8px 10px;background:var(--panel2);border:1px solid var(--line);border-radius:8px}
-.recap-counts b{display:block;font-size:1.1rem}
+.recap-counts b{display:block;font-size:var(--fs-3)}
 .offseason-recap .lineitem{gap:8px;overflow-wrap:anywhere}
 .offseason-recap [data-recap-next]{margin-top:12px;max-width:100%;white-space:normal}
-.season-review h2{margin:2px 0 4px;font-size:1.45rem}
+.season-review h2{margin:2px 0 4px;font-size:var(--fs-4)}
 .season-review .section-head:has(.sr-trophy){align-items:center}
 .sr-trophy{flex:0 0 auto;width:auto;height:96px;margin:-6px 6px -6px 0;filter:drop-shadow(0 0 18px rgba(232,190,92,.35)) drop-shadow(0 8px 10px rgba(0,0,0,.5))}
 @media(max-width:520px){.sr-trophy{height:64px}}
 .sr-strip{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px;margin-bottom:6px;border-bottom:1px solid var(--line)}
 .sr-game{flex:0 0 auto;display:grid;justify-items:center;gap:1px;min-width:58px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;font:inherit}
-.sr-game b{font-size:1rem}
-.sr-game span{font-size:.68rem;color:var(--muted);white-space:nowrap}
-.sr-game small{font-size:.72rem}
+.sr-game b{font-size:var(--fs-3)}
+.sr-game span{font-size:var(--fs-1);color:var(--muted);white-space:nowrap}
+.sr-game small{font-size:var(--fs-1)}
 .sr-game.win b{color:var(--good)}
 .sr-game.loss b{color:var(--bad)}
 .sr-game.post{border-color:var(--accent2)}
@@ -20,8 +20,8 @@
 .sr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:10px}
 .sr-block{min-width:0}
 .sr-moment{display:grid;gap:2px;width:100%;text-align:left;margin:8px 0 0;padding:9px 11px;border-radius:9px;border:1px solid var(--line);border-left:3px solid var(--accent2);background:var(--panel2);color:var(--text);cursor:pointer;font:inherit}
-.sr-moment small{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.sr-moment span{font-size:.78rem;color:var(--muted)}
+.sr-moment small{font-size:var(--fs-1);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sr-moment span{font-size:var(--fs-1);color:var(--muted)}
 .sr-moment.best{border-left-color:var(--good)}
 .sr-moment.loss{border-left-color:var(--bad)}
 .sr-moment.rivalry{border-left-color:var(--warn)}

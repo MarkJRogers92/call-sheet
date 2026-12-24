@@ -255,7 +255,7 @@ test('a new staff snap or kick clears the earlier matchup, and a final coached s
     const log=following?[coached,following]:[coached],story={hidden:true},staff=[];
     const showStaff=()=>staff.push(story.hidden);
     const ctx=vm.createContext({
-      b:{log},seen:0,FX:{instant:true},renderBug:noop,clearGlow:noop,
+      b:{log},seen:0,FX:{instant:true},renderBug:noop,clearGlow:noop,hideDuelRibbon:noop,recordLiveMilestones:()=>[],
       $:selector=>selector==='#matchupStory'?story:{classList:{add:noop}},
       quick:e=>{if(e.userCalled)story.hidden=false;else showStaff()},quickKick:showStaff
     });

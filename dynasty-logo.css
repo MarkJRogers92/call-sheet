@@ -2,7 +2,7 @@
 .dynasty-logo{display:block;max-width:100%;height:auto;object-fit:contain}
 
 .setup-brand{display:grid;justify-items:start;gap:4px;min-width:0}
-.setup-call-sheet{color:#f2cf85;font:800 32px/.9 "Barlow Condensed",Impact,sans-serif;letter-spacing:.01em;text-transform:uppercase}
+.setup-call-sheet{color:var(--cs-gold);font:800 var(--fs-5)/.9 "Barlow Condensed",Impact,sans-serif;letter-spacing:.01em;text-transform:uppercase}
 
 html.bi-brand .client-rail-brand{padding:0 8px 14px;gap:6px}
 html.bi-brand .client-rail-brand::before{content:none}
@@ -14,7 +14,7 @@ html.bi-brand .client-rail-brand::before{content:none}
     wordmark and Exit Setup at narrow phone widths. */
  .setup-header{grid-template-columns:minmax(0,1fr) auto;row-gap:8px}
  .setup-brand{grid-column:1;grid-row:1}
- .setup-call-sheet{font-size:28px}
+ .setup-call-sheet{font-size:var(--fs-5)}
  .setup-exit{grid-column:2;grid-row:1;justify-self:end}
  .setup-progress{grid-column:1/-1;grid-row:2;max-width:100%}
  .setup-brand>small{display:none}

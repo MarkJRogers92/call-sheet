@@ -17,7 +17,7 @@
 }
 
 .tabs button.active::after{background:linear-gradient(90deg,var(--team-secondary),var(--team-accent));box-shadow:0 0 14px rgba(var(--team-secondary-rgb),.48)}
-.player-button:hover,.player-button:focus{color:#fff;text-decoration-color:var(--team-secondary)}
+.player-button:hover,.player-button:focus{color:var(--cs-text);text-decoration-color:var(--team-secondary)}
 .hub-item.action{border-left-color:var(--team-secondary)}
 .hub-item.hub-link .hub-kicker::after{color:var(--team-accent)}
 .hub-item.hub-link:hover,.hub-item.hub-link:focus-visible{outline-color:color-mix(in srgb,var(--team-secondary) 58%,#39516e)}
@@ -25,7 +25,7 @@
 .bar>span,.confidence-meter>i{background:linear-gradient(90deg,var(--team-primary),var(--team-secondary),var(--team-accent))}
 
 #simWeek,#simSeason,#hubAdvance,#seasonWeek,#simDetailedGame,#autoTarget,#applyProgramEdit,#runOffseason{
-  border-color:color-mix(in srgb,var(--team-secondary) 58%,#29405b);
+  border-color:color-mix(in srgb,var(--team-secondary) 58%,var(--cs-line));
   background:linear-gradient(180deg,color-mix(in srgb,var(--team-primary) 78%,#203f66),color-mix(in srgb,var(--team-primary) 88%,#142b45));
 }
 #simWeek:hover:not(:disabled),#simSeason:hover:not(:disabled),#hubAdvance:hover:not(:disabled),#seasonWeek:hover:not(:disabled),#simDetailedGame:hover:not(:disabled),#autoTarget:hover:not(:disabled),#applyProgramEdit:hover:not(:disabled),#runOffseason:hover:not(:disabled){
@@ -35,14 +35,14 @@
 
 .topbar>div:first-child::before{
   content:attr(data-team-mark);
-  border-color:color-mix(in srgb,var(--team-secondary) 55%,#39516e);
+  border-color:color-mix(in srgb,var(--team-secondary) 55%,var(--cs-line-strong));
   background:linear-gradient(145deg,color-mix(in srgb,var(--team-primary) 78%,#203b5d),#101b29);
   box-shadow:inset 0 1px rgba(255,255,255,.10),0 8px 22px rgba(0,0,0,.28),0 0 20px rgba(var(--team-secondary-rgb),.08);
 }
 .topbar::after{background:linear-gradient(90deg,transparent,rgba(var(--team-secondary-rgb),.44),rgba(var(--team-accent-rgb),.28),transparent)}
 
 .command-center{
-  border-color:color-mix(in srgb,var(--team-secondary) 32%,#344a64);
+  border-color:color-mix(in srgb,var(--team-secondary) 32%,var(--cs-line-strong));
   background:
     radial-gradient(circle at 94% 0,rgba(var(--team-accent-rgb),.06),transparent 23rem),
     linear-gradient(90deg,rgba(var(--team-primary-rgb),.10),transparent 28%),
@@ -51,14 +51,14 @@
 .masthead-mark{filter:drop-shadow(0 0 10px rgba(var(--team-secondary-rgb),.14))}
 .masthead-mark .team-logo{border-radius:10px;padding:4px;background:radial-gradient(circle at 35% 25%,color-mix(in srgb,var(--team-secondary) 20%,#162232),#0b121b 80%);box-shadow:0 0 0 1px color-mix(in srgb,var(--team-secondary) 45%,transparent),0 6px 16px rgba(0,0,0,.35)}
 
-.player-dialog{border-color:color-mix(in srgb,var(--team-secondary) 30%,#3a506c)}
+.player-dialog{border-color:color-mix(in srgb,var(--team-secondary) 30%,var(--cs-line-strong))}
 .dialog-head{
   background:
     radial-gradient(circle at 12% -50%,rgba(var(--team-secondary-rgb),.16),transparent 18rem),
     radial-gradient(circle at 92% 0,rgba(var(--team-accent-rgb),.07),transparent 16rem),
     linear-gradient(180deg,#172333,#111923);
 }
-.dialog-portrait{border-color:color-mix(in srgb,var(--team-secondary) 46%,#344a64)}
+.dialog-portrait{border-color:color-mix(in srgb,var(--team-secondary) 46%,var(--cs-line-strong))}
 
 /* Every real logo gets its own program-level variables from team-logo-coverage.js.
    The color ring is deliberately restrained so the atlas art remains the focal point. */
@@ -84,16 +84,16 @@
   box-shadow:inset 2px 0 rgba(var(--program-secondary-rgb),.48);
 }
 .broadcast-team[data-brand-team-id],.matchup-team[data-brand-team-id],.sb-team[data-brand-team-id]{
-  border-color:color-mix(in srgb,var(--program-secondary) 36%,#3b4b5e)!important;
+  border-color:color-mix(in srgb,var(--program-secondary) 36%,var(--cs-line-strong))!important;
   background-image:linear-gradient(145deg,rgba(var(--program-primary-rgb),.13),rgba(var(--program-accent-rgb),.035) 52%,transparent)!important;
 }
 .player-hero-team-mark[data-brand-team-id],.commitment-school[data-brand-team-id]{
-  border-color:color-mix(in srgb,var(--program-secondary) 42%,#344a64)!important;
+  border-color:color-mix(in srgb,var(--program-secondary) 42%,var(--cs-line-strong))!important;
   box-shadow:inset 3px 0 rgba(var(--program-accent-rgb),.55);
 }
 .battle-school[data-brand-team-id] strong,.leader-row[data-brand-team-id] strong{ text-decoration-color:var(--program-secondary) }
 
 @supports not (color:color-mix(in srgb,red,blue)){
-  #simWeek,#simSeason,#hubAdvance,#seasonWeek,#simDetailedGame,#autoTarget,#applyProgramEdit,#runOffseason{border-color:#4a75ad}
+  #simWeek,#simSeason,#hubAdvance,#seasonWeek,#simDetailedGame,#autoTarget,#applyProgramEdit,#runOffseason{border-color:var(--cs-line-strong)}
   .team-logo[data-brand-team-id],.coverage-real-logo[data-brand-team-id]{box-shadow:0 0 0 1px rgba(115,168,255,.45)}
 }

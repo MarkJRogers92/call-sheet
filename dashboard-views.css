@@ -1,20 +1,20 @@
 /* Dashboard view switcher: one job per screen instead of a 4,600px scroll. */
-.dash-views{display:flex;gap:6px;margin:0 0 14px;padding:4px;border:1px solid var(--line,#2a3a4d);border-radius:12px;background:rgba(10,16,24,.7);width:max-content;max-width:100%;overflow-x:auto}
-.dash-views button{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border:0;border-radius:9px;background:transparent;color:#9fb0c4;font-weight:700;font-size:.88rem;letter-spacing:.01em;cursor:pointer;white-space:nowrap}
-.dash-views button:hover{color:#eef3fc;background:rgba(255,255,255,.05)}
-.dash-views button.active{color:#0b1017;background:#e8bf4a}
-.dash-views button i{font-style:normal;font-size:.72rem;min-width:18px;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.14);color:inherit}
+.dash-views{display:flex;gap:6px;margin:0 0 14px;padding:4px;border:1px solid var(--cs-line);border-radius:12px;background:rgba(10,16,24,.7);width:max-content;max-width:100%;overflow-x:auto}
+.dash-views button{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border:0;border-radius:9px;background:transparent;color:var(--cs-mute);font-weight:600;font-size:var(--fs-2);letter-spacing:.01em;cursor:pointer;white-space:nowrap}
+.dash-views button:hover{color:var(--cs-text);background:rgba(255,255,255,.05)}
+.dash-views button.active{color:var(--cs-dark);background:#e8bf4a}
+.dash-views button i{font-style:normal;font-size:var(--fs-1);min-width:18px;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.14);color:inherit}
 .dash-views button.active i{background:rgba(11,16,23,.18)}
 .dash-views button i:empty{display:none}
 #dashboard[data-view="week"]>[data-dview="stories"],#dashboard[data-view="week"]>[data-dview="league"],
 #dashboard[data-view="stories"]>[data-dview="week"],#dashboard[data-view="stories"]>[data-dview="league"],
 #dashboard[data-view="league"]>[data-dview="week"],#dashboard[data-view="league"]>[data-dview="stories"]{display:none!important}
-@media (max-width:700px){.dash-views{width:100%}.dash-views button{flex:1;justify-content:center;padding:9px 8px;font-size:.8rem}}
+@media (max-width:700px){.dash-views{width:100%}.dash-views button{flex:1;justify-content:center;padding:9px 8px;font-size:var(--fs-1)}}
 
 /* Agenda rows that point at a decision panel just below: one line each, the panel carries the detail. */
 .guidance-item.guidance-linked{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;padding:10px 14px}
 .guidance-item.guidance-linked .guidance-item-top{grid-column:1/-1}
-.guidance-item.guidance-linked h3{margin:0;font-size:.98rem}
+.guidance-item.guidance-linked h3{margin:0;font-size:var(--fs-3)}
 .guidance-item.guidance-linked .guidance-entity,.guidance-item.guidance-linked>p,.guidance-item.guidance-linked .guidance-why{display:none}
 .guidance-item.guidance-linked .guidance-actions{grid-column:2;grid-row:2;margin:0}
 .guidance-item.guidance-linked .guidance-open{white-space:nowrap}
@@ -37,24 +37,24 @@
 /* Program Lab game settings */
 .game-settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:12px}
 .game-setting{display:grid;gap:6px;align-content:start}
-.game-setting>span{font-weight:700}
+.game-setting>span{font-weight:600}
 .game-setting small{line-height:1.4}
 
 /* Career milestones */
 .milestone-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:12px}
-.milestone{display:grid;gap:4px;align-content:start;padding:12px;border:1px solid var(--line,#2a3a4d);border-radius:12px;background:rgba(255,255,255,.025)}
-.milestone strong{font-size:.92rem}.milestone span{font-size:.8rem;color:#9fb0c4;line-height:1.35}.milestone em{font-style:normal;font-size:.74rem;font-weight:700;color:#9fb0c4}
-.milestone.is-done{border-color:#7a6a2c;background:linear-gradient(180deg,rgba(232,191,74,.14),rgba(232,191,74,.04))}.milestone.is-done strong::before{content:"★ ";color:#e8bf4a}.milestone.is-done em{color:#e8bf4a}
+.milestone{display:grid;gap:4px;align-content:start;padding:12px;border:1px solid var(--cs-line);border-radius:12px;background:rgba(255,255,255,.025)}
+.milestone strong{font-size:var(--fs-2)}.milestone span{font-size:var(--fs-1);color:var(--cs-mute);line-height:1.35}.milestone em{font-style:normal;font-size:var(--fs-1);font-weight:600;color:var(--cs-mute)}
+.milestone.is-done{border-color:#7a6a2c;background:linear-gradient(180deg,rgba(232,191,74,.14),rgba(232,191,74,.04))}.milestone.is-done strong::before{content:"★ ";color:var(--cs-gold)}.milestone.is-done em{color:var(--cs-gold)}
 .milestone-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:4px}.milestone-bar i{display:block;height:100%;background:#6fa3d8}
 
 /* Weekly desk: program identity and one authoritative action before supporting detail. */
 #dashboard .program-masthead{grid-template-areas:"identity status" "details details";gap:12px 20px;padding:16px 20px;margin-bottom:12px}
 #dashboard .masthead-mark{width:48px;height:48px}
-#dashboard #teamName{font-size:27px}
-#dashboard .masthead-status .big{font-size:34px}
+#dashboard #teamName{font-size:var(--fs-5)}
+#dashboard .masthead-status .big{font-size:var(--fs-6)}
 #dashboard .program-details{grid-area:details;margin:0}
 .desk-details{border-top:1px solid var(--line);padding-top:9px}
-.desk-details>summary{cursor:pointer;color:var(--muted);font-size:12px;font-weight:700;padding:5px 0;min-height:30px}
+.desk-details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-1);font-weight:600;padding:5px 0;min-height:30px}
 .desk-details>summary:hover{color:var(--text)}
 .desk-details>summary:focus-visible{outline:2px solid var(--accent2);outline-offset:3px;border-radius:3px}
 .program-details[open] .metric-grid{margin:10px 0}
@@ -62,27 +62,27 @@
 #dashboard .command-center>.section-head{margin-bottom:12px;align-items:center}
 .weekly-desk-focus{border-left:3px solid var(--good);padding:4px 14px 6px;margin-bottom:16px}
 .weekly-desk-focus[data-status="blocked"]{border-color:var(--warn)}
-.weekly-desk-status{color:var(--good);font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:800}
+.weekly-desk-status{color:var(--good);font-size:var(--fs-1);letter-spacing:.06em;text-transform:uppercase;font-weight:800}
 .weekly-desk-focus[data-status="blocked"] .weekly-desk-status{color:var(--warn)}
-.weekly-desk-focus h3{font-size:21px;line-height:1.18;margin:5px 0 6px;overflow-wrap:anywhere}
-.weekly-desk-focus p{font-size:12px;color:var(--muted);line-height:1.5;margin:0;max-width:80ch}
+.weekly-desk-focus h3{font-size:var(--fs-4);line-height:1.18;margin:5px 0 6px;overflow-wrap:anywhere}
+.weekly-desk-focus p{font-size:var(--fs-1);color:var(--muted);line-height:1.5;margin:0;max-width:80ch}
 .weekly-desk-details>.command-grid{margin-top:12px}
 #dashboard .command-center>#weeklyDecisions:empty{display:none}
 #dashboard .command-center>#weeklyDecisions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
 @media(max-width:700px){
  #dashboard .program-masthead{grid-template-columns:minmax(0,1fr);grid-template-areas:"identity" "status" "details";padding:12px;gap:8px}
  #dashboard .masthead-identity{gap:10px}
- #dashboard #teamName{font-size:22px;line-height:1.1}
- #dashboard #teamMeta{font-size:10px;line-height:1.4}
+ #dashboard #teamName{font-size:var(--fs-4);line-height:1.1}
+ #dashboard #teamMeta{font-size:var(--fs-1);line-height:1.4}
  #dashboard .masthead-status{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:baseline;text-align:left;min-width:0;padding:0;border:0}
  #dashboard .masthead-status>.eyebrow{display:none}
- #dashboard .masthead-status .big{font-size:24px;margin:0}
- #dashboard #rankLine,#dashboard #weekLine{font-size:10px;margin:0}
- #dashboard .program-details>summary{font-size:11px;padding:3px 0;min-height:24px}
+ #dashboard .masthead-status .big{font-size:var(--fs-5);margin:0}
+ #dashboard #rankLine,#dashboard #weekLine{font-size:var(--fs-1);margin:0}
+ #dashboard .program-details>summary{font-size:var(--fs-1);padding:3px 0;min-height:24px}
  #dashboard .command-center{padding:14px}
  #dashboard .command-center>.section-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
- #dashboard .command-center>.section-head h2{font-size:19px;margin:3px 0}
+ #dashboard .command-center>.section-head h2{font-size:var(--fs-4);margin:3px 0}
  #dashboard #hubAdvance{width:100%;min-height:42px}
  .weekly-desk-focus{padding-left:10px;margin-bottom:12px}
- .weekly-desk-focus h3{font-size:19px}
+ .weekly-desk-focus h3{font-size:var(--fs-4)}
 }

@@ -22,7 +22,7 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){display:inline-fl
 .rw-main small,.rw-state,.rw-state b,.rw-update-chip,.rd-jersey,.rd-role-label,.rd-group-flags b,.rd-player-meta span,.rd-player-meta strong,
 .so-metric b,.so-metric strong,.so-node-foot span,.so-node-foot small,.so-node-lane,.so-node-role,.so-node-meta,.so-node-focus b,.so-node-focus span,.staff-scouting-identity span,.staff-scouting-identity small,
 .bi-chip-wk,.dev-confidence,.development-feature-btn,.development-feature-btn span,.v2-matchup-player span,.v2-matchup-player small,.milestone em,.hud-pause-trigger,
-.v2-release-drive b,.v2-release-drive small,.v2-release-metrics span,.v2-release-section-head span,.event-kicker span,.event-team-copy span,.event-team-copy small{font-size:12px!important}
+.v2-release-drive b,.v2-release-drive small,.v2-release-metrics span,.v2-release-section-head span,.event-kicker span,.event-team-copy span,.event-team-copy small{font-size:var(--fs-1)!important}
 select{min-width:44px}
 .v0102-prep-focus,.legacy-program{min-height:44px!important}
 .portal-toggle,.portal-filters label,.history-controls label{display:inline-flex;align-items:center;gap:8px;min-height:44px}
@@ -32,13 +32,13 @@ select{min-width:44px}
 .portal-filters label,.portal-toggle,.history-controls label,.decision-kicker,.guidance-text-action,.broadcast-team-role,.broadcast-kicker,.broadcast-versus span,.broadcast-actions span,
 .rw-filter-stack button,.rw-filter-stack b,.v2-matchup-section-head span,.v2-matchup-availability span,.v0102-weekly-head span,.legacy-kicker,.record-group h4,
 .team-conference-lockup span,#weekLine,.desk-details summary,.weekly-desk-status,.weekly-setup-label,.so-note,.event-kicker strong,.event-center span,.event-center small,
-.season-pulse-identity span,.season-pulse-record span,.season-progress span,.season-pulse-empty,.v2-matchup-host small{font-size:12px!important}
+.season-pulse-identity span,.season-pulse-record span,.season-progress span,.season-pulse-empty,.v2-matchup-host small{font-size:var(--fs-1)!important}
 .training-focus{min-width:44px!important}
-.dev-viz-kpis span,.dev-player-picker button span,.dev-player-head span,.so-summary span,.season-pulse-metrics span,.season-next span,.conference-banner-copy span,.first-season-stage strong,.first-season-stage small{font-size:12px!important}
+.dev-viz-kpis span,.dev-player-picker button span,.dev-player-head span,.so-summary span,.season-pulse-metrics span,.season-next span,.conference-banner-copy span,.first-season-stage strong,.first-season-stage small{font-size:var(--fs-1)!important}
 /* The top bar keeps room for the program, record and week: its four icon buttons are 40px, the rest of the game 44. */
 .client-topbar button,.topbar button,header button{min-width:40px;min-height:40px}
-.guidance-boundary,.guidance-meaning,.guidance-entity,blockquote footer,blockquote footer span,.legacy-memory-summary span,.legacy-note,.client-utility-actions button,.current-plan-item span,.hub-kicker,.hub-sub,.rd-roster-head span,.rvw-facts span,.rvw-meter span,.v2-matchup-plan span,.first-season-next button,.lw-follow{font-size:12px!important}
-#roster header>div>strong,#depth header>div>span,.guidance-flow-empty{font-size:12px!important}
+.guidance-boundary,.guidance-meaning,.guidance-entity,blockquote footer,blockquote footer span,.legacy-memory-summary span,.legacy-note,.client-utility-actions button,.current-plan-item span,.hub-kicker,.hub-sub,.rd-roster-head span,.rvw-facts span,.rvw-meter span,.v2-matchup-plan span,.first-season-next button,.lw-follow{font-size:var(--fs-1)!important}
+#roster header>div>strong,#depth header>div>span,.guidance-flow-empty{font-size:var(--fs-1)!important}
 /* Taller controls cost height; on Recruiting the two header controls share a row so the first prospect stays high. */
 #recruiting>.section-head{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:6px 12px}
 #recruiting>.section-head>div:first-child{flex:1 0 100%}
@@ -50,6 +50,6 @@ select{min-width:44px}
  .cs-pcard-note,.cs-pcard-career span,.scouting-profile-actions button,.archetype-chip,
  .ra-motives b,.ra-funnel b,.ra-weekend-controls label,.rc-stage b,.recruit-race-kpis span,
  .rc-race-name em,.profile-section h3,.rc-pitch-pill,.rc-spark-head
-){font-size:12px!important}
+){font-size:var(--fs-1)!important}
 #recruitDialog .rc-stage b{letter-spacing:normal;text-transform:none}
 }

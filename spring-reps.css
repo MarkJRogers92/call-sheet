@@ -1,39 +1,39 @@
-.spring-reps-dialog{width:min(640px,calc(100% - 24px));max-height:min(88vh,850px);overflow:auto;box-sizing:border-box;padding:20px;border:1px solid var(--line,#384351);border-radius:16px;background:var(--panel,#17212d);color:var(--text,#f4f0e6)}
+.spring-reps-dialog{width:min(640px,calc(100% - 24px));max-height:min(88vh,850px);overflow:auto;box-sizing:border-box;padding:20px;border:1px solid var(--cs-line);border-radius:16px;background:var(--cs-panel);color:var(--cs-text)}
 .spring-reps-dialog::backdrop{background:rgba(8,13,21,.72)}
 .spring-reps-head,.spring-reps-totals,.spring-reps-progress{display:flex;gap:10px;align-items:center;justify-content:space-between}
 .spring-reps-head h2,.spring-reps-dialog h3{margin:3px 0}
-.spring-reps-head small{color:#e3b96d;font-weight:700;letter-spacing:.09em}
+.spring-reps-head small{color:var(--cs-gold);font-weight:600;letter-spacing:.06em}
 .spring-reps-dialog p{line-height:1.5}
 .spring-reps-progress{margin:14px 0}
-.spring-reps-progress span{flex:1;text-align:center;border:1px solid var(--line,#46505c);border-radius:8px;padding:8px;font-size:13px}
-.spring-reps-progress .done{background:#21483e;color:#c8f5dc;border-color:#4b9876}
+.spring-reps-progress span{flex:1;text-align:center;border:1px solid var(--cs-line);border-radius:8px;padding:8px;font-size:var(--fs-2)}
+.spring-reps-progress .done{background:#21483e;color:var(--cs-good);border-color:#4b9876}
 .spring-reps-choices,.spring-reps-history,.spring-reps-totals{display:grid;gap:8px}
 .spring-reps-choices button{display:grid;text-align:left;gap:4px;min-height:48px;padding:10px 12px}
 .spring-reps-choices small,.spring-reps-history span,.spring-reps-result small{font-weight:400;line-height:1.4;letter-spacing:normal;text-transform:none}
 .spring-reps-history{padding-left:22px}
-.spring-reps-history li,.spring-reps-totals>div{border:1px solid var(--line,#46505c);border-radius:8px;padding:10px}
+.spring-reps-history li,.spring-reps-totals>div{border:1px solid var(--cs-line);border-radius:8px;padding:10px}
 .spring-reps-history li>span,.spring-reps-result span,.spring-reps-result small,.spring-reps-totals span{display:block}
-.spring-reps-result{display:grid;gap:2px;margin-top:7px;font-size:13px}
+.spring-reps-result{display:grid;gap:2px;margin-top:7px;font-size:var(--fs-2)}
 .spring-reps-totals{grid-template-columns:repeat(2,minmax(0,1fr))}
 .spring-reps-dialog button:focus-visible{outline:2px solid #e3b96d;outline-offset:2px}
 @media(max-width:480px){.spring-reps-dialog{padding:13px}.spring-reps-totals{grid-template-columns:1fr}.spring-reps-head{align-items:flex-start}.spring-reps-choices button{width:100%}}
-.spring-reps-dialog{max-height:min(92dvh,850px);background:#121e2a;color:#f4f0e6;line-height:1.3;border-top:4px solid #e3b96d}
+.spring-reps-dialog{max-height:min(92dvh,850px);background:var(--cs-panel);color:var(--cs-text);line-height:1.3;border-top:4px solid #e3b96d}
 .spring-reps-dialog p{margin:6px 0 10px}
 .spring-reps-dialog button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
 .spring-reps-head button{align-self:flex-start}
-.spring-reps-dialog .spring-note{color:#c1cedb;font-size:13px;margin:10px 0 15px}
+.spring-reps-dialog .spring-note{color:var(--cs-soft);font-size:var(--fs-2);margin:10px 0 15px}
 .spring-reps-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
-.spring-reps-totals>div{background:#0a1520;display:grid;gap:4px;align-content:start;overflow-wrap:anywhere}
+.spring-reps-totals>div{background:var(--cs-panel);display:grid;gap:4px;align-content:start;overflow-wrap:anywhere}
 .spring-reps-totals>div:first-child{border-left:3px solid #e3b96d}
 .spring-reps-totals>div:last-child{border-left:3px solid #77bad7}
-.spring-reps-totals small,.spring-reps-totals span{color:#bfcdde;font-size:12px}
-.spring-reps-totals .spring-grade{font-size:18px}
-.spring-grade.won{color:#8ae2bf}.spring-grade.lost{color:#ffb7a1}
-.spring-reps-progress .current{color:#fff1c8;border-color:#e3b96d}
-.spring-reps-choices button{width:100%;background:#203247;border:1px solid #506981;color:#fff;letter-spacing:normal;text-transform:none}
-.spring-reps-choices button:hover,.spring-reps-choices button:focus-visible{border-color:#e3b96d;background:#2b3f51}
-.spring-reps-choices strong{font-size:16px;color:#ffdc94}.spring-reps-choices small{color:#d3dfeb;font-size:13px}
-.spring-film summary{cursor:pointer;padding:12px 0;font-weight:700;color:#ffdc94;min-height:44px}
+.spring-reps-totals small,.spring-reps-totals span{color:var(--cs-soft);font-size:var(--fs-1)}
+.spring-reps-totals .spring-grade{font-size:var(--fs-4)}
+.spring-grade.won{color:var(--cs-good)}.spring-grade.lost{color:var(--cs-bad)}
+.spring-reps-progress .current{color:var(--cs-text);border-color:#e3b96d}
+.spring-reps-choices button{width:100%;background:var(--cs-raised);border:1px solid var(--cs-line-strong);color:var(--cs-text);letter-spacing:normal;text-transform:none}
+.spring-reps-choices button:hover,.spring-reps-choices button:focus-visible{border-color:#e3b96d;background:var(--cs-raised)}
+.spring-reps-choices strong{font-size:var(--fs-3);color:var(--cs-gold)}.spring-reps-choices small{color:var(--cs-text);font-size:var(--fs-2)}
+.spring-film summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--cs-gold);min-height:44px}
 .spring-battles{margin:11px 0}.spring-battles button{white-space:normal;min-height:44px}
-@media(max-width:440px){.spring-reps-totals>div{padding:7px}.spring-reps-progress span{font-size:12px}.spring-reps-dialog .spring-reps-head h2{font-size:22px}.spring-reps-progress{margin:9px 0}.spring-reps-choices button{padding:9px 10px}}
+@media(max-width:440px){.spring-reps-totals>div{padding:7px}.spring-reps-progress span{font-size:var(--fs-1)}.spring-reps-dialog .spring-reps-head h2{font-size:var(--fs-4)}.spring-reps-progress{margin:9px 0}.spring-reps-choices button{padding:9px 10px}}
 .spring-reps-dialog .spring-reps-head button{flex:none;white-space:nowrap;padding-inline:12px;min-width:66px}

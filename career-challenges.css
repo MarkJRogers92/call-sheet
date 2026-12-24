@@ -8,7 +8,7 @@
   overflow-wrap: anywhere;
 }
 .career-challenge > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem 1rem; }
-.career-challenge > div > span { font-size: .86rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.career-challenge > p { margin: .4rem 0 0; font-size: .9rem; line-height: 1.45; }
+.career-challenge > div > span { font-size: var(--fs-2); font-weight:600; font-variant-numeric: tabular-nums; }
+.career-challenge > p { margin: .4rem 0 0; font-size: var(--fs-2); line-height: 1.45; }
 .career-challenge[data-status="completed"] { border-inline-start-color: #319a68; }
 .career-challenge[data-status="failed"] { border-inline-start-color: #ce5a43; }

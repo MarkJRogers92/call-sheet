@@ -1,8 +1,8 @@
 /* Program museum. Size the shelves to the card, including the narrow Program column. */
 #trophyCase{
- --tc-ink:#f3f7fc;--tc-gold:#f5ce79;--tc-muted:#b6c6d9;--tc-rule:#344960;
+ --tc-ink:var(--cs-text);--tc-gold:var(--cs-gold);--tc-muted:var(--cs-mute);--tc-rule:var(--cs-line);
  container-type:inline-size;min-width:0;max-width:100%;color:var(--tc-ink);
- background:linear-gradient(145deg,#142943,#0a1626 68%);border-color:var(--tc-rule);
+ background:var(--cs-raised);border-color:var(--tc-rule);
  overflow-wrap:anywhere;font-variant-numeric:tabular-nums
 }
 #trophyCase :is(button,select){min-height:44px;min-width:0;max-width:100%;margin:0;font:inherit;letter-spacing:normal;text-transform:none;white-space:normal;overflow-wrap:anywhere}
@@ -10,37 +10,37 @@
 #trophyCase :is(.tc-heading,.tc-tools,.tc-record,.tc-coach,.tc-row){display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px}
 #trophyCase .tc-heading{margin-bottom:14px}
 #trophyCase .tc-heading img{width:58px;height:58px;object-fit:contain}
-#trophyCase .eyebrow{color:var(--tc-gold);letter-spacing:.15em;font-weight:800}
-#trophyCase h3{margin:3px 0;color:var(--tc-ink);font-size:1.35rem;line-height:1.1}
+#trophyCase .eyebrow{color:var(--tc-gold);letter-spacing:.06em;font-weight:800}
+#trophyCase h3{margin:3px 0;color:var(--tc-ink);font-size:var(--fs-4);line-height:1.1}
 #trophyCase .tc-program{margin-left:auto;text-align:right}
-#trophyCase small{display:block;font-size:.8rem;color:var(--tc-muted);opacity:1;line-height:1.3;text-transform:none;letter-spacing:normal}
+#trophyCase small{display:block;font-size:var(--fs-1);color:var(--tc-muted);opacity:1;line-height:1.3;text-transform:none;letter-spacing:normal}
 #trophyCase .tc-shelves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,126px),1fr));gap:8px;margin:0 0 14px}
 #trophyCase .tc-shelf{
  display:flex;align-items:flex-start;text-align:left;gap:4px;padding:11px 10px;
- background:#142940;color:var(--tc-ink);border:1px solid #415670;border-bottom:3px solid #a78a50;
- border-radius:8px;box-shadow:none;font-size:.87rem;line-height:1.25;font-weight:650
+ background:var(--cs-raised);color:var(--tc-ink);border:1px solid var(--cs-line-strong);border-bottom:3px solid #a78a50;
+ border-radius:8px;box-shadow:none;font-size:var(--fs-2);line-height:1.25;font-weight:600
 }
 #trophyCase .tc-shelf span{flex:1}
-#trophyCase .tc-shelf strong{font-size:1.65rem;font-weight:850;color:var(--tc-gold)}
-#trophyCase .tc-shelf small{font-weight:450}
-#trophyCase .tc-shelf:disabled{background:#101f31;border:1px solid #2e435c;border-bottom-width:3px;opacity:1;cursor:default}
+#trophyCase .tc-shelf strong{font-size:var(--fs-5);font-weight:800;color:var(--tc-gold)}
+#trophyCase .tc-shelf small{font-weight:400}
+#trophyCase .tc-shelf:disabled{background:var(--cs-panel);border:1px solid var(--cs-line);border-bottom-width:3px;opacity:1;cursor:default}
 #trophyCase .tc-shelf:disabled strong{color:var(--tc-muted)}
-#trophyCase .tc-shelf:is(:enabled:hover,[aria-pressed=true]){background:linear-gradient(145deg,#3a372b,#192b3e);border-color:var(--tc-gold)}
-#trophyCase .tc-panel{background:#0b192b;border:1px solid var(--tc-rule);border-radius:10px;padding:0 14px 12px;font-size:.92rem}
+#trophyCase .tc-shelf:is(:enabled:hover,[aria-pressed=true]){background:var(--cs-raised);border-color:var(--tc-gold)}
+#trophyCase .tc-panel{background:var(--cs-panel);border:1px solid var(--tc-rule);border-radius:10px;padding:0 14px 12px;font-size:var(--fs-2)}
 #trophyCase .tc-tools{padding:8px 0;margin-bottom:12px;border-bottom:1px solid var(--tc-rule)}
-#trophyCase .tc-tools>b{font-size:1rem;color:var(--tc-gold)}
-#trophyCase .tc-tools label{margin:0 0 0 auto;display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--tc-muted)}
-#trophyCase select{padding:6px 10px;border:1px solid #62778d;border-radius:6px;color:var(--tc-ink);background:#13273f}
-#trophyCase .tc-record{justify-content:space-between;font-size:1.1rem}
+#trophyCase .tc-tools>b{font-size:var(--fs-3);color:var(--tc-gold)}
+#trophyCase .tc-tools label{margin:0 0 0 auto;display:flex;align-items:center;gap:8px;font-size:var(--fs-2);color:var(--tc-muted)}
+#trophyCase select{padding:6px 10px;border:1px solid var(--cs-line-strong);border-radius:6px;color:var(--tc-ink);background:var(--cs-raised)}
+#trophyCase .tc-record{justify-content:space-between;font-size:var(--fs-3)}
 #trophyCase .tc-record strong,#trophyCase .tc-row strong{color:var(--tc-gold)}
 #trophyCase .tc-coach,#trophyCase .tc-row>div>div,#trophyCase .tc-status{color:var(--tc-muted)}
 #trophyCase ul{list-style:none;padding:0;margin:0}
 #trophyCase .tc-row{border-top:1px solid var(--tc-rule);padding:6px 0;justify-content:space-between}
 #trophyCase .tc-row:first-child{margin-top:8px}
 #trophyCase .tc-row>div{flex:1 1 180px}
-#trophyCase .tc-link{padding:4px 0;background:none;border:0;box-shadow:none;border-radius:3px;color:#bcdcff;text-align:left;font-weight:650}
+#trophyCase .tc-link{padding:4px 0;background:none;border:0;box-shadow:none;border-radius:3px;color:var(--cs-soft);text-align:left;font-weight:600}
 #trophyCase .tc-link:enabled:hover{text-decoration:underline;text-underline-offset:3px;color:white}
-#trophyCase .tc-game{padding:8px 14px;border:1px solid #907e59;background:#27291f;color:#ffe0a0;border-radius:7px;font-weight:700;box-shadow:none}
+#trophyCase .tc-game{padding:8px 14px;border:1px solid #907e59;background:var(--cs-raised);color:var(--cs-gold);border-radius:7px;font-weight:600;box-shadow:none}
 #trophyCase .tc-game:enabled:hover{background:#413a29}
 #trophyCase .tc-status:not(:empty){padding-top:8px}
 @container (max-width:550px){
@@ -54,15 +54,15 @@
 }
 
 /* Each school keeps the colors it wears, with a dark backing for legibility. */
-#trophyCase .tc-book{margin:0 0 14px;padding:0 12px;border:1px solid var(--tc-rule);border-radius:10px;background:#091523}
-#trophyCase .tc-book summary{cursor:pointer;padding:12px 0;font-weight:750;line-height:1.4;color:var(--tc-ink)}
-#trophyCase .tc-book summary small{display:inline-block;margin-left:7px;font-weight:500}
+#trophyCase .tc-book{margin:0 0 14px;padding:0 12px;border:1px solid var(--tc-rule);border-radius:10px;background:var(--cs-panel)}
+#trophyCase .tc-book summary{cursor:pointer;padding:12px 0;font-weight:800;line-height:1.4;color:var(--tc-ink)}
+#trophyCase .tc-book summary small{display:inline-block;margin-left:7px;font-weight:400}
 #trophyCase .tc-book summary:focus-visible{outline:2px solid var(--tc-gold)}
 #trophyCase .tc-records{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:10px;padding:0 0 12px}
 #trophyCase .tc-record-card{display:grid;justify-items:start;text-align:left;align-content:start;gap:3px;padding:14px 12px;border-radius:8px;border:1px solid #ffffff47;border-top:4px solid var(--record-trim);color:var(--tc-ink);background:linear-gradient(117deg,#071421f7 28%,#071421a8),repeating-linear-gradient(125deg,transparent 0 15px,#fff2 15px 20px),var(--record-team);cursor:pointer}
 #trophyCase .tc-record-card:hover{border-color:var(--tc-gold)}
-#trophyCase .tc-record-card span{font:700 11px/1.25 system-ui;text-transform:uppercase;letter-spacing:.07em;color:#ffe0a4}
-#trophyCase .tc-record-card strong{font:900 38px/1.1 system-ui;letter-spacing:-.04em}
-#trophyCase .tc-record-card b{font-size:15px}
-#trophyCase .tc-record-card small{color:#d2dfef}
+#trophyCase .tc-record-card span{font:600 var(--fs-1)/1.25 var(--font-body);text-transform:uppercase;letter-spacing:.06em;color:var(--cs-gold)}
+#trophyCase .tc-record-card strong{font:800 var(--fs-6)/1.1 var(--font-body);letter-spacing:-.04em}
+#trophyCase .tc-record-card b{font-size:var(--fs-3)}
+#trophyCase .tc-record-card small{color:var(--cs-text)}
 #trophyCase [data-tc-load-records]{margin:0 0 12px}

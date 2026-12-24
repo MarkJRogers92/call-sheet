@@ -2,58 +2,58 @@
 #app.client-shell-ready .tabs-shell{display:none}
 html.bi-brand #app .tab>.nb-cover{
  position:relative;isolation:isolate;display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;min-height:104px;
- background:linear-gradient(115deg,#122334,#0a131f);border:1px solid #2e4055;padding:16px 20px;border-radius:10px;
+ background:var(--cs-raised);border:1px solid var(--cs-line);padding:16px 20px;border-radius:10px;
  margin:0 0 14px;box-shadow:inset 3px 0 #e5bb76}
 #app .nb-cover>.dl-art-head,#app .nb-cover h2::before{display:none}
 #app .tab>.nb-cover .cs-film{left:auto;width:min(52%,390px);z-index:-1;opacity:.7;mask-image:linear-gradient(90deg,transparent,#000a 60%,#000);border-radius:9px}
 #app .tab>.nb-cover:has(>button,>select,>.button-row) .cs-film{right:10%;opacity:.56;mask-image:linear-gradient(90deg,transparent,#000 55%,transparent)}
-html.bi-brand #app .tab>.nb-cover h2{font:800 34px/1.03 var(--sport);letter-spacing:-.01em;margin:0;padding:0;color:#fff;text-shadow:0 2px 5px #07101c}
-#app .nb-cover .muted{color:#c6d4e3;font:14px/1.35 system-ui;margin-top:5px;max-width:58ch;text-shadow:0 1px 3px #060a11}
+html.bi-brand #app .tab>.nb-cover h2{font:800 var(--fs-6)/1.03 var(--sport);letter-spacing:-.01em;margin:0;padding:0;color:var(--cs-text);text-shadow:0 2px 5px #07101c}
+#app .nb-cover .muted{color:var(--cs-soft);font:var(--fs-2)/1.35 var(--font-body);margin-top:5px;max-width:58ch;text-shadow:0 1px 3px #060a11}
 #app .nb-cover>div:first-of-type{min-width:0;flex:1 1 340px}
 #app #development .nb-cover>.button-row:not(:has(button:enabled)){display:none}
-#app #development .dev-all-files,#app #development .dev-focus-edit label{display:grid;gap:7px;color:#b7c8db;font:600 13px/1.2 system-ui}
+#app #development .dev-all-files,#app #development .dev-focus-edit label{display:grid;gap:7px;color:var(--cs-soft);font:600 var(--fs-2)/1.2 var(--font-body)}
 #app #development .dev-all-files{margin:0 0 10px}
-#app #development :is(.dev-all-files,.dev-focus-edit) select{min-width:0;width:100%;max-width:100%;min-height:44px;font:600 14px system-ui}
-#app #development .dev-focus-edit{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-top:1px solid #28394b;padding-top:16px}
+#app #development :is(.dev-all-files,.dev-focus-edit) select{min-width:0;width:100%;max-width:100%;min-height:44px;font:600 var(--fs-2) var(--font-body)}
+#app #development .dev-focus-edit{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-top:1px solid var(--cs-line);padding-top:16px}
 #app #development .dev-focus-edit label{flex:1 1 145px;min-width:0}
-#app #development .dev-focus-edit p{flex:2 1 190px;font:14px/1.5 system-ui;color:#c9d7e8;margin:0}
+#app #development .dev-focus-edit p{flex:2 1 190px;font:var(--fs-2)/1.5 var(--font-body);color:var(--cs-soft);margin:0}
 #app #development .dev-player-detail{align-content:start;min-width:0}
 #app #development .dev-player-head{flex-wrap:wrap;align-items:center}
-#app #development .dev-player-head h3{font:800 30px/1.1 var(--sport)}
+#app #development .dev-player-head h3{font:800 var(--fs-5)/1.1 var(--sport)}
 #app #development .dev-player-workspace>aside{min-width:0}
 #app #development .dev-player-picker{overflow:auto;max-height:218px}
 #app #development .dev-player-picker button{min-height:48px}
-#app #development .before-camp .dev-player-detail{background:linear-gradient(133deg,#132539,#0a131e)}
+#app #development .before-camp .dev-player-detail{background:var(--cs-raised)}
 /* The watermarked number belongs to the athlete, even when the depth chart changes. */
 #app #rosterCards .cs-mini{isolation:isolate;padding:13px 7px 11px;gap:3px;border-radius:8px;
  background:linear-gradient(150deg,color-mix(in srgb,var(--tc) 75%,#182a3a),#101c2b 72%)}
-#app #rosterCards .cs-mini b{line-height:1.08;margin-bottom:1px;font-size:20px}
-#app #rosterCards .cs-mini .cs-mini-ovr{font:800 25px/1 var(--sport);z-index:1}
-#app #rosterCards .cs-mini .cs-mini-note{padding-top:4px;color:#f4cd87;font-size:12px}
+#app #rosterCards .cs-mini b{line-height:1.08;margin-bottom:1px;font-size:var(--fs-4)}
+#app #rosterCards .cs-mini .cs-mini-ovr{font:800 var(--fs-5)/1 var(--sport);z-index:1}
+#app #rosterCards .cs-mini .cs-mini-note{padding-top:4px;color:var(--cs-gold);font-size:var(--fs-1)}
 #app #rosterCards .cs-mini.nb-marked{border-color:#eeb859}
 #app #rosterCards .cs-mini.nb-marked::after{content:"";position:absolute;top:40px;left:12px;width:11px;height:16px;background:#ffd88d;clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)}
 #app #rosterCards .cs-mini:is(:hover,:focus-visible){border-color:#f7d493;box-shadow:0 4px 16px #040917ad}
 #app #rosterCards .cs-roster-tools :is(input,select){min-height:44px}
 #app .client-rail .nb-link{width:100%}
-#app .client-rail .nb-link svg{color:#f2c677}
-#coachNotebook{color:#f4f5f7;background:#0d1723;padding:0;border:1px solid #3b5166;border-radius:14px;width:min(800px,94vw);max-width:96vw;max-height:90dvh;box-shadow:0 24px 80px #000b;overflow:hidden}
+#app .client-rail .nb-link svg{color:var(--cs-gold)}
+#coachNotebook{color:var(--cs-text);background:var(--cs-panel);padding:0;border:1px solid var(--cs-line-strong);border-radius:14px;width:min(800px,94vw);max-width:96vw;max-height:90dvh;box-shadow:0 24px 80px #000b;overflow:hidden}
 #coachNotebook[open]{display:flex;flex-direction:column}
-#coachNotebook::backdrop{background:#030811c9;backdrop-filter:blur(4px)}
-#coachNotebook :is(button,input),.player-dialog button.nb-follow{font:600 14px/1.25 system-ui;letter-spacing:normal;text-transform:none;box-shadow:none;min-height:44px;border:1px solid #35485f;background:#18283a;color:#eff5ff;padding:8px 13px;border-radius:7px;cursor:pointer}
-#coachNotebook button:not(:disabled):is(:hover,:focus-visible),.player-dialog button.nb-follow:hover{border-color:#e8b669;color:#ffe0ad;background:#22354a}
-#coachNotebook button[aria-pressed=true],.player-dialog button.nb-follow[aria-pressed=true]{background:#f3cd8b;color:#101926}
-.player-dialog button.nb-follow{margin-left:auto;flex-shrink:0;color:#ffd595}
+#coachNotebook::backdrop{background:var(--cs-page);backdrop-filter:blur(4px)}
+#coachNotebook :is(button,input),.player-dialog button.nb-follow{font:600 var(--fs-2)/1.25 var(--font-body);letter-spacing:normal;text-transform:none;box-shadow:none;min-height:44px;border:1px solid var(--cs-line-strong);background:var(--cs-raised);color:var(--cs-text);padding:8px 13px;border-radius:7px;cursor:pointer}
+#coachNotebook button:not(:disabled):is(:hover,:focus-visible),.player-dialog button.nb-follow:hover{border-color:#e8b669;color:var(--cs-gold);background:var(--cs-raised)}
+#coachNotebook button[aria-pressed=true],.player-dialog button.nb-follow[aria-pressed=true]{background:#f3cd8b;color:var(--cs-dark)}
+.player-dialog button.nb-follow{margin-left:auto;flex-shrink:0;color:var(--cs-gold)}
 .player-dialog .dialog-head:has(.nb-follow){display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #coachNotebook .nb-top{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 12px;gap:12px}
-#coachNotebook .nb-top h2{margin:2px 0 0;font:800 33px/1 var(--sport)}
-#coachNotebook small{font:550 13px/1.35 system-ui;color:#acbed2}
-#coachNotebook .nb-top small,#coachNotebook .nb-feature small{color:#f7cd89;font:700 12px/1.3 system-ui;text-transform:uppercase;letter-spacing:.07em}
-#coachNotebook .nb-nav{padding:0 22px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border-bottom:1px solid #29394a}
+#coachNotebook .nb-top h2{margin:2px 0 0;font:800 var(--fs-6)/1 var(--sport)}
+#coachNotebook small{font:600 var(--fs-2)/1.35 var(--font-body);color:var(--cs-soft)}
+#coachNotebook .nb-top small,#coachNotebook .nb-feature small{color:var(--cs-gold);font:600 var(--fs-1)/1.3 var(--font-body);text-transform:uppercase;letter-spacing:.06em}
+#coachNotebook .nb-nav{padding:0 22px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border-bottom:1px solid var(--cs-line)}
 #coachNotebook .nb-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px 22px 22px}
-#coachNotebook .nb-feature{background:#15263a;position:relative;isolation:isolate;overflow:hidden;border-radius:9px;padding:20px}
+#coachNotebook .nb-feature{background:var(--cs-raised);position:relative;isolation:isolate;overflow:hidden;border-radius:9px;padding:20px}
 #coachNotebook .cs-film{opacity:.65;left:38%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000)}
-#coachNotebook .nb-feature h3{font:800 31px/1.06 var(--sport);margin:6px 0;color:#fff;text-shadow:0 1px 5px #070c13}
-#coachNotebook .nb-feature p,#coachNotebook .nb-note{margin:0;color:#d2dfed;font:14px/1.45 system-ui;text-shadow:0 1px 3px #08111c}
+#coachNotebook .nb-feature h3{font:800 var(--fs-5)/1.06 var(--sport);margin:6px 0;color:var(--cs-text);text-shadow:0 1px 5px #070c13}
+#coachNotebook .nb-feature p,#coachNotebook .nb-note{margin:0;color:var(--cs-text);font:var(--fs-2)/1.45 var(--font-body);text-shadow:0 1px 3px #08111c}
 #coachNotebook .nb-segments{display:flex;gap:4px;margin:15px 0 7px}
 #coachNotebook .nb-segments i{height:6px;background:#67788b;flex:1;border-radius:2px}
 #coachNotebook .nb-segments .W{background:#86e0b2}
@@ -61,59 +61,59 @@ html.bi-brand #app .tab>.nb-cover h2{font:800 34px/1.03 var(--sport);letter-spac
 #coachNotebook .nb-segments .up{background:#fed38b}
 #coachNotebook .nb-actions{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
 #coachNotebook .nb-actions button{flex:1 1 auto}
-#coachNotebook .nb-actions button:last-child{color:#ffda9b}
+#coachNotebook .nb-actions button:last-child{color:var(--cs-gold)}
 #coachNotebook .nb-games,#coachNotebook .nb-needs{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}
-#coachNotebook .nb-game,#coachNotebook .nb-needs button{display:grid;grid-template-columns:34px 28px 1fr auto;align-items:center;gap:7px;text-align:left;font:550 14px/1.25 system-ui;min-height:54px;padding:9px;border:1px solid #29394a;border-radius:7px;background:#101e2d}
+#coachNotebook .nb-game,#coachNotebook .nb-needs button{display:grid;grid-template-columns:34px 28px 1fr auto;align-items:center;gap:7px;text-align:left;font:600 var(--fs-2)/1.25 var(--font-body);min-height:54px;padding:9px;border:1px solid var(--cs-line);border-radius:7px;background:var(--cs-panel)}
 #coachNotebook .nb-game span{overflow-wrap:anywhere}
-#coachNotebook .nb-game b,#coachNotebook .nb-needs b{white-space:nowrap;font-size:13px;color:#aebfd1}
+#coachNotebook .nb-game b,#coachNotebook .nb-needs b{white-space:nowrap;font-size:var(--fs-2);color:var(--cs-soft)}
 #coachNotebook .nb-game.up{border-color:#e2b974}
-#coachNotebook .nb-game.up b{color:#ffda9b}
+#coachNotebook .nb-game.up b{color:var(--cs-gold)}
 #coachNotebook .nb-needs button{grid-template-columns:48px 1fr 78px;padding:10px 15px;gap:12px}
 #coachNotebook .nb-needs b{text-align:right}
 #coachNotebook .nb-needs span{display:grid;gap:5px}
 #coachNotebook .nb-needs i{height:4px;background:linear-gradient(90deg,#f5ca81 var(--fill),#405065 var(--fill))}
-#coachNotebook input{width:100%;background:#09121c;margin:12px 0;cursor:text;font-size:16px}
-#coachNotebook .nb-row{display:flex;gap:6px;align-items:center;border-bottom:1px solid #2a394d;padding:6px 0}
+#coachNotebook input{width:100%;background:var(--cs-page);margin:12px 0;cursor:text;font-size:var(--fs-3)}
+#coachNotebook .nb-row{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--cs-line);padding:6px 0}
 #coachNotebook .nb-row .nb-person{display:grid;grid-template-columns:46px 1fr auto;text-align:left;align-items:center;gap:10px;flex:1;min-width:0;background:transparent;border-color:transparent;padding:8px 3px}
 #coachNotebook .nb-person:hover strong{text-decoration:underline}
-#coachNotebook .nb-person b,#coachNotebook .nb-needs strong{color:#f4d09c;font:800 20px/1 var(--sport)}
-#coachNotebook .nb-person strong{font:750 21px/1.1 var(--sport);overflow-wrap:anywhere}
+#coachNotebook .nb-person b,#coachNotebook .nb-needs strong{color:var(--cs-gold);font:800 var(--fs-4)/1 var(--sport)}
+#coachNotebook .nb-person strong{font:800 var(--fs-4)/1.1 var(--sport);overflow-wrap:anywhere}
 #coachNotebook .nb-person small{display:block;margin-top:4px}
 #coachNotebook .nb-person span:nth-child(3){text-align:right}
 #coachNotebook .nb-follow{min-width:44px}
-#coachNotebook .nb-row [data-nb-drop]{font-size:22px}
-#coachNotebook .W{color:#92e5b9}
-#coachNotebook .L{color:#ffad95}
+#coachNotebook .nb-row [data-nb-drop]{font-size:var(--fs-4)}
+#coachNotebook .W{color:var(--cs-good)}
+#coachNotebook .L{color:var(--cs-bad)}
 @media(max-width:720px){
  html.bi-brand #app .tab>.nb-cover{padding:13px 14px;min-height:84px;gap:10px}
  #app .tab>.nb-cover>.cs-film{width:70%;opacity:.5}
- html.bi-brand #app .tab>.nb-cover h2{font-size:28px}
- #app .nb-cover .muted{font-size:13px}
+ html.bi-brand #app .tab>.nb-cover h2{font-size:var(--fs-5)}
+ #app .nb-cover .muted{font-size:var(--fs-2)}
  #app #development .dev-player-picker{max-height:130px}
  #coachNotebook .nb-top{padding:15px 12px 12px}
  #coachNotebook .nb-nav{padding:0 12px 10px}
- #coachNotebook .nb-nav button{font-size:13px;padding:6px 3px}
+ #coachNotebook .nb-nav button{font-size:var(--fs-2);padding:6px 3px}
  #coachNotebook .nb-body{padding:12px}
  #coachNotebook .nb-feature{padding:14px}
  #coachNotebook .nb-games,#coachNotebook .nb-needs{grid-template-columns:1fr}
  #coachNotebook .nb-actions{display:grid;grid-template-columns:1fr 1fr}
- #coachNotebook .nb-person small{font-size:12px}
+ #coachNotebook .nb-person small{font-size:var(--fs-1)}
  #coachNotebook .nb-row .nb-person{grid-template-columns:35px 1fr auto;gap:6px}
  .player-dialog .dialog-head:has(.nb-follow)>div{flex:1 1 100%;min-width:0}
  .player-dialog button.nb-follow{margin:0 auto 0 0}
 }
-#app .tab>.nb-cover select.nb-jump{width:auto;max-width:100%;min-width:124px;min-height:44px;margin:0;background-color:#142536e8;font-size:14px}
+#app .tab>.nb-cover select.nb-jump{width:auto;max-width:100%;min-width:124px;min-height:44px;margin:0;background-color:var(--cs-raised);font-size:var(--fs-2)}
 #app #staff #staffCards{background:none;padding:0;border:0;box-shadow:none}
 #app #staffCards .cs-coach{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:start}
-#app #staffCards .cs-coach article{padding:13px 12px 5px;background:linear-gradient(125deg,#182738,#101c2c);border:1px solid #31435a;border-top:2px solid #e4bd77;border-radius:7px;box-shadow:none;min-width:0}
-#app #staffCards article>small,#app #staffCards article>span{display:block;color:#b7c9de;font:13px/1.35 system-ui;min-height:36px;overflow-wrap:anywhere}
-#app #staffCards [data-nb-coach]{font:800 21px/1.06 var(--sport);border:none;padding:0;background:none;color:#fff;min-height:48px;text-align:left;letter-spacing:normal;overflow-wrap:anywhere}
+#app #staffCards .cs-coach article{padding:13px 12px 5px;background:var(--cs-raised);border:1px solid var(--cs-line);border-top:2px solid #e4bd77;border-radius:7px;box-shadow:none;min-width:0}
+#app #staffCards article>small,#app #staffCards article>span{display:block;color:var(--cs-soft);font:var(--fs-2)/1.35 var(--font-body);min-height:36px;overflow-wrap:anywhere}
+#app #staffCards [data-nb-coach]{font:800 var(--fs-4)/1.06 var(--sport);border:none;padding:0;background:none;color:var(--cs-text);min-height:48px;text-align:left;letter-spacing:normal;overflow-wrap:anywhere}
 #app #staffCards [data-nb-coach]:hover{text-decoration:underline}
-#app #staffCards .nb-grade{margin:6px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:4px;font:550 13px/1.2 system-ui;border-block:1px solid #314157;padding:9px 0}
-#app #staffCards .nb-grade strong{font:800 22px/1 var(--sport);color:#f2cf8d}
+#app #staffCards .nb-grade{margin:6px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:4px;font:600 var(--fs-2)/1.2 var(--font-body);border-block:1px solid var(--cs-line);padding:9px 0}
+#app #staffCards .nb-grade strong{font:800 var(--fs-4)/1 var(--sport);color:var(--cs-gold)}
 #app #staffCards details{padding:0;margin:3px 0 0;border:0;background:none}
-#app #staffCards summary{cursor:pointer;min-height:44px;line-height:44px;font-size:14px;color:#f1cf93}
-#app #staffCards details ul{padding-left:14px;font:14px/1.4 system-ui}
+#app #staffCards summary{cursor:pointer;min-height:44px;line-height:44px;font-size:var(--fs-2);color:var(--cs-gold)}
+#app #staffCards details ul{padding-left:14px;font:var(--fs-2)/1.4 var(--font-body)}
 #app .cs-cards .cs-mini:has(.nb-uniform){isolation:isolate;border-radius:7px}
 #app .cs-cards .cs-mini .nb-uniform{display:grid;place-items:center;height:83px;width:100%;margin-bottom:3px}
 #app .nb-uniform .cs-film{z-index:-1;bottom:auto;height:110px;opacity:.6;mask-image:linear-gradient(#000,#0007 65%,transparent)}
@@ -135,7 +135,7 @@ html.bi-brand #app .tab>.nb-cover h2{font:800 34px/1.03 var(--sport);letter-spac
  #app #staffCards .nb-grade{flex-wrap:wrap}
  #app #rosterCards .cs-mini .nb-uniform svg{width:min(100%,89px)}
 }
-#app #dashboard #cardDeskLink button.nb-week{width:100%;padding:4px 0;min-height:44px;color:#f4ce91;font:600 14px/1.35 system-ui;text-align:left}
+#app #dashboard #cardDeskLink button.nb-week{width:100%;padding:4px 0;min-height:44px;color:var(--cs-gold);font:600 var(--fs-2)/1.35 var(--font-body);text-align:left}
 #app #season .nb-cover .button-row button:disabled{display:none}
 #recruitDialog.sports-recruit-dialog .dialog-head{margin:0;max-width:100%;min-width:0;box-sizing:border-box;padding-right:90px}
 #recruitDialog.sports-recruit-dialog .dialog-head>div:first-child{min-width:0;flex:1 1 230px}
@@ -145,13 +145,13 @@ html.bi-brand #app .tab>.nb-cover h2{font:800 34px/1.03 var(--sport);letter-spac
  #recruitDialog.sports-recruit-dialog .dialog-head .recruit-hero-rail{width:100%;max-width:none;flex:1 1 100%;grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
  #recruitDialog.sports-recruit-dialog .recruit-hero-rail>.recruit-position-chip{display:none}
  #recruitDialog.sports-recruit-dialog .recruit-hero-rail>div{min-width:0;min-height:46px;padding:6px}
- #recruitDialog.sports-recruit-dialog .recruit-hero-rail span{font-size:10px;letter-spacing:.03em}
- #recruitDialog.sports-recruit-dialog .recruit-hero-rail strong{font-size:13px;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+ #recruitDialog.sports-recruit-dialog .recruit-hero-rail span{font-size:var(--fs-1);letter-spacing:.03em}
+ #recruitDialog.sports-recruit-dialog .recruit-hero-rail strong{font-size:var(--fs-2);line-height:1.15;white-space:normal;overflow-wrap:anywhere}
 }
 @media(max-width:600px){
  #recruitDialog.sports-recruit-dialog .dialog-head{padding:12px;gap:6px}
  #recruitDialog.sports-recruit-dialog .dialog-head>div:first-child{flex-basis:100%;padding-right:62px}
- #recruitDialog.sports-recruit-dialog .nb-follow{font-size:13px}
+ #recruitDialog.sports-recruit-dialog .nb-follow{font-size:var(--fs-2)}
  #recruitDialog.sports-recruit-dialog .dialog-close{top:10px;right:10px}
 }
 
@@ -165,9 +165,9 @@ html.bi-brand #app .tab>.nb-cover h2{font:800 34px/1.03 var(--sport);letter-spac
  #recruitDialog .rc-race-name{white-space:normal;overflow-wrap:anywhere}
 }
 
-.story-file{margin-block:12px;padding:14px 16px;background:linear-gradient(100deg,#172638,#0c1624);border:1px solid #ffffff23;border-inline-start:3px solid #ecc67d;border-radius:8px;color:#eef3fa;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
-.story-file .eyebrow,.story-file small{color:#f3cd86}
+.story-file{margin-block:12px;padding:14px 16px;background:var(--cs-raised);border:1px solid #ffffff23;border-inline-start:3px solid #ecc67d;border-radius:8px;color:var(--cs-text);font-size:var(--fs-3);line-height:1.45;overflow-wrap:anywhere}
+.story-file .eyebrow,.story-file small{color:var(--cs-gold)}
 .story-file p{margin:5px 0}
-.story-file summary{cursor:pointer;padding-block:12px;font-weight:700}
+.story-file summary{cursor:pointer;padding-block:12px;font-weight:600}
 .story-file details>div{border-top:1px solid #ffffff24;padding-block:10px}
 .story-file button{min-height:44px}

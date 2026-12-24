@@ -1,36 +1,36 @@
 /* Shared campus illustration and uniform editor */
-#program #programHeritage{padding:0;overflow:hidden;border:1px solid #394c5e;background:#0b192a}
-.ph-scene{position:relative;isolation:isolate;display:flex;align-items:end;min-height:220px;padding:24px;color:#fff;background:#0d2436}
+#program #programHeritage{padding:0;overflow:hidden;border:1px solid var(--cs-line-strong);background:var(--cs-panel)}
+.ph-scene{position:relative;isolation:isolate;display:flex;align-items:end;min-height:220px;padding:24px;color:var(--cs-text);background:var(--cs-panel)}
 .ph-scene>svg:not(.ph-kit){position:absolute;inset:0;width:100%;height:100%;z-index:-2}
 .ph-scene:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#061526a8,transparent 70%),linear-gradient(0deg,#051323f7,transparent 85%)}
 .ph-scene .ph-kit{position:absolute;width:clamp(210px,28%,320px);right:3%;bottom:4%;filter:drop-shadow(0 5px 6px #010c1ac7)}
 .ph-scene .ph-plaque{width:62%;overflow-wrap:anywhere}
-.ph-scene .eyebrow,.ph-patch{color:#ffdb8c;font-weight:750;font-size:12px;letter-spacing:.1em}
+.ph-scene .eyebrow,.ph-patch{color:var(--cs-gold);font-weight:800;font-size:var(--fs-1);letter-spacing:.06em}
 .ph-scene .ph-patch{display:block;margin-bottom:18px;letter-spacing:.03em}
-#programHeritage .ph-scene h3{font:850 clamp(31px,4.4vw,57px)/1.04 var(--sport,system-ui);margin:5px 0 0;text-transform:uppercase;color:#fff;text-shadow:0 2px 7px #050b12}
-#programHeritage summary{color:#f7dc9f;font-size:15px;line-height:1.4;font-weight:720;padding:14px 18px;min-height:44px;cursor:pointer}
+#programHeritage .ph-scene h3{font:850 clamp(31px,4.4vw,57px)/1.04 var(--sport,system-ui);margin:5px 0 0;text-transform:uppercase;color:var(--cs-text);text-shadow:0 2px 7px #050b12}
+#programHeritage summary{color:var(--cs-gold);font-size:var(--fs-3);line-height:1.4;font-weight:600;padding:14px 18px;min-height:44px;cursor:pointer}
 #programHeritage :focus-visible{outline:3px solid #fed387;outline-offset:-3px}
 .ph-form,.ph-actions,.ph-traditions{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
 .ph-form,.ph-traditions{padding:0 18px 18px}
-.ph-traditions{padding:14px 18px;border-block:1px solid #405062;background:#14263b;font-size:14px;color:#bccfe1}
-.ph-traditions b{color:#ffe0a5}
-.ph-form label{display:grid;gap:5px;flex:1 1 140px;min-width:0;font-size:13px;color:#d8e2ee}
+.ph-traditions{padding:14px 18px;border-block:1px solid var(--cs-line-strong);background:var(--cs-raised);font-size:var(--fs-2);color:var(--cs-soft)}
+.ph-traditions b{color:var(--cs-gold)}
+.ph-form label{display:grid;gap:5px;flex:1 1 140px;min-width:0;font-size:var(--fs-2);color:var(--cs-text)}
 .ph-form .ph-name{flex:3 1 240px}
-.ph-form :is(select,input){min-width:0;min-height:44px;width:100%;margin:0;padding:8px;font-size:16px}
+.ph-form :is(select,input){min-width:0;min-height:44px;width:100%;margin:0;padding:8px;font-size:var(--fs-3)}
 .ph-form input[type=color]{padding:4px;cursor:pointer}
 .ph-actions{align-items:center;flex-basis:100%;margin-top:4px}
 .ph-actions button{min-height:44px}
-.ph-actions [role=status]{flex:1 1 190px;font-size:14px}
+.ph-actions [role=status]{flex:1 1 190px;font-size:var(--fs-2)}
 @media(max-width:640px){
  .ph-scene{min-height:238px;padding:14px}
  .ph-scene .ph-kit{width:151px;right:1.5%;top:11px}
  .ph-scene .ph-plaque{width:100%}
- .ph-scene .eyebrow{font-size:11px;letter-spacing:.035em}
+ .ph-scene .eyebrow{font-size:var(--fs-1);letter-spacing:.035em}
  .ph-scene .ph-patch{max-width:46%;margin:0 0 15px}
- #programHeritage .ph-scene h3{font-size:30px;line-height:1.05}
+ #programHeritage .ph-scene h3{font-size:var(--fs-5);line-height:1.05}
  .ph-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0 12px 16px}
  .ph-form .ph-name,.ph-form label:nth-of-type(7),.ph-form .ph-actions{grid-column:1/-1}
  .ph-form .ph-actions{display:grid;grid-template-columns:1fr}
  .ph-form .ph-actions button{width:100%;white-space:normal}
- #programHeritage summary{padding-inline:12px;font-size:14px}
+ #programHeritage summary{padding-inline:12px;font-size:var(--fs-2)}
 }
