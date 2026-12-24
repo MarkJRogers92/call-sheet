@@ -144,7 +144,7 @@ if(typeof module==='object'&&module.exports){
    return`<details class="noncon-week"><summary>${head}</summary><ul class="noncon-options">${noncon.shortlist(opts).map(opt).join('')}</ul></details>`;
   };
   const made=noncon.plan(t).trades;
-  return`<div class="section-head"><div><div class="eyebrow">NONCONFERENCE SCHEDULE</div><h3>Build your slate</h3><div class="muted">Trade a date for a marquee game, a buy game or a regional draw. Home and away stay as they are.</div></div></div>
+  return`<div class="section-head"><div><h3>Build your slate</h3><div class="muted">Trade a date for a marquee game, a buy game or a regional draw. Home and away stay as they are.</div></div></div>
   <div class="fb-summary"><div><span class="small muted">Trades left</span><strong>${left}<small> of ${noncon.TRADES}</small></strong></div><div><span class="small muted">Nonconference strength</span><strong>#${s.nonconRank}<small> of ${s.of} · avg prestige ${s.noncon}</small></strong></div><div><span class="small muted">Full schedule</span><strong>${s.overall}<small> avg prestige</small></strong></div></div>
   ${rows.map(week).join('')}
   ${made.length?`<div class="small muted">This season: ${made.map(x=>`week ${x.week} ${ncEsc(x.from)} → ${ncEsc(x.to)} (${ncEsc(noncon.KINDS[x.kind])})`).join('; ')}.</div>`:''}

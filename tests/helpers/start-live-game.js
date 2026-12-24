@@ -6,6 +6,8 @@ async function resolvePendingWeeklyDecisions(page){
 }
 async function startLiveGame(page,selector='[data-v2-gameday-start]'){
   await resolvePendingWeeklyDecisions(page);
+  // The start buttons are on Game Prep's first page.
+  await page.evaluate(()=>window.DynastySubpages?.show('gamelab','prep'));
   await page.waitForSelector(`${selector}:not([disabled])`,{timeout:15000});
   await page.click(selector);
 }

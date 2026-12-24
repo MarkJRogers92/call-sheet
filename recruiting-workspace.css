@@ -88,3 +88,4 @@
  .rw-open-popup{display:none!important}
  .recruit-workspace.is-popup-mode .rw-card-list{grid-template-columns:1fr}
 }
+.rw-filter-stack b{margin-left:5px;color:var(--cs-mute)}

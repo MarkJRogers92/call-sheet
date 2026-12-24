@@ -40,7 +40,7 @@ function v2ReleaseRecapHTML(record){
 }
 function ensureV2ReleaseRecap(){
   let host=document.querySelector('#v2GameDayRecap');if(host)return host;const next=document.querySelector('#nextGameCard');if(!next)return null;
-  host=document.createElement('div');host.id='v2GameDayRecap';host.className='card v2-release-host';next.insertAdjacentElement('afterend',host);return host
+  host=document.createElement('div');host.id='v2GameDayRecap';host.className='card v2-release-host';(document.querySelector('#gamedayEventHero')||next).insertAdjacentElement('beforebegin',host);return host
 }
 function renderV2ReleaseGameLab(){
   document.querySelector('#v2ShadowLab')?.remove();document.querySelector('#v2RecordGate')?.remove();

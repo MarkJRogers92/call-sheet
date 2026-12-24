@@ -29,8 +29,9 @@
       game:['#broadcastFeature'],
       stories:['#playersOfWeek','#weeklyWorldBriefing','#saturdayDeskLink','#storylinesCard'],
       people:['#v0102PlayerStories','#seasonStoryRail','#rivalWatch'],
-      staff:['#weeklyDeskDetails','#seasonGoalsDashboard']}},
-    gamelab:{inside:['#gamedayEventHero'],views:{
+      staff:['#weeklyDeskDetails']}},
+    // A live game stays on screen beside the scouting page it can call up.
+    gamelab:{inside:['#gamedayEventHero'],both:{'#v2InteractiveGameDay:has([data-v2-gameday-prep])':['prep','matchup']},views:{
       matchup:['.event-kicker','.event-matchup','#v2MatchupIntelligence','#nextGameCard'],
       situations:['#situationalPlaybook'],
       last:['.event-recent','#v2PlanReceipt','#v2GameDayRecap','#detailedBox','#keyMatchups'],
@@ -66,7 +67,7 @@
     legacy:{views:{}}
   };
   // Titles, return links and time-limited notices stay up on every page of their tab.
-  const ALWAYS='.section-head,.guidance-return-context,#announcementDesk,#offseasonCareerNotice';
+  const ALWAYS='.section-head,.guidance-return-context,#announcementDesk,#offseasonCareerNotice,#detailedGateNote';
 
   const VIEWS=new Map(),ITEM=new Map();
   for(const item of NAV)for(const [tab,view,label] of item.pages){
@@ -109,7 +110,7 @@
     }
   }
   // A page with nothing to show yet (no trophies, no camp) is left out of the row until it has something.
-  const live=node=>!node.hidden&&(node.childElementCount>0||node.textContent.trim()!=='');
+  const live=node=>!node.hidden&&(node.childElementCount>0||node.textContent.trim()!=='')&&!node.querySelector('[data-empty="1"]');
   const opened=new Set();
   function available(tab,view){
     if(!has(tab,view))return false;

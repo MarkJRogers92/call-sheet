@@ -166,8 +166,14 @@ function readSessionViewContext(){
   }
   const workspace=row.recruitingWorkspace;
   const recruitingWorkspace=workspace&&typeof workspace==='object'?{mode:workspace.mode==='table'?'table':'workspace',filter:['board','all','commits'].includes(workspace.filter)?workspace.filter:'board',selectedId:typeof workspace.selectedId==='string'?workspace.selectedId.slice(0,100):'',shown:Number.isInteger(workspace.shown)?Math.max(1,Math.min(220,workspace.shown)):30}:null;
-  return {key,tab:TAB_GROUPS.some(group=>group.tabs.includes(row.tab))?row.tab:'dashboard',recruitingWorkspace,view:typeof row.view==='string'&&/^[a-z]{1,20}$/.test(row.view)?row.view:'',selects,recruitFilters};
+  return {key,tab:TAB_GROUPS.some(group=>group.tabs.includes(row.tab))?row.tab:'dashboard',recruitingWorkspace,view:typeof row.view==='string'&&/^[a-z]{1,20}$/.test(row.view)?row.view:legacySessionView(row),selects,recruitFilters};
  }catch{return null}
+}
+// Before 1.6 the open page was stored per tab, under other names.
+function legacySessionView(row){
+ if(row.tab==='dashboard')return row.dashboardView==='stories'?'stories':'';
+ if(row.tab==='recruiting')return{rising:'rising',outlook:'needs',map:'map',shortlist:'targets',summary:'class',history:'class'}[row.recruitingView]||'';
+ return'';
 }
 function rememberSessionViewContext(){
  if(sessionViewRestoring)return false;const key=sessionViewIdentity();if(!key)return false;

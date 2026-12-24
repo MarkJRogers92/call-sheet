@@ -71,7 +71,7 @@ function paint(){
  if(!snap?.rival){host?.remove();sig='';return}
  const next=JSON.stringify(snap);if(host&&next===sig)return;sig=next;
  const html=cardHTML(snap);
- if(host)host.outerHTML=html;else{const anchor=dash.querySelector('#broadcastFeature')||dash.querySelector('.command-center');anchor?anchor.insertAdjacentHTML('afterend',html):dash.insertAdjacentHTML('beforeend',html)}
+ if(host)host.outerHTML=html;else{const anchor=dash.querySelector('#v0102PlayerStories')||dash.querySelector('#broadcastFeature')||dash.querySelector('.command-center');anchor?anchor.insertAdjacentHTML('afterend',html):dash.insertAdjacentHTML('beforeend',html)}
 }
 function queue(){if(queued)return;queued=true;(window.requestAnimationFrame||setTimeout)(paint)}
 function mount(){

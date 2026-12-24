@@ -51,3 +51,5 @@ html.bi-brand #app .tab>.section-head .button-row{margin:0}
  html.bi-brand #app .client-mobile-item.active{color:var(--cs-text)}
 }
 @media(prefers-reduced-motion:reduce){.client-rail{transition:none}}
+/* A jump to a tab from a link lands on its title, not under the sticky header. */
+main>.tab,#coachingAgenda,#v2InteractiveGameDay,#v2MatchupIntelligence{scroll-margin-top:160px}

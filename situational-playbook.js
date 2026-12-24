@@ -91,7 +91,7 @@ if(typeof module==='object'&&module.exports){
   const p=playbook.get(t),log=t.playbookLog&&t.playbookLog.year===universe.year?t.playbookLog:null;
   const row=(key,title)=>`<label class="pb-row"><span><strong>${title}</strong><small>${pbEsc(playbook.OPTIONS[key].find(o=>o.id===p[key]).note)}</small></span><select data-pb="${key}">${playbook.OPTIONS[key].map(o=>`<option value="${o.id}" ${o.id===p[key]?'selected':''}>${pbEsc(o.label)}</option>`).join('')}</select></label>`;
   const tot=log?.totals;
-  return`<div class="card situational-playbook" id="situationalPlaybook"><h3>Situational Playbook</h3><details class="cs-tip"><summary aria-label="About the situational playbook">?</summary><p>Used when you sim, watch or take staff advice. When you trail late, every setting but Standard goes for it on fourth down unless a field goal ties or leads.</p></details>
+  return`<div class="card situational-playbook" id="situationalPlaybook"><div><h3>Situational Playbook</h3><details class="cs-tip"><summary aria-label="About the situational playbook">?</summary><p>Used when you sim, watch or take staff advice. When you trail late, every setting but Standard goes for it on fourth down unless a field goal ties or leads.</p></details></div>
    ${row('fourthDown','Fourth down')}${row('twoPoint','Two-point tries')}${row('clock','Late clock')}
    ${tot?`<p class="small">Regulation totals this season: ${tot.fourthTries} fourth-down tr${tot.fourthTries===1?'y':'ies'} (${tot.fourthConverted} converted) · ${tot.twoTries} two-point tr${tot.twoTries===1?'y':'ies'} (${tot.twoMade} good) in ${log.games.length} game${log.games.length===1?'':'s'} with custom settings.</p>`:''}
   </div>`;

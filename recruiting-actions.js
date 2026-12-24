@@ -1283,7 +1283,7 @@ if(typeof module==='object'&&module.exports){
  // Up to four recruits with a live rival move, each one a button that opens his card.
  function rivalListHTML(){
   const rows=recruitingActions.unansweredMoves(universe.recruits,selected()).slice(0,4);if(!rows.length)return'';
-  return`<div class="ra-nav-rivals"><span class="eyebrow">RIVAL MOVES</span>${rows.map(x=>`<button type="button" class="ra-rival-row" data-rwid="${raEsc(x.recruit.id)}"><b>${raEsc(x.recruit.name)}</b><small>${x.recruit.committed?'Committed · ':''}${raEsc(x.moves[0].team)} ${raEsc(x.moves[0].verb)}${x.moves.length>1?` +${x.moves.length-1}`:''}</small></button>`).join('')}</div>`;
+  return`<details class="ra-nav-rivals"><summary>${rows.length} rival move${rows.length===1?'':'s'} to answer</summary><div>${rows.map(x=>`<button type="button" class="ra-rival-row" data-rwid="${raEsc(x.recruit.id)}"><b>${raEsc(x.recruit.name)}</b><small>${x.recruit.committed?'Committed · ':''}${raEsc(x.moves[0].team)} ${raEsc(x.moves[0].verb)}${x.moves.length>1?` +${x.moves.length-1}`:''}</small></button>`).join('')}</div></details>`;
  }
  // Recruits about to pick a school, each one a button that opens his card.
  function decisionListHTML(){
@@ -1295,7 +1295,7 @@ if(typeof module==='object'&&module.exports){
   if(!universe?.teams)return'';
   const t=selected();if(!t||!recruitingActions.isActive())return'';
   const work=recruitingActions.workload(universe.recruits,t),auto=recruitingActions.isAuto(universe);
-  return`<div class="ra-nav"><span class="eyebrow">RECRUITING HOURS</span><strong>${work.left} / ${work.budget} left</strong><small>${work.worked}/${work.targets} worked${!auto&&work.cooling?` · ${work.cooling} cooling`:''}${work.ready?` · ${work.ready} ready for an offer`:''} · ${work.offersOut}/${work.offerLimit} offers</small>${weekendRecapHTML(t)}${decisionListHTML()}${rivalListHTML()}${staffControlsHTML(work)}${auto?'<small>Staff never book visits.</small>'+(selected()?.nilAllocation==='recruits'?'<details class="cs-tip"><summary aria-label="About staff recruiting">?</summary><p>Staff use your remaining hours. They can offer NIL and hold back '+(selected().recruitingPolicy==='portal'?'half the pool for transfers.':'two units for retention.')+'</p></details>':''):''}</div>`;
+  return`<div class="ra-nav"><strong>${work.left} / ${work.budget}h left</strong><small>${work.worked}/${work.targets} worked${!auto&&work.cooling?` · ${work.cooling} cooling`:''}${work.ready?` · ${work.ready} ready for an offer`:''} · ${work.offersOut}/${work.offerLimit} offers</small>${weekendRecapHTML(t)}${decisionListHTML()}${rivalListHTML()}${staffControlsHTML(work)}${auto?'<small>Staff never book visits.</small>'+(selected()?.nilAllocation==='recruits'?'<details class="cs-tip"><summary aria-label="About staff recruiting">?</summary><p>Staff use your remaining hours. They can offer NIL and hold back '+(selected().recruitingPolicy==='portal'?'half the pool for transfers.':'two units for retention.')+'</p></details>':''):''}</div>`;
  }
  // A short line for a prospect card when a rival has made a move he has not been answered on.
  function badgeHTML(id){

@@ -446,7 +446,7 @@ function creditCoachingTree(t){
 }
 function coachingTreeHTML(t){
  const tree=coachingTree(t);
- if(!tree.length)return '<div class="muted">Nobody who has worked here has moved on yet.</div>';
+ if(!tree.length)return '<div class="muted" data-empty="1">Nobody who has worked here has moved on yet.</div>';
  const hcs=tree.filter(x=>x.headCoach).length;
  const rows=tree.slice(0,12).map(x=>{
   const w=x.totals.wins,l=x.totals.losses;

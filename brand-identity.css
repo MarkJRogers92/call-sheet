@@ -527,10 +527,12 @@ html.bi-brand #dashboard .hub-item:is(.alert,.action){border-top-color:rgba(var(
 html.bi-brand #dashboard .broadcast-feature-main,html.bi-brand #dashboard .broadcast-result{border-radius:3px;box-shadow:none}
 
 /* ---------- Recruiting: indexed scouting rows beside a ruled prospect file ---------- */
-html.bi-brand #recruiting .recruit-workspace{grid-template-columns:180px minmax(0,1fr) 290px;gap:12px}
+/* Search and filters are one row above the list, not a sidebar inside the page. */
+html.bi-brand #recruiting .recruit-workspace{grid-template-columns:minmax(0,1fr) 340px;gap:12px}
 html.bi-brand #recruiting :is(.recruit-workspace-nav,.recruit-workspace-list,.recruit-workspace-dossier){border-radius:3px;border-color:var(--bi-line);box-shadow:none}
-html.bi-brand #recruiting .recruit-workspace-nav{padding:12px;background:transparent;border-width:0 1px 0 0}
-html.bi-brand #recruiting .recruit-workspace-nav>strong{font:800 var(--fs-4)/1.05 var(--bi-display)}
+html.bi-brand #recruiting .recruit-workspace-nav{grid-column:1/-1;flex-flow:row wrap;align-items:center;padding:0 0 10px;background:transparent;border-width:0 0 1px}
+html.bi-brand #recruiting .recruit-workspace-nav>input[type="search"]{flex:1 1 220px;width:auto;max-width:340px}
+html.bi-brand #recruiting .rw-filter-stack{display:flex;flex-wrap:wrap;gap:6px}
 html.bi-brand #recruiting .rw-list-head{padding:11px 12px;background:var(--bi-panel-2)}
 html.bi-brand #recruiting .rw-list-head strong{font:800 var(--fs-4)/1 var(--bi-display);letter-spacing:.04em}
 html.bi-brand #recruiting .rw-card-list{padding:0 4px}
@@ -594,7 +596,7 @@ html.bi-brand #history .historyrow{align-items:baseline;gap:14px;padding:10px 4p
 html.bi-brand #history .historyrow span{min-width:0;overflow-wrap:anywhere}
 
 @media(max-width:1279px) and (min-width:701px){
- html.bi-brand #recruiting .recruit-workspace{grid-template-columns:180px minmax(0,1fr)}
+ html.bi-brand #recruiting .recruit-workspace{grid-template-columns:minmax(0,1fr)}
  html.bi-brand #recruiting .recruit-workspace-dossier{grid-column:1/-1;position:static}
 }
 @media(max-width:900px){

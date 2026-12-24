@@ -95,11 +95,9 @@ function renderBriefing(state){
   const host=ensureBriefingHost();if(!host)return;
   const briefing=state.briefing;
   const modeLabel=state.mode==='explicit'?'Guided':state.mode==='concise'?'Condensed':'Coach view';
-  const bullets=(briefing.bullets||[]).map(item=>`<li class="first-season-briefing-item first-season-${esc(item.kind)}"><span aria-hidden="true"></span><p>${item.kind==='players'?item.players.map(p=>`<button type="button" class="player-button" data-player="${esc(p.id)}">${esc(p.pos)} ${esc(p.name)}</button>${p.role?` <small>· ${esc(p.role)}</small>`:''}`).join(' · '):esc(item.text)}</p></li>`).join('');
-  const next=briefing.next?.label?`<div class="first-season-next"><span>Next</span><strong>${esc(briefing.next.label)}</strong>${briefing.next.id?`<button type="button" data-first-season-next="${esc(briefing.next.id)}">Open</button>`:''}</div>`:'';
-  host.innerHTML=`<div class="first-season-briefing-head"><div><div class="eyebrow">WEEK OPENING</div><h3>${esc(briefing.title)}</h3></div><span class="pill">${esc(modeLabel)}</span></div><p class="first-season-briefing-summary">${esc(briefing.summary)}</p>${bullets?`<ul>${bullets}</ul>`:''}${next}`;
+  const bullets=(briefing.bullets||[]).filter(item=>item.kind!=='required').map(item=>`<li class="first-season-briefing-item first-season-${esc(item.kind)}"><span aria-hidden="true"></span><p>${item.kind==='players'?item.players.map(p=>`<button type="button" class="player-button" data-player="${esc(p.id)}">${esc(p.pos)} ${esc(p.name)}</button>${p.role?` <small>· ${esc(p.role)}</small>`:''}`).join(' · '):esc(item.text)}</p></li>`).join('');
+  host.innerHTML=`<div class="first-season-briefing-head"><div><h3>${esc(briefing.title)}</h3></div><span class="pill">${esc(modeLabel)}</span></div><p class="first-season-briefing-summary">${esc(briefing.summary)}</p>${bullets?`<ul>${bullets}</ul>`:''}`;
   host.querySelectorAll('[data-player]').forEach(button=>button.onclick=()=>showPlayerProfile(button.dataset.player));
-  host.querySelector('[data-first-season-next]')?.addEventListener('click',event=>window.openGuidanceItem?.(event.currentTarget.dataset.firstSeasonNext))
 }
 
 function groupHeading(key,count){
@@ -165,7 +163,7 @@ function ensurePrepPathHost(){
   let host=target('#firstSeasonPrepPath');if(host)return host;
   const coaching=target('#v0102WeeklyCoaching'),matchup=target('#v2MatchupIntelligence');
   const anchor=coaching||matchup;if(!anchor)return null;
-  host=document.createElement('section');host.id='firstSeasonPrepPath';host.className='card first-season-prep-path';host.setAttribute('aria-label','Game week preparation path');
+  host=document.createElement('section');host.id='firstSeasonPrepPath';host.className='first-season-prep-path';host.setAttribute('aria-label','Game week preparation path');
   anchor.insertAdjacentElement('beforebegin',host);return host
 }
 function stageTarget(key){
@@ -185,8 +183,8 @@ function renderPrepPath(state){
   const host=ensurePrepPathHost();if(!host)return;
   if(!state.prepPath?.hasGame){host.hidden=true;return}
   host.hidden=false;
-  const stages=state.prepPath.stages.map((stage,index)=>`<button type="button" class="first-season-stage first-season-stage-${esc(stage.status)}" data-flow-stage="${esc(stage.key)}"><span class="first-season-stage-index">${index+1}</span><span><strong>${esc(stage.label)}</strong><small>${esc(stage.status)}</small></span></button>`).join('');
-  host.innerHTML=`<div class="section-head"><div><div class="eyebrow">GAME WEEK PATH</div><h3>${esc(state.opponent?`Prepare for ${state.opponent}`:'Prepare for Game Day')}</h3></div></div><div class="first-season-stage-list">${stages}</div>`;
+  const stages=state.prepPath.stages.map((stage,index)=>`<button type="button" class="first-season-stage first-season-stage-${esc(stage.status)}" data-flow-stage="${esc(stage.key)}"><span class="first-season-stage-index" aria-hidden="true">${stage.status==='done'?'✓':index+1}</span><strong>${esc(stage.label)}</strong><span class="bi-sr">${esc(stage.status)}</span></button>`).join('');
+  host.innerHTML=`<div class="first-season-stage-list">${stages}</div>`;
   host.querySelectorAll('[data-flow-stage]').forEach(button=>button.addEventListener('click',()=>openStage(button.dataset.flowStage)))
 }
 

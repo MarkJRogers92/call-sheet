@@ -153,25 +153,25 @@ function offseasonStopFacts(phase,t){
   // v0.24: signing day's contested commitments are announced here, the coach's own first, before the class enrolls.
   if(mine.length)return{title:`${mine.length} of your recruits ${mine.length===1?'is':'are'} still deciding`,
    text:`${mine.length===1?'He has':'They have'} committed to one program and a rival is still pushing. Each decision was made when the season ended; announce them one at a time, then enroll the class.`,
-   act:{label:'Review the class',tab:'recruiting'},go:'Enroll the class',signing:true};
+   act:{label:'Review the class',tab:'recruiting',view:'class'},go:'Enroll the class',signing:true};
   const sd=universe.signingDay,told=sd?.year===universe.year?sd.board.slice(0,sd.revealed).filter(x=>x.from===t.name||x.challenger===t.name):[];
   if(told.length&&universe.offseasonStops?.open==='signing'){const won=told.filter(x=>(x.flipped&&x.challenger===t.name)||(!x.flipped&&x.from===t.name)).length;
    return{title:`Signing day: you kept or won ${won} of ${told.length}`,text:`Every contested decision involving your program is in. ${sch.over?`Your class is ${sch.over} over the limit; the last to commit will be turned away.`:sch.room?`${sch.room} scholarship${sch.room===1?' is':'s are'} still open and will be filled with whoever is left.`:'The class is full.'}`,
-    act:{label:'Review the class',tab:'recruiting'},go:'Enroll the class',signing:true}}
-  if(!sch.room&&!sch.over)return universe.offseasonStops?.open==='signing'?{title:`Your class fits: ${commits} signee${commits===1?'':'s'}`,text:'Every scholarship is spoken for and nobody is over the limit. Enrolling the class closes this recruiting cycle.',act:{label:'Review the class',tab:'recruiting'},go:'Enroll the class'}:null;
+    act:{label:'Review the class',tab:'recruiting',view:'class'},go:'Enroll the class',signing:true}}
+  if(!sch.room&&!sch.over)return universe.offseasonStops?.open==='signing'?{title:`Your class fits: ${commits} signee${commits===1?'':'s'}`,text:'Every scholarship is spoken for and nobody is over the limit. Enrolling the class closes this recruiting cycle.',act:{label:'Review the class',tab:'recruiting',view:'class'},go:'Enroll the class'}:null;
   return{decide:sch.over?'signing':null,title:sch.over?`Your class is ${sch.over} over the limit`:`${sch.room} scholarship${sch.room===1?' is':'s are'} still open`,
    text:sch.over?`${commits} recruits have committed and only ${sch.capacity} can enroll. Release who you choose, lowest-rated listed first.`:`${commits} recruit${commits===1?' has':'s have'} committed. Enrolling the class closes this recruiting cycle; open places are filled with whoever is left.`,
-   act:{label:'Review the class',tab:'recruiting'},go:'Enroll the class'};
+   act:{label:'Review the class',tab:'recruiting',view:'class'},go:'Enroll the class'};
  }
  if(phase==='portal'){
   const cycle=ensurePortalCycle(),u=selected(),field=portalCandidates().filter(x=>!x.decision).length,targets=(cycle.targets||[]).length,open=universe.offseasonStops?.open==='portal';
   if(!field||(targets&&!open))return null;
   if(targets)return{title:`You are pursuing ${targets} transfer${targets===1?'':'s'}`,
    text:`${portalAttentionLeft()} attention left. Moving on plays out the portal's remaining rounds: each round the players you chase hear from you, then everyone picks a school.`,
-   act:{label:'Work the full portal',tab:'offseason'},go:'Resolve the portal',decide:'portal'};
+   act:{label:'Work the full portal',tab:'offseason',view:'portal'},go:'Resolve the portal',decide:'portal'};
   return{title:`${field} players are in the transfer portal`,
    text:`You have not pursued any of them. You have ${portalAttentionLeft()} attention to spend; these fit your program best. Left alone, your staff take whoever fits and is still available.`,
-   act:{label:'Work the full portal',tab:'offseason'},go:'Let the staff handle it',decide:u?'portal':null};
+   act:{label:'Work the full portal',tab:'offseason',view:'portal'},go:'Let the staff handle it',decide:u?'portal':null};
  }
  if(phase==='spring'){
   const d=universe.portalDay;
@@ -227,7 +227,7 @@ function renderOffseasonStop(){
   });
  });
  card.querySelector('[data-stop-coordinator]')?.addEventListener('click',showCoordinatorOffers);
- card.querySelector('[data-offseason-stop-act]').onclick=()=>facts.act.tab==='staff'?showCoordinatorOffers():goToTab(facts.act.tab);
+ card.querySelector('[data-offseason-stop-act]').onclick=()=>facts.act.tab==='staff'?showCoordinatorOffers():goToTab(facts.act.tab,facts.act.view);
  // Re-render, then put focus back on the row that was acted on (or the first enabled control) so keyboard users keep
  // their place.
  const retentionOpen=()=>universe.phase==='complete'&&universe.offseason?.phase==='departures'&&selected()===t&&

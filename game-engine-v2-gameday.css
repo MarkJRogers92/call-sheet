@@ -22,8 +22,8 @@
 .game-conditions{margin:0 0 .6rem}
 
 /* v0.19: a live game takes the screen. Preparation, scouting and the last game step aside until the final. */
-#gamelab.v2-live>:not(#v2InteractiveGameDay){display:none!important}
-#gamelab.v2-live>#v2InteractiveGameDay{display:block!important}
+#gamelab.v2-live[data-view="prep"]>:not(#v2InteractiveGameDay){display:none!important}
+#gamelab.v2-live[data-view="prep"]>#v2InteractiveGameDay{display:block!important}
 .v2-gameday-prep-toggle{margin-left:auto;background:transparent;border-color:transparent;color:var(--muted);text-decoration:underline;font-weight:400}
 /* The field strip. */
 .v2-live-field{position:relative;height:84px;margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--cs-raised)}

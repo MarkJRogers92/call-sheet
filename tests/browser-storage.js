@@ -11,7 +11,7 @@ const goTab=async(page,id)=>page.evaluate(({id,group})=>{const g=document.queryS
 // it (New Dynasty -> Start Dynasty, which defaults to Chicago Metropolitan) before #userTeam exists.
 const {startNewDynasty:sharedStartNewDynasty}=require('./helpers/start-new-dynasty');
 const startNewDynasty=page=>sharedStartNewDynasty(page);
-const {clickShellUtility}=require('./helpers/client-shell');
+const {clickShellUtility,openView}=require('./helpers/client-shell');
 
 (async()=>{
  const browser=await chromium.launch({executablePath:chromiumPath(),args:['--no-sandbox']});
@@ -61,7 +61,7 @@ const {clickShellUtility}=require('./helpers/client-shell');
   const historical=record.games.find(g=>g.home.name==='Chicago Metropolitan'||g.away.name==='Chicago Metropolitan');
   // Loading and saving before any archive access must preserve stored careers.
   await clickShellUtility(page,'#loadBrowser');await status('^Loaded');await clickShellUtility(page,'#saveBrowser');await status('^Saved');
-  await tab('history');await page.fill('#archiveSearch',record.first.name);
+  await tab('history');await openView(page,'history','archive');await page.fill('#archiveSearch',record.first.name);
   await page.click(`#archiveResults [data-player="${record.first.id}"]`);
   assert.equal(await page.textContent('#playerDialogName'),record.first.name);
   assert.equal(await page.textContent('#playerDialogKicker'),'PLAYER ARCHIVE');
@@ -83,7 +83,7 @@ const {clickShellUtility}=require('./helpers/client-shell');
   // Import the actual downloaded JSON through the app's file input.
   await page.locator('#importFile').setInputFiles(await download.path());await status('^Imported');
   await replaceSavedSlot();await clickShellUtility(page,'#loadBrowser');await status('^Loaded');
-  await tab('history');await page.fill('#archiveSearch',record.first.name);
+  await tab('history');await openView(page,'history','archive');await page.fill('#archiveSearch',record.first.name);
   await page.click(`#archiveResults [data-player="${record.first.id}"]`);
   assert.equal(await page.textContent('#playerDialogName'),record.first.name);
   assert.deepEqual(errors,[]);
@@ -96,7 +96,7 @@ const {clickShellUtility}=require('./helpers/client-shell');
   await tab('dashboard');
   await page.locator('#importFile').setInputFiles({name:'promise-save.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(exported))});await status('^Imported');
   await replaceSavedSlot();await clickShellUtility(page,'#loadBrowser');await status('^Loaded');
-  await tab('history');await page.fill('#archiveSearch',record.first.name);await page.click(`#archiveResults [data-player="${record.first.id}"]`);
+  await tab('history');await openView(page,'history','archive');await page.fill('#archiveSearch',record.first.name);await page.click(`#archiveResults [data-player="${record.first.id}"]`);
   assert.match(await page.textContent('#playerDialogBody'),/Early Role · BROKEN/);
   assert.match(await page.textContent('#playerDialogBody'),/Coach Test/);
   assert.match(await page.textContent('#playerDialogBody'),/0 appearances; 8 required/);

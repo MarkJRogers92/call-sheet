@@ -56,7 +56,7 @@ function renderProgramAttributes(u){
 // glance, from the tenure records the game already keeps (no extra save data).
 function programTrendsHTML(){
  const rows=(universe.tenure?.seasons||[]).slice(-10).map(row=>row.boardRecord?{...row,...row.boardRecord}:row);
- const head='<div class="eyebrow">THIS TENURE</div><h3>Season by season</h3>';
+ const head='<h3>Season by season</h3>';
  if(rows.length<2)return `${head}<div class="muted">Complete two seasons to see the trend.</div>`;
  const W=Math.max(320,rows.length*56+48),H=130,top=14,base=H-24,step=(W-40)/rows.length,barW=Math.min(30,step*.56);
  const maxWins=Math.max(12,...rows.flatMap(r=>[r.w,r.expected]).map(Number).filter(Number.isFinite));
@@ -123,7 +123,7 @@ function renderPortal(){
  const c=ensurePortalCycle(),u=portalUserTeam();
  const open=c.status==='open',entries=portalCandidates().filter(x=>!x.placed);
  $('#portalStatus').textContent=c.status==='idle'
-  ?`${entries.length} player${entries.length===1?'':'s'} in the portal. Open it to start recruiting them.`
+  ?entries.length?`${entries.length} player${entries.length===1?'':'s'} in the portal. Open it to start recruiting them.`:'Opens in the offseason, after departures and signing.'
   :c.status==='open'?`Round ${c.round} of ${PORTAL_ROUNDS} · ${entries.filter(x=>!x.decision).length} still deciding`
   :`Portal closed · ${entries.filter(x=>x.decision).length} decided, ${c.resolutions.length} recorded`;
  if(challengeClassLimit(u)!=null)$('#portalStatus').textContent+=' · Sanctions bar incoming transfers until year 4.';

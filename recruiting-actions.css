@@ -32,8 +32,8 @@
 .ra-weekend-recap ul{margin:5px 0 0;padding-inline-start:17px}
 .ra-weekend-recap li+li{margin-top:4px}
 @media(max-width:700px){.ra-actions button{flex:1 1 auto}.ra-pitch{width:100%}.ra-pitch select{flex:1 1 auto;max-width:none}.recruiting-hours-strip button{margin-left:0;width:100%}}
-.ra-nav{display:grid;gap:5px;margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
-.ra-nav strong{font-size:var(--fs-3)}
+.ra-nav{display:flex;flex-flow:row wrap;align-items:center;gap:6px 14px;flex:1 1 100%}
+.ra-nav strong{font-size:var(--fs-2)}
 .ra-nav small{color:var(--muted);line-height:1.35}
 .ra-nav button{font-size:var(--fs-1);padding:6px 8px}
 @media(max-width:700px){.ra-nav{margin-top:6px;padding:8px}.ra-nav small{display:none}}
@@ -60,7 +60,9 @@
 .ra-rival.ra-live b{color:var(--warn)}
 .ra-rival.ra-answered,.ra-rival.ra-lapsed{opacity:.7}
 .ra-actions button.ra-answer{border-color:var(--warn);color:var(--warn)}
-.ra-nav-rivals{display:grid;gap:5px}
+.ra-nav-rivals>summary{cursor:pointer;padding:6px 0;font-size:var(--fs-2);font-weight:600;color:var(--cs-warn)}
+.ra-nav-rivals[open]{flex-basis:100%}
+.ra-nav-rivals>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px}
 .ra-rival-row{display:grid;gap:1px;text-align:left;font-size:var(--fs-1);padding:6px 8px;border-color:var(--warn)}
 .ra-rival-row small{color:var(--muted)}
 .ra-rival-badge{color:var(--warn);font-size:var(--fs-1)}

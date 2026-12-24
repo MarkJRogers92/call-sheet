@@ -75,7 +75,7 @@ function notebookJump(id){
   globalThis.DynastySubpages?.reveal(node);
   const section=node.closest('.card')||node;
   section.tabIndex=-1;section.focus({preventScroll:true});
-  const offset=($('.topbar')?.offsetHeight||0)+($('.tabs-shell')?.offsetHeight||0)+16;
+  const offset=($('.topbar')?.offsetHeight||0)+($('#clientHubSubnav')?.offsetHeight||0)+16;
   window.scrollBy({top:section.getBoundingClientRect().top-offset,behavior:'instant'});
 }
 (()=>{
@@ -105,7 +105,7 @@ function notebookJump(id){
       <h3>${h(headline)}</h3><p>${data.w}–${data.l} overall · ${data.cw}–${data.cl} conference${last?` · ${last.result}${streak} · ${net>0?'+':''}${net} pts`:''}</p>
       <div class="nb-segments" aria-hidden="true">${segments}</div>
       <p>${winsLeft?`Season goal · ${data.w} of ${goal} wins`:`${goal}-win goal reached`}</p></div>
-      <div class="nb-actions"><button data-nb-go="season" data-nb-jump="teamSchedule">Schedule</button><button data-nb-go="stats">Team stats</button>
+      <div class="nb-actions"><button data-nb-go="season" data-nb-jump="teamSchedule">Schedule</button><button data-nb-go="stats" data-nb-jump="teamStatTable">Team stats</button>
       <button data-nb-go="program" data-nb-jump="programGoals">Program goals</button><button data-nb-go="${destination[0]}">${destination[1]} →</button></div>
       <div class="nb-games">${games.map((g,i)=>{
         const id=g.played&&g.gameId,tag=id?'button':'div';

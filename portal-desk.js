@@ -329,7 +329,7 @@ if(typeof module==='object'&&module.exports){
   const info=portalDesk.roundInfo(t),targets=portalCandidates().filter(e=>portalTargetFor(e.candidateId)||e.wasPortalTarget||(e.decision&&e.decision.schoolId===t.id&&!e.placed));
   const needs=portalDesk.needs(t),watch=portalDesk.watch();
   return`<section class="portal-desk card" id="portalDesk">
-   <div class="section-head"><div><div class="eyebrow">PORTAL DESK</div><h3>${c.status==='open'?`Round ${info.round} of ${info.rounds}`:'Portal closed'}</h3></div>
+   <div class="section-head"><div><h3>${c.status==='open'?`Round ${info.round} of ${info.rounds}`:'Portal closed'}</h3></div>
     ${c.status==='open'?`<div class="pd-hours"><strong>${info.left}</strong> / ${info.budget} portal hours left this round</div>`:''}</div>
    ${needsLine(needs)}${c.status==='open'?staffBoardHTML(t):''}
    ${watch.length?`<p class="pd-watch"><strong>Rival Watch:</strong> ${watch.map(m=>`${pdEsc(m.school)} on ${pdEsc(m.name)}`).join(' · ')}</p>`:''}
@@ -340,7 +340,7 @@ if(typeof module==='object'&&module.exports){
  function needsLine(needs){return needs.length?`<p class="pd-needs"><strong>Roster needs:</strong> ${needs.map(n=>`<span class="pd-need">${pdEsc(n.pos)} <small>${n.depth}/${n.want}</small></span>`).join(' ')}</p>`:'<p class="pd-needs muted">No position is below its designed depth.</p>'}
  function needsOnlyHTML(t){
   if(!t)return'';
-  return`<section class="portal-desk card" id="portalDesk"><div class="section-head"><div><div class="eyebrow">PORTAL DESK</div><h3>Before the portal opens</h3></div></div>${needsLine(portalDesk.needs(t))}<p class="small muted">Open the portal to get ${portalDesk.hoursFor(t)} portal hours a round for calls, pitches and visits.</p></section>`;
+  return`<section class="portal-desk card" id="portalDesk"><div class="section-head"><div><h3>Before the portal opens</h3></div></div>${needsLine(portalDesk.needs(t))}<p class="small muted">Open the portal to get ${portalDesk.hoursFor(t)} portal hours a round for calls, pitches and visits.</p></section>`;
  }
  function bindDesk(root){
   const t=portalUserTeam();
@@ -394,5 +394,5 @@ if(typeof window!=='undefined'&&globalThis.__DL_TEST__){
   return list.map(x=>x.candidateId);
  };
  globalThis.__DL_TEST__.showPlayer=id=>showPlayerProfile(id);
- globalThis.__DL_TEST__.goToTab=tab=>goToTab(tab);
+ globalThis.__DL_TEST__.goToTab=(tab,view)=>goToTab(tab,view);
 }

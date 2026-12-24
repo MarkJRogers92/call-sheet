@@ -39,7 +39,7 @@ function recruitMapHTML(m){
  const hawaii=RECRUIT_MAP_HI.map(([lon,lat,r])=>{const [x,y]=recruitMapProject(lat,lon);return`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(r*13).toFixed(1)}" ry="${(r*9).toFixed(1)}"/>`}).join('');
  const filters=[['3','3★ and up'],['4','4★ and up'],['5','5★ only'],['all','All recruits']].map(([v,l])=>`<button type="button" data-rm-filter="${v}" aria-pressed="${recruitMapFilter===v}">${l}</button>`).join('');
  const legend=RECRUIT_MAP_STATUS.map(s=>`<span class="rm-key rm-s-${s.id}"><i></i>${esc(s.label)} <b>${m.counts[s.id]}</b></span>`).join('');
- return`<div class="section-head"><div><div class="eyebrow">RECRUITING MAP</div><h3>Where your class is coming from</h3></div><div class="rm-filters" role="group" aria-label="Star filter">${filters}</div></div>
+ return`<div class="section-head"><div><h3>Where your class is coming from</h3></div><div class="rm-filters" role="group" aria-label="Star filter">${filters}</div></div>
  <div class="rm-legend">${legend}<span class="rm-key rm-s-ring"><i></i>250 / 500 miles from campus</span></div>
  <div class="rm-stage"><svg viewBox="0 0 ${RECRUIT_MAP_W} ${RECRUIT_MAP_H}" role="img" aria-label="${esc(`Map of ${m.recruits.length} recruits: ${m.counts.mine} committed to ${m.team.name}, ${m.counts.target} targets`)}">
   <path class="rm-land" d="${recruitMapPath(RECRUIT_MAP_US)}"/><path class="rm-land" d="${recruitMapPath(RECRUIT_MAP_AK)}"/><g class="rm-land">${hawaii}</g>

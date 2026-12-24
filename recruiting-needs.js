@@ -23,7 +23,7 @@ else // Roster needs — read-only Recruiting-tab card. Thin groups are derived 
   if(host)return host;
   host=document.createElement('section');
   host.id='recruitingNeeds';host.className='card recruiting-needs';host.hidden=true;
-  host.innerHTML='<div class="section-head"><div><div class="eyebrow">ROSTER SHAPE</div><h3>Roster outlook</h3><div class="muted" id="recruitingNeedsCount" aria-live="polite"></div></div></div><p class="small muted roster-outlook-note"></p><div id="recruitingSuccession"></div><div class="roster-need-strip" id="recruitingNeedsRows"></div>';
+  host.innerHTML='<div class="section-head"><div><h3>Roster outlook</h3><div class="muted" id="recruitingNeedsCount" aria-live="polite"></div></div></div><p class="small muted roster-outlook-note"></p><div id="recruitingSuccession"></div><div class="roster-need-strip" id="recruitingNeedsRows"></div>';
   const summary=tab.querySelector('#classSummary');
   if(summary)summary.insertAdjacentElement('afterend',host);
   else{const table=tab.querySelector(':scope > .table-wrap');if(table)table.insertAdjacentElement('beforebegin',host);else tab.append(host)}

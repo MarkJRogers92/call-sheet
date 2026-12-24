@@ -100,13 +100,13 @@
   function currentTab(){return app.querySelector('.tabs button.active[data-tab]')?.dataset.tab||'dashboard'}
 
   function go(tab,view){
-    const changed=currentTab()!==tab||(view&&PAGES.view(tab)!==view);
+    const at=()=>currentTab()+'/'+PAGES.view(currentTab()),before=at();
     // The tab handler syncs its own group. Clicking the group first would also open its default page.
     const target=app.querySelector(`.tabs button[data-tab="${tab}"]`);
     if(currentTab()!==tab&&target)target.click();
     PAGES.show(tab,view);
     closeRail();
-    if(changed)window.scrollTo?.({top:0,left:0,behavior:'instant'});
+    if(at()!==before)window.scrollTo?.({top:0,left:0,behavior:'instant'});
     setTimeout(sync,0);
   }
 

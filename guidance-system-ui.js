@@ -79,7 +79,7 @@
   const host=target('#advanceForecast'),f=model.forecast;if(!host||!f)return;
   const cautions=(model.items||[]).filter(x=>(f.cautions||[]).includes(x.id));
   const blockers=f.eligibility?.blockers||[];
-  host.innerHTML=`<div class="forecast-head"><div><div class="eyebrow">ADVANCE FORECAST</div><h3>${esc(f.title||f.label||'Next boundary')}</h3></div><span class="pill forecast-${esc(f.status)}">${esc(statusLabel[f.status]||f.status||'Ready')}</span></div><p class="forecast-label">${esc(f.label||'Advance')}</p><ul>${(f.processes||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${blockers.length?`<div class="forecast-note"><strong>Blocked by:</strong> ${blockers.map(x=>esc(x.message||x.label||'a required decision')).join(' ')}</div>`:''}${cautions.length?`<div class="forecast-note"><strong>Before you go:</strong> ${cautions.map(x=>esc(x.title)).join(' · ')}</div>`:''}`;
+  host.innerHTML=`<div class="forecast-head"><div><h3>${esc(f.title||f.label||'Next boundary')}</h3></div><span class="pill forecast-${esc(f.status)}">${esc(statusLabel[f.status]||f.status||'Ready')}</span></div><p class="forecast-label">${esc(f.label||'Advance')}</p><ul>${(f.processes||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${blockers.length?`<div class="forecast-note"><strong>Blocked by:</strong> ${blockers.map(x=>esc(x.message||x.label||'a required decision')).join(' ')}</div>`:''}`;
  }
  function renderPlan(model){
   const host=target('#currentPlan');if(!host)return;

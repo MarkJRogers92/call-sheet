@@ -1,6 +1,6 @@
 # Call Sheet 1.6.0 · One job per page, one inked look
 
-Last reconciled: 2026-12-24, branch `work/call-sheet-1.6-poster`.
+Last reconciled: 2026-12-24, source `c471a3e` (`v1.6.0`).
 
 - **Pages:** 14 sidebar items in five groups, each with a short row of single-purpose pages. News items open the page they are about.
 - **Text:** Explanations sit behind **?** buttons; repeated cards and labels are removed.

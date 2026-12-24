@@ -1830,7 +1830,7 @@ function normalizeCallSheet(u){
     const me=selected(),targets=(universe.recruits||[]).filter(r=>r.targeted&&!r.committed),list=(targets.length?targets:(universe.recruits||[]).filter(r=>!r.committed)).slice().sort((a,b)=>(b.stars||0)-(a.stars||0)).slice(0,12);
     if(!list.length){box?.remove();return}
     if(!box){const head=host.querySelector('.section-head');(head||host.firstElementChild)?.insertAdjacentHTML('afterend','<div id="prospectCards" class="cs-cards card"></div>');box=host.querySelector('#prospectCards')}
-    const open=box.querySelector('details.cpn-fold')?.open;
+    const open=box.querySelector('details.cpn-fold')?.open??true;
     box.innerHTML=`<details class="cpn-fold"${open?' open':''}><summary>${targets.length?'Your targets as cards':'Top prospects as cards'}</summary><div class="cs-mini-row">${list.map(r=>prospectMiniHTML(r,me)).join('')}</div></details>`;
     wireCards(box);
   }
@@ -2101,8 +2101,10 @@ function normalizeCallSheet(u){
     if(!box){feature.insertAdjacentHTML('beforeend','<div id="matchupCards" class="cs-cards"></div>');box=feature.querySelector('#matchupCards')}
     const history=rivalryHistory(me,opp),rematch=rivalryWinFor(g,me,opp),ident=opponentIdentityFor(me,opp),film=filmNote(me,opp,g),stakes=CS.packs.packStakes({rivalry:(me.protectedRivalIds||[]).includes(opp.id),stage:g.stage||null});
     const recruiting=recruitingMatchupHTML(recruitingMatchupRows(me,opp,lu),g,opp),swap=pregameSwapSuggestion(me,opp,g),locked=deckEditsLocked();
-    const swapHTML=swap?.active?`<p class="cpn-foot" id="pregameSwap"><b>Pregame swap active:</b> ${escH(swap.addName)} in for ${escH(swap.removeName)}. <button type="button" class="cpn-link" data-revert-pregame-swap${locked?' disabled':''}>Undo swap</button></p>`:'';
+    const swapHTML=swap?`<p class="cpn-foot" id="pregameSwap">${swap.active?`<b>Pregame swap active:</b> ${escH(swap.addName)} in for ${escH(swap.removeName)}. <button type="button" class="cpn-link" data-revert-pregame-swap${locked?' disabled':''}>Undo swap</button>`:`<b>Suggested swap:</b> ${escH(swap.addName)} for ${escH(swap.removeName)} (${escH(swap.reason)}). <button type="button" class="cpn-link" data-apply-pregame-swap>Swap for this game</button>`}</p>`:'';
     box.innerHTML=`<h4>${escH(opp.name)} · players to beat</h4>${stakes.elevated?`<p class="cpn-foot" id="packStakes"><b>${escH(stakes.text)}</b></p>`:''}${rivalryHistoryHTML(history,g,opp)}${recruiting}${rematch?`<p class="cpn-foot" id="rivalryWinFilm">${escH(rematch.text)}</p>`:''}${ident?`<p class="cpn-foot" id="opponentIdentity">${escH(ident.text)}</p>`:''}${swapHTML}${film?`<p class="cpn-foot" id="filmNote">${escH(film.text)}</p><details class="cs-tip"><summary aria-label="About film confidence">?</summary><p>Film confidence comes from your coordinators and head coach. It covers their grades and play forecasts.</p></details>`:''}<div class="cs-mini-row">${top.map(x=>miniCardHTML(x.p,opp,{role:x.role})).join('')}</div>`;wireCards(box);
+    const applyBtn=box.querySelector('[data-apply-pregame-swap]');
+    if(applyBtn)applyBtn.onclick=()=>{if(!applyPregameSwap().ok)return;paintMatchupCards();paintCardRoom();box.querySelector('[data-revert-pregame-swap]')?.focus()};
     const revertBtn=box.querySelector('[data-revert-pregame-swap]');
     if(revertBtn)revertBtn.onclick=()=>{if(!revertPregameSwap().ok)return;paintMatchupCards();paintCardRoom()};
     const prepButton=box.querySelector('[data-rivalry-prep]');
@@ -2124,7 +2126,8 @@ function normalizeCallSheet(u){
     const list=pagesOn()?(universe.callSheet?.moments||[]).filter(m=>m.year===universe.year).slice(-10).reverse():[];
     if(!list.length){box?.remove();return}
     if(!box){host.insertAdjacentHTML('beforebegin','<div id="cardNews" class="card cs-cards"></div>');box=document.querySelector('#cardNews')}
-    box.innerHTML=`<h3>Card Program</h3>${list.map(m=>`<p class="cpn-foot">${m.week?`<b>Week ${m.week}</b> · `:''}${escH(m.text)}</p>`).join('')}`;
+    const weeks=[...new Set(list.map(m=>m.week||0))].sort((a,b)=>b-a);
+    box.innerHTML=weeks.map(w=>`<h3>${w?`Week ${w}`:'Preseason'}</h3><ul class="cpn-notes">${list.filter(m=>(m.week||0)===w).map(m=>`<li>${escH(m.text)}</li>`).join('')}</ul>`).join('');
   }
   if(typeof extendRender==='function'){
     extendRender('roster',()=>{try{paintRosterCards()}catch(err){console.error(err)}});
@@ -2370,7 +2373,7 @@ function normalizeCallSheet(u){
     if(retrainBranch(button.dataset.retoolRoot,button.dataset.retoolTo)){paintCardRoom();setStatus('Your offseason branch has been retrained.')}
   });
   function openDynastyConnection(tab){
-    if(!['deckroom','collection','gamelab','depth','development','staff','recruiting','season'].includes(tab))return;
+    if(!['deckroom','collection','gamelab','depth','development','staff','recruiting','season','program'].includes(tab))return;
     goToTab(tab);
     if(tab==='gamelab')document.querySelector('#v0102WeeklyCoaching')?.scrollIntoView?.({block:'start'});
   }
@@ -2591,8 +2594,8 @@ function normalizeCallSheet(u){
       host.querySelector(`[data-study="${id}"]`)?.focus({preventScroll:true});
     };
     for(const button of host.querySelectorAll('[data-focus-install-picker]'))button.onclick=()=>{
-      const fold=host.querySelector('[data-card-fold="training"]');if(fold)fold.open=true;
-      host.querySelector('select[data-install]')?.focus();
+      const picker=host.querySelector('select[data-install]');
+      globalThis.DynastySubpages?.reveal(picker);picker?.focus();
     };
     for(const el of host.querySelectorAll('[data-card-fold]'))if(folds.has(el.dataset.cardFold))el.open=folds.get(el.dataset.cardFold);
   }

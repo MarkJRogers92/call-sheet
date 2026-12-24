@@ -17,7 +17,7 @@ async function run(browser,label,viewport){
   check(`[${label}] Game Day retains real matchup teams`,await page.locator('#gamedayEventHero [data-event-team]').count()===2);
   const prep=(await page.locator('#v2MatchupIntelligence').innerText()).toUpperCase();check(`[${label}] Game Day carries prep context once, in the matchup breakdown`,/ACTIVE PLAN/.test(prep)&&/STAFF RECOMMENDATION/.test(prep));
   await page.evaluate(()=>window.DynastyGameEngineV2LabBridge.recordCurrent());await page.waitForFunction(()=>window.DynastyGameEngineV2LabBridge.debug().lastArchive?.engine==='v2',{timeout:30000});await goTab(page,'gamelab');await openView(page,'gamelab','last');await page.waitForSelector('#gamedayEventHero .event-recent',{timeout:10000});
-  check(`[${label}] last-game FINAL treatment renders`,/FINAL/.test(await page.locator('#gamedayEventHero .event-recent').innerText()));
+  check(`[${label}] last-game FINAL treatment renders, once`,((await page.locator('#gamelab').innerText()).match(/\bFINAL\b/g)||[]).length===1&&/FINAL/.test(await page.locator('#v2GameDayRecap').innerText()));
   check(`[${label}] archived drive strip renders`,await page.locator('#gamedayEventHero .event-drive-strip i').count()>0);
   check(`[${label}] actual key performers render`,await page.locator('#gamedayEventHero .event-performers button').count()>0);
 

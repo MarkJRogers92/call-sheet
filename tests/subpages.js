@@ -25,3 +25,9 @@ test('each kind of news that names a page names a real one',()=>{
  const views=new Set([...pages.matchAll(/\['\w+','(\w+)','[^']+'\]/g)].map(m=>m[1]));
  for(const [kicker,view] of Object.entries(new Function('return '+hub)()))assert.ok(views.has(view),`${kicker} opens ${view}`);
 });
+test('every link written in the code opens a real page',()=>{
+ const nav=new Set([...pages.slice(0,pages.indexOf('const BLOCKS=')).matchAll(/\['(\w+)','(\w+)','[^']+'\]/g)].map(m=>m[1]+'/'+m[2]));
+ const links=[...source.matchAll(/(?:goToTab|DynastySubpages\??\.(?:show|open))\('(\w+)', ?'(\w+)'\)|tab:'(\w+)',view:'(\w+)'/g)].map(m=>(m[1]||m[3])+'/'+(m[2]||m[4]));
+ assert.ok(links.length>=10,'the scan finds the links');
+ assert.deepEqual(links.filter(link=>!nav.has(link)),[]);
+});

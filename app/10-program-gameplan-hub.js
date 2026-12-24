@@ -62,7 +62,7 @@ function gameplanRecommendation(team,opponent,matchup=gameMatchup(team,opponent)
  const weatherNote=harshWind&&heavyWet?`Wind ${Math.round(wx.wind)} mph and ${conditions.sky==='snow'?'snow':'heavy rain'}`:harshWind?`Wind ${Math.round(wx.wind)} mph`:heavyWet?(conditions.sky==='snow'?'Heavy snow':'Heavy rain'):null;
  if(weatherNote&&pass<.62)return{id:'stop_run',reason:`${weatherNote} Saturday limits deep throws — staff recommends stopping the run first.`,weatherNote};
  let rec;
- if(pass>=.54){rec=e.passProtection<=-4?{id:'pressure',reason:`Their pass protection grades ${e.passProtection}; attack it before routes develop.`}:{id:'protect_pass',reason:`Their ${Math.round(pass*100)}% pass tendency makes coverage the larger threat.`}}
+ if(pass>=.54){rec=e.passProtection<=-4?{id:'pressure',reason:`Their pass protection grades ${e.passProtection}; attack it before routes develop.`}:{id:'protect_pass',reason:`They pass ${Math.round(pass*100)}% of the time, so coverage matters most.`}}
  else if(pass<=.46)rec={id:'stop_run',reason:`Their ${Math.round((1-pass)*100)}% run tendency puts the front at the center of the matchup.`};
  else if(e.runGame>e.passGame+3)rec={id:'stop_run',reason:`Their run-game edge (${e.runGame}) is stronger than their pass-game edge (${e.passGame}).`};
  else if(e.passGame>e.runGame+3)rec={id:'protect_pass',reason:`Their pass-game edge (${e.passGame}) is stronger than their run-game edge (${e.runGame}).`};
