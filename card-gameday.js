@@ -1600,7 +1600,7 @@ function normalizeCallSheet(u){
   }
   function pursuitHTML(){
     const a=pursuit();if(!a)return '';
-    return `<section class="cpn-locker"><h3>Tracking: ${escH(a.name)} · ${a.have}/${a.need}</h3>
+    return `<section class="cpn-locker cpn-pursuit"><h3>Tracking: ${escH(a.name)} · ${a.have}/${a.need}</h3>
       ${a.have>=a.need?'<p>Album complete.</p>':a.routes.map(line=>`<p class="cpn-foot">${escH(line)}</p>`).join('')}<button type="button" class="cpn-link" data-track-album="">Stop tracking</button></section>`;
   }
   document.addEventListener('click',e=>{
