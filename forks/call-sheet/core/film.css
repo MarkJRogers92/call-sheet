@@ -79,7 +79,7 @@ article.cs-face .cs-face-type{letter-spacing:.06em;text-transform:uppercase;font
 @media(max-width:760px){
  #root #scorebar button:is(.tbtn,#sheetToggle){min-height:44px;font-size:var(--fs-1);line-height:1.15;max-width:32%;padding:4px 7px}
  /* The bundled condensed face: a system font is wider on some phones and pushed the row past the edge. */
- #root #scorebar button,#root #scorebar button *{font-family:var(--cond,var(--sport,system-ui))}
+ #root #scorebar button,#root #scorebar button *,#root #scorebar #clockTools label,#root #scorebar #clockTools b{font-family:var(--cond,var(--sport,system-ui))}
  #root #scorebar:has(.tbtn:not([hidden])~.tbtn:not([hidden])~.tbtn:not([hidden])) button:is(.tbtn,#sheetToggle){max-width:23%;padding-inline:4px}
  #root #scorebar .bug .sc{font-size:clamp(24px,7.5vw,31px)}
  #root #scorebar .bug .mid{padding-block:5px}
