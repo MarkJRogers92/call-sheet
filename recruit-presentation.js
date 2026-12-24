@@ -16,7 +16,7 @@ function findRecruitIdByHeadline(text,rows){return rows.find(r=>String(text||'')
 
 function renderSigningClass(){
  const tab=document.querySelector('#recruiting'),summary=document.querySelector('#classSummary'),body=document.querySelector('#recruitBody');if(!tab||!summary||!body)return;
- const rows=recruitRows(),commits=rows.filter(r=>/COMMITTED|WAVERING/.test(r.status.toUpperCase())).sort((a,b)=>a.rank-b.rank),count=+(summary.textContent.match(/(\d+)\s+commitments?/i)?.[1]||commits.length),classRank=summary.textContent.match(/#\d+\s+recruiting class/i)?.[0]||'Recruiting class',blue=+(summary.textContent.match(/(\d+)\s+blue chips?/i)?.[1]||0),recent=recentCommitment();
+ const rows=recruitRows(),commits=rows.filter(r=>/COMMITTED|WAVERING/.test(r.status.toUpperCase())).sort((a,b)=>a.rank-b.rank),count=+(summary.dataset.commitments??commits.length),classRank=summary.textContent.match(/#\d+\s+recruiting class/i)?.[0]||'Recruiting class',blue=+(summary.dataset.blueChips||0),recent=recentCommitment();
  // Scholarship capacity is dynamic (v0.9.11); read the real number the board
  // already printed rather than a stale flat constant.
  const capacity=+(summary.textContent.match(/\/(\d+)\s+scholarships/i)?.[1]||30);

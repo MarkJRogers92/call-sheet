@@ -28,6 +28,8 @@ const startNewDynasty=page=>sharedStartNewDynasty(page);
   await page.evaluate(()=>{const row=document.querySelector('#recruitBody tr');const interest=row?.querySelector('[data-label="Interest"]');if(interest)interest.textContent='COMMITTED'});
   await openView(page,'recruiting','class');
   await page.waitForSelector('#signingClassFeature .signing-card');
+  const shown=(await page.locator('#signingClassFeature .signing-class-head').innerText()).replace(/\s+/g,' '),real=await page.evaluate(()=>{const t=window.__DL_TEST__.selected();return{commits:t.commits.length,blue:document.querySelector('#classSummary').dataset.blueChips}});
+  check(`[${label}] the class card counts your own commitments`,shown.includes(`${real.commits} commitment`)&&shown.includes(`${real.blue} blue chip`),shown);
   check(`[${label}] committed recruit becomes signing card`,await page.locator('#signingClassFeature .signing-card').count()>=1);
   await page.waitForFunction(()=>document.querySelector('#signingClassFeature .signing-card canvas[data-portrait-kind="recruit"]')?.dataset.portraitPainted==='1',{timeout:10000});
   check(`[${label}] signing card uses painted recruit portrait`,await page.locator('#signingClassFeature .signing-card canvas[data-portrait-kind="recruit"][data-portrait-painted="1"]').count()>=1);

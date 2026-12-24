@@ -43,11 +43,11 @@
 #recruitingNeedsRows{display:grid}
 .roster-outlook-position{min-width:0;padding:10px 0;border-top:1px solid var(--cs-line)}
 @media(min-width:1000px){
- .roster-outlook-position{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:16px;align-items:end}
- .roster-outlook-position .roster-outlook-title{display:grid;gap:2px;justify-content:start;justify-items:start}
- #app .roster-outlook-position dl{grid-template-columns:repeat(7,minmax(0,1fr));margin:0;align-items:end}
- .roster-outlook-position:not(:first-child) dt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
- .roster-outlook-position .roster-outlook-actions{flex-wrap:nowrap}
+ #recruitingNeedsRows .roster-outlook-position{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:16px;align-items:end}
+ #recruitingNeedsRows .roster-outlook-title{display:grid;gap:2px;justify-content:start;justify-items:start}
+ #recruitingNeedsRows .roster-outlook-position dl{grid-template-columns:repeat(7,minmax(0,1fr));margin:0;align-items:end}
+ #recruitingNeedsRows .roster-outlook-position:not(:first-child) dt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ #recruitingNeedsRows .roster-outlook-actions{flex-wrap:nowrap}
 }
 .roster-outlook-title{display:flex;justify-content:space-between;gap:10px;align-items:center}
 .roster-outlook-title h4{margin:0}.roster-outlook-title>strong{font-size:var(--fs-1);color:var(--muted)}

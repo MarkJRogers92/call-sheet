@@ -183,7 +183,7 @@ function renderPrepPath(state){
   const host=ensurePrepPathHost();if(!host)return;
   if(!state.prepPath?.hasGame){host.hidden=true;return}
   host.hidden=false;
-  const stages=state.prepPath.stages.map((stage,index)=>`<button type="button" class="first-season-stage first-season-stage-${esc(stage.status)}" data-flow-stage="${esc(stage.key)}" aria-label="${esc(stage.label)}, ${esc(stage.status)}"><span class="first-season-stage-index" aria-hidden="true">${stage.status==='done'?'✓':index+1}</span><strong>${esc(stage.label)}</strong></button>`).join('');
+  const stages=state.prepPath.stages.map((stage,index)=>`<button type="button" class="first-season-stage first-season-stage-${esc(stage.status)}" data-flow-stage="${esc(stage.key)}" aria-label="${esc(stage.label)}, ${esc(stage.status)}"><span class="first-season-stage-index" aria-hidden="true" data-index="${stage.status==='done'?'✓':index+1}"></span><strong>${esc(stage.label)}</strong></button>`).join('');
   host.innerHTML=`<div class="first-season-stage-list">${stages}</div>`;
   host.querySelectorAll('[data-flow-stage]').forEach(button=>button.addEventListener('click',()=>openStage(button.dataset.flowStage)))
 }

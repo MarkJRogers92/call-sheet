@@ -10,6 +10,7 @@ html.bi-brand #app .first-season-stage{display:flex;align-items:center;gap:7px;m
 .first-season-stage-index{display:grid;place-items:center;flex:none;width:22px;height:22px;border:1px solid currentColor;border-radius:50%;font-size:var(--fs-1)}
 html.bi-brand #app .first-season-stage:hover{background:var(--cs-raised);color:var(--cs-text)}
 html.bi-brand #app .first-season-stage-current{background:var(--cs-raised);color:var(--cs-text)}
+.first-season-stage-index::before{content:attr(data-index)}
 .first-season-stage-current .first-season-stage-index{color:var(--cs-gold)}
 .first-season-stage-done .first-season-stage-index{color:var(--cs-good)}
 @media(max-width:860px){html.bi-brand #app .first-season-stage{min-height:44px}.first-season-stage-list:has(.first-season-stage-current) .first-season-stage:not(.first-season-stage-current){display:none!important}}
