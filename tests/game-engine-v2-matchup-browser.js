@@ -20,13 +20,24 @@ const startNewDynasty=page=>sharedStartNewDynasty(page);
     assert.match(pre.matchup.text,/% pass · \d+% run/i);assert.doesNotMatch(pre.matchup.text,/GAME DAY INTELLIGENCE|pass tendency|Current kickoff/i);assert.match(pre.matchup.text,/Active plan/i);
     const activePlan=(await page.locator('#v2MatchupIntelligence .v2-matchup-plan > div strong').first().innerText()).trim();assert.ok(activePlan,'the pregame plan label is present');console.log('MATCHUP FIXTURE',JSON.stringify({ready,activePlan}));
     await startLiveGame(page);await page.click('[data-v2-gameday-delegate]');
-    /* the live game records itself at the final whistle */
-    await page.waitForFunction(()=>/GAME PLAN REVIEW/i.test(window.__DL_TEST__.v2MatchupSummary()?.receipt||''),{timeout:30000});const post=await page.evaluate(()=>window.__DL_TEST__.v2MatchupSummary());
-    assert.match(post.receipt,/GAME PLAN REVIEW/i);
-    assert.equal((await page.locator('#v2PlanReceipt h3').innerText()).trim(),activePlan,'the archived review must name the actual pregame plan');
-    const verdict=(await page.locator('#v2PlanReceipt .pill').innerText()).trim();
-    if(activePlan==='Standard week')assert.equal(verdict,'Baseline');
-    else assert.ok(['Worked','Mixed','Missed'].includes(verdict),'a real preparation plan receives its recorded outcome');
+    // The final whistle archives every plan. Standard weeks intentionally have no review card.
+    await page.waitForFunction(()=>window.__DL_TEST__.v2GameDayLastArchiveDebug()?.gameDayVersion===2);
+    const {post,feedback}=await page.evaluate(()=>{
+      const record=window.DynastyGameEngineV2LabBridge.releaseRecord();
+      return {post:window.__DL_TEST__.v2MatchupSummary(),feedback:window.DynastyGameplanFeedback.forTeam(record,window.__DL_TEST__.selected().id)};
+    });
+    assert.equal(feedback.plan.label,activePlan,'the archived plan must match the actual pregame plan');
+    if(activePlan==='Standard week'){
+      assert.equal(feedback.plan.prep,'standard');
+      assert.equal(feedback.verdict,'Baseline');
+      assert.equal(post.receipt,'','standard weeks have no extra review card');
+    }else{
+      assert.match(post.receipt,/GAME PLAN REVIEW/i);
+      assert.equal((await page.locator('#v2PlanReceipt h3').innerText()).trim(),activePlan,'the archived review must name the actual pregame plan');
+      const verdict=(await page.locator('#v2PlanReceipt .pill').innerText()).trim();
+      assert.ok(['Worked','Mixed','Missed'].includes(verdict),'a real preparation plan receives its recorded outcome');
+      assert.equal(verdict,feedback.verdict,'the displayed verdict must match the archived feedback');
+    }
     assert.doesNotMatch(post.receipt,/other factors also affect the outcome/i);
     assert.deepEqual(errors,[],`matchup intelligence browser emitted errors: ${errors.join('\n')}`);console.log('PASS v0.10.2 matchup intelligence: weekly blockers resolved before Game Day; pregame intelligence and archived postgame receipt remain intact');
   }finally{await browser.close()}
