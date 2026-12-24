@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/chromium-path');
 const {testPageURL}=require('./helpers/browser-url'),{startNewDynasty}=require('./helpers/start-new-dynasty');
-const {clickShellUtility}=require('./helpers/client-shell');
+const {clickShellUtility,openBlock}=require('./helpers/client-shell');
 const shot=async(page,name,selector)=>{
  if(selector)await page.locator(selector).evaluate(el=>el.scrollIntoView({block:'center'}));
  assert.ok(await page.evaluate(()=>[document.documentElement,document.querySelector('#dynastySetup')].every(el=>el.scrollWidth<=el.clientWidth+1)));
@@ -39,7 +39,7 @@ async function resume(page){
  })));
 }
 async function coach(page){
- await page.locator('#broadcastFeature [data-coach-cards]').click();
+ await openBlock(page,'#broadcastFeature [data-coach-cards]');await page.locator('#broadcastFeature [data-coach-cards]').click();
  const frame=await (await page.waitForSelector('#cardGameDay iframe')).contentFrame();
  await frame.waitForFunction(()=>window.__slice&&(document.querySelector('#gotIt')||window.__slice.req));
  if(await frame.$('#gotIt'))await frame.click('#gotIt',{force:true});

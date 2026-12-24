@@ -6,7 +6,7 @@ const assert=require('node:assert/strict'),path=require('node:path');
 const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/chromium-path'),{startNewDynasty}=require('./helpers/start-new-dynasty');
 const {finishPackChoice,playCardBattle}=require('./helpers/play-card-battle');
 const shots=process.env.CARD_SHOTS||'';
-const {openShellTab}=require('./helpers/client-shell');
+const {openShellTab,openBlock}=require('./helpers/client-shell');
 async function go(page,tab){
   await openShellTab(page,tab);
 }
@@ -60,7 +60,7 @@ async function playWeek(page){
     const host=window.__callSheetDynasty,launch=host.launch;
     host.launch=()=>{const cfg=launch();return{...cfg,seenHelp:true,settings:{...cfg.settings,mode:'snap',guidedDrivePending:false,fast:true}}};
   });
-  await page.locator('#broadcastFeature [data-coach-cards]').click();
+  await openBlock(page,'#broadcastFeature [data-coach-cards]');await page.locator('#broadcastFeature [data-coach-cards]').click();
   await page.evaluate(()=>window.DynastyCardGameDay.open());
   assert.equal(await page.locator('#cardGameDay').count(),1,'opening Game Day twice keeps a single overlay');
   const frame=await playCardBattle(page,{stopAtFinal:true});

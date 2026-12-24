@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.6.0 — One job per page, one inked look
+
+- **Shorter pages:** The seven hubs are now 14 sidebar items in five groups (Week, Team, Build, Program, League). Each opens to a short row of pages with one job each, instead of one long scrolling page. A page with nothing on it yet stays out of the row.
+- **Less text:** Explanations moved behind small **?** buttons, repeated cards and labels are gone, and each page has one name everywhere it appears. Ratings, costs, odds and warnings stay on screen.
+- **One type and colour scale:** Six text sizes, two typefaces and one set of colours across the Dynasty pages. Coloured stripes, glows and gradient text are gone.
+- **One art style:** Photographs, 3D renders and flat icons are replaced by inked, detailed cartoon art for the title screen, cards, trophies, stadiums, walkouts and story icons.
+- **New team logos:** All 120 programs have a newly drawn mark that matches the nickname and team colours, worn on matching inked helmets.
+- **News opens the right page:** Items in The Wire open the page they are about, such as Locker room, Boosters or Rankings.
+- **Changed:** Game Prep replaces the Game Day shortcut that started a battle. Use **Coach with Cards** there to play the week's game. Trophies and the championship ring are drawings instead of rotating models.
+
 ## v1.5.0 — Snappier playcalling, 7-hub Dynasty shell and daily Gauntlet
 
 - **Live snap pacing & drama:** Added a compact scoreboard speed toggle (`1×` / `2×` / `⚡`), tightened clash timings, simplified live clash math to 1 decimal while keeping Film Room at full 2-decimal precision, added a non-blocking `GATE / KEY / FINISH` duel ribbon on routine snaps, and defaulted new Dynasty careers to `Key moments` replays.

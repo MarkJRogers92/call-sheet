@@ -1,4 +1,13 @@
-# Call Sheet 1.5.0 · Snappier playcalling, 7-hub Dynasty shell and daily Gauntlet
+# Call Sheet 1.6.0 · One job per page, one inked look
+
+Last reconciled: 2026-12-24, branch `work/call-sheet-1.6-poster`.
+
+- **Pages:** 14 sidebar items in five groups, each with a short row of single-purpose pages. News items open the page they are about.
+- **Text:** Explanations sit behind **?** buttons; repeated cards and labels are removed.
+- **Look:** One type scale, one colour set and one inked art style, including 120 new team logos and matching helmets.
+- **Unchanged:** Simulation, card odds, saves and existing careers.
+
+## Previous release · 1.5.0 · Snappier playcalling, 7-hub Dynasty shell and daily Gauntlet
 
 Last reconciled: 2026-12-23, source `1060e75` (`v1.5.0`).
 

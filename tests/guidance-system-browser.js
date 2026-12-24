@@ -99,6 +99,7 @@ const startNewDynasty=page=>sharedStartNewDynasty(page,{beginSeason:false});
   assert.equal(await page.locator('#weekLine').innerText(),returnWeek,'welcome-back context and dismissal do not advance time');
 
   await page.setViewportSize({width:390,height:844});
+  await openView(page,'dashboard','staff');
   await page.waitForTimeout(100);
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
   assert.ok(overflow<=1,`narrow Command Center overflows by ${overflow}px`);

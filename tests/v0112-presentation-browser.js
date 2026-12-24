@@ -21,10 +21,11 @@ async function run(browser,label,viewport){
   check(`[${label}] archived drive strip renders`,await page.locator('#gamedayEventHero .event-drive-strip i').count()>0);
   check(`[${label}] actual key performers render`,await page.locator('#gamedayEventHero .event-performers button').count()>0);
 
-  await goTab(page,'dashboard');await page.evaluate(()=>window.__DL_TEST__?.weeklyPlayerStoriesForceFixture?.());await goTab(page,'dashboard');await page.evaluate(()=>window.DynastySubpages.show('dashboard','people'));await page.waitForSelector('#seasonStoryRail:not([hidden])',{timeout:10000});
-  check(`[${label}] season story rail renders`,await page.locator('#seasonStoryRail .season-story-card').count()>0);
-  check(`[${label}] story rail labels factual sources`,/SEASON STORIES/.test(await page.locator('#seasonStoryRail').innerText()));
-  const playerStory=page.locator('#seasonStoryRail [data-story-player]').first();if(await playerStory.count()){await playerStory.click();await page.waitForSelector('#playerDialog[open]',{timeout:10000});check(`[${label}] player story delegates to canonical profile`,true);await page.evaluate(()=>document.querySelector('#playerDialog')?.close())}else check(`[${label}] player story delegates to canonical profile`,false,'no player story surfaced');
+  await goTab(page,'dashboard');await page.evaluate(()=>window.__DL_TEST__?.weeklyPlayerStoriesForceFixture?.());await goTab(page,'dashboard');await page.evaluate(()=>window.DynastySubpages.show('dashboard','people'));await page.waitForSelector('#v0102PlayerStories:not([hidden])',{timeout:10000});
+  check(`[${label}] player stories render`,await page.locator('#v0102PlayerStories .v0102-story-card').count()>0);
+  check(`[${label}] player stories are labelled`,/PLAYERS TO WATCH/i.test(await page.locator('#v0102PlayerStories').innerText()));
+  check(`[${label}] a player story is told once on the page`,await page.locator('#seasonStoryRail [data-story-player]:visible').count()===0);
+  const playerStory=page.locator('#v0102PlayerStories [data-player]').first();if(await playerStory.count()){await playerStory.click();await page.waitForSelector('#playerDialog[open]',{timeout:10000});check(`[${label}] player story delegates to canonical profile`,true);await page.evaluate(()=>document.querySelector('#playerDialog')?.close())}else check(`[${label}] player story delegates to canonical profile`,false,'no player story surfaced');
 
   await goTab(page,'recruiting');await page.waitForSelector('#recruitWorkspace:not([hidden])',{timeout:10000});await page.locator('[data-rwf="all"]').click();await page.waitForFunction(()=>document.querySelectorAll('#recruitWorkspace [data-rwid]').length>1,{timeout:10000});const second=page.locator('#recruitWorkspace [data-rwid]').nth(1);const recruitId=await second.getAttribute('data-rwid');await second.click();
   check(`[${label}] recruiting selection persists`,await page.locator(`#recruitWorkspace [data-rwid="${recruitId}"]`).getAttribute('aria-pressed')==='true');

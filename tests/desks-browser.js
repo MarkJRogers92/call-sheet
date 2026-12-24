@@ -91,11 +91,13 @@ async function reopenAfterSave(page){
 
    // Begin with an empty board so the shortlist has to find a genuine roster vacancy.
    await T(()=>window.__DL_TEST__.portalDeskPrepare(0));
+   await openBlock(page,'.pd-shortlist .pd-prospect');
    const prospects=page.locator('.pd-shortlist .pd-prospect');
    assert.ok(await prospects.count()>=2,'staff offer alternatives for the same vacancy');
    if(label==='desktop'){
     assert.equal(await prospects.nth(0).evaluate(el=>el.offsetTop),await prospects.nth(1).evaluate(el=>el.offsetTop));
    }else{
+    await openBlock(page,'#portalBoard [data-portal-expand]');
     const row=page.locator('#portalBoard tr').first(),expand=row.locator('[data-portal-expand]');
     assert.ok(await row.locator('[data-label="Attention"]').isHidden());
     await expand.click();

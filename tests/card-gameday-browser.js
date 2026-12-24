@@ -2,6 +2,7 @@
 // Call Sheet fork: "Coach with Cards" plays this week's real game as a card battle and records it into the season.
 // Opens from the next-matchup card, runs the battle in its frame on both real rosters, records the final through the
 // transactional path, saves the program's card playbook, and returns to the dynasty.
+const {openBlock}=require('./helpers/client-shell');
 const assert=require('node:assert/strict'),path=require('node:path');
 const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/chromium-path'),{startNewDynasty}=require('./helpers/start-new-dynasty');
 const {finishPackChoice}=require('./helpers/play-card-battle');
@@ -19,7 +20,7 @@ async function checkPauseSave(browser){
       window.__callSheetDynasty.launch=()=>{const cfg=launch();return{...cfg,settings:{...cfg.settings,mode:'snap',fast:true,motion:'instant'}}};
     });
     async function openBattle(){
-      await page.locator('#broadcastFeature [data-coach-cards]').click();
+      await openBlock(page,'#broadcastFeature [data-coach-cards]');await page.locator('#broadcastFeature [data-coach-cards]').click();
       const frame=await (await page.waitForSelector('#cardGameDay iframe')).contentFrame();
       await frame.waitForFunction(()=>window.__slice&&(document.querySelector('#gotIt')||window.__slice.req));
       if(await frame.$('#gotIt'))await frame.click('#gotIt',{force:true});
@@ -75,7 +76,7 @@ async function checkPauseSave(browser){
     const before=await page.evaluate(()=>window.__DL_TEST__.preseasonDebug());
     await page.evaluate(()=>{const launch=window.__callSheetDynasty.launch;window.__callSheetDynasty.launch=()=>{const cfg=launch();return{...cfg,settings:{...cfg.settings,mode:'snap',control:'offense',fast:true,motion:'instant'},scouting:{confidence:50}}}});
     if(shots)await page.screenshot({path:`${shots}/c0-hub.png`});
-    await page.locator('#broadcastFeature [data-coach-cards]').click();
+    await openBlock(page,'#broadcastFeature [data-coach-cards]');await page.locator('#broadcastFeature [data-coach-cards]').click();
     const frameEl=await page.waitForSelector('#cardGameDay iframe',{timeout:10000});
     const frame=await frameEl.contentFrame();
     // The battle starts on the real teams: the user's real quarterback is on the field.

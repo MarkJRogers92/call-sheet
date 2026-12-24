@@ -1,5 +1,7 @@
 # Dynasty Lab Team Helmet Icons — Asset Handoff
 
+> Superseded in 1.6.0: helmets are recoloured from `tools/art/helmet-master.webp`, and the logo atlas is `assets/team-logos-ink-atlas.webp`. Kept for history.
+
 Base: `claude/review-improvement-dwjemy` at `c54537d` (v0.11.5, current production).
 
 ## Why this is split into phases

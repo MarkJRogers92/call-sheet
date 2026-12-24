@@ -43,7 +43,7 @@ async function run(page){
  assert.equal(await page.evaluate(()=>window.__callSheetDynasty.committedPlaybook().reserve.off.wrinkles.filter(x=>x==='pa_return').length),1);
  await page.evaluate(()=>window.__DL_TEST__.goToTab('dashboard'));
  async function open(){
-  await page.locator('#broadcastFeature [data-coach-cards]').click();
+  await openBlock(page,'#broadcastFeature [data-coach-cards]');await page.locator('#broadcastFeature [data-coach-cards]').click();
   const frame=await (await page.waitForSelector('#cardGameDay iframe')).contentFrame();
   await frame.waitForFunction(()=>window.__slice&&(document.querySelector('#gotIt')||window.__slice.req));
   if(await frame.$('#gotIt'))await frame.click('#gotIt',{force:true});

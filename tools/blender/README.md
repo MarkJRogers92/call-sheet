@@ -1,5 +1,7 @@
 # Blender art pipeline
 
+> Since 1.6.0 the game uses inked drawings in `assets/awards/` and no turntables. These scripts write to the same file names, so render to a scratch folder with `--no-webp --png-dir` unless you mean to replace the drawings.
+
 Art modelled in code with Blender, used when Meshy is not an option (no credits) or when an
 object is hard-surface and easier to script than to prompt. Each script builds its models from
 primitives, lathes and extruded profiles, renders them with Cycles and writes the game's sprites.

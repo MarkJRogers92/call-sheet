@@ -1,4 +1,5 @@
 'use strict';
+const {openBlock}=require('./helpers/client-shell');
 const assert=require('node:assert/strict'),path=require('node:path');
 const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/chromium-path'),{startNewDynasty}=require('./helpers/start-new-dynasty'),{playCardBattle}=require('./helpers/play-card-battle');
 (async()=>{
@@ -9,7 +10,7 @@ const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/ch
     while(await page.locator('#weeklyDecisions [data-decision]').count())await page.locator('#weeklyDecisions [data-decision]').first().click();
     // A real coached game and result. Seed one mastered play so the optional evolution path is always exercised.
     await page.evaluate(()=>{const launch=window.__callSheetDynasty.launch;window.__callSheetDynasty.launch=()=>{const c=launch();c.playbook.mastery.inside_zone=80;return {...c,seenHelp:true,settings:{...c.settings,mode:'snap',guidedDrivePending:false,fast:true}}}});
-    await page.locator('#broadcastFeature [data-coach-cards]').click();const frame=await playCardBattle(page,{stopAtFinal:true});
+    await openBlock(page,'#broadcastFeature [data-coach-cards]');await page.locator('#broadcastFeature [data-coach-cards]').click();const frame=await playCardBattle(page,{stopAtFinal:true});
     assert.equal(await frame.locator('#bankPack').count(),1,'the final can bank the unopened reward in one step');
     const offer=await frame.evaluate(()=>window.__slice.b._gamePack);
     assert.ok(offer.cards.length>=3);await page.setViewportSize({width:390,height:844});

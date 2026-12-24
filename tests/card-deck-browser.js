@@ -1,4 +1,5 @@
 'use strict';
+const {openBlock}=require('./helpers/client-shell');
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),os=require('node:os');
 const {chromium}=require('playwright-core'),{chromiumPath}=require('./helpers/chromium-path'),{startNewDynasty}=require('./helpers/start-new-dynasty');
 const {bundle}=require('../forks/call-sheet/tools/bundle');
@@ -132,7 +133,7 @@ async function showOptions(page){
   await dynasty.click('[data-category="base"]');await dynasty.locator('[data-base="0"]').selectOption('pa_boot');await dynasty.click('[data-save]');
   assert.equal(await dynasty.evaluate(()=>window.DynastyCardGameDay.meta().playbook.off.base[0]),'pa_boot');
   await dynasty.evaluate(()=>{const l=window.__callSheetDynasty.launch;window.__callSheetDynasty.launch=()=>{const c=l();return{...c,settings:{...c.settings,mode:'snap'}}}});
-  await dynasty.locator('#clientRail [data-client-tab="dashboard"]').click();await dynasty.locator('#broadcastFeature [data-coach-cards]').click();let frame=await (await dynasty.waitForSelector('#cardGameDay iframe')).contentFrame();
+  await dynasty.locator('#clientRail [data-client-tab="dashboard"]').click();await openBlock(dynasty,'#broadcastFeature [data-coach-cards]');await dynasty.locator('#broadcastFeature [data-coach-cards]').click();let frame=await (await dynasty.waitForSelector('#cardGameDay iframe')).contentFrame();
   await frame.waitForFunction(()=>window.__slice&&(document.querySelector('#gotIt')||window.__slice.req));if(await frame.$('#gotIt'))await frame.click('#gotIt');await frame.waitForFunction(()=>window.__slice.req&&!window.__slice.busy);
   assert.equal(await frame.evaluate(()=>window.__slice.b.decks[window.__slice.b.user].off.base[0]),'pa_boot');
   assert.equal(await frame.locator('#sheetToggle').getAttribute('aria-expanded'),'false','Dynasty starts in Quick Calls');

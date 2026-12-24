@@ -1,3 +1,28 @@
+# Call Sheet — Visual Identity V3 "Inked Saturday"
+
+Version 1.6.0. Presentation only: no simulation, balance, save-shape or RNG changes. This section wins where the older notes below disagree.
+
+## One art style
+
+Every picture is a detailed, inked cartoon: dark outline, two or three flat shadow steps, visible hatching, night-game light. That covers the title stadium, card art, trophies, story icons, walkouts, helmets and player faces. Do not add photographs, 3D renders, black-and-white images or plain vector icons beside them.
+
+- **Team logos:** `assets/team-logos-ink-atlas.webp`, 12 columns by 10 rows, team ID 1 at row 0, column 0. The source sheets are in `tools/art/logos/`.
+- **Helmets:** one inked master (`tools/art/helmet-master.webp`) recoloured from each program's own colours.
+
+## One type and colour scale
+
+`forks/call-sheet/core/film.css` loads last and holds the tokens. Use `--fs-1` to `--fs-6` (12, 14, 16, 20, 28, 40 px) for every size, `--font-body` for reading and Barlow Condensed for headlines and numbers. Use the `--cs-*` colours for text, panels, lines and status. Gold still means "what matters now".
+
+Not used: gradient text, glows, coloured stripes down one side of a card, wide-spaced small capitals on body text. `tests/design-tokens.js` checks sizes, fonts and stripes.
+
+## One job per page
+
+`subpages.js` holds the sidebar (`NAV`) and says which block belongs on which page (`BLOCKS`). A block stays in its tab's markup and is hidden on the tab's other pages. A page with nothing to show drops out of the row. To add a block, put its selector under one page. If a news item is about that page, add its label to `HUB_VIEWS` in `app/14-weekly-decisions.js`.
+
+Explanations go in a `details.cs-tip` "?" button beside the heading. Ratings, costs, odds, warnings and the reason a button is off stay on screen.
+
+---
+
 # Dynasty Lab — Visual Identity V2 "Midnight & Brass"
 
 Unreleased (source still v0.14.1). Presentation only: no simulation, balance, save-shape or RNG changes.
@@ -25,7 +50,7 @@ The title screen already had an identity (brass, stadium light, the trophy); the
 - **Brass means "what matters now".** One accent (`--bi-gold`) for the active page, the active view, primary actions, the next game and required decisions. Nothing else is gold.
 - **Team colour means "who you are".** Banner gradients, estimate bars and glows use the controlled program's `--team-*` variables.
 - **Condensed athletic type.** Barlow Condensed (SIL OFL, vendored in `assets/fonts/`, loaded locally so the desktop app works offline) for headlines, numbers, labels and menus; Inter/system stays for reading text.
-- **Chalk and helmets instead of paragraphs.** A chalk play diagram (inline SVG) behind the program banner, the existing Meshy helmet atlas for your program, every opponent and the matchup card, and the frozen v1 portraits on roster cards.
+- **Chalk and helmets instead of paragraphs.** A chalk play diagram (inline SVG) behind the program banner, the helmet atlas for your program, every opponent and the matchup card, and the frozen v1 portraits on roster cards.
 - **One menu language.** Page tabs are an underline; in-page views (dashboard This week / Players & goals / League, the recruiting class views, Workspace/Table) are one brass segmented track.
 
 ## What draws what
