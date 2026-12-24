@@ -44,7 +44,7 @@ function v2GameDayUIFinishPending(){
 // let the player finish a game that then cannot count. Restoring a saved live game is deliberately not gated.
 function v2GameDayUIAssertStartable(){
   if(hasPendingCareerChoice())throw new Error('Choose your next job before playing this week.');
-  if(hasPendingWeeklyDecisions())throw new Error('Make this week’s decisions before playing this week.')
+  if(hasPendingWeeklyDecisions())throw new Error('Make this week’s decisions first.')
 }
 function v2GameDayUIStartBigMoments(){
  v2GameDayUIAssertStartable();v2GameDayUIPrepare(undefined,undefined,'moments');v2GameDayUIRun('decision');return v2InteractiveGameDay?.session||null
@@ -179,8 +179,8 @@ function renderV2InteractiveGameDay(){
   v2GameDayUILayout(host,!!v2InteractiveGameDay&&v2InteractiveGameDay.session.state.status!=='final');
   if(!ctx||!api){host.innerHTML=`<div class="muted">${typeof openingPreseason==='function'&&openingPreseason()?'Choose Begin Season in This Week to open your first matchup.':'Your next scheduled game will appear here.'}</div>`;return}
   if(!v2InteractiveGameDay){
-    const lockAttr=(hasPendingCareerChoice()||hasPendingWeeklyDecisions())?' disabled title="Make this week’s decisions before playing this week."':'';
-    host.innerHTML=`<div class="section-head"><div><div class="eyebrow">LIVE GAME DAY</div><h3>Coach the next game live</h3><div class="muted">${lockAttr?'Make this week’s decisions on This Week first.':'Call every drive and the big defensive downs, or stop only for the big moments. The result counts as soon as the game ends.'}</div></div><div class="button-row"><button type="button" data-v2-gameday-start class="bi-primary"${lockAttr}>Coach It Live</button><button type="button" data-v2-gameday-moments${lockAttr}>Coach big moments</button></div></div>`;
+    const lockAttr=(hasPendingCareerChoice()||hasPendingWeeklyDecisions())?' disabled title="Make this week’s decisions first."':'';
+    host.innerHTML=`<div class="section-head"><div><div class="eyebrow">LIVE GAME DAY</div><h3>Coach the next game live</h3></div><div class="button-row"><button type="button" data-v2-gameday-start class="bi-primary"${lockAttr}>Coach It Live</button><button type="button" data-v2-gameday-moments${lockAttr}>Coach big moments</button></div></div>`;
     host.querySelector('[data-v2-gameday-moments]').onclick=()=>{try{v2GameDayUIStartBigMoments()}catch(err){console.error(err);setStatus(`Game Day stopped: ${err.message||err}`)}};
     host.querySelector('[data-v2-gameday-start]').onclick=()=>{try{v2GameDayUIAssertStartable();v2GameDayUIPrepare()}catch(err){console.error(err);setStatus(`Game Day stopped: ${err.message||err}`)}};return
   }

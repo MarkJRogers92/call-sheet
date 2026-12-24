@@ -42,6 +42,7 @@ async function exercise(browser,width,height){
       return {school:team.name,players:[active,stored].map(s=>({id:s.playerId,name:cs.signatures.buildAny(s).def.name+(s.tier?' '+'★'.repeat(s.tier):''),earned:s.earned}))};
     });
     await go(page,'recruiting');
+    await page.locator('#prospectCards summary').click();
     const recruit=page.locator('#prospectCards [data-card-recruit]').first();
     const surname=(await recruit.locator('b').innerText()).trim().split(/\s+/).pop();
     const ownership=()=>page.evaluate(()=>{const p=window.__callSheetDynasty.committedPlaybook();return [...p.signatures,...p.reserveSignatures].map(s=>s.id)});

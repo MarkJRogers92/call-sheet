@@ -38,7 +38,7 @@ const shots=process.env.CARD_SHOTS||'';
     assert.equal(await page.locator('#broadcastFeature [data-sports-tab="gamelab"]').isHidden(),true,'Open Game Day is hidden');
     await page.evaluate(()=>window.__DL_TEST__.goToTab('gamelab'));await page.waitForTimeout(300);
     assert.equal(await page.locator('#gamelabCoachCards').isVisible(),true);assert.equal(await page.locator('#watchDetailedGame').isHidden(),true,'no classic Watch');
-    assert.match(await page.locator('#gamelab > .section-head .muted').innerText(),/card battle/);
+    assert.equal(await page.locator('#gamelab > .section-head .muted').innerText(),'','the buttons say how to play, with no subtitle');
     await page.evaluate(()=>window.__DL_TEST__.goToTab('dashboard'));await page.waitForTimeout(300);
     // The sidebar opens Game Prep; its Coach button opens the battle, and closing it keeps it resumable from Next.
     await page.locator('#clientRail [data-client-tab="gamelab"]').click();

@@ -17,6 +17,7 @@ async function playWeek(page){
   const rundown=page.locator('#cardDeskLink');
   await rundown.locator('[data-card-dynasty-tab="recruiting"]').click();
   const prospects=page.locator('#prospectCards [data-card-recruit]');
+  await page.locator('#prospectCards summary').waitFor();if(await page.locator('#prospectCards details[open]').count()===0)await page.locator('#prospectCards summary').click();
   await prospects.first().waitFor();
   const guest=await prospects.evaluateAll(cards=>{
     const actions=window.DynastyRecruitingActions,desk=window.DynastyRecruitingDesk,team=desk.team();
@@ -155,7 +156,7 @@ async function playWeek(page){
       await go(page,'depth');await page.locator('#depthCards .cs-mini').first().waitFor();
       assert.equal(await page.locator('#depthCards .cs-mini').count(),22);
       // Recruiting: prospect cards show a range from scouting, never a single hidden number unless fully scouted.
-      await go(page,'recruiting');await page.locator('#prospectCards .cs-mini').first().waitFor();
+      await go(page,'recruiting');await page.locator('#prospectCards summary').waitFor();if(await page.locator('#prospectCards details[open]').count()===0)await page.locator('#prospectCards summary').click();await page.locator('#prospectCards .cs-mini').first().waitFor();
       const ranges=await page.locator('#prospectCards .cs-mini-ovr').allInnerTexts();
       assert.ok(ranges.length>0&&ranges.some(t=>t.includes('–')),'prospect cards show scouting ranges');
       if(shots)await page.screenshot({path:`${shots}/pages-recruiting-${view.name}.png`});

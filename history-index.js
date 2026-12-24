@@ -9,16 +9,16 @@
  const host=document.createElement('div');
  host.id='historyIndex';host.className='history-index';
  host.innerHTML=`<section class="card history-card">
-   <div class="section-head"><div><h3>Coaches</h3><div class="muted">Every coach this dynasty has recorded, active and departed.</div></div></div>
+   <div class="section-head"><div><h3>Coaches</h3></div></div>
    <input id="coachIndexSearch" class="wide-input" type="search" placeholder="Search name, program or role" aria-label="Search coaches" autocomplete="off">
    <div id="coachIndexList" class="history-list">Loading coaches…</div>
   </section>
   <section class="card history-card">
-   <div class="section-head"><div><h3>National timeline</h3><div class="muted">Each archived season: the champion, then its award winners, biggest upsets and records still standing.</div></div></div>
+   <div class="section-head"><div><h3>National timeline</h3></div></div>
    <div id="championTimeline" class="history-list">Loading champions…</div>
   </section>
   <section class="card history-card">
-   <div class="section-head"><div><h3>Hall of Fame</h3><div class="muted">Awards, draft results, titles and career production — nothing hidden.</div></div></div>
+   <div class="section-head"><div><h3>Hall of Fame</h3></div></div>
    <div class="history-controls">
     <label>Show <select id="hofKind" aria-label="Hall of Fame category"><option value="all">All inductees</option><option value="player">Players</option><option value="coach">Coaches</option></select></label>
    </div>
@@ -26,7 +26,7 @@
    <div id="hallOfFameList" class="history-list">Loading inductees…</div>
   </section>
   <section class="card history-card">
-   <div class="section-head"><div><h3>Conferences</h3><div class="muted">Archived membership and final records. Ordered by conference wins/losses, overall wins/losses, then point differential; not an official title-game result.</div></div></div>
+   <div class="section-head"><div><h3>Conferences</h3><details class="cs-tip"><summary aria-label="About conference order">?</summary><p>Ordered by conference wins and losses, overall wins and losses, then point differential.</p></details></div></div>
    <div class="history-controls">
     <label>Conference <select id="conferencePick" aria-label="Conference"></select></label>
     <label>Season <select id="conferenceSeason" aria-label="Archived season"></select></label>

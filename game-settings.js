@@ -16,7 +16,7 @@ function gameSettingLabel(key){
 function renderGameSettings(){
  const host=$('#gameSettings');if(!host||!universe)return;
  const current=gameSettings();
- host.innerHTML=`<div class="section-head"><div><div class="eyebrow">GAME SETTINGS</div><h3>How hard should this dynasty be?</h3><div class="muted">Saved with this dynasty. Standard is the balance the game was tuned on.</div></div></div><div class="game-settings-grid">${Object.entries(GAME_SETTING_DEFS).map(([key,def])=>`<label class="game-setting"><span>${def.label}</span><select data-game-setting="${key}">${def.options.map(([v,l])=>`<option value="${v}" ${v===current[key]?'selected':''}>${l}</option>`).join('')}</select><small class="muted">${def.note}</small></label>`).join('')}</div>`;
+ host.innerHTML=`<div class="section-head"><div><div class="eyebrow">GAME SETTINGS</div><h3>How hard should this dynasty be?</h3></div></div><div class="game-settings-grid">${Object.entries(GAME_SETTING_DEFS).map(([key,def])=>`<label class="game-setting"><span>${def.label}</span><select data-game-setting="${key}">${def.options.map(([v,l])=>`<option value="${v}" ${v===current[key]?'selected':''}>${l}</option>`).join('')}</select><small class="muted">${def.note}</small></label>`).join('')}</div>`;
  host.querySelectorAll('[data-game-setting]').forEach(select=>select.addEventListener('change',()=>{setGameSetting(select.dataset.gameSetting,select.value);setStatus?.('Game settings updated.')}));
 }
 // renderProgram is registered directly in TAB_RENDERERS rather than through runRender, so wrap it.

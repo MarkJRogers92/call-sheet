@@ -189,7 +189,7 @@ function enter(section){
 }
 // "How to read this" keys: each explains a number once, where it appears, from the game's real rules.
 const LEGENDS={
- roster:[['A- · 85–93','The letter is your staff’s best read of current ability; the numbers are the likely range on the 25–99 scale.'],['Range bar','Draws that range. A narrow bar is a confident read; better evaluators and more time with the player narrow it.'],['Upside','Hidden growth is never shown as a number. Development shows what training actually moved.']],
+ roster:[['85 on a card','The player’s rating in the card battle, for the role they play.'],['A- · 85–93 in the table','The letter is your staff’s best read of current ability; the numbers are the likely range on the 25–99 scale.'],['Range bar','Draws that range. A narrow bar is a confident read; better evaluators and more time with the player narrow it.'],['Upside','Hidden growth is never shown as a number. Development shows what training actually moved.']],
  recruiting:[['★★★★★','National prospect tier.'],['42%','The prospect’s current interest in your program. Visits, pitch fit and the recruiting race move it.'],['36% sure','How confident your staff report is. Quick Film and Full Evaluation raise it and spend weekly hours.'],['14 / 14h left','Weekly evaluation hours, shared by the current and rising classes. They reset each week.']],
  program:[['Admin confidence','0–100. Secure 80+, Backed 60–79, Watched 40–59, Hot seat 20–39, Final warning below 20.'],['Season goals','Goals the administration set this year; finishing them raises confidence at season’s end.'],['Win pace','Your wins against the expectation set by program prestige.']]
 };

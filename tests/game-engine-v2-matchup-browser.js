@@ -16,8 +16,8 @@ const startNewDynasty=page=>sharedStartNewDynasty(page);
     const ready=await page.evaluate(()=>window.__DL_TEST__.v2PrepareDetailedGame());assert.equal(ready.career,false);assert.equal(ready.ready,true,`matchup fixture should resolve/delegate weekly blockers before Game Day: ${JSON.stringify(ready)}`);
     await goTab(page,'gamelab');await openView(page,'gamelab','matchup');
     await page.waitForSelector('#v2MatchupIntelligence',{state:'visible',timeout:15000});const pre=await page.evaluate(()=>window.__DL_TEST__.v2MatchupSummary());assert.equal(pre.matchup.visible,true);
-    for(const phrase of ['GAME DAY INTELLIGENCE','Where the game tilts','Opponent identity','Staff recommendation','Your key players','Players to know'])assert.match(pre.matchup.text,new RegExp(phrase,'i'));
-    assert.match(pre.matchup.text,/% pass/i);assert.match(pre.matchup.text,/Active plan/i);
+    for(const phrase of ['Matchup','Where the game tilts','Opponent identity','Staff recommendation','Your key players','Players to know'])assert.match(pre.matchup.text,new RegExp(phrase,'i'));
+    assert.match(pre.matchup.text,/% pass · \d+% run/i);assert.doesNotMatch(pre.matchup.text,/GAME DAY INTELLIGENCE|pass tendency|Current kickoff/i);assert.match(pre.matchup.text,/Active plan/i);
     const activePlan=(await page.locator('#v2MatchupIntelligence .v2-matchup-plan > div strong').first().innerText()).trim();assert.ok(activePlan,'the pregame plan label is present');console.log('MATCHUP FIXTURE',JSON.stringify({ready,activePlan}));
     await page.waitForSelector('[data-v2-gameday-start]',{timeout:10000});await startLiveGame(page);await page.click('[data-v2-gameday-delegate]');
     /* the live game records itself at the final whistle */
@@ -27,7 +27,7 @@ const startNewDynasty=page=>sharedStartNewDynasty(page);
     const verdict=(await page.locator('#v2PlanReceipt .pill').innerText()).trim();
     if(activePlan==='Standard week')assert.equal(verdict,'Baseline');
     else assert.ok(['Worked','Mixed','Missed'].includes(verdict),'a real preparation plan receives its recorded outcome');
-    assert.match(post.receipt,/other factors also affect the outcome/i);
+    assert.doesNotMatch(post.receipt,/other factors also affect the outcome/i);
     assert.deepEqual(errors,[],`matchup intelligence browser emitted errors: ${errors.join('\n')}`);console.log('PASS v0.10.2 matchup intelligence: weekly blockers resolved before Game Day; pregame intelligence and archived postgame receipt remain intact');
   }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exit(1)});

@@ -7,14 +7,14 @@ function makePlaybookSystem(env){
  'use strict';
  const OPTIONS={
   fourthDown:[
-   {id:'standard',label:'Standard',note:'Go on short yardage near midfield, kick field goals in range, punt otherwise.'},
+   {id:'standard',label:'Standard',note:'Go on short yardage near midfield; otherwise kick or punt.'},
    {id:'conservative',label:'Conservative',note:'Go only on 4th and 1 inside the 40; otherwise kick or punt.'},
    {id:'aggressive',label:'Aggressive',note:'Go on 4th and 2 or less from your own 35, 4th and 4 or less between midfield and the 30, and 4th and 3 or less inside the 10.'}],
   twoPoint:[
-   {id:'kick',label:'Always kick',note:'Kick the extra point after every touchdown.'},
+   {id:'kick',label:'Always kick',note:''},
    {id:'chart',label:'Use the chart',note:'In the second half, go for two when the margin after the touchdown is −10, −5, −2, +1, +5 or +12.'}],
   clock:[
-   {id:'standard',label:'Standard',note:'Play at the normal pace all game.'},
+   {id:'standard',label:'Standard',note:''},
    {id:'manage',label:'Manage the clock',note:'In the fourth quarter, leading: runs and completions take 6 more seconds. Trailing in the last five minutes: get out of bounds and save 8.'}]
  };
  const DEFAULTS={fourthDown:'standard',twoPoint:'kick',clock:'standard'};
@@ -91,8 +91,7 @@ if(typeof module==='object'&&module.exports){
   const p=playbook.get(t),log=t.playbookLog&&t.playbookLog.year===universe.year?t.playbookLog:null;
   const row=(key,title)=>`<label class="pb-row"><span><strong>${title}</strong><small>${pbEsc(playbook.OPTIONS[key].find(o=>o.id===p[key]).note)}</small></span><select data-pb="${key}">${playbook.OPTIONS[key].map(o=>`<option value="${o.id}" ${o.id===p[key]?'selected':''}>${pbEsc(o.label)}</option>`).join('')}</select></label>`;
   const tot=log?.totals;
-  return`<div class="card situational-playbook" id="situationalPlaybook"><h3>Situational Playbook</h3>
-   <p class="small muted">How your staff call it in games you sim or watch, and what they recommend when you coach live. Late in the fourth quarter and behind, every setting except Standard keeps the ball on fourth down unless a field goal ties or takes the lead.</p>
+  return`<div class="card situational-playbook" id="situationalPlaybook"><h3>Situational Playbook</h3><details class="cs-tip"><summary aria-label="About the situational playbook">?</summary><p>Used when you sim, watch or take staff advice. When you trail late, every setting but Standard goes for it on fourth down unless a field goal ties or leads.</p></details>
    ${row('fourthDown','Fourth down')}${row('twoPoint','Two-point tries')}${row('clock','Late clock')}
    ${tot?`<p class="small">Regulation totals this season: ${tot.fourthTries} fourth-down tr${tot.fourthTries===1?'y':'ies'} (${tot.fourthConverted} converted) · ${tot.twoTries} two-point tr${tot.twoTries===1?'y':'ies'} (${tot.twoMade} good) in ${log.games.length} game${log.games.length===1?'':'s'} with custom settings.</p>`:''}
   </div>`;

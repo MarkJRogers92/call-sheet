@@ -147,7 +147,7 @@ function installSuggestion(list,{worn=[],perInstall=6}={}){
   const open=(list||[]).filter(x=>x&&Number.isFinite(x.reps)&&Number.isFinite(x.need)&&x.reps<x.need);if(!open.length)return null;
   const left=x=>x.need-x.reps,wornIds=new Set(worn.map(w=>rootOf(w.id)));
   const finish=open.filter(x=>left(x)<=perInstall).sort((a,b)=>left(a)-left(b))[0];
-  if(finish)return{root:finish.root,name:finish.name,reason:'finish',left:left(finish),text:`${finish.name} is ${left(finish)} rep${left(finish)===1?'':'s'} from evolving. One install week gets it there.`};
+  if(finish)return{root:finish.root,name:finish.name,reason:'finish',left:left(finish),text:`Install ${finish.name} this week to evolve it.`};
   const filmed=open.find(x=>wornIds.has(x.root));
   if(filmed)return{root:filmed.root,name:filmed.name,reason:'film',left:left(filmed),text:`Opponents have film on ${filmed.name}. Installing it resets that and adds ${perInstall} reps.`};
   const best=open.slice().sort((a,b)=>b.reps/b.need-a.reps/a.need||left(a)-left(b))[0];

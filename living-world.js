@@ -48,9 +48,9 @@ function followButton(p,on){return`<button type="button" class="lw-follow" data-
 function html(snap,store){
  const b=briefing(snap,store),rows=followed(store,snap),keys=new Set(rows.map(x=>x.key));
  const personRow=(p,on)=>`<li><span><button type="button" class="lw-person" data-lw-open="${esc(p.key)}">${esc(p.name)}</button><small>${esc(p.detail||'History not currently loaded')}</small></span>${followButton(p,on)}</li>`;
- return`<div class="lw-heading"><span class="eyebrow">AROUND YOUR PROGRAM</span><small>Optional reading</small></div>`+
+ return`<div class="lw-heading"><span class="eyebrow">AROUND YOUR PROGRAM</span></div>`+
   (b.items.length?`<ul class="lw-brief">${b.items.map(x=>`<li><span class="lw-tag">${globalThis.DynastyArt?.img?.(globalThis.DynastyArt.briefKey?.(x.kind),'dl-art dl-art-kicker')||''}${esc({matchup:'Next game',callback:'Familiar face',following:'Following',team:'Your team',league:'League'}[x.kind])}</span><div>${x.key?`<button type="button" class="lw-person" data-lw-open="${esc(x.key)}">${esc(x.title)}</button>`:`<strong>${esc(x.title)}</strong>`}${x.detail?`<p>${esc(x.detail)}</p>`:''}</div></li>`).join('')}</ul>`:'')+
-  `<details class="lw-cast"><summary>People you follow${rows.length?` · ${rows.length}`:''}</summary><p class="muted small">Follow players and coaches for updates when their situation changes. Saved on this device; no effect on your coaching decisions.</p>`+
+  `<details class="lw-cast"><summary>People you follow${rows.length?` · ${rows.length}`:''}</summary><details class="cs-tip"><summary aria-label="About people you follow">?</summary><p>Updates only. No gameplay effect.</p></details>`+
   (rows.length?`<ul>${rows.map(f=>{const p=snap.people.find(p=>p.key===f.key)||f;return personRow({...p,detail:f.update?.stamp===snap.stamp?`${f.update.title}. ${p.detail||''}`:p.detail},true)}).join('')}</ul>`:'<p class="muted small">Nobody followed yet.</p>')+
   (rows.length<LIMIT?`<div class="eyebrow">From your football world</div><ul>${(snap.suggestions||[]).filter(k=>!keys.has(k)).slice(0,4).map(k=>snap.people.find(p=>p.key===k)).filter(Boolean).map(p=>personRow(p,false)).join('')}</ul>`:'<p class="muted small">Following 24 people. Unfollow someone to make room.</p>')+`</details>`;
 }

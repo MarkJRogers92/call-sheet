@@ -433,7 +433,7 @@ const TAB_GROUPS=[
  {id:'recruiting',label:'Recruiting',tabs:['recruiting']},
  {id:'season',label:'Season',tabs:['gamelab','season','stats']},
  {id:'world',label:'World',tabs:['history','records','legacy']},
- {id:'cards',label:'Cards & Deck',tabs:['deckroom','collection']}];
+ {id:'cards',label:'Playbook',tabs:['deckroom','collection']}];
 function groupOf(tab){return TAB_GROUPS.find(g=>g.tabs.includes(tab))||TAB_GROUPS[0]}
 // Selecting a group reveals its tabs and nothing else. A single-tab group is just that tab.
 function showTabGroup(id,{activate=true}={}){
@@ -467,7 +467,7 @@ function renderControlMode(){
  for(const id of ['editName','editConference','editPrestige','editResources','editNil','editDevelopment','editFacilities','editAcademics','applyProgramEdit'])if($('#'+id))$('#'+id).disabled=!commissioner;
  if($('#programEditor'))$('#programEditor').hidden=!commissioner;
  if($('#programAttributes'))$('#programAttributes').hidden=commissioner;
- const note=$('#programEditNotice');if(note)note.textContent=commissioner?'Commissioner controls are active. Changes alter the live universe.':'Dynasty Mode locks institutional editing. Build the program through results, staff and future investments.';
+ const note=$('#programEditNotice');if(note)note.textContent=commissioner?'Commissioner controls are active. Changes alter the live universe.':'Dynasty Mode locks editing.';
 }
 function teamLogoHTML(teamId,size=24,extraClass=''){
  const id=Number(teamId);

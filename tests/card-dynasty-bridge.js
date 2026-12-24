@@ -164,7 +164,7 @@ test('protection film charts actual duels, offers real prep and compares the nex
   u.callSheet.activeBattle=null;
   u.week=1;
   u.weeklyDecisions=[];
-  assert.match(cg.cardProgramHTML(),/1 weekly prep point for \+1 on Protection duels/);
+  assert.match(cg.cardProgramHTML(),/1 prep point: \+1 Protection vs /);
   globalThis.__DL_TEST__.weeklyCoachingSet(['run_blocking','coverage']);
   assert.match(cg.cardProgramHTML(),/Review weekly prep/);
   assert.equal(cg.applyProtectionPrep(),false);
@@ -222,7 +222,7 @@ test('run defense film tracks designed runs and spends the existing Run Fits pre
   u.callSheet.activeBattle=null;
   u.week=1;
   u.weeklyDecisions=[];
-  assert.match(cg.cardProgramHTML(),/1 weekly prep point for \+1 on the defensive Gate against designed runs/);
+  assert.match(cg.cardProgramHTML(),/1 prep point: \+1 Gate vs .+ runs/);
   globalThis.__DL_TEST__.weeklyCoachingSet(['run_blocking','coverage']);
   assert.equal(cg.applyFilmPrep('runDefense'),false);
   assert.deepEqual(me.weeklyPrep.focuses,['run_blocking','coverage']);

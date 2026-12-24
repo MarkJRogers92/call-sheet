@@ -69,7 +69,7 @@ if(typeof module==='object'&&module.exports){
   const now=traditions.active(t),next=traditions.building(t),since=t.traditions?.since||{};
   const row=x=>`<li data-tradition="${trEsc(x.key)}"><span class="stop-who">${trEsc(x.name)}<small>${trEsc(x.detail)}${since[x.key]?` · since ${since[x.key]}`:''} · +${traditions.FANS_EACH} fan support a season</small></span></li>`;
   const build=x=>`<li><span class="stop-who">${trEsc(x.name)}<small>${x.run} of ${x.need}</small></span></li>`;
-  return`<div class="section-head"><div><div class="eyebrow">TRADITIONS</div><h3>${now.length?`${now.length} living tradition${now.length===1?'':'s'}`:'No traditions yet'}</h3><div class="muted">Long runs become traditions: 10 straight home wins, 5 straight over the rival, 5 straight winning seasons, 5 straight bowls. Each one adds fan support every offseason while it lasts (up to +${traditions.FANS_MAX}).</div></div></div>
+  return`<div class="section-head"><div><div class="eyebrow">TRADITIONS</div><h3>${now.length?`${now.length} living tradition${now.length===1?'':'s'}`:'No traditions yet'}</h3><details class="cs-tip"><summary aria-label="About traditions">?</summary><p>Earned by 10 straight home wins, or 5 straight over the rival, winning seasons or bowls. Each adds fan support every offseason while it lasts (up to +${traditions.FANS_MAX}).</p></details></div></div>
   ${now.length?`<ul class="stop-rows">${now.map(row).join('')}</ul>`:''}${next.length?`<h4>Building</h4><ul class="stop-rows">${next.map(build).join('')}</ul>`:''}`;
  }
  function renderTraditions(){

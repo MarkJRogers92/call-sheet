@@ -22,7 +22,7 @@
   header.insertBefore(trigger,header.querySelector('.hud-pause-trigger'));
   const pages={
     dashboard:['This week','Use the gold button to review any required decisions, then play or advance. Staff can take care of the optional work.'],
-    roster:['Who should start?', 'Compare players at the same position. The large number is the card rating. The starter label follows the game lineup, so a highly rated backup can still be sitting out. Make changes in Roles & Depth.','depth'],
+    roster:['Who should start?', 'Compare players at the same position. The large number is the card rating. The starter label follows the game lineup, so a highly rated backup can still be sitting out. Make changes in Lineup.','depth'],
     depth:['Who takes the field?', 'Check the starting cards before kickoff. A player can cover another position. If someone is out, use the depth chart to give his replacement the first opportunity.','roster'],
     recruiting:['Where should I spend hours?', 'Look at next year’s openings first. Quick Film narrows the scouting range. Target players, offer a scholarship and pitch a priority your school can deliver. An offer is required to sign.','roster'],
     deckroom:['What should I bring?', 'Start with four base calls you trust. Build Deck lets you test swaps before saving. A smaller draw pile makes a particular play easier to draw. Use Practice to earn a new call over two weeks.','collection'],

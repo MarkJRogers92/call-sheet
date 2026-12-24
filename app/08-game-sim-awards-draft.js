@@ -279,8 +279,8 @@ function evaluateSeasonGoals(t,final=false){
 function seasonGoalsHTML(t){
  const review=evaluateSeasonGoals(t,false);
  const rows=review.results.map(g=>{const icon=g.state==='complete'?'✓':g.state==='failed'?'✕':g.state==='at_risk'?'!':'•';return `<div class="lineitem"><span><span class="pill">${esc(g.weight||g.tier)}</span> ${icon} ${esc(g.label)}</span><span><strong>${esc(g.progress)}</strong><div class="small muted">${seasonGoalStatusLabel(g.state)}</div></span></div>`}).join('');
- const readout=review.atRisk?`${review.atRisk} objective${review.atRisk===1?' is':'s are'} at risk.`:`All active objectives are on track.`;
- return rows+`<div class="compact muted" style="margin-top:8px">${review.completed} of ${review.total} complete · ${readout} Critical wins remain governed by the existing wins-vs-expectation administration model.</div>`;
+ const readout=review.atRisk?` · ${review.atRisk} objective${review.atRisk===1?' is':'s are'} at risk.`:'';
+ return rows+`<div class="compact muted" style="margin-top:8px">${review.completed} of ${review.total} complete${readout}</div>`;
 }
 function programOverviewHTML(t){
  ensureAdminState(t);const review=evaluateSeasonGoals(t,false),expect=seasonExpectation(t),rank=t.rank&&t.rank<999?`#${t.rank}`:'Unranked',rival=rivalOf(t);

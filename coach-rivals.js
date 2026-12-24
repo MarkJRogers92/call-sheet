@@ -190,7 +190,7 @@ if(typeof module==='object'&&module.exports){
   const coachNow=id=>{for(const t of universe.teams)if(t.staff?.HC?.id===id)return t.name;return null};
   const row=x=>{const now=coachNow(x.coachId),tag=rivals.tag(x);return`<li><span class="stop-who">${crEsc(x.name)} ${tag?`<span class="lr-tag">${crEsc(tag)}</span>`:''}<small>${recordText(x)} in ${x.meetings} meeting${x.meetings===1?'':'s'} · last ${scoreText(x.last)} in ${x.last.season} · ${now?`now head coach at ${crEsc(now)}`:'no longer a head coach'}</small></span></li>`};
   const head=n?`${crEsc(n.name)} has your number: ${recordText(n)}.`:f?`You own ${crEsc(f.name)}: ${recordText(f)}.`:list.length?'No nemesis yet.':'No opposing head coach faced yet.';
-  return`<div class="section-head"><div><div class="eyebrow">COACHING RIVALS</div><h3>${head}</h3><div class="muted">Your record against each head coach you have faced, at every school either of you has coached. A nemesis takes three meetings and three losses with no more than a third won; a favourite opponent takes three wins and no more than a quarter lost.</div></div></div>${list.length?`<ul class="stop-rows">${list.map(row).join('')}</ul>`:'<p class="small muted">Head coaches you face appear here after your first game.</p>'}`;
+  return`<div class="section-head"><div><div class="eyebrow">COACHING RIVALS</div><h3>${head}</h3><details class="cs-tip"><summary aria-label="About coaching rivals">?</summary><p>Records follow each head coach across schools. A nemesis has beaten you three times and lost no more than a third. You own a coach you have beaten three times and rarely lost to.</p></details></div></div>${list.length?`<ul class="stop-rows">${list.map(row).join('')}</ul>`:''}`;
  }
  function renderRivalsCard(){
   if(!ready())return;

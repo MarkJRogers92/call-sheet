@@ -165,7 +165,7 @@ body::before{opacity:.12}
 
 /* Development Results Center */
 .development-phase-tabs button.active,.development-groups button.active,.development-results-controls button.active{border-color:var(--team-secondary);background:rgba(var(--team-rgb),.2);color:var(--cs-text)}
-.development-results-empty{padding:28px 4px;text-align:center}
+
 .development-results-hero{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,1.3fr);gap:24px;padding:18px;border:1px solid var(--line-2);border-top:3px solid var(--team-secondary);border-radius:var(--radius);background:linear-gradient(135deg,rgba(var(--team-rgb),.12),transparent 52%),var(--surf-2)}
 .development-results-hero h3{margin:4px 0}.development-results-hero p{margin:5px 0 0;color:var(--ink-3);line-height:1.45}
 .development-kpis{display:grid;grid-template-columns:repeat(5,minmax(80px,1fr));gap:8px}.development-kpis>div{padding:10px;border:1px solid var(--line-2);border-radius:8px;background:rgba(8,14,21,.45)}.development-kpis span,.development-detail-grid span,.development-overall span{display:block;color:var(--ink-3);font-size:var(--fs-1);font-weight:800;letter-spacing:.06em;text-transform:uppercase}.development-kpis strong{display:block;margin-top:4px;font-size:var(--fs-4);font-variant-numeric:tabular-nums}

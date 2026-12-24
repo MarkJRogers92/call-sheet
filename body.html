@@ -159,7 +159,7 @@
     <button data-group="recruiting">Recruiting</button>
     <button data-group="season">Season</button>
     <button data-group="world">World</button>
-    <button data-group="cards">Cards &amp; Deck</button>
+    <button data-group="cards">Playbook</button>
   </nav>
   <nav class="tabs">
     <button data-tab="dashboard" class="active">This Week</button>
@@ -201,7 +201,7 @@
           <div id="weekLine" class="muted">2027 · Week 0</div>
         </div>
         <details id="programDetails" class="desk-details program-details">
-          <summary>Schedule, ratings &amp; simulation</summary>
+          <summary>Ratings &amp; sim</summary>
           <div id="teamMeta" class="muted">—</div>
           <div class="bi-strip-host"></div>
           <div class="metric-grid" id="teamMetrics"></div>
@@ -248,11 +248,11 @@
       </div>
     </section>
 
-    <section id="deckroom" class="panel tab" aria-label="Deck Room"></section>
+    <section id="deckroom" class="panel tab" aria-label="Playbook"></section>
     <section id="collection" class="panel tab" aria-label="Card Collection"></section>
 
     <section id="roster" class="panel tab stacked-table">
-      <div class="section-head"><div><h2>Roster</h2><div class="muted"><span class="roster-classic-note">Grades are your staff&#39;s estimates. The bar shows how sure they are.</span><span class="roster-cards-note">Open a player to review their ratings or pin them to your notebook.</span></div></div>
+      <div class="section-head"><div><h2>Roster</h2><div class="muted"><span class="roster-classic-note">Grades are your staff&#39;s estimates. The bar shows how sure they are.</span></div></div>
         <select id="positionFilter" aria-label="Filter roster by position"><option value="ALL">All positions</option></select>
       </div>
       <div class="table-wrap"><table><thead><tr>
@@ -262,7 +262,7 @@
 
 
     <section id="depth" class="panel tab">
-      <div class="section-head"><div><h2>Lineup</h2><div class="muted">Pick who plays each role. Injured or redshirting players drop to the next option automatically.</div></div>
+      <div class="section-head"><div><h2>Lineup</h2><details class="cs-tip"><summary aria-label="About the lineup">?</summary><p>An injured or redshirting player gives way to the next man up. Fit uses traits and scheme, not overall rating.</p></details></div>
         <button id="autoDepth">Auto-Set Role Fits</button>
       </div>
       <div class="two-col">
@@ -273,7 +273,7 @@
     </section>
 
     <section id="staff" class="panel tab">
-      <div class="section-head"><div><h2>Staff</h2><div class="muted">Your coaches shape scouting, recruiting, development and game calling.</div></div></div>
+      <div class="section-head"><div><h2>Staff</h2></div></div>
       <div class="two-col">
         <div class="card"><h3>Coaching Staff</h3><div id="staffList"></div></div>
         <div class="card"><h3>Scheme Identity</h3><div id="schemeCard"></div></div>
@@ -281,11 +281,11 @@
       <div id="coachMarket"></div>
       <div class="card"><h3>Coaching Tree</h3><div id="coachingTree"></div></div>
       <div class="card"><h3>Scheme-Fit Leaders</h3><div id="schemeFitLeaders"></div></div>
-      <div class="card"><h3>Former Coaches & Career History</h3><div class="muted" style="margin-bottom:8px">Coaches remain part of the dynasty after they leave. Open a name to see the same career across jobs.</div><div id="coachHistoryList"></div></div>
+      <div class="card"><h3>Former Coaches & Career History</h3><div id="coachHistoryList"></div></div>
     </section>
 
     <section id="newsletter" class="panel tab">
-      <div class="section-head"><div><h2>News</h2><div class="muted">This week&#39;s stories, written from the real box scores.</div></div></div>
+      <div class="section-head"><div><h2>News</h2></div></div>
       <div class="card">
         <div class="editor-grid">
           <label>Week<select id="newsWeek"></select></label>
@@ -332,7 +332,7 @@
 
 
     <section id="stats" class="panel tab">
-      <div class="section-head"><div><h2>League</h2><div class="muted">National and team leaders this season.</div></div><select id="statsScope" aria-label="Statistics scope"><option value="national">National</option><option value="team">My Program</option></select></div>
+      <div class="section-head"><div><h2>League</h2></div><select id="statsScope" aria-label="Statistics scope"><option value="national">National</option><option value="team">My Program</option></select></div>
       <div class="stats-grid">
         <div class="card"><h3>Passing Leaders</h3><div id="passingLeaders"></div></div>
         <div class="card"><h3>Rushing Leaders</h3><div id="rushingLeaders"></div></div>
@@ -344,7 +344,7 @@
 
     <section id="recruiting" class="panel tab stacked-table">
       <div class="section-head">
-        <div><h2>Recruiting</h2><div class="muted">Find, scout and win the players who fit your program.</div></div>
+        <div><h2>Recruiting</h2></div>
         <button id="autoTarget">Auto-Target 20</button>
       </div>
       <div id="signingDay"></div>
@@ -357,7 +357,7 @@
     </section>
 
     <section id="program" class="panel tab">
-      <div class="section-head"><div><h2>Your Program</h2><div class="muted">Your job security, season goals and program profile.</div></div></div><div class="card"><h3>Overview</h3><div id="programOverview"></div></div>
+      <div class="section-head"><div><h2>Your Program</h2></div></div><div class="card"><h3>Overview</h3><div id="programOverview"></div></div>
       <div class="card"><h3>Season Goals</h3><div id="seasonGoalsDashboard"></div></div>
       <div class="card"><h3>Program Snapshot</h3><div id="snapshot"></div></div>
       <section class="card" id="programHeritage" aria-label="Home field and uniforms"></section>
@@ -386,7 +386,7 @@
     </section>
 
     <section id="development" class="panel tab stacked-table">
-      <div class="section-head"><div><h2>Training</h2><div class="muted">Choose individual training now. Compare gains after camp.</div></div>
+      <div class="section-head"><div><h2>Training</h2></div>
         <div class="button-row"><button id="runSpringCamp">Run Spring Development</button><button id="runFallCamp">Run Fall Camp</button><button id="applyCampWinners">Use Staff Recommendations</button></div>
       </div>
       <div class="two-col">
@@ -402,7 +402,7 @@
         </div>
       </div>
       <div class="card">
-        <div class="section-head"><div><h3>Position Change Planner</h3><div class="muted">A position change can unlock a better role, but unfamiliarity temporarily suppresses role fit.</div></div></div>
+        <div class="section-head"><div><h3>Position Change Planner</h3></div></div>
         <div class="position-change-grid">
           <select id="positionChangePlayer" aria-label="Player to move"></select>
           <select id="positionChangeTarget" aria-label="New position"></select>
@@ -411,21 +411,21 @@
         <div id="positionChangePreview" class="compact muted"></div>
       </div>
       <div class="card">
-        <div class="section-head"><div><h3>Individual Training Plans</h3><div class="muted">Every focus has tradeoffs.</div></div></div>
+        <div class="section-head"><div><h3>Individual Training Plans</h3></div></div>
         <div class="table-wrap"><table><thead><tr><th>Player</th><th>Elig</th><th>Staff Rating</th><th>Potential</th><th>Body</th><th>Focus</th><th>Staff Note</th></tr></thead><tbody id="trainingBody"></tbody></table></div>
       </div>
       <div class="card development-results-card">
-        <div class="section-head"><div><h3>Camp Results</h3><div class="muted">How your players changed through camp.</div></div><div class="button-row development-phase-tabs"><button type="button" data-development-phase="SPRING">Spring</button><button type="button" data-development-phase="FALL">Fall</button></div></div>
+        <div class="section-head"><div><h3>Camp Results</h3></div><div class="button-row development-phase-tabs"><button type="button" data-development-phase="SPRING">Spring</button><button type="button" data-development-phase="FALL">Fall</button></div></div>
         <div id="developmentResults"></div>
       </div>
       <div class="two-col">
-        <div class="card"><h3>Camp Risers & Fallers</h3><div id="campReport" class="muted">Complete the season to begin offseason development.</div></div>
-        <div class="card"><h3>Position Battles</h3><div id="campBattles" class="muted">Fall camp will identify the closest battles.</div></div>
+        <div class="card"><h3>Camp Risers & Fallers</h3><div id="campReport" class="muted"></div></div>
+        <div class="card"><h3>Position Battles</h3><div id="campBattles" class="muted"></div></div>
       </div>
     </section>
 
     <section id="offseason" class="panel tab">
-      <div class="section-head"><div><h2>Offseason</h2><div class="muted">Graduation, transfers, the draft, staff moves and the incoming class.</div></div>
+      <div class="section-head"><div><h2>Offseason</h2></div>
         <button id="runOffseason" disabled>Advance Offseason Phase</button>
       </div>
       <section id="offseasonCareerNotice" class="weekly-setup-nudges" aria-label="Coaching invitations" hidden></section>
@@ -476,13 +476,13 @@
     </section>
 
     <section id="legacy" class="panel tab">
-      <div class="section-head"><div><h2>Career</h2><div class="muted">Achievements, records and a hall of fame that carry across every dynasty on this device.</div></div></div>
+      <div class="section-head"><div><h2>Career</h2><div class="muted">Kept across every save on this device.</div></div></div>
       <div id="legacyBoard"></div>
     </section>
     <section id="history" class="panel tab">
-      <div class="section-head"><div><h2>History</h2><div class="muted">Every season, champion and milestone of your dynasty.</div></div></div>
+      <div class="section-head"><div><h2>History</h2></div></div>
       <div class="card">
-        <div class="section-head"><div><h3>Player Archive</h3><div class="muted">Search active and retired players preserved by the dynasty database.</div></div></div>
+        <div class="section-head"><div><h3>Player Archive</h3></div></div>
         <input id="archiveSearch" class="wide-input" type="search" placeholder="Search player name">
         <div id="archiveResults" class="archive-results muted">Type a name to search.</div>
       </div>

@@ -85,7 +85,7 @@ const hoursLeft=async page=>{await page.waitForFunction(()=>/^\d+\s*\/\s*\d+/.te
   const staffButton=page.locator('[data-ra-staff]:visible').first(),autoSwitch=page.locator('[data-ra-auto]:visible').first();
   // Staff have nothing to add to a board that is already worked, so give it some targets first.
   await page.evaluate(()=>{[...document.querySelectorAll('#recruitBody [data-target]')].filter(b=>b.textContent.trim()==='Target').slice(0,6).forEach(b=>b.click())});
-  await page.waitForFunction(()=>/([6-9]|\d{2,}) on the board/.test(document.querySelector('.ra-nav')?.textContent||''));
+  await page.waitForFunction(()=>/\/([6-9]|\d{2,}) worked/.test(document.querySelector('.ra-nav')?.textContent||''));
   const beforeStaff=(await hoursLeft(page)).left;
   await staffButton.click();
   await page.waitForFunction(b=>{const m=window.__hoursText().match(/^(\d+)/);return m&&+m[1]<b},beforeStaff);
@@ -95,10 +95,10 @@ const hoursLeft=async page=>{await page.waitForFunction(()=>/^\d+\s*\/\s*\d+/.te
   // Automation: a standing hand-over that survives re-rendering and can be turned back off.
   check(`[${label}] staff recruiting starts off`,!await autoSwitch.isChecked());
   await autoSwitch.check();
-  await page.waitForFunction(()=>/staff cover the rest/.test(document.querySelector('.ra-nav')?.textContent||'')&&[...document.querySelectorAll('[data-ra-auto]')].every(b=>b.checked));
+  await page.waitForFunction(()=>/Staff never book visits/.test(document.querySelector('.ra-nav')?.textContent||'')&&[...document.querySelectorAll('[data-ra-auto]')].every(b=>b.checked));
   check(`[${label}] switching on staff recruiting is saved and explained`,/never book visits/.test(await page.evaluate(()=>document.querySelector('.ra-nav')?.textContent||''))&&await page.evaluate(()=>!!document.querySelector('#raStrip')));
   await page.locator('[data-ra-auto]:visible').first().uncheck();
-  await page.waitForFunction(()=>!/staff cover the rest/.test(document.querySelector('.ra-nav')?.textContent||''));
+  await page.waitForFunction(()=>!/Staff never book visits/.test(document.querySelector('.ra-nav')?.textContent||''));
   check(`[${label}] and it can be taken back`,!await page.locator('[data-ra-auto]:visible').first().isChecked());
 
   await page.locator('.recruit-workspace-dossier [data-rwa="open"]').click();

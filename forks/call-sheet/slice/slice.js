@@ -778,7 +778,7 @@ function renderBug(st=sitNow(),score=b.game.score){
     $('#tempoName').textContent={normal:'Normal',preserve:'Hurry',drain:'Drain'}[options.intent];
     timeout.disabled=!options.timeouts;
     timeout.setAttribute('aria-pressed',String(options.timeoutNext));
-    timeout.innerHTML=`<span>${options.timeoutNext?'Cancel TO':'TO after snap'} · ${options.timeouts}</span><b aria-hidden="true">${options.timeouts} TO<br>${options.timeoutNext?'Set ✓':'Next'}</b>`;
+    timeout.innerHTML=`<span>${options.timeoutNext?'Cancel TO':'Timeout after play'} · ${options.timeouts}</span><b aria-hidden="true">${options.timeouts} TO<br>${options.timeoutNext?'Set ✓':'Next'}</b>`;
     timeout.setAttribute('aria-label',`${options.timeoutNext?'Cancel timeout':'Call timeout if the clock runs'} after this snap · ${options.timeouts} left`);
   }
   const dd=st.possession&&st.down?`${['','1ST','2ND','3RD','4TH'][st.down]} & ${st.field+st.distance>=100?'GOAL':st.distance} · ${st.field>50?'OPP '+(100-st.field):st.field===50?'50':'OWN '+st.field}`:'';
@@ -1642,13 +1642,13 @@ function bindPersonnel(root,attribute){
     }catch(e){err=e.message;renderHand()}
   };
 }
-function quickEstimateHTML(forecast){
+function quickEstimateHTML(forecast,hideLabel=false){
   if(!forecast)return '';
   const goal=forecastObjective(forecast.goal,req.role,req.situation.down);
   const {yards,first}=forecastNumbers(forecast);
   const prefix=forecast.confidence==='Unconfirmed look'?'~':'';
   const label=req.role==='def'?'Est. allowed':'Est.';
-  return `<span class="quick-estimate"><span>${label} <b>${prefix}${esc(yards)} yd</b></span><span>${goal} <b>${esc(first)}%</b></span><small>${esc(forecast.confidence)}</small></span>`;
+  return `<span class="quick-estimate"><span>${label} <b>${prefix}${esc(yards)} yd</b></span><span>${goal} <b>${esc(first)}%</b></span>${hideLabel?'':`<small>${esc(forecast.confidence)}</small>`}</span>`;
 }
 function comboEffect(combo){
   const duel={G:'Gate',K:'Key',F:'Finish'}[combo.duel];
@@ -1716,6 +1716,7 @@ function quickSheetHTML(view,detailsOpen){
   const isTacticBlocked=typeof tacticBlock==='function'?tacticBlock:()=>false;
   const getTacticSynergy=typeof tacticSynergy==='function'?tacticSynergy:()=>'';
   const usedShots=new Set();
+  const sharedRead=view.choices.length>=2&&view.choices.every(c=>c.forecast?.confidence==='Unconfirmed look');
   const cards=view.choices.map((c,idx)=>{
     const p=opt.plays.find(p=>p.id===c.id);
     const cardDef=p?.card;
@@ -1736,7 +1737,7 @@ function quickSheetHTML(view,detailsOpen){
     const mBar=req.side===b?.user&&pb&&masteryBar?masteryBar(pb,c.id):'';
     const aim=c.aim||({run:'Run',quick:'Quick pass',deep:'Deep pass',constraint:'Misdirection',zone:'Zone coverage',man:'Man coverage',pressure:'Pressure'})[fam]||'Special teams';
     const tip=c.tradeoff?` title="${esc(c.tradeoff)}"`:'';
-    const stats=quickEstimateHTML(c.forecast)||`<span class="trade">${esc(detail)}</span>`;
+    const stats=quickEstimateHTML(c.forecast,sharedRead)||`<span class="trade">${esc(detail)}</span>`;
     const reason=c.note?`<span class="play-why">${esc(c.note)}</span>`:'';
     const recommendation=c.recommended?'<span class="play-pick" data-coach-pick>Coach’s pick</span>':'';
     const keycap=idx<3?`<span class="quick-key" aria-hidden="true">${idx+1}</span>`:'';
@@ -1744,7 +1745,6 @@ function quickSheetHTML(view,detailsOpen){
     return `<button type="button" class="quick-choice" data-quick-call="${esc(c.id)}" data-fam="${esc(fam)}" aria-pressed="${c.id===sel.play}"${tip}>${keycap}<span class="call-scene">${art}<span class="quick-choice-title"><span class="quick-aim">${esc(aim)}</span><small>${p.cost} CMD</small><b>${esc(c.label)}</b></span></span>${context}${stats}${mBar}</button>`;
   }).join('');
   const opener=opt.plays.find(p=>p.id===opt.openingScript);
-  const sharedRead=view.choices.length>=2&&view.choices.every(c=>c.forecast?.confidence==='Unconfirmed look');
   const tactics=selectedTactics().map(id=>typeof D!=='undefined'?D.TACTICS[id]?.name:null).filter(Boolean);
   const combo=selected&&B.comboRead?.(b,req,selected.card);
   const selectedView=view.choices.find(c=>c.id===sel.play);
@@ -1799,7 +1799,7 @@ function quickSheetHTML(view,detailsOpen){
     ${redrawText()?`<p class="call-notice">${esc(redrawText())}</p>`:''}
     ${view.lesson?'':guidedDriveHTML()}</div></div>
     <div class="quick-footer">
-      <div class="quick-receipt"><strong>${selected?esc(selected.card.name):'Select a call'}</strong>${tactics.length?`<small>${tactics.map(esc).join(' + ')}</small>`:''}${comboReceiptHTML(combo,opt.command,cost)}</div>
+      <div class="quick-receipt"><strong>${selected?esc(selected.card.name):''}</strong>${tactics.length?`<small>${tactics.map(esc).join(' + ')}</small>`:''}${comboReceiptHTML(combo,opt.command,cost)}</div>
       ${callForecastHTML(true,estimate,sharedRead)}
       <div class="quick-actions"><button type="button" class="auto" data-snap-hint aria-haspopup="dialog">Hint</button><button type="button" class="auto" id="autoBtn" title="Let staff call this snap">Staff call</button>${audibleButton(selected,!!selected&&!selected.blocked&&!blockedSelection(selected)&&cost+1<=opt.command)}<button type="button" class="snap" id="snapBtn" ${!selected||selected.blocked||blockedSelection(selected)||cost>opt.command?'disabled':''}>${selected?`Snap · ${cost} CMD`:'Pick a play'}</button></div>
       ${err?`<div role="status" class="quick-error">${esc(err)}</div>`:''}
@@ -2322,7 +2322,7 @@ pauseButton.onclick=async()=>{
     return;
   }
   preferences.close();
-  HOST.close('Game paused. Resume from This Week or Deck Room.');
+  HOST.close('Game paused. Resume from This Week or Playbook.');
 };
 preferences.addEventListener('close',()=>{if(!$('#modal').classList.contains('on'))$('#battleSettings').focus({preventScroll:true})});
 
@@ -3580,7 +3580,7 @@ function startGauntletRun(playbook=null,seed=dailyGauntletSeed(),sharedBook=null
   const shared=g.playbooks.find(book=>book.id===sharedBook);
   const dailyNum=B.gauntletDailyNumber?.(seed);
   const beatBadge=shared&&targetBeat!=null?`<p class="gauntlet-beat-line">Friend’s target: <strong>${targetBeat}/5 drives</strong></p>`:'';
-  m.innerHTML=`<section class="challenge-menu"><p class="statline">${dailyNum?`DAILY #${dailyNum} · `:''}5-DRIVE CHAMPIONSHIP · SEED ${esc(seed)}</p><h1 tabindex="-1">${esc(g.name)}</h1>
+  m.innerHTML=`<section class="challenge-menu"><p class="statline">${dailyNum?`DAILY #${dailyNum} · `:''}5-DRIVE CHAMPIONSHIP</p><h1 tabindex="-1">${esc(g.name)}</h1>
     <p>Coach five drives. Draft a tactic between drives. Clear three to earn Mastery Stars.</p>
     ${shared?'':'<button class="tbtn" type="button" data-join-code>Have a code? Join a challenge</button>'}
     ${shared?`<div class="gauntlet-shared"><p>Shared challenge · ${esc(shared.name)}</p>${beatBadge}<button type="button" class="btn go" id="gStartShared">Start shared challenge</button></div>`:''}
@@ -3804,7 +3804,7 @@ function evolutionScreen(r){
   m.classList.add('on');
   const defer=$('#deferEvolution');if(defer)defer.onclick=()=>{
     pb.deferredEvolutions=[...new Set([...(pb.deferredEvolutions||[]),...evoReady(pb).map(x=>x.rootId)])];
-    $('#rays').classList.remove('on');b._closed=true;save.activeBattle=null;writeSave();HOST.close('Ready evolutions are waiting in Deck Room.');
+    $('#rays').classList.remove('on');b._closed=true;save.activeBattle=null;writeSave();HOST.close('Ready evolutions are waiting in Playbook.');
   };
   const root=card(held,{});$('#evoRoot').appendChild(root);
   $('#rays').classList.add('on');S.fire();

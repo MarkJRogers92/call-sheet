@@ -23,7 +23,7 @@ const start=page=>sharedStartNewDynasty(page);
   // The hero is a clean matchup; plan, availability and tendency appear once, in the matchup breakdown.
   const intel=(await page.locator('#v2MatchupIntelligence').innerText()).toLowerCase();
   check('real plan context is visible',intel.includes('active plan')&&intel.includes('staff recommendation'));
-  check('availability and opponent tendency are visible',intel.includes('availability')&&intel.includes('pass tendency'));
+  check('availability and opponent tendency are visible',intel.includes('availability')&&/\d+% pass · \d+% run/.test(intel));
   check('the hero does not repeat the breakdown',!event.includes('active plan')&&!event.includes('opponent tendency'));
   check('canonical matchup intelligence remains available',await page.locator('#v2MatchupIntelligence').count()===1&&await page.locator('#v2MatchupIntelligence').isVisible());
   await goTab(page,'season');await page.waitForSelector('#seasonPulse',{timeout:10000});const pulse=(await page.locator('#seasonPulse').innerText()).toLowerCase();

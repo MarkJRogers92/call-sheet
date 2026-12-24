@@ -1,5 +1,7 @@
 /* A block that belongs to another page of its tab (see subpages.js). */
 [data-view-off]:not(.is-filtered>*){display:none!important}
+/* Camp cards stay away until a camp has run. */
+#development [hidden]{display:none!important}
 
 /* Agenda rows that point at a decision panel just below: one line each, the panel carries the detail. */
 .guidance-item.guidance-linked{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;padding:10px 14px}

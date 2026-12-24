@@ -9,7 +9,7 @@ const {startNewDynasty}=require('./helpers/start-new-dynasty');
 (async()=>{
  const browser=await chromium.launch({executablePath:chromiumPath(),args:['--no-sandbox']});
  const page=await browser.newPage({viewport:{width:1280,height:900}}),errors=[];
- page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error'&&!/Make this week’s decisions/.test(m.text()))errors.push(m.text())});
+ page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error'&&!/Make this week’s decisions first/.test(m.text()))errors.push(m.text())});
  try{
   await page.goto('file://'+path.join(__dirname,'..','index.html'));await startNewDynasty(page);
   const fx=await page.evaluate(()=>{window.__DL_TEST__.selected();return window.__DL_TEST__.weeklyPersonnelForceFixture()});assert.ok(fx,'a pending starter-pressure decision exists');

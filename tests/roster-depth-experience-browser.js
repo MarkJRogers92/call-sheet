@@ -32,7 +32,7 @@ const start=page=>sharedStartNewDynasty(page);
   check('dense canonical role cards remain available',await page.locator('#depthGrid select[data-role]').count()>15);
   const assignment=await page.evaluate(()=>{for(const visual of document.querySelectorAll('#depthFormationBoard [data-rd-assign]')){if(visual.options.length<2)continue;const canonical=document.querySelector(`#depthGrid select[data-role="${CSS.escape(visual.dataset.rdAssign)}"]`);if(!canonical)continue;const next=[...visual.options].find(o=>o.value&&o.value!==canonical.value);if(next)return{role:visual.dataset.rdAssign,before:canonical.value,next:next.value}}return null});
   if(assignment){await page.selectOption(`#depthFormationBoard [data-rd-assign="${assignment.role}"]`,assignment.next);await page.waitForFunction(x=>document.querySelector(`#depthGrid select[data-role="${CSS.escape(x.role)}"]`)?.value===x.next,assignment,{timeout:10000});check('formation assignment delegates to canonical role control',true,assignment.role)}else check('formation assignment delegates to canonical role control',false,'no role with alternate candidate');
-  const note=(await page.locator('.rd-depth-note').innerText()).toLowerCase();check('presentation states there is no duplicate depth state',note.includes('no separate depth-chart state'));
+  const note=(await page.locator('.rd-depth-note').innerText()).toLowerCase();check('the board points to the page that holds the full depth chart',note.includes('all roles'));
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);check('no page-level horizontal overflow',overflow<=1,`${overflow}px`);
   check('no console errors',errors.length===0,errors.slice(0,4).join(' | '));await page.close();
  }

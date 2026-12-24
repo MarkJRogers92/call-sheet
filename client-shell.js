@@ -94,7 +94,7 @@
   const mobile=document.createElement('nav');
   mobile.className='client-mobile-nav';
   mobile.setAttribute('aria-label','Quick navigation');
-  mobile.innerHTML=`${navButton('dashboard','Week','client-mobile-item')}${navButton('gamelab','Prep','client-mobile-item')}${navButton('deckroom','Cards','client-mobile-item')}${navButton('depth','Lineup','client-mobile-item')}${navButton('recruiting','Recruit','client-mobile-item')}<button type="button" class="client-mobile-item" data-client-more>${navIcon('more')}<span>More</span></button>`;
+  mobile.innerHTML=`${navButton('dashboard','Week','client-mobile-item')}${navButton('gamelab','Prep','client-mobile-item')}${navButton('deckroom','Playbook','client-mobile-item')}${navButton('depth','Lineup','client-mobile-item')}${navButton('recruiting','Recruit','client-mobile-item')}<button type="button" class="client-mobile-item" data-client-more>${navIcon('more')}<span>More</span></button>`;
   app.appendChild(mobile);
 
   function currentTab(){return app.querySelector('.tabs button.active[data-tab]')?.dataset.tab||'dashboard'}

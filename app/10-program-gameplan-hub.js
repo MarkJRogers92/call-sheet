@@ -16,7 +16,7 @@ function programHistoryHTML(t){
  const lineage=programCoachingLineage(t).slice(0,12).map(s=>
   `<div class="lineitem"><span>${s.name}<div class="small muted">${s.role}</div></span><strong>${s.startSeason}${s.endSeason&&s.endSeason!==s.startSeason?`–${s.endSeason}`:s.endSeason?'':'–present'}${s.reasonEnded?`<div class="small muted">${s.reasonEnded}</div>`:''}</strong></div>`
  ).join('');
- return `<div class="muted" style="margin-bottom:8px">${r.w}-${r.l} (${pct}%) over ${r.seasons} tracked season${r.seasons===1?'':'s'} · ${r.confTitles} conference title${r.confTitles===1?'':'s'} · ${r.natTitles} national title${r.natTitles===1?'':'s'}. Seasons before tracking began are not included.</div>${lineage||'<div class="muted">No coaching stints on record yet.</div>'}`;
+ return `<div class="muted" style="margin-bottom:8px">${r.w}-${r.l} (${pct}%) over ${r.seasons} tracked season${r.seasons===1?'':'s'} · ${r.confTitles} conference title${r.confTitles===1?'':'s'} · ${r.natTitles} national title${r.natTitles===1?'':'s'}.</div>${lineage||'<div class="muted">No coaching stints on record yet.</div>'}`;
 }
 // One opponent, one week. Old full-scout saves still work; new plans expose
 // component tradeoffs used by both quick simulation and the drive model.
@@ -203,7 +203,7 @@ function guidanceActionBlockers(action,t=selected()){
  });
  if(['advance-week','detailed-game'].includes(action)&&hasPendingWeeklyDecisions(t))out.push({
   id:`coach-desk:${universe.year}:${universe.week}:${t?.id??'team'}`,kind:'weekly_decisions',
-  message:action==='detailed-game'?'Make this week’s decisions before playing this week.':'Make this week’s decisions before advancing the week.',
+  message:action==='detailed-game'?'Make this week’s decisions first.':'Make this week’s decisions before advancing.',
   title:'Make this week’s decisions',destination:{tab:'dashboard',focus:'weekly-decisions'}
  });
  return out;
@@ -297,17 +297,17 @@ function guidanceModel(t=selected()){
  const inSeason=universe.phase==='regular'||openingPreseason(),optional='Optional. The week still advances if you leave it.';
  if(targets&&sch.room>0&&inSeason&&targets<Math.min(sch.room,6))add({id:guidanceItemId(t,'recruiting-board','thin'),occurrence:'thin',meaning:'staff_recommendation',category:'recruiting',priority:165,title:`Add recruiting targets (${targets} for ${sch.room} spots)`,cause:`Only ${targets} active target${targets===1?'':'s'} for ${sch.room} open scholarship${sch.room===1?'':'s'}.`,affectedEntity:{type:'team',id:t.id,label:t.name},destination:{tab:'recruiting',focus:'recruiting-board'},boundary:null,consequence:optional});
  const scoutWeek=universe.phase==='regular'&&targets?globalThis.DynastyScoutingWeek?.(t):null;
- if(scoutWeek&&scoutWeek.spent===0&&scoutWeek.budget>0)add({id:guidanceItemId(t,'scouting-hours',`${universe.year}-${universe.week}`),occurrence:`${universe.year}-${universe.week}`,meaning:'staff_recommendation',category:'recruiting',priority:160,title:`Use ${scoutWeek.budget} scouting hours`,cause:'No targets have been scouted this week. Unused hours do not carry over.',affectedEntity:{type:'team',id:t.id,label:t.name},destination:{tab:'recruiting',focus:'recruiting-board'},boundary:null,consequence:optional});
+ if(scoutWeek&&scoutWeek.spent===0&&scoutWeek.budget>0)add({id:guidanceItemId(t,'scouting-hours',`${universe.year}-${universe.week}`),occurrence:`${universe.year}-${universe.week}`,meaning:'staff_recommendation',category:'recruiting',priority:160,title:`Use ${scoutWeek.budget} scouting hours`,cause:'Hours expire this week.',affectedEntity:{type:'team',id:t.id,label:t.name},destination:{tab:'recruiting',focus:'recruiting-board'},boundary:null,consequence:optional});
  const recruitWeek=universe.phase==='regular'&&targets?globalThis.DynastyRecruitingWeek?.(t):null;
  if(recruitWeek&&recruitWeek.spent===0&&recruitWeek.budget>0)add({id:guidanceItemId(t,'recruiting-hours',`${universe.year}-${universe.week}`),occurrence:`${universe.year}-${universe.week}`,meaning:'staff_recommendation',category:'recruiting',priority:162,title:`Use ${recruitWeek.budget} recruiting hours`,cause:'Nobody on the board has been worked this week. A target left alone for two weeks starts to cool, and unused hours do not carry over.',affectedEntity:{type:'team',id:t.id,label:t.name},destination:{tab:'recruiting',focus:'recruiting-board'},boundary:null,consequence:optional});
  const rivalWatch=universe.phase==='regular'&&targets?globalThis.DynastyRecruitingRivals?.(t):null;
- if(rivalWatch&&rivalWatch.count>0)add({id:guidanceItemId(t,'recruiting-rivals',`${universe.year}-${universe.week}`),occurrence:`${universe.year}-${universe.week}`,meaning:'staff_recommendation',category:'recruiting',priority:164,title:`${rivalWatch.count} rival move${rivalWatch.count===1?'':'s'} on your board`,cause:`Rivals have made moves on ${rivalWatch.names.join(', ')}${rivalWatch.count>rivalWatch.names.length?' and others':''}. An unanswered move adds to their pitch.`,affectedEntity:{type:'team',id:t.id,label:t.name},destination:{tab:'recruiting',focus:'recruiting-board'},boundary:null,consequence:optional});
+ if(rivalWatch&&rivalWatch.count>0)add({id:guidanceItemId(t,'recruiting-rivals',`${universe.year}-${universe.week}`),occurrence:`${universe.year}-${universe.week}`,meaning:'staff_recommendation',category:'recruiting',priority:164,title:`${rivalWatch.count} rival move${rivalWatch.count===1?'':'s'} on your board`,cause:`Unanswered moves help rivals: ${rivalWatch.names.join(', ')}${rivalWatch.count>rivalWatch.names.length?' and others':''}.`,affectedEntity:{type:'team',id:t.id,label:t.name},destination:{tab:'recruiting',focus:'recruiting-board'},boundary:null,consequence:optional});
  const decisionsSoon=universe.phase==='regular'&&targets?globalThis.DynastyRecruitingDecisions?.(t):null;
  if(decisionsSoon&&decisionsSoon.count>0)add({id:guidanceItemId(t,'recruiting-decisions',`${universe.year}-${universe.week}`),occurrence:`${universe.year}-${universe.week}`,meaning:'staff_recommendation',category:'recruiting',priority:166,title:`${decisionsSoon.count} recruit${decisionsSoon.count===1?'':'s'} may choose a school soon`,cause:`${decisionsSoon.names.join(', ')}${decisionsSoon.count>decisionsSoon.names.length?' and others':''} may be approaching a decision. Only an announced date is public, and plans can change.${decisionsSoon.unoffered?` ${decisionsSoon.unoffered} of them ${decisionsSoon.unoffered===1?'has':'have'} no offer from you, and a recruit cannot choose you without one.`:''}`,affectedEntity:{type:'team',id:t.id,label:t.name},destination:{tab:'recruiting',focus:'recruiting-board'},boundary:null,consequence:optional});
  // v0.31: prospects close to a cut you would not yet survive. Only when the coach runs the board; the staff plan offers on its own.
  const narrowing=universe.phase==='regular'&&targets&&!globalThis.DynastyRecruitingActions?.isAuto?.(universe)?globalThis.DynastyRecruitingNarrowing?.(t):null;
  if(narrowing&&narrowing.count>0)add({id:guidanceItemId(t,'recruiting-narrowing',`${universe.year}-${universe.week}`),occurrence:`${universe.year}-${universe.week}`,meaning:'staff_recommendation',category:'recruiting',priority:167,title:`${narrowing.count} target${narrowing.count===1?' is':'s are'} narrowing ${narrowing.count===1?'his':'their'} list`,cause:`${narrowing.names.join(', ')}${narrowing.count>narrowing.names.length?' and others':''} ${narrowing.count===1?'is':'are'} close to a cut.${narrowing.unoffered?` ${narrowing.unoffered} ${narrowing.unoffered===1?'has':'have'} no offer from you; an offer and interest of 65 or more keep you on the list.`:' Interest of 65 or more with your offer keeps you on the list.'}`,affectedEntity:{type:'team',id:t.id,label:t.name},destination:{tab:'recruiting',focus:'recruiting-board'},boundary:null,consequence:optional});
- if(inSeason&&t.trainingFocusSeason!==universe.year)add({id:guidanceItemId(t,'training-focus',String(universe.year)),occurrence:String(universe.year),meaning:'staff_recommendation',category:'development',priority:150,title:'Set a training focus',cause:`Practice is running the default ${t.trainingFocus||'Balanced'} plan.`,affectedEntity:{type:'team',id:t.id,label:t.name},destination:{tab:'development',focus:'training-focus'},boundary:null,consequence:optional});
+ if(inSeason&&t.trainingFocusSeason!==universe.year)add({id:guidanceItemId(t,'training-focus',String(universe.year)),occurrence:String(universe.year),meaning:'staff_recommendation',category:'development',priority:150,title:'Set a training focus',cause:`Now: ${t.trainingFocus||'Balanced'}.`,affectedEntity:{type:'team',id:t.id,label:t.name},destination:{tab:'development',focus:'training-focus'},boundary:null,consequence:optional});
  // v0.31: the plan system is block scoped inside development-plans.js; this reminder could never see it until it
  // read the published bridge (found by the new lint).
  const plans=globalThis.DynastyLabDevelopmentPlans;
@@ -422,7 +422,7 @@ function advanceSeasonTo(id){
   }
   const week=universe.week;
   if(!delegateWeeklyDecisions(team)){
-   reason='A decision needs your attention.';
+   reason='A This Week decision needs your attention.';
    break;
   }
   simWeek(true);

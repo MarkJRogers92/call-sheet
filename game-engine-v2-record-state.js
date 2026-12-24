@@ -58,7 +58,7 @@ function v2RecordArchiveContext(event){
   return api?.downLabel?api.downLabel(event?.state||{}):''
 }
 function v2RecordArchiveText(event,names){
-  const api=globalThis.DynastyGameEngineV2Lab,clock=api?.clockLabel?api.clockLabel(event?.state||{}):'',context=v2RecordArchiveContext(event),text=api?.eventText?api.eventText(event,names):String(event?.type||'play');
+  const api=globalThis.DynastyGameEngineV2Lab,clock=api?.clockLabel?api.clockLabel(event?.state||{}):'',context=['extra_point','two_point'].includes(event?.type)?'':v2RecordArchiveContext(event),text=api?.eventText?api.eventText(event,names):String(event?.type||'play');
   return[clock,context,text].filter(Boolean).join(' · ')
 }
 function v2RecordDriveArchive(preview){

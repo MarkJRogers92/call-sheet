@@ -435,8 +435,8 @@ function normalizeCallSheet(u){
   }
   // Before kickoff: how sharply you will see their grades, and what actually changes that (staff, not recruiting).
   function filmNote(me,opp,g=null){
-    if(!me||!opp||!integrationOn(FOG_LINK))return null;const f=CS.battle.filmFog(filmConfidence(me,opp,g)),prep=prepWeekFor(g)?` Includes +${PREP_WEEK} for the extra week of postseason film.`:'';
-    return{...f,prep:!!prep,text:(f.exact?`Film confidence ${f.confidence}%: you see ${opp.name}'s exact grades in the battle.`:`Film confidence ${f.confidence}% (your coordinators and head coach): ${opp.name}'s grades and play forecasts appear as ranges. ${f.nextAt}% ${f.nextAt===82?'shows exact grades':'narrows the ranges'}.`)+prep};
+    if(!me||!opp||!integrationOn(FOG_LINK))return null;const f=CS.battle.filmFog(filmConfidence(me,opp,g)),prep=prepWeekFor(g)?` · includes +${PREP_WEEK} postseason film`:'';
+    return{...f,prep:!!prep,text:(f.exact?`Film ${f.confidence}% · exact grades`:`Film ${f.confidence}% · ranges (${f.nextAt}% ${f.nextAt===82?'= exact':'narrows them'})`)+prep};
   }
 
   // Practice reps: this week's prep focus trains the matching cards toward evolution.
@@ -463,16 +463,16 @@ function normalizeCallSheet(u){
         const sacks=`${s.sacks} ${s.sacks===1?'sack':'sacks'}`;
         return s.attempts?`${s.lost}/${s.attempts} protection duels lost (${Math.round(s.lost/s.attempts*100)}%) and ${sacks}`:'no protection duels';
       },
-      effect:opp=>`+1 on Protection duels against ${opp}`,
-      mastery:'Deep Cross and PA Boot also earn +5 mastery reps each.',
+      effect:opp=>`+1 Protection vs ${opp}`,
+      mastery:'Deep Cross, PA Boot +5 reps',
       noSnaps:'No protection duels were played.',
     },
     runDefense:{
       focus:'run_fits',name:'Run Fits',title:'Run defense film',area:'run defense',archive:'cardRunDefense',
       trouble:s=>!!s&&s.attempts>=8&&(s.yards/s.attempts>=4.5||s.explosives>=2),
       evidence:s=>s.attempts?`${s.attempts} designed ${s.attempts===1?'run':'runs'} for ${s.yards} yards (${(s.yards/s.attempts).toFixed(1)} per carry), with ${s.explosives} gains of 10+`:'no designed runs',
-      effect:opp=>`+1 on the defensive Gate against designed runs by ${opp}`,
-      mastery:'Run Fit and Cover 3 also earn +5 mastery reps each.',
+      effect:opp=>`+1 Gate vs ${opp} runs`,
+      mastery:'Run Fit, Cover 3 +5 reps',
       noSnaps:'No Run Fits bonus was applied.',
     }
   };
@@ -483,7 +483,7 @@ function normalizeCallSheet(u){
     if(review.before)return `${applied} Week ${review.fromWeek} had ${info.evidence(review.before)}. This game had ${info.evidence(review)}.`;
     if(review.prepared)return `${applied} ${info.evidence(review)}.`;
     if(review.planned)return `${applied} ${info.noSnaps}`;
-    return info.trouble(review)?`Film flagged ${info.area}. ${info.evidence(review)}.`:'';
+    return info.trouble(review)?`Film flagged ${info.area}: ${info.evidence(review)}.`:'';
   }
   function cleanTurningPoints(list){
     return Array.isArray(list)?list.slice(0,5).filter(tp=>tp&&typeof tp==='object').map(tp=>({
@@ -512,7 +512,7 @@ function normalizeCallSheet(u){
   function turningPointFilmHTML(points,interactive=false){
     const list=cleanTurningPoints(points);if(!list.length)return '';
     const choices=interactive?turningPracticeChoices(list):new Map(),focus=universe.callSheet?.installFocus;
-    const prompt=choices.size?'<p class="cpn-foot">Choose one call to practice. Reps count when you advance the week.</p>':'';
+    const prompt=choices.size?'<p class="cpn-foot">Pick one. Reps land at week’s end.</p>':'';
     const rows=list.map(tp=>{
       const root=CS.evolution.rootOf(tp.counterId),choice=choices.get(root);
       choices.delete(root);
@@ -699,7 +699,7 @@ function normalizeCallSheet(u){
     const g=currentCardGame();if(!g)return'There is no game for your program this week.';
     if(g.played&&universe.callSheet?.activeBattle?.seed!==battleSeed(g))return'This week\'s game is already complete.';
     if(hasPendingCareerChoice())return'Choose your next job before playing this week.';
-    if(hasPendingWeeklyDecisions())return'Make this week’s decisions before playing this week.';
+    if(hasPendingWeeklyDecisions())return'Make this week’s decisions first.';
     if(universe.liveGameDay)return'A Classic Game Day is in progress. Finish it first.';
     return null;
   }
@@ -1506,7 +1506,7 @@ function normalizeCallSheet(u){
       return `<p class="cpn-last-card" id="lastInstallPayoff"><b>${escH(p.name)}</b> · ${note} ${p.study===2?`<button type="button" class="cpn-link" data-card-deck data-deck-focus="${escH(p.root)}">View in Build Deck</button>`:''}</p>`;
     }
     const detail=p.gained?`+${p.gained} reps (${p.after}/${p.need})${p.ready?' — ready to evolve!':` · ${p.need-p.after} to evolve`}`:'film wear cleared';
-    const evolveBtn=p.ready?` <button type="button" class="cpn-link" data-card-deck data-deck-focus="${escH(p.root)}">Evolve in Deck Room</button>`:'';
+    const evolveBtn=p.ready?` <button type="button" class="cpn-link" data-card-deck data-deck-focus="${escH(p.root)}">Evolve in Playbook</button>`:'';
     return `<p class="cpn-last-card" id="lastInstallPayoff"><span>Film practice:</span> <b>${escH(p.name)}</b> ${escH(detail)}.${evolveBtn}</p>`;
   }
   function setInstallFocus(root){const meta=cardMeta();
@@ -1545,7 +1545,7 @@ function normalizeCallSheet(u){
       }).join('');
       const tpHTML=turningPointFilmHTML(g?.turningPoints,false);
       if(!g?.cardMoments?.length&&!film&&!tpHTML)return html;
-      const practice=tpHTML&&g.id===latestTurningFilm()?.gameId?'<button type="button" class="cpn-link" data-review-card-film>Review film in Deck Room</button>':'';
+      const practice=tpHTML&&g.id===latestTurningFilm()?.gameId?'<button type="button" class="cpn-link" data-review-card-film>Review film in Playbook</button>':'';
       return html+`<h3>Card battle${g.cardCoached?' · coached':''}</h3>`+
         (g.cardMoments||[]).map(t=>`<p class="cs-duel-moment">${escH(t)}</p>`).join('')+film+tpHTML+practice;
     };
@@ -1683,7 +1683,7 @@ function normalizeCallSheet(u){
   // lineup), Recruiting (prospect cards from your scouting, never hidden ratings), Staff (coach cards and what they do in
   // a battle), Development (card growth), the matchup (their key players) and the newsletter (card moments).
   const CARD_PAGES=registerCardIntegration({id:'card-pages',label:'Player cards across the dynasty',
-    about:'Roster, Roles & Depth, Recruiting, Staff, Development, the matchup and the newsletter show players and coaches as cards.',hooks:{}});
+    about:'Roster, Lineup, Recruiting, Staff, Development, the matchup and the newsletter show players and coaches as cards.',hooks:{}});
   const pagesOn=()=>!!universe&&!!selected()&&integrationOn(CARD_PAGES)&&typeof document!=='undefined'&&typeof document.querySelector==='function';
   function savedBookFor(team){return String(team?.id)===String(selected()?.id)?universe.callSheet?.playbook:universe.callSheet?.ai?.[team?.id]}
   function cardOf(p,team){
@@ -1820,7 +1820,7 @@ function normalizeCallSheet(u){
     const me=selected(),lu=gameLineup(me).lineup,byId=new Map((me.roster||[]).map(p=>[String(p.id),p]));
     const row=side=>Object.entries(lu[side]).map(([role,bp])=>{const p=byId.get(String(bp.id));return p?miniCardHTML(p,me,{role}):''}).join('');
     if(!box){grid.insertAdjacentHTML('beforebegin','<div id="depthCards" class="cs-cards card"></div>');box=host.querySelector('#depthCards')}
-    box.innerHTML=`<h3>Card lineup</h3><p class="muted">Who the card battle puts on the field from this depth chart. Gold borders are signature cards.</p><h4>Offense</h4><div class="cs-mini-row">${row('off')}</div><h4>Defense</h4><div class="cs-mini-row">${row('def')}</div>`;
+    box.innerHTML=`<h3>Card lineup</h3><h4>Offense</h4><div class="cs-mini-row">${row('off')}</div><h4>Defense</h4><div class="cs-mini-row">${row('def')}</div>`;
     wireCards(box);
   }
   // Recruiting: prospect cards for your targets (or the top of the board), ranges from your scouting only.
@@ -1830,7 +1830,8 @@ function normalizeCallSheet(u){
     const me=selected(),targets=(universe.recruits||[]).filter(r=>r.targeted&&!r.committed),list=(targets.length?targets:(universe.recruits||[]).filter(r=>!r.committed)).slice().sort((a,b)=>(b.stars||0)-(a.stars||0)).slice(0,12);
     if(!list.length){box?.remove();return}
     if(!box){const head=host.querySelector('.section-head');(head||host.firstElementChild)?.insertAdjacentHTML('afterend','<div id="prospectCards" class="cs-cards card"></div>');box=host.querySelector('#prospectCards')}
-    box.innerHTML=`<h3>${targets.length?'Your targets as cards':'Top prospects as cards'}</h3><p class="muted">Card OVR ranges come from your scouting: scout a prospect to narrow his.</p><div class="cs-mini-row">${list.map(r=>prospectMiniHTML(r,me)).join('')}</div>`;
+    const open=box.querySelector('details.cpn-fold')?.open;
+    box.innerHTML=`<details class="cpn-fold"${open?' open':''}><summary>${targets.length?'Your targets as cards':'Top prospects as cards'}</summary><div class="cs-mini-row">${list.map(r=>prospectMiniHTML(r,me)).join('')}</div></details>`;
     wireCards(box);
   }
   // Staff: coach cards, with what each coach does in a card battle.
@@ -2029,7 +2030,7 @@ function normalizeCallSheet(u){
         const label=prepared?'Clear bracket':'Prepare bracket';
         action=equipped||prepared
           ? `<button type="button" class="cpn-link" data-recruiting-bracket="${escH(row.id)}" aria-label="${label} on ${escH(row.name)}" aria-pressed="${prepared}">${label}</button> <small>Sets the assignment when you play Bracket.</small>`
-          : '<button type="button" class="cpn-link" data-card-dynasty-tab="deckroom">Equip Bracket in the Deck Room</button>';
+          : '<button type="button" class="cpn-link" data-card-dynasty-tab="deckroom">Equip Bracket in Playbook</button>';
       }else if(!locked&&row.prep&&weeklyPrep){
         action=`<button type="button" class="cpn-link" data-card-dynasty-tab="gamelab">Review ${escH(row.prep)} prep</button>`;
       }
@@ -2101,7 +2102,7 @@ function normalizeCallSheet(u){
     const history=rivalryHistory(me,opp),rematch=rivalryWinFor(g,me,opp),ident=opponentIdentityFor(me,opp),film=filmNote(me,opp,g),stakes=CS.packs.packStakes({rivalry:(me.protectedRivalIds||[]).includes(opp.id),stage:g.stage||null});
     const recruiting=recruitingMatchupHTML(recruitingMatchupRows(me,opp,lu),g,opp),swap=pregameSwapSuggestion(me,opp,g),locked=deckEditsLocked();
     const swapHTML=swap?.active?`<p class="cpn-foot" id="pregameSwap"><b>Pregame swap active:</b> ${escH(swap.addName)} in for ${escH(swap.removeName)}. <button type="button" class="cpn-link" data-revert-pregame-swap${locked?' disabled':''}>Undo swap</button></p>`:'';
-    box.innerHTML=`<h4>${escH(opp.name)} · players to beat</h4>${stakes.elevated?`<p class="cpn-foot" id="packStakes"><b>${escH(stakes.text)}</b></p>`:''}${rivalryHistoryHTML(history,g,opp)}${recruiting}${rematch?`<p class="cpn-foot" id="rivalryWinFilm">${escH(rematch.text)}</p>`:''}${ident?`<p class="cpn-foot" id="opponentIdentity">${escH(ident.text)}</p>`:''}${swapHTML}${film?`<p class="cpn-foot" id="filmNote">${escH(film.text)}</p>`:''}<div class="cs-mini-row">${top.map(x=>miniCardHTML(x.p,opp,{role:x.role})).join('')}</div>`;wireCards(box);
+    box.innerHTML=`<h4>${escH(opp.name)} · players to beat</h4>${stakes.elevated?`<p class="cpn-foot" id="packStakes"><b>${escH(stakes.text)}</b></p>`:''}${rivalryHistoryHTML(history,g,opp)}${recruiting}${rematch?`<p class="cpn-foot" id="rivalryWinFilm">${escH(rematch.text)}</p>`:''}${ident?`<p class="cpn-foot" id="opponentIdentity">${escH(ident.text)}</p>`:''}${swapHTML}${film?`<p class="cpn-foot" id="filmNote">${escH(film.text)}</p><details class="cs-tip"><summary aria-label="About film confidence">?</summary><p>Film confidence comes from your coordinators and head coach. It covers their grades and play forecasts.</p></details>`:''}<div class="cs-mini-row">${top.map(x=>miniCardHTML(x.p,opp,{role:x.role})).join('')}</div>`;wireCards(box);
     const revertBtn=box.querySelector('[data-revert-pregame-swap]');
     if(revertBtn)revertBtn.onclick=()=>{if(!revertPregameSwap().ok)return;paintMatchupCards();paintCardRoom()};
     const prepButton=box.querySelector('[data-rivalry-prep]');
@@ -2153,7 +2154,7 @@ function normalizeCallSheet(u){
     // Game Day page: lead with the card battle.
     const head=document.querySelector('#gamelab > .section-head');if(!head)return;
     const sub=head.querySelector('.muted'),row=head.querySelector('.button-row');
-    if(sub){sub.dataset.classic??=sub.textContent;sub.textContent=on?'Coach your game as a card battle, or let your coordinators sim it with your playbook.':sub.dataset.classic}
+    if(sub){sub.dataset.classic??=sub.textContent;sub.textContent=on?'':sub.dataset.classic}
     let btn=row?.querySelector('[data-coach-cards]');
     if(!on){btn?.remove();return}
     if(!row)return;
@@ -2315,7 +2316,7 @@ function normalizeCallSheet(u){
     const unavailable=(me.roster||[]).filter(p=>Number(p.injuryWeeks)>0).length;
     return`<div class="cpn-connections" aria-label="Dynasty connections"><h4>Dynasty → Game Day</h4><div class="cpn-bridge-grid">
       <article><b>This week’s preparation</b><p>${escH(prep)}</p>${opp&&!active?link('gamelab','Scout & prepare'):''}</article>
-      <article><b>Your people, your cards</b><p>${unavailable?`${unavailable} injured player${unavailable===1?' is':'s are'} unavailable. `:''}Roles & Depth chooses the real players on the field. Redshirts, academic holds and this week’s sit decisions are respected. Camp gains change their duel traits, not a second bonus.</p>${link('depth','Set the lineup')}${link('development','Develop players')}</article>
+      <article><b>Your people, your cards</b><p>${unavailable?`${unavailable} injured player${unavailable===1?' is':'s are'} unavailable. `:''}Lineup chooses the real players on the field. Redshirts, academic holds and this week’s sit decisions are respected. Camp gains change their duel traits, not a second bonus.</p>${link('depth','Set the lineup')}${link('development','Develop players')}</article>
       <article><b>Coaches teach what you call</b><p>${escH(teachers)}. Coordinator development and player coaching support contribute. Only cards used in games earn the coaching boost.</p>${link('staff','Manage staff')}</article>
       <article><b>Recruit for your playbook</b><p>${integrationOn(RECRUIT_LINK)?'Prospect cards show archetype fit with your active deck. Matching strengths contribute to the existing recruiting pitch, without revealing hidden ratings.':'Playbook recruiting is off in Card Settings; the normal recruiting pitch is unchanged.'}</p>${link('recruiting','Find your next playmaker')}</article>
     </div></div>`;
@@ -2388,8 +2389,8 @@ function normalizeCallSheet(u){
     const choice=filmPrepChoice(kind);
     let action='';
     if(choice){
-      const mastery=integrationOn(PRACTICE_LINK)?' '+info.mastery:'';
-      const effect=`Use 1 weekly prep point for ${info.effect(choice.opp.name)}.${mastery}`;
+      const mastery=integrationOn(PRACTICE_LINK)?' · '+info.mastery:'';
+      const effect=`1 prep point: ${info.effect(choice.opp.name)}${mastery}`;
       if(choice.already)action=`<p tabindex="-1" data-film-prep-confirmed="${kind}"><strong>${info.name} is in your weekly prep.</strong> ${escH(effect)}</p>`;
       else if(choice.locked)action='<p>Weekly prep is locked for the game in progress.</p>';
       else if(choice.full)action=`<p>${escH(effect)} Your prep points are allocated.</p><button type="button" class="cpn-link" data-card-dynasty-tab="gamelab">Review weekly prep</button>`;
@@ -2492,7 +2493,7 @@ function normalizeCallSheet(u){
     const locked=deckEditsLocked();
     const coach=locked?'<button type="button" class="cpn-btn" data-coach-cards>Resume Battle</button>':postCoachHTML()||(coachableGame()?'<button type="button" class="cpn-link" data-coach-cards>Coach this game</button>':'');
     return`<div id="cardProgram" class="card cpn">
-      <h2>Playbook</h2><p class="cpn-intro">Keep four base calls ready. A formation can change the fourth. Other plays and tactics come from separate piles.</p>
+      <h2>Playbook</h2><details class="cs-tip"><summary aria-label="About base calls">?</summary><p>You hold four base calls; a formation can swap the fourth. Other plays and tactics come from separate piles.</p></details>
       <div class="cpn-actions"><button type="button" class="cpn-btn" data-card-deck${locked?' disabled':''}>Build Deck</button>${coach}${globalThis.CallSheetBundle?'<button type="button" data-quick-battle data-practice class="cpn-link">Practice Field</button><button type="button" id="deckDriveChallenges" class="cpn-link" data-drive-challenges aria-haspopup="dialog">Drive Challenges</button>':''}</div>
       ${locked?'<p class="cpn-foot">Your deck is locked for the current battle. Finish it before editing.</p>':''}
       ${formationHTML(pb,locked)}${clinicHTML(cs,locked)}
@@ -2500,8 +2501,7 @@ function normalizeCallSheet(u){
       ${Object.keys(FILM_PREP).map(filmPrepHTML).join('')}
       ${turningPointFilmHTML(latestTurningFilm()?.points,true)}
       ${retoolHTML()}
-      <h3>In your deck</h3><div class="cpn-bridge-grid">${active}</div>${deckCombosHTML(pb)}<p class="cpn-foot"><b>Player signatures:</b> ${(pb?.signatures||[]).length}/${CS.signatures.slotsFor(limits)} across both sides</p>
-      <p class="cpn-foot">Facilities increase pile capacity. A normal series draws up to three plays and four tactics. Filling extra slots spreads those draws across more cards.</p>
+      <h3>In your deck</h3><details class="cs-tip"><summary aria-label="About series draws">?</summary><p>A series draws up to 3 plays and 4 tactics. Facilities let you hold more, but a bigger pile draws your best cards less often.</p></details><div class="cpn-bridge-grid">${active}</div>${deckCombosHTML(pb)}<p class="cpn-foot"><b>Player signatures:</b> ${(pb?.signatures||[]).length}/${CS.signatures.slotsFor(limits)} across both sides</p>
       <p class="cpn-foot"><b>Opening script:</b> ${pb?.off.openingScript?escH(cardName(pb.off.openingScript)):'Normal draw'}</p>
       ${seasonRecapHTML()}
       <details class="cpn-fold" data-card-fold="training"><summary>Training &amp; roster connections</summary><p class="cpn-foot" data-card-connections>Facilities ${Math.round(selected().facilities||0)}${maxTeach?` · Coaching: up to +${maxTeach}% mastery on used cards`:""}<br>${escH(selected().offScheme)} / ${escH(selected().defScheme)}</p>
@@ -2531,16 +2531,15 @@ function normalizeCallSheet(u){
       const picked=copies.get(recentId);
       if(picked){
         const name=escH(cardName(recentId)),location=picked.selected?`${picked.selected} in deck${picked.owned>picked.selected?` · ${picked.owned-picked.selected} in collection`:''}`:'In collection';
-        latest=`<div id="latestPackPick" class="cpn-actions"><p class="cpn-last-card"><span>Latest pack pick</span> · <b>${name}</b> · ${location}</p><button type="button" class="cpn-link" data-card-deck data-deck-focus="${escH(recentId)}" aria-label="Review ${name} in Deck Room"${locked?' disabled':''}>Review in Deck Room</button></div>`;
+        latest=`<div id="latestPackPick" class="cpn-actions"><p class="cpn-last-card"><span>Latest pack pick</span> · <b>${name}</b> · ${location}</p><button type="button" class="cpn-link" data-card-deck data-deck-focus="${escH(recentId)}" aria-label="Review ${name} in Playbook"${locked?' disabled':''}>Review in Playbook</button></div>`;
       }
       const faces=[...copies].map(([id,c])=>ui.faceHTML(id,{printFinishes:pb.finishes||{},teamColors,footer:`<small>${c.owned} owned · ${c.selected} in deck${c.selected?' <span class="cpn-badge">Equipped</span>':''}</small>${provenanceHTML(CS.packs.cardDef(id)?.signature)}`})).join('');
       return `<details class="cpn-pile" data-card-fold="cards-${side}" ${side==='off'?'open':''}><summary>${side==='off'?'Offense':'Defense'} · ${inDeck.length+unselected.length} owned</summary>${faces?`<div class="cpn-faces">${faces}</div>`:'<p class="cpn-foot">No cards yet.</p>'}</details>`;
     }).join('');
     const log=(cs.newsLog||[]).slice().reverse().slice(0,8),packs=cs.rewardPacks||[],banked=pb.gamePacks||[];
     return `<div id="cardBinder" class="card cpn"><h2>Playbook</h2>
-      <p class="cpn-intro">Every card your program owns, including the ones you haven’t picked for your deck.</p>
       ${banked.length?`<section class="cpn-locker"><h3>Saved game packs · ${banked.length}</h3><p class="cpn-foot">Open these between games. If a legendary gets claimed or an upgrade no longer fits, its slot offers a rare alternate.</p><button type="button" class="cpn-btn cpn-reward" data-game-pack="${escH(banked[0].key)}" ${cs.activeBattle?'disabled':''}>Open ${escH(banked[0].title)}</button> <span class="cpn-foot">${banked[0].year} · ${escH(banked[0].source)}</span></section>`:''}
-      <div class="cpn-actions">${packs.length?`<button type="button" class="cpn-btn cpn-reward" data-reward-pack ${cs.activeBattle?'disabled':''}>Open ${escH(packs[0].title)}${packs.length>1?` (+${packs.length-1} more)`:''}</button>`:banked.length?'':'<span class="cpn-foot">No unopened reward packs.</span>'}<button type="button" data-card-deck class="cpn-link"${locked?' disabled aria-describedby="collectionDeckLock"':''}>Build Deck</button>${locked?'<span id="collectionDeckLock" class="cpn-foot">Deck locked during active game</span>':''}</div>
+      <div class="cpn-actions">${packs.length?`<button type="button" class="cpn-btn cpn-reward" data-reward-pack ${cs.activeBattle?'disabled':''}>Open ${escH(packs[0].title)}${packs.length>1?` (+${packs.length-1} more)`:''}</button>`:''}<button type="button" data-card-deck class="cpn-link"${locked?' disabled aria-describedby="collectionDeckLock"':''}>Build Deck</button>${locked?'<span id="collectionDeckLock" class="cpn-foot">Deck locked during active game</span>':''}</div>
       ${latest}${craftHTML}
       ${binder}${pursuitHTML()}${albumsHTML()}${ringHTML()}${trophyCaseHTML()}
       <div class="cpn-league"><h3>Around the League</h3>${log.length?`<ul class="cpn-feed">${log.map(newsHTML).join('')}</ul>`:'<p class="muted cpn-empty">Sim a week and opponents on your schedule start opening packs.</p>'}</div></div>`;
@@ -2635,7 +2634,7 @@ function normalizeCallSheet(u){
     const pb=universe.callSheet?.playbook;
     const count=withDeck&&pb&&CS.playbookUI?.deckCounts?.(pb,'off');
     const oppCell=withDeck
-      ?`<div class="cpn-rundown-cell"><span>Deck</span><b>${deckEditsLocked()?'In game':count?count.teamActive+' active cards':'Review cards'}</b><button type="button" class="cpn-link" data-card-dynasty-tab="deckroom">Deck Room</button></div>`
+      ?`<div class="cpn-rundown-cell"><span>Deck</span><b>${deckEditsLocked()?'In game':count?count.teamActive+' active cards':'Review cards'}</b><button type="button" class="cpn-link" data-card-dynasty-tab="deckroom">Playbook</button></div>`
       :g&&opp?`<div class="cpn-rundown-cell"><span>Opponent</span><b>${g.postseason?escH(g.label):`Week ${g.week} · ${g.home===me.name?'vs':'at'} ${escH(opp.name)}`}</b><button type="button" class="cpn-link" data-coach-cards>Coach with Cards</button></div>`
       :`<div class="cpn-rundown-cell"><span>Opponent</span><b>Week ${universe.week+1}</b><button type="button" class="cpn-link" data-card-dynasty-tab="gamelab">Game Plan</button></div>`;
     const visitCell=`<div class="cpn-rundown-cell"><span>Visits</span><b data-rundown-visits>${saturdayVisitsText(me)}</b><button type="button" class="cpn-link" data-card-dynasty-tab="recruiting">Recruiting</button></div>`;
@@ -2644,7 +2643,7 @@ function normalizeCallSheet(u){
     const limCount=starters.filter(p=>p?.injury?.status==='limited').length;
     const battles=typeof guidanceStoredDecisions==='function'?guidanceStoredDecisions(me).filter(d=>d.type==='STARTER_CHALLENGE').length:0;
     const availText=outCount?`${outCount} starter${outCount===1?'':'s'} out${limCount?`, ${limCount} limited`:''}`:limCount?`${limCount} starter${limCount===1?'':'s'} limited`:battles?`${battles} starter battle${battles===1?'':'s'}`:'Starters healthy';
-    const availCell=`<div class="cpn-rundown-cell"><span>Availability</span><b>${availText}</b><button type="button" class="cpn-link" data-card-dynasty-tab="depth">Roles &amp; Depth</button></div>`;
+    const availCell=`<div class="cpn-rundown-cell"><span>Availability</span><b>${availText}</b><button type="button" class="cpn-link" data-card-dynasty-tab="depth">Lineup</button></div>`;
     const goals=(me.seasonGoals||[]).filter(x=>x.type!=='wager');
     const goalLine=goals[0]&&typeof seasonGoalStatus==='function'?seasonGoalStatus(me,goals[0]).progress:`${me.w||0}–${me.l||0}${me.rank?` · #${me.rank}`:''}`;
     const stakeCell=`<div class="cpn-rundown-cell"><span>Season goal</span><b>${escH(goalLine)}</b><button type="button" class="cpn-link" data-card-dynasty-tab="program">Program</button></div>`;
@@ -2829,12 +2828,12 @@ function normalizeCallSheet(u){
     if(activeTab==='deckroom'||activeTab==='collection')paintCardRoom();
     const packs=(universe.callSheet.rewardPacks?.length||0)+(universe.callSheet.playbook?.gamePacks?.length||0);
     // One line on where last game's card went, read from the live deck (a later cut or edit is reflected).
-    const won=CS.packs.lastGameCard?.(universe.callSheet.playbook),wonWhere=!won?'':won.status==='upgrade'?`replaced ${escH(won.replaced||'a card')} ${won.inDeck?'in your deck':'in your collection'}.`:won.status==='deck'?'is in your deck for next game.':won.status==='split'?`· ${won.inDeck} in your deck, ${won.inCollection} in your collection.`:'is in your collection, not your deck. Add it in Deck Room.';
+    const won=CS.packs.lastGameCard?.(universe.callSheet.playbook),wonWhere=!won?'':won.status==='upgrade'?`replaced ${escH(won.replaced||'a card')} ${won.inDeck?'in your deck':'in your collection'}.`:won.status==='deck'?'is in your deck for next game.':won.status==='split'?`· ${won.inDeck} in your deck, ${won.inCollection} in your collection.`:'is in your collection, not your deck. Add it in Playbook.';
     const wonLine=won?`<p class="cpn-last-card" id="lastGameCard"><span>From ${escH(won.source)}:</span> <b>${escH(won.name)}</b> ${wonWhere}</p>`:'';
-    let tipLine='';try{const tip=installTip();if(tip?.reason==='finish'&&!universe.callSheet.installFocus)tipLine=`<p class="cpn-last-card" id="installTipWeek"><span>Install:</span> ${escH(tip.text)} Pick it in Deck Room.</p>`}catch(err){console.error(err)}
+    let tipLine='';try{const tip=installTip();if(tip?.reason==='finish'&&!universe.callSheet.installFocus)tipLine=`<p class="cpn-last-card" id="installTipWeek">${escH(tip.text)}</p>`}catch(err){console.error(err)}
     const withDeck=cardGameIsDefault()&&universe.phase==='regular';
     const rundown=saturdayRundownHTML(withDeck);
-    const deckLink=withDeck?'':'<button type="button" data-card-dynasty-tab="deckroom">Deck Room</button>';
+    const deckLink=withDeck?'':'<button type="button" data-card-dynasty-tab="deckroom">Playbook</button>';
     const handoff=weekHandoff();
     const wasOpen=!!old?.querySelector('[data-coaching-controls]')?.open;
     const quickBar=quickSaturdayBarHTML(handoff,wasOpen);
@@ -3236,15 +3235,15 @@ function normalizeCallSheet(u){
     }else if(r.pos==='QB'&&(pe.strong.has('speed')||favors('mobility','accuracy'))){
       const play=activePlays.find(play=>(play.evolvedFrom||play.upgradeOf||play.id)==='read_option');
       if(play)plan={id:'option-quarterback',role:'Option quarterback',domain:'mobility',
-        action:`Try him at quarterback in Roles & Depth and compare his ${play.name} forecast with your current starter’s.`};
+        action:`Try him at quarterback in Lineup and compare his ${play.name} forecast with your current starter’s.`};
     }else if(r.pos==='WR'&&(pe.bp.archetype==='Vertical Glider'||favors('separation','hands'))){
       const play=activePlays.find(play=>play.family==='deep'&&OFF_ROLES[play.target]==='WR');
       if(play)plan={id:'deep-receiver',role:'Deep target',domain:'separation',
-        action:`Try him at ${ROLE_NAMES[play.target]} in Roles & Depth and target him on ${play.name}.`};
+        action:`Try him at ${ROLE_NAMES[play.target]} in Lineup and target him on ${play.name}.`};
     }else if(r.pos==='EDGE'&&(['Pocket Wrecker','Speed Bender','Chaos Rusher'].includes(pe.bp.archetype)||favors('rush','discipline'))){
       const call=[...pb.def.base,...pb.def.wrinkles].map(id=>CALLS[id]).find(call=>call?.pressure>0&&call.counters.some(family=>family==='quick'||family==='deep'));
       if(call)plan={id:'rush-end',role:'Pass-rush end',domain:'rush',
-        action:`Try him at rush end in Roles & Depth, then evaluate him on ${call.name} in passing situations.`};
+        action:`Try him at rush end in Lineup, then evaluate him on ${call.name} in passing situations.`};
     }
     if(!plan)return '';
     const read=scout(plan.domain);
@@ -3270,7 +3269,7 @@ function normalizeCallSheet(u){
     const r=universe?.recruits?.find(x=>String(x.id)===String(id)),u=selected();if(!r||!u||!pagesOn())return'';
     const pe=prospectEstimate(r,u);if(!pe)return'';
     const spec=CS.signatures.specFor(pe.bp),name=CS.signatures.describe(spec)?.def?.name,f=prospectDeckFit(pe.bp);
-    return`<div class="rw-card-hint" id="rwCardHint"><span class="eyebrow">CARD PREVIEW · PROSPECT</span><p>${name?`Possible signature <b>${escH(name)}</b> after a breakout. `:''}${f?escH(f.text):''}</p>${prospectChalkFitHTML(r,u)}${prospectPlanHTML(r,pe)}${prospectJobsHTML(r,pe)}<small>Open Full Profile for the card. Nothing is granted until a breakout earns it.</small></div>`;
+    return`<div class="rw-card-hint" id="rwCardHint"><span class="eyebrow">CARD PREVIEW · PROSPECT</span><p>${name?`Possible signature <b>${escH(name)}</b> after a breakout. `:''}${f?escH(f.text):''}</p>${prospectChalkFitHTML(r,u)}${prospectPlanHTML(r,pe)}${prospectJobsHTML(r,pe)}</div>`;
   }
   function recruitCardHTML(r,u){
     const AD=CS.adapter,D=CS.data;if(!AD||!D||!r||!u)return'';

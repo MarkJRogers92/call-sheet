@@ -42,9 +42,9 @@ const tab = (page, id) => page.evaluate(t => document.querySelector(`.tabs butto
       }
       assert.ok(gated, `[${label}] reached a gated week within eight weeks`);
       await page.waitForSelector('#detailedGateNote:not([hidden])', { timeout: 10000 });
-      assert.match(await page.locator('#detailedGateNote').innerText(), /Make this week’s decisions before playing this week\./, `[${label}] the gate states its reason`);
+      assert.match(await page.locator('#detailedGateNote').innerText(), /Make this week’s decisions first\./, `[${label}] the gate states its reason`);
       assert.equal(await page.locator('#watchDetailedGame').isDisabled(), true, `[${label}] watch is gated`);
-      assert.match(await page.locator('#watchDetailedGame').getAttribute('title'), /this week’s decisions/, `[${label}] the disabled button carries the reason as a tooltip`);
+      assert.match(await page.locator('#watchDetailedGame').getAttribute('title'), /Make this week’s decisions first/, `[${label}] the disabled button carries the reason as a tooltip`);
       assert.doesNotMatch(await page.locator('#gamelab .section-head').first().innerText(), /drive\/play engine|fast-sims/, `[${label}] intro is plain language`);
       await page.click('#detailedGateNote .gate-note-go');
       await page.waitForFunction(() => document.querySelector('#dashboard')?.classList.contains('active'));

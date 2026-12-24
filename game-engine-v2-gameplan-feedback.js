@@ -45,7 +45,7 @@ function evaluate(record,side){
     rank=m.yardsPerPlay<=5.2?2:m.yardsPerPlay>=7.0?-2:0;headline=`Defense allowed ${m.yardsPerPlay.toFixed(1)} yards per play.`;
     detail=`${m.totalYards} total yards allowed, ${m.takeaways} takeaway${m.takeaways===1?'':'s'}, ${m.pointsAllowed} points allowed.`
   }else{
-    rank=0;headline=`Standard preparation produced a ${m.pointsFor}–${m.pointsAllowed} result.`;
+    rank=0;headline='';
     detail=`${m.ownYards} yards gained, ${m.totalYards} allowed, turnover margin ${m.takeaways-m.ownTurnovers>=0?'+':''}${m.takeaways-m.ownTurnovers}.`
   }
   return{version:VERSION,side,plan,verdict:plan.prep==='standard'?'Baseline':verdict(rank),rank,headline,detail,metrics:m}

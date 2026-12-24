@@ -6,6 +6,16 @@
  --cs-gold:#f0b755;--cs-good:#7fc99a;--cs-bad:#f08a72;--cs-warn:#f09a5b;--cs-info:#7fb8b5;
  --cs-page:#0c1826;--cs-panel:#13243a;--cs-raised:#1a2e47;--cs-line:#2b4059;--cs-line-strong:#3d5672
 }
+/* Tap-to-open "?" tips: a 20px round button with a 44px touch area; the text opens in normal flow. */
+details.cs-tip{display:inline-block;max-width:100%;min-width:0;margin:0 4px;padding:0;border:0;background:none;vertical-align:middle;text-align:left}
+details.cs-tip[open]{display:block;margin:4px 0}
+details.cs-tip>summary{position:relative;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:44px;min-width:0;margin:-12px -8px;padding:0;list-style:none;cursor:pointer;border:0;background:none;color:var(--cs-gold);font:700 var(--fs-1)/1 var(--font-body);letter-spacing:0;text-transform:none}
+details.cs-tip>summary::-webkit-details-marker{display:none}
+details.cs-tip>summary::marker{content:''}
+details.cs-tip>summary::before{content:'';position:absolute;left:12px;top:12px;width:20px;height:20px;box-sizing:border-box;border:1px solid var(--cs-gold);border-radius:50%}
+details.cs-tip>summary:focus-visible{outline:0}
+details.cs-tip>summary:focus-visible::before{outline:2px solid var(--cs-gold);outline-offset:3px}
+details.cs-tip>p{box-sizing:border-box;max-width:min(34em,100%);margin:16px 0 0;padding:8px 10px;border:1px solid var(--cs-line-strong);border-radius:8px;background:var(--cs-raised);color:var(--cs-text);font:400 var(--fs-2)/1.45 var(--font-body);letter-spacing:0;text-transform:none;white-space:normal;overflow-wrap:anywhere}
 /* One photographic language for the hand, the playbook and player editions.
    Fit a 3:2 tile to any window without stretching it or bleeding into the next shot. */
 :root{--film-a:url('../../../assets/card-art/game-night.webp');--film-b:url('../../../assets/card-art/trenches.webp')}

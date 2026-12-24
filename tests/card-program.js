@@ -102,7 +102,7 @@ test('prospect camp plans follow equipped calls and public scouting without prom
   pb.off.base=['outside_zone','stick'];pb.off.wrinkles=['read_option','vertical_shot'];
   pb.def.base=['cover1'];pb.def.wrinkles=['zone_pressure'];
   assert.match(plan(te),/Inline blocker.*inline tight end on Outside Zone.*12 personnel.*Scouted Blocking \d+–\d+ · [a-z ]+ confidence/s);
-  assert.match(plan(qb),/Option quarterback.*Roles &amp; Depth.*Read Option forecast.*Scouted Mobility \d+–\d+/s);
+  assert.match(plan(qb),/Option quarterback.*Lineup.*Read Option forecast.*Scouted Mobility \d+–\d+/s);
   assert.match(plan(wr),/Deep target.*X receiver.*Vertical Shot.*Scouted Separation \d+–\d+/s);
   assert.match(plan(edge),/Pass-rush end.*Zone Pressure.*Scouted Rush Skill \d+–\d+/s);
   const before=plan(te);

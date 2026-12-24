@@ -1,7 +1,7 @@
 // The player's appointment is a tenure. The generated HC is a staff member.
 // Neither a job change nor a buyout transfers money between school NIL funds.
 const COACH_TERMS={
- standard:{name:'Standard deal',rate:1,pressure:2,copy:'One-year renewals keep you in charge while the board backs you.'},
+ standard:{name:'Standard deal',rate:1,pressure:2,copy:'Renews each year while the board backs you.'},
  anchor:{name:'Four-year guarantee',rate:2,pressure:3,copy:'Recover up to 6 confidence on a negative review each season.'},
  open:{name:'Two-year exit clause',rate:0,pressure:0,copy:'Beat your win target for 4 extra confidence. Leave without a buyout.'}
 };
@@ -77,7 +77,7 @@ function postTermsText(offer,mandatory){
 }
 function contractCostText(c){
  if(c.freeExit)return 'The last term has ended. You can leave without a buyout this offseason.';
- return c.rate?`Leaving early costs the hiring board $${c.rate}M and ${c.pressure} confidence per remaining year.`:'No buyout for leaving early.';
+ return c.rate?`Buyout: $${c.rate}M + ${c.pressure} confidence per year left.`:'No buyout for leaving early.';
 }
 function careerContractHTML(t=selected()){
  const deal=coachAgreement(t),standing=coachStanding(),options=contractOptions(t);

@@ -122,7 +122,7 @@ const startNewDynasty=page=>sharedStartNewDynasty(page);
     await page.getByRole('button',{name:'Close Game Center',exact:true}).click();
 
     // Persistent coach profile dialog.
-    await goTab(page, 'staff');
+    await openView(page,'staff','contracts');
     await page.click('#staffList [data-coach]');
     await page.waitForTimeout(80);
     check(`[${label}] coach profile opens`, await page.locator('#coachDialog').isVisible());

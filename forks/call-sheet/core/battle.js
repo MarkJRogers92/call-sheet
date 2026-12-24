@@ -2990,7 +2990,7 @@ function seasonRecap(ledger){
   const star=Object.entries(ledger.players||{}).map(([id,p])=>({id,...p})).filter(p=>(p.w|0)>=10).sort((a,c)=>(c.w-c.l)-(a.w-a.l)||c.w-a.w)[0]||null;
   const f=r=>`${r.name}: ${r.avg.toFixed(1)} yards per call on ${r.n} calls${r.mine?` (${r.mine} yours)`:''}`;
   return{games:ledger.games,snaps:ledger.snaps,mine:ledger.mine,best,worst,star,
-    lines:[best&&`Best call · ${f(best)}.`,worst&&`Worst habit · ${f(worst)}, stopped ${worst.stops} times.`,star&&`Top duel winner · ${star.name}: won ${star.w} of ${star.w+star.l} duels.`,`You called ${ledger.mine} of ${ledger.snaps} offensive snaps across ${ledger.games} games; your staff called the rest.`].filter(Boolean)};
+    lines:[best&&`Best call · ${f(best)}.`,worst&&`Worst habit · ${f(worst)}, stopped ${worst.stops===1?'once':`${worst.stops} times`}.`,star&&`Top duel winner · ${star.name}: won ${star.w} of ${star.w+star.l} duels.`,`You called ${ledger.mine} of ${ledger.snaps} snaps.`].filter(Boolean)};
 }
 function postgameTakeaway(b,side=b?.user){
   if(!side)return null;

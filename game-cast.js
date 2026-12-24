@@ -1,7 +1,7 @@
 // Game Cast: win probability and a real-field replay for games with recorded play-by-play.
 // Every point comes from the archived play lines ("Q1 14:18 · 1st & 10 at own 25 · ...") and
 // drive records; the model below only interprets them, it never alters a game.
-const GAME_CAST_LINE=/^(Q([1-4])|OT(\d*)) (\d+):(\d\d) · (\d)(?:st|nd|rd|th) & (\d+) at (own (\d+)|opp (\d+)|(50)) · (.*)$/;
+const GAME_CAST_LINE=/^(Q([1-4])|OT(\d*)) (\d+):(\d\d) · (?:(\d)(?:st|nd|rd|th) & (\d+) at (own (\d+)|opp (\d+)|(50)) · )?(.*)$/;
 // Normal CDF (Abramowitz-Stegun 7.1.26), enough precision for a chart.
 function gameCastPhi(z){const t=1/(1+.3275911*Math.abs(z)/Math.SQRT2),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-z*z/2);return z>=0?(1+y)/2:(1-y)/2}
 // Home win probability from the lead, the value of the ball and the time left. Field position is
@@ -22,10 +22,11 @@ function gameCastModel(g){
    const q=m[2]?Number(m[2]):4+Math.max(1,Number(m[3])||1),clock=Number(m[4])*60+Number(m[5]);
    const own=m[9]!=null?Number(m[9]):null,opp=m[10]!=null?Number(m[10]):null;
    // x runs 0..100 from the away end zone (left) to the home end zone (right).
-   const fromOwn=own!=null?own:opp!=null?100-opp:50,x=side==='away'?fromOwn:100-fromOwn;
+   // Kicks and tries after a touchdown are logged without down, distance or spot; draw them at the goal line.
+   const fromOwn=own!=null?own:opp!=null?100-opp:!m[6]&&/extra point|two-point/.test(m[12])?100:50,x=side==='away'?fromOwn:100-fromOwn;
    const secondsLeft=q<=4?(4-q)*900+clock:Math.min(clock,300),elapsed=q<=4?3600-secondsLeft:3600+(q-5)*300+(300-Math.min(clock,300));
    const text=m[12],lead=score.home-score.away;
-   plays.push({drive:di,label:d.label,q,quarter:q<=4?`Q${q}`:`OT${q-4}`,clock:`${m[4]}:${m[5]}`,elapsed,x,offense:side,down:Number(m[6]),distance:Number(m[7]),text,
+   plays.push({drive:di,label:d.label,q,quarter:q<=4?`Q${q}`:`OT${q-4}`,clock:`${m[4]}:${m[5]}`,elapsed,x,offense:side,down:Number(m[6])||0,distance:Number(m[7])||0,text,
     home:score.home,away:score.away,wp:gameCastWinProbability(lead,side,100-fromOwn,secondsLeft)});
    const pts=/TOUCHDOWN/.test(text)?6:/extra point good/.test(text)?1:/field goal good/.test(text)?3:/two-point try good/.test(text)||/^SAFETY for /.test(text)?2:0;
    if(pts){score[side]+=pts;scored+=pts;plays.at(-1).scoring=pts}
@@ -93,7 +94,7 @@ function bindGameCast(){
   hit.addEventListener('mousemove',ev=>{const i=nearest(ev),p=m.plays[i],cx=X(p.elapsed),cy=Y(p.wp),cross=chart.querySelector('[data-gc-cross]'),dot=chart.querySelector('[data-gc-dot]');
    cross.setAttribute('x1',cx);cross.setAttribute('x2',cx);cross.setAttribute('visibility','visible');dot.setAttribute('cx',cx);dot.setAttribute('cy',cy);dot.setAttribute('visibility','visible');
    const leader=p.wp>=.5?m.home:m.away;
-   newTip.innerHTML=`<strong>${gameEscape(p.quarter)} ${gameEscape(p.clock)}</strong><span>${gameEscape(m.away)} ${p.away} – ${p.home} ${gameEscape(m.home)}</span>${p.final?'':`<span>${p.down}${['','st','nd','rd','th'][p.down]} & ${p.distance} · ${gameEscape(m[p.offense])} ball</span>`}<span>${gameEscape(p.text)}</span><span><b>${gameEscape(leader)} ${gameCastPct(Math.max(p.wp,1-p.wp))}</b> to win</span>`;
+   newTip.innerHTML=`<strong>${gameEscape(p.quarter)} ${gameEscape(p.clock)}</strong><span>${gameEscape(m.away)} ${p.away} – ${p.home} ${gameEscape(m.home)}</span>${p.final?'':`<span>${p.down?`${p.down}${['','st','nd','rd','th'][p.down]} & ${p.distance} · `:''}${gameEscape(m[p.offense])} ball</span>`}<span>${gameEscape(p.text)}</span><span><b>${gameEscape(leader)} ${gameCastPct(Math.max(p.wp,1-p.wp))}</b> to win</span>`;
    newTip.hidden=false;const left=Math.min(Math.max(cx+12,0),width-230);newTip.style.left=`${left}px`;newTip.style.top=`${Math.max(0,cy-40)}px`});
   hit.addEventListener('mouseleave',()=>{chart.querySelector('[data-gc-cross]').setAttribute('visibility','hidden');chart.querySelector('[data-gc-dot]').setAttribute('visibility','hidden');newTip.hidden=true});
   hit.addEventListener('click',ev=>{stop();show(nearest(ev))});
@@ -103,7 +104,7 @@ function bindGameCast(){
   current=Math.max(0,Math.min(m.plays.length-1,i));const p=m.plays[current];scrub.value=String(current);
   root.querySelector('[data-gc-score]').textContent=`${p.away} – ${p.home}`;
   const ball=root.querySelector('[data-gc-ball]');ball.style.left=`${p.x}%`;ball.dataset.offense=p.offense||'';ball.textContent=p.offense==='away'?'▶':p.offense==='home'?'◀':'●';
-  root.querySelector('[data-gc-play]').innerHTML=p.final?`<strong>Final</strong> · ${gameEscape(m[m.winner])} win`:`<strong>${gameEscape(p.quarter)} ${gameEscape(p.clock)}</strong> · ${p.down}${['','st','nd','rd','th'][p.down]} & ${p.distance} · ${gameEscape(p.text)}`;
+  root.querySelector('[data-gc-play]').innerHTML=p.final?`<strong>Final</strong> · ${gameEscape(m[m.winner])} win`:`<strong>${gameEscape(p.quarter)} ${gameEscape(p.clock)}</strong> ${p.down?` · ${p.down}${['','st','nd','rd','th'][p.down]} & ${p.distance}`:''} · ${gameEscape(p.text)}`;
   root.querySelector('[data-gc-pos]').textContent=`Play ${current+1} of ${m.plays.length}`;
   const now=chart.querySelector('[data-gc-now]');if(now&&geo){const cx=geo.X(p.elapsed);now.setAttribute('x1',cx);now.setAttribute('x2',cx)}
  };

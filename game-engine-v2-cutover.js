@@ -30,7 +30,7 @@ function v2PrepareDetailedGameForTest(){
 simulateUserDetailed=function simulateUserDetailedV2Cutover(){
   const g=findUserGame();if(!g)return;
   if(hasPendingCareerChoice()){setStatus('Choose your next job before advancing the week.');return}
-  if(hasPendingWeeklyDecisions()){setStatus('Make this week’s decisions before playing this week.');return}
+  if(hasPendingWeeklyDecisions()){setStatus('Make this week’s decisions first.');return}
   try{const out=recordV2GameLabResult();render();return out.result}catch(err){console.error(err);setStatus(`Detailed Game rolled back: ${err.message||err}`);render();return null}
 };
 // The development-only record button is obsolete after the normal Detailed Game cutover.

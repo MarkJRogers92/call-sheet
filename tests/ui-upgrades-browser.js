@@ -100,7 +100,7 @@ const resolveDecisions = async page => {
       }
       assert.ok(gated, `[${label}] reached a gated week`);
       if(!await page.locator('#simWeek').isVisible())await page.click('#programDetails > summary');
-      assert.match(await page.locator('#weekGateNote').innerText(), /Make this week’s decisions before advancing the week\. Or use Sim Regular Season and your staff will decide\./, `[${label}] the hero states why and offers the alternative`);
+      assert.match(await page.locator('#weekGateNote').innerText(), /Make this week’s decisions before advancing\. Or use Sim Regular Season and your staff will decide\./, `[${label}] the hero states why and offers the alternative`);
       assert.equal(await page.locator('#weekGateNote .gate-note-go').innerText(), 'Go to decisions', `[${label}] and offers the jump`);
       await resolveDecisions(page);
       await page.waitForFunction(() => document.querySelector('#weekGateNote')?.hidden === true, null, { timeout: 10000 });

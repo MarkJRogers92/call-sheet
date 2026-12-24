@@ -36,7 +36,7 @@ function conferenceRaceCard(race,championship){
  if(!race)return '';
  const titles={clinched:'Title game clinched',out:'Out of the title race','win-out':'Win out to clinch','needs-help':'Needs help','in-position':'Currently in the top two',chasing:'Chasing a top-two finish'};
  const help=race.remaining?'Even with wins in your remaining games, other results can decide your berth.':'Other results can still decide your berth.';
- return `<div class="season-race-stake" data-conference-race="${esc(race.status)}"><span>Conference title game · #${esc(race.place)} at ${esc(race.record)}</span><strong>${esc(titles[race.status])}</strong>${race.status==='needs-help'?`<small>${help}</small>`:''}<small>The top two advance. Standings use conference wins, overall wins, then ranking score.</small></div>`;
+ return `<div class="season-race-stake" data-conference-race="${esc(race.status)}"><span>Conference title game · #${esc(race.place)} at ${esc(race.record)}</span><strong>${esc(titles[race.status])}</strong>${race.status==='needs-help'?`<small>${help}</small>`:''}<small>Top two advance.</small><details class="cs-tip"><summary aria-label="About the tiebreak">?</summary><p>Standings use conference wins, overall wins, then ranking score.</p></details></div>`;
 }
 function playoffRaceCard(playoff){
  if(!playoff)return '';

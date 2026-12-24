@@ -180,4 +180,4 @@ html.bi-brand #app #cardDeskLink{gap:8px;background:var(--cs-panel);border:1px s
  #rwPriorities summary small{display:none}
 }
 
-#roster:not(.cs-cards-view) .roster-cards-note,#roster.cs-cards-view .roster-classic-note{display:none}
+#roster.cs-cards-view .roster-classic-note{display:none}

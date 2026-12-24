@@ -79,11 +79,11 @@ function filterNewDynastySetupPrograms(){
 }
 function newDynastySetupWelcome(){
  const saves=titleSaveSlots.filter(s=>!s.empty).length;
- return `${newDynastySetupHeader('2027 PRESEASON','Take the Job','Both paths let you review the roster, staff and contract before signing.')}
+ return `${newDynastySetupHeader('2027 PRESEASON','Take the Job','')}
  <div class="setup-welcome-grid">
   <section class="setup-feature"><span>FULL SETUP</span><h2>Choose your school</h2><p>Name your coach, pick a program and set your schemes. Start with a healthy roster or take on a challenge.</p><button type="button" data-setup-full>Full Setup</button></section>
-  <section class="setup-feature"><span>QUICK START</span><h2>Chicago Metropolitan</h2><p>Take over as Alex Morgan with a balanced training plan. Your staff can handle recruiting.</p><button type="button" data-setup-quick>Quick Start</button></section>
-  <section class="setup-feature"><span>LEAGUE WORKSHOP</span><h2>Import custom league</h2><p>Load a community or shared 120-school template (.json) before choosing your school and schemes.</p><button type="button" data-setup-import-league>Import Template (.json)</button><input hidden type="file" accept="application/json,.json" id="setupWelcomeLeagueFile"></section>
+  <section class="setup-feature"><span>QUICK START</span><h2>Chicago Metropolitan</h2><p>Alex Morgan, balanced plan.</p><button type="button" data-setup-quick>Quick Start</button></section>
+  <section class="setup-feature"><span>LEAGUE WORKSHOP</span><h2>Import custom league</h2><p>Load a 120-school .json.</p><button type="button" data-setup-import-league>Import Template (.json)</button><input hidden type="file" accept="application/json,.json" id="setupWelcomeLeagueFile"></section>
  </div>
  <div class="setup-ledger">${newDynastySetupMetric('Starting season','2027 Preseason','Review your team before opening Week 1')}${newDynastySetupMetric('League','120 programs','Choose a contender or build a program from the ground up')}${newDynastySetupMetric('Existing saves',String(saves),'Continue and Load remain on the title screen')}</div>`;
 }
