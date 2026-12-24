@@ -87,8 +87,8 @@
 .portal-shell[data-portal-waiting] :is(.portal-actions,.portal-filters,.table-wrap,#portalPanels,#portalLog,#portalDesk){display:none}
 #dashboard[data-view="staff"] #weeklyDeskDetails{margin-top:0}
 #top15 .lineitem>:last-child{white-space:nowrap}
-/* Last game and Play-by-play look back: the next game's buttons and gate stay on the pages that prepare it. */
-#gamelab:is([data-view="last"],[data-view="log"]) :is(#detailedGateNote,.section-head>.button-row){display:none}
+/* The next game's buttons and gate stay on Prep and Matchup, the pages that lead into it. */
+#gamelab:is([data-view="situations"],[data-view="last"],[data-view="log"]) :is(#detailedGateNote,.section-head>.button-row){display:none}
 /* Twenty-five stat lines: name over numbers on a phone. */
 @media(max-width:700px){#teamStatTable .lineitem{display:grid;gap:2px;justify-items:start;text-align:left}}
 #confStandings .rankhead{display:flex;justify-content:flex-end;padding:0 4px 4px;font-size:var(--fs-1);color:var(--cs-mute)}

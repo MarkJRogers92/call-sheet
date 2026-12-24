@@ -36,8 +36,11 @@
   const host=target('#weeklyDeskFocus'),f=model.forecast;if(!host||!f)return;
   const blockers=window.DynastyNextAction?.blockingItems(model)||[],next=blockers[0];
   const label=f.key==='none'?'No advance available':statusLabel[f.status]||'Next boundary';
-  const title=next?.title||f.title||f.label;
-  const detail=next?`${blockers.length>1?`${blockers.length} decisions needed`:'Needed'} before ${String(f.title||'the next advance').replace(/^Complete /,'')}.`:f.status==='caution'?'You can advance now or review the remaining options below.':f.key==='begin-season'?'Opens your first matchup without simulating a game.':f.key==='none'?'Review your program for the next available action.':'Your current plan is ready.';
+  const boundary=String(f.title||'the next advance').replace(/^Complete /,'');
+  // Decision cards on the Desk name themselves right below; anything decided elsewhere is named here.
+  const onDesk=blockers.length>0&&blockers.every(x=>x.destination?.focus==='weekly-decision');
+  const title=onDesk?`Before ${boundary}`:next?.title||f.title||f.label;
+  const detail=next?`${blockers.length>1?`${blockers.length} decisions needed`:'Needed'} before ${boundary}.`:f.status==='caution'?'You can advance now or review the remaining options below.':f.key==='begin-season'?'Opens your first matchup without simulating a game.':f.key==='none'?'Review your program for the next available action.':'Your current plan is ready.';
   host.dataset.status=f.status;
   host.dataset.required=String(!!next);
   if(!next&&universe?.callSheet?.activeBattle&&f.key==='advance-week'){
@@ -66,7 +69,9 @@
  function revealDetails(el){window.DynastySubpages?.reveal(el);for(let parent=el?.parentElement;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true}
  function renderAgenda(model){
   const host=target('#coachingAgenda');if(!host)return;
-  const visible=model.visible||model,leading=visible.leading||model.leading||[],remaining=visible.remaining||model.remaining||[],snoozed=model.snoozed||[];
+  // The gameplan card with its choices sits right under the agenda, so the agenda does not list it again.
+  const listed=items=>(items||[]).filter(x=>x.category!=='game_plan');
+  const visible=model.visible||model,leading=listed(visible.leading||model.leading),remaining=listed(visible.remaining||model.remaining),snoozed=model.snoozed||[];
   const required=(model.items||[]).filter(x=>x.meaning==='must_resolve').length,gates=model.forecast?.eligibility?.blockers?.length||0,
    // One gate can hold several decisions, so count the decisions.
    blockers=gates&&Math.max(gates,window.DynastyNextAction?.blockingItems(model).length||0),deferred=Math.max(0,required-blockers);

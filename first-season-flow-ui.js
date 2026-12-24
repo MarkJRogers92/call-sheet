@@ -124,7 +124,7 @@ function regroupAgenda(state){
     host.querySelectorAll(':scope > .guidance-list,:scope > .guidance-more').forEach(node=>node.remove());
     const snoozed=host.querySelector(':scope > .guidance-snoozed');
     for(const key of ['required','recommended','optional']){
-      const items=state.agenda[key]||[],section=document.createElement('section');
+      const items=(state.agenda[key]||[]).filter(x=>x.category!=='game_plan'),section=document.createElement('section');
       section.className=`guidance-flow-group guidance-flow-${key}`;section.dataset.guidanceGroup=key;
       section.innerHTML=groupHeading(key,items.length);
       const list=document.createElement('div');list.className='guidance-list guidance-flow-list';

@@ -21,8 +21,10 @@ const {startNewDynasty}=require('./helpers/start-new-dynasty');
   assert.equal(await page.locator('#optionalWeeklyDecisions .decision-card').count(),1,'optional game planning lives with supporting preparation');
   assert.match(await page.locator('#optionalWeeklyDecisions').textContent(),/OPTIONAL PREPARATION/);
   assert.equal(await page.locator('#optionalWeeklyDecisions').isVisible(),false);
-  const title=await page.evaluate(()=>window.DynastyNextAction.blockingItems(window.getDynastyGuidance())[0].title);
-  assert.ok((await page.locator('#weeklyDeskFocus').innerText()).includes(title),'the actual required decision is named');
+  const first=await page.evaluate(()=>{const x=window.DynastyNextAction.blockingItems(window.getDynastyGuidance())[0];return{title:x.title,id:x.destination.decisionId}});
+  assert.equal(await page.locator(`#weeklyDecisions .decision-card:has([data-decision="${first.id}"]) .decision-title`).isVisible(),true,'the actual required decision is named on its card');
+  assert.ok(!(await page.locator('#weeklyDeskFocus').innerText()).includes(first.title),'the banner above does not name it a second time');
+  assert.match(await page.locator('#weeklyDeskFocus').innerText(),/Before Week 1/);
   await page.evaluate(()=>window.scrollTo(0,0));
   for(const selector of ['#weeklyDeskFocus','#hubAdvance']){
    const b=await page.locator(selector).boundingBox();

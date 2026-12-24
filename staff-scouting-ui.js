@@ -9,7 +9,7 @@ if(typeof module!=='object'||!module.exports){
  }
  function tagControlledScoutingReceipts(){const t=selected();if(!t)return;for(const r of universe.recruits||[])if(r.committed===t.name)tagRecruitReceiptCoach(r,t);for(const p of staffScoutingPlayers(t))backfillScoutingReceiptCoach(p)}
  function staffRecordFor(c,t){return staffScoutingIdentity.summarizeCoach(c.id,staffScoutingPlayers(t),p=>globalThis.DynastyLabScoutingReceipts?.classifyPlayer?.(p))}
- function profileLine(c){const p=staffScoutingIdentity.profileForCoach(c);return `${p.primary.label} specialist · ${p.secondary.label} secondary`}
+ function profileLine(c){const p=staffScoutingIdentity.profileForCoach(c);return `Best with ${p.primary.label.toLowerCase()}, then ${p.secondary.label.toLowerCase()}`}
  function recordText(rec){if(!rec.settled)return `${rec.label} · no settled evaluations yet`;const pct=Math.round((rec.accuracy||0)*100);return `${rec.label} · ${pct}% on-track · ${rec.diamonds} diamond${rec.diamonds===1?'':'s'} · ${rec.busts} bust${rec.busts===1?'':'s'} · ${rec.settled} settled`}
  function appendStaffScoutingIdentity(t){
   tagControlledScoutingReceipts();const cards=[...($('#staffList')?.querySelectorAll?.('.coach-card')||[])],coaches=Object.values(t.staff||{});cards.forEach((card,i)=>{const c=coaches[i];if(!c||card.querySelector('.staff-scouting-identity'))return;const rec=staffRecordFor(c,t);card.insertAdjacentHTML('beforeend',`<div class="staff-scouting-identity"><span>${staffScoutEscape(profileLine(c))}</span>${rec.settled?`<small>${staffScoutEscape(recordText(rec))}</small>`:''}</div>`)});
